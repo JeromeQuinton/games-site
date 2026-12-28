@@ -24,16 +24,18 @@ const fresh = day => { const d = of(day); return { depth: 1, start: START, seed:
 // Strength is lent too: it keeps pace with the foes, so what's left is how you fight and what you pick.
 function kit(run, hero, look) { const n = root.Deep.level(run) - 1, s = 1 + .16 * n; return { hp: round(115 * s), power: round(106 * s) / 10, crit: .07, armour: min(.25, .015 * n), haste: 1, speed: 1, water: 1, spark: 1, frost: 1, fire: 1, push: 1, cool: 1, magnet: 1.1, skills: of(run.day).skills[hero].map(q => ({ ...q })), knacks: [], look: look || {} }; }
 const picks = run => make(run.day, 2, run.depth), chance = run => make(run.day, 3, run.depth);
+// At a tall lamp the depth is the score, so today's wood offers two kinds of help and never buttons: the same two for everybody.
+const rests = (day, depth) => mix(root.Deep.RESTS, make(day, 4, depth)).slice(0, 2);
 
 const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? max(0, floor(v)) : d;
 // What the save says about today. A new day clears yesterday away without a word; a damaged one starts again. best is kept.
 function today(save, day = dayOf()) {
   const s = save.daily && typeof save.daily === 'object' ? save.daily : {}, best = num(s.best); if (s.day !== day) return { day, depth: 0, foes: 0, tries: 0, best, prize: false, run: null };
-  const r = s.run && typeof s.run === 'object' && s.run.day === day && num(s.run.depth) > 0 && Array.isArray(s.run.gifts) ? { ...fresh(day), ...s.run, depth: num(s.run.depth, 1), foes: num(s.run.foes), found: num(s.run.found), gifts: s.run.gifts.filter(root.Deep.gift) } : null; return { ...s, day, depth: num(s.depth), foes: num(s.foes), tries: num(s.tries), best, prize: !!s.prize, run: r };
+  const r = s.run && typeof s.run === 'object' && s.run.day === day && num(s.run.depth) > 0 && Array.isArray(s.run.gifts) ? { ...fresh(day), ...s.run, depth: num(s.run.depth, 1), foes: num(s.run.foes), found: num(s.run.found), gifts: s.run.gifts.filter(root.Deep.gift), rest: num(s.run.rest) % root.Deep.EVERY ? 0 : num(s.run.rest), rests: Array.isArray(s.run.rests) ? s.run.rests.filter(id => root.Deep.RESTS.some(q => q.id === id)) : [] } : null; return { ...s, day, depth: num(s.depth), foes: num(s.foes), tries: num(s.tries), best, prize: !!s.prize, run: r };
 }
 // The run is over at this depth. Deeper is better, then more foes. Returns { better: than earlier today, record: than any day }.
 function finish(save, run) { const t = today(save, run.day), better = run.depth > t.depth || run.depth === t.depth && run.foes > t.foes, record = run.depth > t.best; if (better) { t.depth = run.depth; t.foes = run.foes; } t.best = max(t.best, run.depth); t.tries++; t.run = null; save.daily = t; return { better, record, today: t }; }
 const share = (t, title) => `${title}, the wood of ${date(t.day)}\n${'🏮'.repeat(min(20, t.depth))} depth ${t.depth}\n${t.foes} foes seen off${t.tries > 1 ? `, best of ${t.tries} goes` : ''}`;
-root.Daily = { START, LANDS, GIFTS, HEROES, dayOf, date, of, fresh, kit, picks, chance, today, finish, share };
+root.Daily = { START, LANDS, GIFTS, HEROES, dayOf, date, of, fresh, kit, picks, chance, rests, today, finish, share };
 if (typeof module !== 'undefined') module.exports = root.Daily;
 })(typeof window === 'undefined' ? globalThis : window);
