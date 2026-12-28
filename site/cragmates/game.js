@@ -80,7 +80,7 @@ const warmer = Object.assign(document.createElement('canvas'), { width: 8, heigh
 function warm(g) {
   cold = []; const kinds = new Set((g.endless ? Object.keys(R.CRITTERS) : (R.plan(g).waves.join('') + (R.herd(g, R.HERD.wave) || '') + (g.special ? '' : 'BYZW'.split('').filter(b => R.STAGES[g.stage].waves.join('').includes(b)).map(b => R.CALLS[b]).join(''))).replace(/N/g, 'n').split('')).filter(k => R.CRITTERS[k])); if (kinds.has('x') || kinds.has('i')) kinds.add('x').add('i');
   R.MATES.forEach((m, i) => { if (!R.has(g, i)) return; cold.push(() => A.statue(warmer, { x: 0, y: 0, look: i, shape: 'step' }, 'me'), () => A.figure(warmer, i, { sway: 0 }), () => A.figure(warmer, i, { sway: 0, blink: true })); for (const p of [0, 1]) cold.push(() => A.figure(warmer, i, { sway: 0 }, undefined, p)); });
-  cold.push(() => { Props.pebble(warmer, 0, 0); for (const n of [0, 1, 2]) Props.rock(warmer, 9, n); }); const show = R.plan(g).show; if (show && !g.endless && !g.trial) cold.push(() => Props.show(warmer, show, 0, 0));
+  cold.push(() => Spare.warm(warmer)); cold.push(() => { Props.pebble(warmer, 0, 0); for (const n of [0, 1, 2]) Props.rock(warmer, 9, n); }); const show = R.plan(g).show; if (show && !g.endless && !g.trial) cold.push(() => Props.show(warmer, show, 0, 0));
   if (R.rankOf(g) > 1) { kinds.add(R.BOSS[R.STAGES[g.stage].map]); for (const b of R.BOSS) if (kinds.delete(b)) kinds.add(b + '2'); }
   for (const k of kinds) cold.push(() => Scene.critter(warmer, k, 1, false), () => Scene.critter(warmer, k, 1, true));
 }
@@ -102,7 +102,7 @@ function poor() {
   const need = R.price(g, 2); if (g.coins >= need) return '';
   return R.canUnleash(g) ? `Nothing guards that column, and Pebble costs ${need}. Use ${powerOf(g.bring).name} now.` : `Nothing guards that column. Pebble costs ${need}, and every critter you knock off pays.`;
 }
-function say(o) { if (!o) return; if (o.note) return notice(o.id, o.text); if (o.open) { Sound.play('meet'); keep(); if (o.gift) { word(200, -H * 3.2, `${R.MATES[o.k].name} brought ${o.gift} coins!`, '#ffd23f', 26, 1.8); coins(200, -H * 3.2, 6); } return; } if (o.id) return once(o.id, o.text, 5); hint(o.sneak && poor() || o.text, 5, o.sneak && 'sneak'); }
+function say(o) { if (!o) return; if (o.note) return notice(o.id, o.text); if (o.open) { Sound.play('meet'); keep(); if (o.gift) { word(200, -H * 3.2, `${R.MATES[o.k].name} brought ${o.gift} coins!`, '#ffd23f', 26, 1.8); coins(200, -H * 3.2, 6); } return; } if (o.id) return once(o.id, o.text, 5); hint(o.sneak && poor() || o.text, 5, o.twice || o.sneak && 'sneak'); }
 function closeNote() { note = null; Coach.breathe(); g.hold = !!g.offer; nextNote(); }
 
 // ---------- effects ----------
@@ -333,6 +333,7 @@ function draw() {
     if (q.stone) { const z = 1.32, jolt = q.stone.hurt < .12 && !calm ? Math.sin(now / 14) * 2 : 0; const u = slid && !slid.drop && slid.c + slid.dir === q.c && slid.r === q.r ? Math.max(0, 1 - (now - slid.at) / 140) : 0; x.save(); x.translate(X + jolt - (u ? slid.dir * W * u : 0), Y); x.scale(z, z); A.statue(x, { x: 0, y: 0, look: q.stone.look, shape: 'step' }, 'me'); x.restore(); for (let i = 1; i < q.stone.level; i++) { x.fillStyle = ['#59d9c4', '#ff7ad1'][i - 1]; x.fillRect(X - 25, Y - 40 + 3 + i * 5, 50, 3.5); } if (q.stone.rest > 0) Chain.tired(x, X, Y - 19, q.stone.rest / R.CHAIN.rest); badge(q.stone.look, X, Y - 15, q.stone.act); if (q.stone.hp < q.stone.max) gauge(X, Y - 2, 44, q.stone.hp / q.stone.max, '#fff0cf'); }
     if (q.mate) { const up = q.stone ? 39 : 0; if (chosen === q) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(X - 33, Y - 64 - up, 66, 64 + up, 10); x.stroke(); reach(q, q.mate, X); } mate(q, X, Y - up, q.stone ? .92 : 1); }
   }
+  Spare.draw(x, { px, feet, calm });
   if (!g.over) plans();
   if (!g.over) { const a = g.loom.aim; if (a) web(a, 0, 1 - g.loom.t / 2.5); for (const k of g.critters) if (!k.fall && R.CRITTERS[k.type].weave && k.aim) web(k.aim, 0, 1 - k.gaze / R.TELL[k.type]); } for (const w of g.webs) web(w, w.hp);
   const under = Clear.under(g); if (under) { blow(); splash(); Fx.over(x); }   // a crowd climbs in front of the sparks
@@ -391,7 +392,7 @@ let offered = 0;
 let faces = [];
 function dock() {
   $('dock').innerHTML = R.MATES.map((m, i) => R.has(g, i) ? `<button class="mate" data-kind="${i}" aria-label="${m.name}, ${m.job}, ${R.price(g, i)} coins"><canvas width="104" height="100"></canvas>${m.name}<em>${m.job}</em><small>${R.price(g, i)}</small></button>` : '').join('') + `<div id="powers"><button id="quake"><i></i><b></b><span>${powerOf(g.bring).name}</span></button><button id="drive" hidden><i></i><span>Fast Beat</span><b></b></button></div>`;
-  faces = [...$('dock').querySelectorAll('.mate')]; $('dock').classList.toggle('many', faces.length > 5); for (const b of faces) { const q = b.querySelector('canvas').getContext('2d'); q.translate(52, 95); q.scale(1.75, 1.75); A.figure(q, +b.dataset.kind, {}); }
+  $('dock').style.setProperty('--worth', `url(${Spare.picture()})`); faces = [...$('dock').querySelectorAll('.mate')]; $('dock').classList.toggle('many', faces.length > 5); for (const b of faces) { const q = b.querySelector('canvas').getContext('2d'); q.translate(52, 95); q.scale(1.75, 1.75); A.figure(q, +b.dataset.kind, {}); }
 }
 $('show').addEventListener('pointerdown', e => { e.preventDefault(); if (g && running === true && !note && R.bring(g)) { pick = null; $('show').hidden = true; } });
 $('show').addEventListener('click', e => { if (e.detail === 0 && g && running === true && !note) R.bring(g); });
@@ -402,7 +403,7 @@ function hud() {
   if (!g.drive && driving) { driving = false; song = R.isBoss(g) || g.wave === R.lastWave(g) ? 4 : 3; Sound.music(song); } else if (g.drive) driving = true;
   { const v = $('drive'); v.hidden = !!g.lesson || g.wave < 4; v.classList.toggle('ready', R.canDrive(g)); v.classList.toggle('on', !!g.drive); v.style.setProperty('--f', (g.drive ? g.drive / (R.DRIVE + 3 * (g.up.drum || 0)) * 100 : 0) + '%'); text(v.querySelector('b'), g.drive ? Math.ceil(g.drive) + 's' : String(g.driveCost)); }
   const send = R.canSend(g); $('send').hidden = !send; $('wave').hidden = send; if (send) { const n = g.critters.filter(k => !k.fall).length; text($('send'), g.trial ? `Next wave +${num(R.sendPay(g) * R.TRIAL.send)}\n${num(g.score)} points` : `Next wave +${R.sendPay(g)}` + (n ? `\n${n} left` : '')); } text($('wave'), g.wave ? g.endless ? `Wave ${g.wave}` + (farthest(R.STAGES[stage].map) ? `, best ${farthest(R.STAGES[stage].map)}` : '') : `Wave ${g.wave} of ${R.lastWave(g)}` + (g.trial ? `\n${num(g.score)} points` : '') : 'Get ready'); $('wave').classList.toggle('two', g.trial);
-  for (const b of faces) { const k = +b.dataset.kind; if (g.gift) text(b.querySelector('small'), g.gift[k] ? `${g.gift[k]} free` : 'None'); b.classList.toggle('poor', !!R.whyNot(g, k)); b.setAttribute('aria-pressed', pick === k); }
+  for (const b of faces) { const k = +b.dataset.kind; if (g.gift) text(b.querySelector('small'), g.gift[k] ? `${g.gift[k]} free` : 'None'); b.classList.toggle('poor', !!R.whyNot(g, k)); b.classList.toggle('worth', Spare.card() === k); b.setAttribute('aria-pressed', pick === k); }
   const q = $('quake'), full = g.charge >= 1, rushing = full && g.critters.some(k => !k.fall && (k.rush || k.boss && k.y > 3.5 && !g.trial && R.canUnleash(g))); if (full && !brim && g.time > 1) Sound.play('ready'); brim = full; if (!full && !g.trial && g.critters.some(k => k.boss && !k.fall && k.y > 2)) { if (!save.hints.fill && !hintQueue.some(h => h[2] === 'fill')) { hintQueue.unshift([`Every hit on a boss helps fill ${powerOf(g.bring).name}, and ${powerOf(g.bring).name} knocks it back down.`, 5, 'fill']); if (!saying) hintUntil = Math.min(hintUntil, .4); } } q.classList.toggle('rush', rushing); if (full && !rushing && g.wave && !q.classList.contains('ready')) once('quake' + (g.bring === 'rockfall' ? '' : g.bring), `${powerOf(g.bring).name} is ready. ${g.bring === 'song' ? 'The more stone, the harder it hits.' : 'Tap it when the tower gets crowded.'}`, 4); q.classList.toggle('ready', full); q.dataset.power = g.bring; q.style.setProperty('--f', g.charge * 100 + '%'); text(q.querySelector('b'), full ? { rockfall: 'Drop!', flood: 'Pour!', song: 'Sing!' }[g.bring] : Math.floor(g.charge * 100) + '%');
   { const s = $('show'), up = R.canBring(g) && running === true && !note && $('mate').hidden && $('offer').hidden; if (s.hidden === up) s.hidden = !up; if (up) text(s, SHOWS[g.show.kind].button); }
   if (g.lesson) { $('send').hidden = false; $('wave').hidden = true; text($('send'), 'Skip lesson'); } $('send').classList.toggle('skip', !!g.lesson);
@@ -700,7 +701,7 @@ function frame(t) {
   if (returned) since();
   if (running === true && dt) { paces[Math.min(99, Math.round(dt * 1000))]++; if (!intro && !cold.length && Smooth.step(Math.min(.5, took))) lighten(); }   // draw fewer pixels before dropping frames
   if (tale) paintTale(t);
-  if (running) { now = t; if (running === true) { if (note) g.hold = true; tick(dt); if (!note) say(Coach.tick(g, save, dt, hintUntil <= 0 && !hintQueue.length)); } events(); animate(dt); if (g) hud(); hints(dt); draw(); if (due && performance.now() >= due.at) click(); } else if (!$('world').hidden) { ground(t); if (!tale) prepare(); } else draw();
+  if (running) { now = t; if (running === true) { if (note) g.hold = true; tick(dt); Spare.step(g, dt, pick !== null || !!chosen || !!tip); if (!note) say(Coach.tick(g, save, dt, hintUntil <= 0 && !hintQueue.length)); } events(); animate(dt); if (g) hud(); hints(dt); draw(); if (due && performance.now() >= due.at) click(); } else if (!$('world').hidden) { ground(t); if (!tale) prepare(); } else draw();
 }
 if (meets.length) askWho(); addEventListener('resize', fit); arrive(); fit(); menu('title'); if (document.fonts) document.fonts.ready.then(room); requestAnimationFrame(frame);
 self.game = { get g() { return g; }, get save() { return save; }, view: () => view, mark: c => ({ x: view.ox + px(c) * view.s, y: view.base + perch(c) * view.s }), tick, pause, frame: () => { events(); } };

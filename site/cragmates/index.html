@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mate p{margin:4px 2px 8px;font-size:16px;line-height:1.25}
 #mate div{display:flex;gap:7px}#mate button{flex:1;padding:4px 6px;font-size:15px;color:#fff;background:#3d5a59}#mate #up{background:var(--gold);color:var(--cardink)}#mate button:disabled{opacity:.45}#mate #shut{flex:none;padding:4px 10px}#mate #carve{background:#0d6b60}#mate #paths+div{display:grid;grid-template-columns:repeat(4,1fr)}#mate #up,#mate #left{grid-column:1}#mate #petrify,#mate #right{grid-column:2}#mate #carve{grid-column:3}#mate #shut{grid-column:3/5}#mate.raised #shut{grid-column:4}#mate #paths+div button{grid-row:1}
 #dock .mate em{font-style:normal;font-weight:600;font-size:min(13px,3.2vw);line-height:1}
-#dock .point,#quake.point{animation:point .7s infinite;box-shadow:0 0 0 4px var(--gold)}
+#dock .worth::after{content:'';position:absolute;left:1px;top:1px;width:23px;height:23px;background:var(--worth) center/contain no-repeat}#dock .point,#quake.point{animation:point .7s infinite;box-shadow:0 0 0 4px var(--gold)}
 @keyframes point{50%{transform:translateY(-10px)}}
 #teach{position:fixed;left:0;right:0;margin:auto;width:min(calc(100% - 28px),380px);padding:13px 16px 11px;border-radius:16px;background:var(--card);color:var(--cardink);text-align:center;font-size:17px;line-height:1.25;box-shadow:0 5px 0 #0005;pointer-events:none}
 #teach p{margin:0}#teach b{display:block;margin-top:6px;color:#b3341a;font-size:18px}#teach b:empty{display:none}
@@ -191,6 +191,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="flair.js"></script>
 <script src="chain.js"></script>
 <script src="second.js"></script>
+<script src="spare.js"></script>
 <script src="coach.js"></script>
 <script src="tells.js"></script>
 <script src="gusts.js"></script>
