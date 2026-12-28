@@ -66,7 +66,7 @@ function pick(save, i) { if (!ripe(save, i)) return null; const v = own(save), s
 
 // ---- pool: three spots, each with rings that say what is under them. The order is fixed by outing and cast, never by luck in the moment.
 const castsAll = (save, p) => 2 + (has(save, p, 'cast') ? 1 : 0) + (own(save).upgrades['good-rod'] ? 2 : 0);
-function casts(save, p) { const c = own(save).cast; if (c.at !== (save.outings || 0)) { c.at = save.outings || 0; c.used = 0; } return castsAll(save, p) - c.used; }
+function casts(save, p) { const c = own(save).cast; if (c.at !== (save.outings || 0)) { c.at = save.outings || 0; c.used = 0; } return Math.max(0, castsAll(save, p) - c.used); }
 function spots(save, p) {
   const c = own(save).cast, k = c.at * 3 + c.used, sets = [['minnow', 'trout', 'minnow'], ['trout', 'boot', 'minnow'], ['minnow', 'trout', p.ch >= 1 ? 'eel' : 'minnow'], ['trout', 'minnow', p.ch >= 1 ? 'eel' : 'boot']];
   const s = sets[k % sets.length], r = k % 3; return [s[r], s[(r + 1) % 3], s[(r + 2) % 3]];
@@ -132,7 +132,7 @@ const coat = (save, id) => D.COATS[((own(save).coats || {})[id] || 0) % D.COATS.
 
 // ---- forge: a worn piece you can afford to improve, the weakest first
 function improvable(save) { const L = root.Loot; if (!L) return null; L.ready(save); return L.party(save).flatMap(hero => Object.values(L.worn(save, hero)).filter(Boolean).map(it => ({ hero, it, cost: forgePrice(save, L.upCost(it)) }))).filter(x => (x.it.up || 0) < 5).sort((x, y) => x.cost - y.cost)[0] || null; }
-const better = save => { const L = root.Loot; return L && L.ready(save) && (save.bag.find(it => L.gain(save, L.best(save, it).hero, it) > 0) || null); };
+const better = save => { const L = root.Loot; return L && L.ready(save) && (save.bag.find(it => { const h = L.best(save, it).hero; return L.party(save).includes(h) && L.gain(save, h, it) > L.score(L.kit(save, h)) * .02; }) || null); };
 
 // ---- camp. One fresh conversation each time you come home.
 const pairKey = (a, b) => [a, b].sort().join('+');

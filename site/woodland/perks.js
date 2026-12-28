@@ -52,7 +52,7 @@ all('p-wet', 'Puddle Step', 'Dodging splashes water everywhere.', { knack: 'wetD
 all('p-leech', 'Second Helping', 'Your hits heal you a little.', { knack: 'leech' });
 all('p-thorns', 'Prickles', 'Anything that hits you gets hurt.', { knack: 'thorns' });
 all('p-shove', 'Mind Your Backs', 'Shoves send foes much further.', { knack: 'longShove' });
-all('p-double', 'And Again', 'Some hits land twice.', { knack: 'doubleShot' });
+all('p-double', 'Double Helping', 'Some hits land twice.', { knack: 'doubleShot' });
 all('p-tuck', 'Tucked In', 'Dodging gives you a small shield.', { knack: 'dashShield' });
 all('p-spare', 'On a Roll', 'Beating foes readies your skills sooner.', { knack: 'spareSkill' });
 all('p-up', 'One More Go', 'Get back up once, all by yourself.', { knack: 'secondWind' }, 1);

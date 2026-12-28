@@ -57,7 +57,7 @@ const clear = (W, a, b) => { const d = dist(a, b), n = Math.ceil(d * 2.5); for (
 
 function create(o) {
   const A = o.area, W = { auto: !!(o.auto && o.auto()), area: A, id: A.id, t: 0, map: A.map.map(r => r.split('')), w: Math.max(...A.map.map(r => r.length)), h: A.map.length, units: [], foes: [], shots: [], pools: [], drops: [], things: [], zones: [], soon: [], ev: [], marks: {}, friends: [],
-    opts: o, mods: Object.assign({}, NOMODS, o.mods), told: new Set, secrets: 0, secretsAll: 0, meter: 0, streak: 0, streakT: 0, heat: 0, calmT: 9, lit: {}, opened: new Set(o.opened || []), flags: o.flags || {}, goals: [], goal: 0, kills: 0, found: 0, uid: 1, over: false, level: o.level || A.level || 1, rng: o.rng || random };
+    opts: o, mods: Object.assign({}, NOMODS, o.mods), told: new Set, secrets: 0, secretsAll: 0, sights: [], meter: 0, streak: 0, streakT: 0, heat: 0, calmT: 9, lit: {}, opened: new Set(o.opened || []), flags: o.flags || {}, goals: [], goal: 0, kills: 0, found: 0, uid: 1, over: false, level: o.level || A.level || 1, rng: o.rng || random };
   W.yard = !!A.yard; W.scale = 1 + .18 * (max(1, A.level || 1) - 1);
   for (let y = 0; y < W.h; y++) for (let x = 0; x < W.map[y].length; x++) {
     const c = W.map[y][x], m = (A.marks || {})[c]; if (!m) continue; if (m.if && o.has && !o.has(m.if)) { W.map[y][x] = m.on || '.'; continue; }
@@ -91,7 +91,7 @@ function place(W, m, p, c) {
   const key = c + ':' + root.Content.home(W.area, floor(p.x), floor(p.y)).join();
   if (m.needs && W.opts.has && !W.opts.has(m.needs)) return;
   if (m.pack) { pack(W, m, p, c); return; }
-  if (m.secret) W.secretsAll++;
+  if (m.secret) { W.secretsAll++; W.sights.push({ x: p.x, y: p.y, id: m.secret }); }
   if (m.champion) { if (W.opened.has(key)) return; const f = elite(W, foe(W, m.champion, p.x, p.y, { mark: c, champion: m, key }), m.trait); f.max = f.hp = Math.round(f.hp * 1.5); f.name = m.name || f.name; f.scale *= 1.12; return; }
   if (m.guardian) { const f = foe(W, m.guardian, p.x, p.y, { guardian: m, name: m.name, home: { x: p.x, y: p.y } }); f.max = f.hp = Math.round(f.hp * W.mods.big); f.scale = m.scale || 1.7; f.r = max(f.r, .62); return; }
   const t = { ...p, c, key, m, r: .34, hit: 0, t: 0 };

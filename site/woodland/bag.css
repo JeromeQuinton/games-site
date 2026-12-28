@@ -93,3 +93,15 @@
 .bg-fig{position:relative}.bg-scarf{position:absolute;left:-4px;top:0;z-index:1;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#0c2123cc;border:2px solid #ffffff3a!important}.bg-scarf.on{background:#33615a;box-shadow:0 0 0 3px var(--linen,#FFF3D7)}.bg-tile:disabled{opacity:.6}
 .bg-bag.low .bg-scarves .bg-tile{height:76px}
 .bg-chip .bg-why{font-size:15px;line-height:1.15}
+/* Short screens: a picked piece gets more room for its words, and words that still don't fit fade out rather than being sliced through. */
+.bg-bag.low.picked .bg-tile,.bg-bag.low.picked .bg-empty{height:52px}.bg-bag.low.picked .bg-tile .bg-pic{zoom:.5}.bg-bag.low.picked .bg-tile .bg-pips{position:absolute;right:4px;top:2px;letter-spacing:-1px;writing-mode:vertical-rl}
+.bg-bag.low .bg-about{font-size:15px;animation:bg-more linear;animation-timeline:scroll(self)}.bg-bag.low .bg-about :is(.bg-vs,.bg-set){font-size:15px;line-height:1.12}.bg-bag.low .bg-detail{padding:3px 9px 5px;gap:3px}
+@keyframes bg-more{0%,94%{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000)}}
+.bg-bag.low .bg-head{flex-wrap:nowrap}.bg-bag.low .bg-head b:first-child{font-size:18px}
+.bg-bag.low .bg-parties{height:calc(100% + 4px);margin-top:-2px}.bg-bag.low .bg-party{padding:3px 5px;gap:2px}.bg-bag.low .bg-name{padding:1px 0!important}.bg-bag.low .bg-trio{margin-top:2px}
+.bg-bag.low .bg-acts .bg-btn{flex:1 1 auto;padding:0 5px!important}.bg-bag.low .bg-acts:has(.bg-own) .bg-btn{flex:none}
+.bg-bag.low .bg-who:has(:nth-child(5)){gap:0}
+.bg-bag.low .bg-three>.bg-card{position:relative}.bg-bag.low .bg-three>.bg-card>.bg-pic{position:absolute;left:9px;top:8px;zoom:.34}.bg-bag.low .bg-three{align-items:flex-start}.bg-bag.low .bg-three em{padding-left:22px}.bg-bag.low .bg-two{font-size:14px}
+.low .bg-level{justify-content:safe center}.low .bg-level .bg-cards>.bg-card>.bg-pic{zoom:.88}.low .bg-pedlar .bg-cards>.bg-ware>.bg-pic{zoom:.7}.low .bg-pedlar{padding-top:6px;padding-bottom:calc(9px + var(--foot,0px))}.low .bg-pedlar .bg-cards>.bg-card{padding:5px 8px;gap:4px}.low .bg-pedlar .bg-cards .bg-txt small{font-size:15px;line-height:1.15}
+/* Bigger words, where there is room for them. */
+.big .bg-bag:not(.low) :is(.bg-about,.bg-card small,.bg-hint,.bg-next){font-size:19px;line-height:1.2}.big .bg-level .bg-card :is(small,em){font-size:18px;line-height:1.15}.big .bg-level .bg-card b{font-size:21px}.big .bg-bag.low :is(.bg-about,.bg-about .bg-vs,.bg-about .bg-set,.bg-card small){font-size:16.5px}.big .bg-chip :is(.bg-why,small){font-size:16.5px}

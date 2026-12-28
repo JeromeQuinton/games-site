@@ -103,6 +103,8 @@
 .vl-dare small.win{color:#FFD98A}.vl.low .vl-dare small.win{display:none}.vl-lot.bakery{z-index:0}
 .vl-lot.vl-point{animation:none;outline:0}.vl-lot.vl-point span{outline:3px solid #fff;animation:vl-point .8s infinite}
 .vl .vl-blurb+.vl-go{margin-top:12px}
+.vl.low .vl-row:has(>.vl-card:nth-child(4)){flex-wrap:wrap}.vl.low .vl-row:has(>.vl-card:nth-child(4))>.vl-card{flex:1 1 30%;min-height:78px!important;padding:4px!important;margin:0}.vl.low .vl-row:has(>.vl-card:nth-child(4)) canvas{zoom:.6}.vl.low .vl-row:has(>.vl-card:nth-child(4)) p{font-size:15px;line-height:1.1}.vl.low.big .vl-row:has(>.vl-card:nth-child(4)) p{font-size:16px}
+.vl.low .vl-sw~.vl-grid{grid-template-columns:repeat(4,auto)}.vl.low .vl-talk:has(+h2+p+.vl-row) canvas{zoom:.6}.vl.low.big .vl-talk:has(+h2+p+.vl-row) canvas{zoom:.48}
 .vl.low .vl-say{max-width:172px;padding:5px 10px;font-size:14px;line-height:1.2}
 
 .vl-notes p{display:flex;justify-content:space-between;gap:14px;margin:0;padding:3px 2px}
@@ -116,4 +118,5 @@
 .vl.low .vl-main-pic>.vl-card{padding:7px 11px!important;margin:0}.vl.low.big .vl-main-pic>.vl-card :is(p,h3){font-size:17px;line-height:1.15}
 .vl-wood{background:var(--linen,#FFF3D7)!important;font-size:17px!important;margin-bottom:12px}
 .vl.slim .vl-warm{flex-basis:138px}
+.vl .vl-card.vl-here{outline:3px solid var(--ember);outline-offset:-3px}
 .vl-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#1b3a3b}.vl-pair .vl-main{margin:0;padding:10px 6px!important;font-size:17px!important}
