@@ -11,6 +11,11 @@ const TRY = {
   8: { say: 'Try Lob! It boots critters off the wall, so put it beside a busy column.', sees: 'kick', then: 'Lob boots one at a time. In a crowd, it can knock others down too.' },
   9: { say: 'Try Marl! Its rocks roll along the ledge and drop down the first gap.', sees: 'roll', then: 'Marl’s rock hits everything on its row, then falls down the gap.' },
   10: { say: 'Try Glimmer! It lights up the toughest critter, and everything hurts that one more.', sees: 'beam', then: 'That critter is lit. It takes more damage from everyone until the light fades.' } };
+// Someone whose save started empty has "ease" in it, and meets the extras a few at a time. Older saves don't, so nothing they had goes away.
+// "may" opens something after that many towers won, or three fights for each, so losing never shuts it for good. "held" keeps a line back until its fight. Those in TAUGHT wait only for people who played the lesson.
+const wins = save => Object.values(save.best || {}).filter(n => n === 10).length, fights = save => save.runs - (save.gift ? 1 : 0), OPEN = { carve: 1, crown: 2, special: 2, endless: 3, teams: 3, more: 4 };
+const FROM = { drive: 2, low: 4, thin: 4, chain: 4, dodge: 4 }, TAUGHT = { tumble: 4, stone2: 4, cs: 99, cn: 99 };   // the first fight each may be said in. The lesson has already shown Nibs and Skitters, and the Book still explains them
+const may = (save, id) => !save.ease || wins(save) >= OPEN[id] || fights(save) > OPEN[id] * 3, held = (save, id) => !!save.ease && fights(save) < (FROM[id] || save.gift && TAUGHT[id] || 0);
 const SECS = 16;   // how long the offer stays up
 let rich = 0, told = -99;   // how long far more coins than anything costs have lain unspent, and when a line last said what to buy
 let now = null, wait = 0, due = [], rest = 0, second = false;   // someone still waiting gets a turn from wave 5, once the first newcomer is placed
@@ -42,13 +47,13 @@ function tick(g, save, dt, quiet) {
   if (now && now.open) { now.left -= dt; if (g.show && !g.show.left || now.left <= 0 || g.critters.some(k => k.boss && !k.fall)) now = null; else if (!now.cell || (at(g, ...now.cell) || {}).mate) { now.cell = ledge(g, now.k); if (!now.cell) now = null; } return null; }
   if (second && !now && g.wave > 4) { second = false; const k = g.team ? turn(g, save.hints) : undefined; if (k !== undefined && !save.hints['try' + k]) now = { k, left: SECS, open: false, gift: true }; }
   rest -= dt; const climbing = g.critters.filter(k => !k.fall && !k.rush), H = save.hints, boss = climbing.some(k => k.boss);
-  if (!H.drive && rest <= 0 && R.canDrive(g) && climbing.length > 3 && !boss) return { note: true, id: 'drive', text: `It’s getting busy! Tap Fast Beat, below ${R.POWERS.find(p => p.id === g.bring).name}, and every mate and stone speeds up for a few seconds. It costs coins, and more each time.` };
+  if (!H.drive && !held(save, 'drive') && rest <= 0 && R.canDrive(g) && climbing.length > 3 && !boss) return { note: true, id: 'drive', text: `It’s getting busy! Tap Fast Beat, below ${R.POWERS.find(p => p.id === g.bring).name}, and every mate and stone speeds up for a few seconds. It costs coins, and more each time.` };
   const spend = root.Spare && !root.Spare.quiet && root.Spare.marks[0]; rich = g.coins < PILE + (spend ? spend.cost : 0) ? 0 : rich + dt;
   if (!quiet) { wait = 1.5; return null; } if ((wait -= dt) > 0) return null;
   if (now && g.wave > 1 && !boss && !(g.show && !g.show.left)) { now.cell = ledge(g, now.k); if (now.cell) { now.open = true; H['try' + now.k] = Math.max(1, H['try' + now.k] || 0); if (now.gift) g.coins += R.MATES[now.k].cost; return { open: true, k: now.k, gift: now.gift ? R.MATES[now.k].cost : 0 }; } }
   if (!H.slam && g.wave > 0 && climbing.length) { const q = mates(g).find(q => q.mate.level === 1 && !q.stone && q.r > 0 && climbing.filter(k => Math.hypot(k.x - q.c, k.y - q.r - .3) < R.SLAM).length > 2), name = q && R.MATES[q.mate.kind].name; if (q && save.gift) return { id: 'slam', text: `${name} is surrounded! Turn it to stone to slam them, and the rest have to climb round it.` }; if (!save.gift && (q && g.wave > 1 || g.wave > 3)) return { note: true, id: 'slam', text: `${q ? `${name} is surrounded! Tap it` : 'Tap a mate'} and turn it to stone. It slams every critter near it, the rest have to climb round it, and you can build on top.` }; }
   if (spend && g.wave > 4 && rich > IDLE && told < 0 && !boss && (H.buy || 0) < 2) { told = g.time; return { twice: 'buy', text: buy(g, spend) }; }
-  if (!H.carve && g.time > told + 40 && g.wave > 4 && g.coins > 150 && cells(g).some(q => q.stone && q.stone.level < 3)) return { id: 'carve', text: 'Spare coins? Tap a stone to carve it stronger.' };
+  if (!H.carve && may(save, 'carve') && g.time > told + 40 && g.wave > 4 && g.coins > 150 && cells(g).some(q => q.stone && q.stone.level < 3)) return { id: 'carve', text: 'Spare coins? Tap a stone to carve it stronger.' };
   if (!H.early && save.runs > 2 && g.wave > 1 && R.canSend(g) && !climbing.length && g.gap > 1.5) return { id: 'early', text: 'All clear? Tap Send next wave to bring it early for extra coins.' };
   return null;
 }
@@ -74,6 +79,6 @@ function advise(g, save, last, asked) {   // "asked": a newcomer is already aski
   const u = FOR[boss ? 'boss' : worst === 'm' ? 'air' : open ? 'open' : 'rest'].map(id => R.SHOP.find(u => u.id === id)).find(fits) || R.SHOP.filter(u => u.id !== 'keeper' && fits(u)).sort((a, b) => cost(a) - cost(b))[0]; if (u) out.push({ kind: 'shop', id: u.id, name: `Get ${u.name} for ${cost(u)} amber`, tell: u.tell });
   return out.find(o => o.id !== last) || out[0] || null;
 }
-root.Coach = { advise, room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
+root.Coach = { may, held, wins, fights, advise, room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
 if (typeof module !== 'undefined') module.exports = root.Coach;
 })(globalThis);

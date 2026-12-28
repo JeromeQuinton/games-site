@@ -21,6 +21,7 @@ function join(mine, theirs) {
   const crew = new0 && Array.isArray(theirs.team) ? theirs : mine; for (const k of CREW) if (k in crew) o[k] = crew[k]; else delete o[k];
   if (new0) for (const k of ['stone', 'last']) if (k in theirs) o[k] = theirs[k];
   for (const k of STAY) if (k in mine) o[k] = mine[k]; else delete o[k];
+  if (!theirs.ease || !mine.ease) delete o.ease;   // someone who knows the game on one phone isn't new on the other
   o.amber = Math.max(0, Math.max(...[mine, theirs].map(s => (+s.amber || 0) + spent(s.up))) - spent(o.up)); return o;
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
