@@ -449,7 +449,7 @@ const W = {};
   const scroll = (k, r, x, y) => { const c = pick(r, ['#f0dfb8', '#e2cda0', '#d8c8b0']); k.d(E(x, y, 6.6), c); k.l(`M${x - 2.5} ${y}a2.6 2.6 0 1 1 3 2.4`, '#8a6a4a', 1.6); };
   const drape = (k, v, top, x = 1) => { root1(k, `M${-60 * x} ${top + 34}C${-44 * x} ${top - 24} ${-14 * x} ${top + 10} ${6 * x} ${top - 12}S${44 * x} ${top - 16} ${58 * x} ${top + 12}`, 11); root1(k, `M${-52 * x} ${top + 14}C${-58 * x} ${top + 44} ${-46 * x} ${top + 66} ${-52 * x} ${top + 104}`, 6); leaf(k, 4 * x, top - 16, .5 * x, .8, '#a3b86a'); leaf(k, 18 * x, top - 18, 1.2 * x, .6, '#7f9f62'); };
   W['root-archive'] = {
-    pal: { a: '#94707c', b: '#8a6674', lit: '#f4d8a0', tuft: '#6d5264' }, path: ['#d6bc8c', '#8a7564'], mass: ['#3a2733', '#22161f'],
+    pal: { soil: '#5a3a2c', a: '#94707c', b: '#8a6674', lit: '#f4d8a0', tuft: '#6d5264' }, path: ['#d6bc8c', '#8a7564'], mass: ['#3a2733', '#22161f'],
     floor(g, q) { ink(g, rows(q, (p, X, Y, a, b) => { for (let i = 0; i < 4; i++) { const y = Y + i * 23, x = X + ((i * 37 + a * 60) % 100); p.moveTo(X, y); p.lineTo(X + 100, y); if ((X / 100 + i) & 1) { p.moveTo(x, y); p.lineTo(x, y + 23); } } }), '#4f404c', 3, .42); },
     road(g, q) { const lines = new Path2D(); for (const [n, c] of [[210, '#e4d0a2'], [220, '#cbb185']]) { const p = new Path2D(); q.all(n, (x, y, a, b) => { if (!'p='.includes(q.at(x, y))) return; const X = x * 100 + 18 + a * 64, Y = y * 92 + 14 + b * 64, t = (a - .5) * 1.5, C = Math.cos(t), N = wave(t), at = (u, v) => [X + u * C - v * N, Y + u * N + v * C]; p.moveTo(...at(-25, -32)); p.lineTo(...at(25, -32)); p.lineTo(...at(25, 32)); p.lineTo(...at(-25, 32)); p.closePath(); if (n === 220) for (let i = -20; i <= 20; i += 10) { lines.moveTo(...at(-17, i)); lines.lineTo(...at(i > 9 ? 4 : 17, i)); } }); wash(g, p, c, .8); ink(g, p, '#8a7564', 2.4, .6); } ink(g, lines, '#7d6a62', 2.2, .4); },
     tall: [
@@ -490,7 +490,7 @@ const W = {};
   const bunt = (k, d, pts) => { k.l(d, '#5a5a74', 2); for (const [x, y, c] of pts) k.f(`M${x - 6} ${y}H${x + 6}L${x} ${y + 13}Z`, ['#a8a6b4', '#8c8a9c', '#bcb8c0'][c], 1.6); };
   const earth = (k, x0, x1, h = 12) => { k.f(`M${x0} 4C${x0 + 4} ${-h} ${x0 + (x1 - x0) * .3} ${-h * .5} ${(x0 + x1) / 2} ${-h * .7}S${x1 - 4} ${-h} ${x1} 4Z`, ['#6a5a66', '#40364a', -h, 4]); };
   W['high-street'] = {
-    pal: { a: '#7480b4', b: '#6a75a8', lit: '#d4dcff', tuft: '#5a6294' }, path: ['#b8b4d4', '#7c7aa8'], mass: ['#38344c', '#1f1d30'],
+    pal: { soil: '#54402e', a: '#7480b4', b: '#6a75a8', lit: '#d4dcff', tuft: '#5a6294' }, path: ['#b8b4d4', '#7c7aa8'], mass: ['#38344c', '#1f1d30'],
     floor(g, q) { const p = rows(q, (p, X, Y, a, b) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = X + 12.5 + i * 25 + (j % 2) * 12.5, y = Y + 11.5 + j * 23; p.roundRect(x - 10.5, y - 9, 21, 18, 7); } }); wash(g, p, '#8088a4', .28); ink(g, p, '#4a506c', 2.4, .38); },
     road(g, q) { const p = flags(q); ink(g, p, '#6f738c', 3.4, .55); q.all(212, (x, y, a, b) => { if (a < .3) { g.globalAlpha = .3; g.fillStyle = b > .5 ? '#c4c6d4' : '#8f92a8'; g.fillRect(x * 100 + 3, y * 92 + 3, 38, 36); g.globalAlpha = 1; } }); },
     tall: [
@@ -525,7 +525,7 @@ const W = {};
   const side = (k, x0, x1, h, c = OAK) => { box(k, x0, -h, x1 - x0, h - 5, c); k.l(`M${x0 + 6} -5V0M${x1 - 6} -5V0`, dk(c, .3), 8, true); const n = Math.round((x1 - x0) / 46), w = (x1 - x0 - 8) / n; for (let i = 0; i < n; i++) { const x = x0 + 4 + i * w; k.d(R(x + 2, -h + 20, w - 4, h - 32), dk(c, .35)); k.d(R(x + 5, -h + 23, w - 10, h - 38), lt(c, .1)); k.d(R(x + 2, -h + 6, w - 4, 11), dk(c, .35)); k.d(R(x + 4, -h + 7.500, w - 8, 8), lt(c, .2)); k.d(E(x + w / 2, -h + 11.5, 2.4), '#f0cc78'); } k.f(R(x0 - 5, -h - 7, x1 - x0 + 10, 9), lt(c, .28)); };
   const cloth = (k, x0, x1, y, h) => { const n = Math.round((x1 - x0) / 15), w = (x1 - x0) / n; let d = `M${x0} ${y}H${x1}V${y + h}`; for (let i = 0; i < n; i++) d += `q${n1(-w / 2)} 9 ${n1(-w)} 0`; k.f(d + 'Z', ['#e6dccd', '#b5a9ac', y, y + h], 2.4); k.l(`M${x0 + 3} ${y + h - 4}H${x1 - 3}`, '#a06a78', 2.4); };
   W['hundred-year-table'] = {
-    pal: { a: '#805670', b: '#764d67', lit: '#f0c8a0', tuft: '#5e3e54' }, path: ['#dcc8ba', '#94808a'], mass: ['#3c2a30', '#221720'],
+    pal: { soil: '#5a3a2a', a: '#805670', b: '#764d67', lit: '#f0c8a0', tuft: '#5e3e54' }, path: ['#dcc8ba', '#94808a'], mass: ['#3c2a30', '#221720'],
     floor(g, q) { const p = rows(q, (p, X, Y, a, b, x, y) => { diamond(p, X + 50, Y + 46, 50, 46); if ((x + y) & 1) { for (const [i, j] of [[0, -14], [14, 0], [0, 14], [-14, 0]]) { p.moveTo(X + 50 + i + 7, Y + 46 + j); p.arc(X + 50 + i, Y + 46 + j, 7, 0, TAU); } } else diamond(p, X + 50, Y + 46, 16, 20); }); ink(g, p, '#a07a88', 3.4, .3); },
     road(g, q) { const p = rows(q, (p, X, Y, a, b, x, y) => { for (let i = 0; i < 4; i++) { p.moveTo(X + i * 25, Y); p.lineTo(X + i * 25, Y + 92); } }); ink(g, p, '#b9a8a4', 3, .45); ink(g, rows(q, (p, X, Y, a, b, x, y) => { if (q.at(x, y) === 'p' && a < .5) { const u = X + 50, v = Y + 46; p.moveTo(u - 9, v); p.lineTo(u + 9, v); p.moveTo(u, v - 9); p.lineTo(u, v + 9); p.moveTo(u - 6, v - 6); p.lineTo(u + 6, v + 6); p.moveTo(u + 6, v - 6); p.lineTo(u - 6, v + 6); } }), '#a5727e', 2.8, .5); q.all(214, (x, y, a, b) => { if (a < .13 && q.at(x, y) === 'p') { g.globalAlpha = .35; g.strokeStyle = '#8f6a62'; g.lineWidth = 5; g.beginPath(); g.ellipse(x * 100 + 50, y * 92 + 46, 18, 16, 0, b, b + 5); g.stroke(); g.globalAlpha = 1; } }); },
     edge(g, q) { for (const [c, w] of [['#93607a', 21], ['#e6dacd', 14]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(q.S.path); } },
@@ -563,7 +563,7 @@ const W = {};
   const mlamp = (k, x, y, h) => { k.l(`M${x} ${y}V${y - h}`, '#4c4a72', 5, true); k.light(x, y - h - 12, 58, '#ffd890', .6); k.f(`M${x - 13} ${y - h}L${x - 9} ${y - h - 24}H${x + 9}L${x + 13} ${y - h}Z`, ['#fff3c0', '#ffc868', y - h - 24, y - h], 2.4); k.f(`M${x - 12} ${y - h - 23}Q${x} ${y - h - 38} ${x + 12} ${y - h - 23}Z`, '#5a5888', 2.2); };
   const posts = (k, xs, c = '#8f4a78') => { for (const x of xs) { k.f(E(x, -1, 10, 4.500), '#c9a050', 2); k.l(`M${x} -3V-40`, '#d8b05c', 5, true); k.f(E(x, -43, 6), '#f0d080', 2); } for (let i = 1; i < xs.length; i++) { const a = xs[i - 1], b = xs[i]; k.l(`M${a} -36Q${(a + b) / 2} -6 ${b} -36`, c, 8, true); k.l(`M${a + 6} -31Q${(a + b) / 2} -11 ${b - 6} -31`, lt(c, .35), 2); } };
   W['night-auction'] = {
-    pal: { a: '#5561a4', b: '#4c5798', lit: '#c8ccf4', tuft: '#434a70' }, path: ['#b89660', '#6c5c5e'], mass: ['#262a48', '#15172c'],
+    pal: { soil: '#54402e', a: '#5561a4', b: '#4c5798', lit: '#c8ccf4', tuft: '#434a70' }, path: ['#b89660', '#6c5c5e'], mass: ['#262a48', '#15172c'],
     floor(g, q) { const p = rows(q, (p, X, Y, a, b, x, y) => { p.moveTo(X, Y + 46); p.lineTo(X + 50, Y); p.lineTo(X + 100, Y + 46); p.lineTo(X + 50, Y + 92); p.closePath(); }); ink(g, p, '#7c84ae', 3, .28); wash(g, rows(q, (p, X, Y, a, b, x, y) => { if ((x + y) & 1) diamond(p, X + 50, Y + 46, 13, 13); }), '#7c84ae', .25); },
     road(g, q) { const d = rows(q, (p, X, Y, a, b, x, y) => { diamond(p, X + 50, Y + 46, 30, 28); diamond(p, X, Y, 18, 17); }); wash(g, d, '#8a7468', .35); ink(g, d, '#c9b488', 3, .5); wash(g, rows(q, (p, X, Y) => diamond(p, X + 50, Y + 46, 11, 10)), '#5f7a8a', .5);  },
     edge(g, q) { for (const [c, w] of [['#434d70', 24], ['#d0b478', 15], ['#7a6468', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(q.S.path); } g.globalAlpha = 1; },
@@ -659,4 +659,275 @@ const W = {};
 }
 for (const id in W) Object.assign(W[id], { id, stain, lay });
 root.ArtWild = Object.assign(root.ArtWild || {}, W);
+})(typeof window === 'undefined' ? globalThis : window);
+// One odd thing to see in each of the eight hidden clearings of the eastern areas. art-land.js keeps each as one picture (see sights and sightPic there). 100 units = one square, feet at 0,0.
+(function (root) {
+'use strict';
+const { TAU, INK, mix, ell: E, oval, clamp } = root.ArtKit, S = (root.ArtWild ||= {}).SIGHTS ||= {}, wave = Math.sin, n1 = v => Math.round(v * 10) / 10;
+const R = (x, y, w, h) => `M${n1(x)} ${n1(y)}h${n1(w)}v${n1(h)}h${n1(-w)}Z`, dk = (c, t = .35) => mix(c, '#160f22', t), lt = (c, t = .3) => mix(c, '#fff3d7', t);
+const shade = (k, x, rx, y = 2) => k.pass || oval(k.g, x, y, rx, 11, 'rgba(6,16,24,.4)');
+const GOLD = (y0, y1) => ['#ffe08a', '#b8762a', y0, y1], WOOD = (y0, y1) => ['#c98a52', '#7a4a34', y0, y1];
+
+// The Ash Nursery. The clinkers clock in every night to keep the one green shoot warm: a clock in a nightcap, cards in the rack, and the bellows.
+S['night-shift'] = [{ dx: 8.55, dy: 3.4, box: [280, 330, 140, 312], clear: .85, r: .4, draw(k) {
+  shade(k, 4, 84); for (const s of [-1, 1]) k.f(`M${s * 34} -150H${s * 52}L${s * 60} 0H${s * 40}Z`, WOOD(-150, 0));
+  k.f(R(-56, -122, 112, 88), ['#5f7f9a', '#34506c', -122, -34]); for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const x = -48 + i * 25, y = -114 + j * 40; k.d(R(x, y + 8, 20, 26), '#1c2c40'); if (i + j * 4 !== 5) { k.f(R(x + 2, y - (i * 3 + j) % 4 * 2, 16, 26), i % 2 ? '#fff3d7' : '#ffd98a', 1.6); k.d(R(x + 5, y + 8, 10, 3), '#c4702c'); } }
+  k.f(E(0, -188, 64), GOLD(-252, -124)); k.f(E(0, -188, 51), ['#fffbe8', '#f0d9a8', -239, -137], 2.4); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, q = i % 3 ? 3 : 5; k.d(E(n1(wave(a) * 41), n1(-188 - Math.cos(a) * 41), q), '#8a5a3c'); }
+  k.l('M0 -188L-13 -166M0 -188L4 -221', INK, 7); k.d(E(0, -188, 6), '#ff7a5a');
+  // the nightcap
+  k.f('M-60 -216C-52 -276 6 -304 62 -286C96 -276 112 -252 112 -222L94 -218C88 -240 74 -252 56 -252C58 -238 60 -226 60 -212Z', ['#7fb4f0', '#3f66b4', -300, -212]); k.d('M-42 -252C-24 -262 0 -268 22 -268L10 -290C-10 -284 -30 -272 -42 -252ZM40 -291C62 -288 84 -280 96 -266L74 -250C64 -258 52 -260 40 -260Z', '#fff3d7');
+  k.f('M-68 -210C-68 -226 -40 -236 0 -236C40 -236 68 -226 68 -210C68 -200 40 -212 0 -212C-40 -212 -68 -200 -68 -210Z', ['#ffffff', '#cfe0f0', -236, -200], 2.4); k.f(E(103, -208, 19), ['#ffffff', '#cfe0f0', -227, -189]);
+  // the bellows, pointed at the shoot
+  k.at(-62, -34, -.12, 1, () => { k.f('M-68 -5L-24 -9V11L-68 7Z', GOLD(-9, 11)); k.f('M-28 -2C-14 -34 22 -42 46 -26L64 -22V-10L48 -8L48 12L64 14V26L46 28C22 42 -14 34 -28 2Z', ['#ff8a5a', '#b8304a', -40, 40]); k.l('M-10 -18C0 -8 0 8 -10 18M10 -28C22 -12 22 12 10 28', '#7a1c34', 5); k.d(E(24, -18, 7, 4), '#ffd0a0', .8); });
+} }];
+
+// The Glass Kiln. Mirrors sold as seconds, because they are slightly late, and the one that came out right, turned to the wall so that the others do not feel bad.
+const paw = (k, a, y = 0) => k.at(4, y, a, 1, () => { k.f('M-15 60L-13 -4C-24 -10 -25 -30 -14 -34C-12 -46 0 -46 2 -36C8 -46 20 -42 19 -30C28 -26 26 -8 14 -3L16 60Z', ['#ff9a4a', '#c8582a', -40, 60], 2.6); k.d('M-15 -4C-24 -10 -25 -30 -14 -34C-12 -46 0 -46 2 -36C8 -46 20 -42 19 -30C28 -26 26 -8 14 -3C6 2 -6 2 -15 -4Z', '#5a3436'); k.d(E(1, -14, 8, 6), '#ffc8b0'); });
+const pane = (k, x, y, rot, d, a, py, w, h) => k.at(x, y, rot, 1, () => { k.f(d, GOLD(-h, 0)); k.at(0, -h / 2, 0, w, () => { k.f(E(0, 0, 38, h * .4), ['#d6f6ff', '#7fb8dc', -h * .4, h * .4], 2.4); if (k.pass) { const g = k.g; g.save(); g.clip(root.ArtKit.P(E(0, 0, 37, h * .4 - 1))); paw(k, a, py); g.restore(); } k.d('M-28 -26L-6 -54L4 -50L-26 -8Z', '#ffffff', .6); }); });
+S['right-mirror'] = [{ dx: .1, dy: -.52, box: [190, 270, 95, 256], clear: .5, r: .4, draw(k) {
+  shade(k, 0, 70); k.at(0, 0, .035, 1, () => {
+    k.f('M-66 0V-150C-66 -196 -34 -216 0 -216C34 -216 66 -196 66 -150V0Z', GOLD(-216, 0)); for (const x of [-52, 52]) k.f(E(x, -204, 10), '#ffe9a8', 2.4); k.f('M-20 -212C-20 -240 20 -240 20 -212Z', GOLD(-236, -212));
+    k.f('M-52 -12V-148C-52 -184 -28 -200 0 -200C28 -200 52 -184 52 -148V-12Z', ['#b98a62', '#80553c', -200, -12], 2.4); k.l('M-18 -196V-14M18 -196V-14', '#5f3a2c', 3.4); k.l('M-50 -58H50', '#5f3a2c', 7); k.l('M-50 -59H50', '#d9ac7c', 3);
+    k.l('M-40 -118Q0 -178 40 -118', '#eef6fa', 3.4); for (const x of [-40, 40]) k.f(E(x, -118, 6), '#eef6fa', 2); k.f('M-8 -158H8V-142H-8Z', GOLD(-158, -142), 2);
+    k.at(0, -92, -.1, 1, () => { k.f(R(-27, -19, 54, 38), '#fff3d7', 2.4); k.d('M0 13C-20 -2 -12 -15 0 -7C12 -15 20 -2 0 13Z', '#ff7a6a'); }); k.at(-38, -28, .6, 1, () => k.d(R(-15, -5, 30, 10), '#efe0b8')); });
+} }, { dx: -9.45, dy: 1.45, box: [310, 250, 155, 236], clear: .8, r: .4, draw(k) {
+  shade(k, 0, 130); k.f(R(-140, -20, 280, 20), WOOD(-20, 0)); k.d(R(-136, -17, 272, 4), '#efb87a');
+  pane(k, -84, -16, -.05, 'M-48 0C-60 -40 -58 -170 0 -186C58 -170 60 -40 48 0Z', -.5, 4, 1, 186);
+  pane(k, 4, -16, .03, 'M-42 0C-56 -30 -36 -60 -46 -96C-52 -140 -30 -204 2 -204C36 -204 50 -150 44 -108C36 -66 58 -30 42 0Z', .05, 26, .92, 204);
+  pane(k, 88, -16, .07, 'M-42 0C-54 -40 -52 -146 0 -160C52 -146 54 -40 42 0Z', .55, 46, .9, 160);
+  for (const x of [-84, 4, 88]) k.at(x + 14, -14, .15, 1, () => k.f('M-13 -9H8L15 0L8 9H-13Z', '#fff3d7', 2));
+} }];
+
+// The Glass Moor. The snail's figure of eight, one half of it done, and the cup for it: one skate, with a shell.
+const eight = (y, s) => { let d = ''; for (let i = 0; i < 9; i++) { const f = u => { const a = -Math.PI / 2 * s + u * TAU; return `${n1(Math.cos(a) * 92)} ${n1(y + wave(a) * 98)}`; }; d += `M${f(i / 9 + .03)}Q${f(i / 9 + .056)} ${f(i / 9 + .082)}`; } return d; };
+S['snail-skate'] = [{ dx: -1.95, dy: -.55, box: [250, 470, 125, 10], clear: 0, r: 0, edge: 5, draw(k) {
+  const loop = 'M12 214C-30 214 -96 172 -96 112C-96 50 -50 16 0 16C50 16 96 50 96 112C96 172 40 206 -14 222';
+  k.l(loop, '#4f8fc4', 25); k.l(loop, '#f2ffff', 17); k.l(loop, '#a4f0d0', 7); k.l(eight(322, 1), '#3f7fb8', 13); k.l(eight(322, 1), '#ffffff', 7);
+  for (const [x, y] of [[-96, 96], [44, 26], [88, 150], [-52, 34]]) k.d(`M${x} ${y - 17}L${x + 4} ${y - 4}L${x + 17} ${y}L${x + 4} ${y + 4}L${x} ${y + 17}L${x - 4} ${y + 4}L${x - 17} ${y}L${x - 4} ${y - 4}Z`, '#ffffff');
+} }, { dx: -9.5, dy: 3.4, box: [250, 280, 125, 264], clear: .7, r: .4, draw(k) {
+  shade(k, 0, 84); k.f('M-80 0L-72 -26H72L80 0Z', ['#8a5a8a', '#4a3060', -26, 0]); k.f('M-60 -26L-52 -72H52L60 -26Z', ['#a46ca0', '#5f3c74', -72, -26]); k.f(R(-22, -58, 44, 20), GOLD(-58, -38), 2);
+  // blade, boot and the shell it is worn on
+  k.f('M-74 -72C-86 -72 -90 -84 -84 -92L-74 -86C-70 -84 -66 -84 -60 -84H78V-70Z', ['#f4fcff', '#8fa8c0', -92, -70]); for (const x of [-40, 46]) k.f(R(x - 6, -104, 12, 22), '#a8bccc', 2);
+  k.f('M-72 -102C-80 -130 -56 -140 -34 -146C-20 -150 -14 -160 -14 -178H62C60 -150 72 -130 66 -102Z', GOLD(-178, -102)); k.d('M-60 -112C-62 -126 -44 -132 -28 -136C-18 -138 -12 -142 -8 -148L-4 -138C-18 -126 -44 -126 -52 -110Z', '#fff6d0', .8); k.l('M-20 -150L4 -138M-14 -164L12 -152', '#a83a5a', 7);
+  k.f('M-24 -192C-24 -200 72 -200 72 -192V-172H-24Z', ['#ffffff', '#cfe0f0', -198, -172]);
+  k.f(E(28, -212, 46), ['#ff9ad0', '#a84a9c', -258, -166]); k.l('M28 -178C2 -178 -4 -206 8 -224C24 -242 54 -232 56 -210C56 -194 36 -188 28 -200C24 -208 34 -216 40 -210', '#fff0fa', 7);
+} }];
+
+// The Root Archive. A den, made of books: shelves K to M, a counterpane for a door, and the torch still on.
+const stack = (k, x, w, list) => { let y = 0; list.forEach(([h, c, o], i) => { k.f(R(x - w / 2 + o, y - h, w, h), [lt(c, .16), dk(c, .24), y - h, y], 2.4); k.d(R(x - w / 2 + o + 8, y - h, 5, h), lt(c, .55)); k.d(R(x - w / 2 + o + w - 13, y - h, 5, h), lt(c, .55)); y -= h; }); };
+S['book-den'] = [{ dx: -3, dy: 2.92, box: [310, 220, 155, 204], clear: 0, r: .5, draw(k) {
+  shade(k, 0, 92); k.f('M-84 -96L0 -170L84 -96V-60H-84Z', '#3a2440'); k.f('M-62 0V-110H62V0Z', ['#ffd27a', '#e8843a', -110, 0]); k.light(0, -70, 84, '#ffe9a8', .8);
+  k.f('M-60 -112H60V-92C36 -84 34 -50 40 0H16C14 -40 4 -78 -60 -88Z', ['#5fc0b0', '#2f7a80', -112, 0], 2.4); for (const [x, y, c] of [[24, -26, '#ffd98a'], [20, -58, '#ff9a8a'], [30, -86, '#fff3d7'], [-8, -92, '#ffd98a'], [-38, -100, '#ff9a8a']]) k.d(R(x - 7, y - 7, 14, 14), c);
+  stack(k, -70, 52, [[24, '#b8604e', 0], [20, '#d8a458', 4], [26, '#46709a', -3], [18, '#7f9458', 3], [22, '#8a4a66', -1]]); stack(k, 70, 52, [[20, '#4f8878', 0], [26, '#75609c', -4], [18, '#d8a458', 2], [24, '#b8604e', -2], [22, '#46709a', 3]]);
+  // the roof: the biggest book of all, face down
+  k.f('M0 -176L-132 -94L-124 -82L0 -156L124 -82L132 -94Z', ['#fffaf0', '#d8c49c', -176, -82]); k.f('M0 -196C-8 -196 -14 -192 -22 -186L-148 -106L-134 -92L0 -174L134 -92L148 -106L22 -186C14 -192 8 -196 0 -196Z', ['#ff7a6a', '#a8304c', -196, -92]);
+  k.l('M-126 -106L-20 -174M126 -106L20 -174', '#ffd98a', 4); k.f('M-9 -194H9V-168H-9Z', GOLD(-194, -168), 2); k.f('M92 -128L108 -118V-74L99 -82L90 -74Z', '#ffd35a', 2.4);
+} }];
+
+// The Buried High Street. Washing day, a hundred years ago. It is still wet, and something has been at the jumper.
+const peg = (k, x, y) => k.f(R(x - 4, y - 9, 8, 21), '#ffd98a', 2);
+S['back-garden'] = [{ dx: 2.75, dy: -5.55, box: [350, 290, 175, 268], clear: 1.05, r: .4, draw(k) {
+  shade(k, -140, 22); shade(k, 140, 22); for (const s of [-1, 1]) { k.f(R(s * 142 - 8, -230, 16, 230), WOOD(-230, 0)); k.f(R(s * 142 - 26, -236, 52, 14), WOOD(-236, -222)); }
+  k.l('M-142 -226Q0 -196 142 -226', '#fff3d7', 5, 1);
+  // long johns
+  k.f('M-62 -210C-40 -204 -18 -202 4 -204L10 -118L2 -34L-26 -32L-28 -112L-38 -34L-66 -38L-66 -122Z', ['#ff6a5a', '#b82a44', -210, -32]); k.f('M-62 -210L-92 -160L-76 -146L-60 -164ZM4 -204L36 -156L20 -142L6 -160Z', ['#ff6a5a', '#c43248', -210, -142]); k.l('M-28 -202V-122', '#8a1c38', 3); for (const y of [-190, -168, -146]) k.d(E(-22, y, 4), '#fff3d7'); k.d('M-64 -48L-39 -44L-38 -34L-66 -38ZM-27 -44L3 -46L2 -34L-26 -32Z', '#ffc0a8'); k.d(R(-52, -128, 18, 16), '#ffd98a');
+  // the jumper, mostly
+  k.f('M50 -210L110 -218L132 -160L116 -152L108 -176L110 -136C102 -140 100 -128 92 -132C86 -120 78 -132 70 -124C66 -134 58 -126 54 -130L54 -172L46 -148L30 -154Z', ['#7fdcb0', '#2f8f7a', -218, -124]); k.d('M53 -190L108 -196V-184L54 -178ZM54 -160L109 -166V-154L54 -148Z', '#fff3d7'); for (const [x, y, q] of [[74, -170, 10], [96, -150, 8]]) { k.d(E(x, y, q), '#26304c'); }
+  // socks that were never a pair
+  k.f('M-122 -216L-102 -212L-104 -168C-104 -154 -126 -150 -132 -160L-122 -172Z', ['#ffe08a', '#d8923a', -216, -154]); k.d('M-121 -200L-103 -197V-188L-121 -191Z', '#a83a5a');
+  for (const [x, y] of [[-112, -216], [-54, -208], [-4, -204], [58, -211], [102, -219]]) peg(k, x, y);
+}, live(g, t) { g.fillStyle = '#bfeaff'; for (const [x, y, o] of [[-52, -30, 0], [-12, -28, .45], [84, -122, .7]]) { const u = (t * .55 + o) % 1; g.globalAlpha = 1 - u * u * u; g.beginPath(); g.ellipse(x, y + u * u * (-y - 4), 4, 7, 0, 0, TAU); g.fill(); } g.globalAlpha = 1; } }];
+
+// The Hundred-Year Table. A hundred years of plates, and on the very top the one clean cup.
+S['washing-up'] = [{ dx: 3.1, dy: -2.1, box: [230, 340, 115, 322], clear: 0, r: .5, draw(k, rnd) {
+  shade(k, 6, 70); const rows = [[0, 66], [8, 62], [-4, 70], [6, 58], [-8, 66], [-16, 60], [-4, 68], [8, 56], [2, 64], [-10, 58], [-18, 50], [-10, 56]]; let y = -8;
+  rows.forEach(([x, w], i) => { const c = ['#f2ead8', '#cfe0ee', '#f0d0c8'][i % 3], h = 17, rim = ['#4f86b8', '#b85a6a', '#d8a04a'][i % 3]; k.at(x + 4, y, (i % 3 - 1) * .035, 1, () => { k.f(`M${-w} -8C${-w} 2 ${n1(-w * .5)} 9 0 9C${n1(w * .5)} 9 ${w} 2 ${w} -8C${w} -15 ${-w} -15 ${-w} -8Z`, [c, dk(c, .3), -14, 9], 2.6); k.l(`M${3 - w} -4C${n1(-w * .5)} 5 ${n1(w * .5)} 5 ${w - 3} -4`, rim, 3); if (i % 2) k.d(`M${n1(w * .2)} 0C${n1(w * .22)} 12 ${n1(w * .4)} 14 ${n1(w * .42)} -1Z`, '#8a5a34'); }); y -= h; if (i === 4 || i === 8) { k.l(`M${x - w - 10} ${y - 2}L${x + 20} ${y - 5}`, '#dfe8ee', 6, 1); y -= 4; } });
+  // the clean one
+  k.at(-6, y - 5, 0, 1, () => { k.f(E(0, 0, 40, 10), '#ffffff', 2.4); k.l('M24 -40C48 -44 46 -12 20 -14', '#ffffff', 8, 1); k.f('M-30 -52H30C30 -20 18 -4 0 -4C-18 -4 -30 -20 -30 -52Z', ['#ffffff', '#c9ecff', -52, -4]); k.f(E(0, -52, 30, 8), '#e6f7ff', 2.4); k.d('M-21 -42C-20 -26 -14 -14 -8 -11C-14 -24 -14 -34 -14 -42Z', '#8fd0f0'); for (const [x, q, r] of [[-44, -62, 17], [50, -70, 12]]) k.d(`M${x} ${q - r}L${x + r * .22} ${q - r * .22}L${x + r} ${q}L${x + r * .22} ${q + r * .22}L${x} ${q + r}L${x - r * .22} ${q + r * .22}L${x - r} ${q}L${x - r * .22} ${q - r * .22}Z`, '#fffbd0'); });
+  for (const [x, v, q] of [[-66, -8, 18], [-44, -4, 15], [70, -8, 19], [48, -3, 14], [-58, -26, 11], [66, -28, 12]]) { k.f(E(x, v, q), ['#ffffff', '#bfe4f4', v - q, v + q], 2); k.d(E(x - q * .3, v - q * .35, q * .28), '#ffffff'); }
+}, live(g, t) { g.strokeStyle = '#e6f8ff'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (t * .3 + i / 3) % 1; g.globalAlpha = .9 * (1 - u); g.beginPath(); g.arc(-62 + i * 62 + wave(t * 2 + i) * 8, -30 - u * 110, 6 + i * 2, 0, TAU); g.stroke(); } g.globalAlpha = 1; } }];
+
+// The Night Auction. Lot nought, painted in oils. Nobody has ever made it an offer.
+S['lot-nought'] = [{ dx: 1.32, dy: 1.92, box: [240, 270, 120, 254], clear: 0, r: .5, draw(k) {
+  shade(k, 0, 74); for (const s of [-1, 1]) k.l(`M${s * 26} -200L${s * 66} -2`, '#8a5636', 11, 1);
+  k.f(R(-92, -212, 184, 160), GOLD(-212, -52)); k.f(R(-78, -198, 156, 132), ['#c4822e', '#ffe08a', -198, -66], 2.4); k.f(R(-68, -188, 136, 112), ['#3f7a74', '#1c3c4c', -188, -76], 2.4); k.light(0, -140, 80, '#ffe9a8', .5);
+  for (const [x, y] of [[-92, -212], [92, -212], [-92, -52], [92, -52]]) { k.f(E(x, y, 15), GOLD(y - 15, y + 15), 2.4); k.d(E(x - 3, y - 4, 5), '#fff6d0'); }
+  k.f('M-38 -86V-138C-60 -150 -52 -180 -24 -180H24C52 -180 60 -150 38 -138V-86Z', ['#e8a04e', '#8f4c22', -180, -86]); k.f('M-28 -95V-141C-46 -150 -38 -170 -20 -170H20C38 -170 46 -150 28 -141V-95Z', ['#fff0c0', '#f4c878', -170, -95], 2); k.f('M-14 -146L14 -150L18 -126L-10 -122Z', ['#fff6a0', '#ffd23a', -150, -122], 2); k.d('M16 -128C22 -122 22 -112 18 -112C13 -112 13 -120 16 -128Z', '#ffd23a');
+  k.f(R(-92, -64, 184, 16), WOOD(-64, -48)); k.f(E(0, -56, 17), '#fff3d7', 2.4); k.l(E(0, -56, 6, 8), '#a8304c', 4);
+  k.l('M0 -212V-238C0 -246 10 -248 18 -246', '#d8a04a', 6, 1); k.f('M-30 -226C-30 -244 30 -248 34 -230Z', GOLD(-246, -226), 2.4);
+} }];
+
+// Hartsease. The snow fort, with the scarf up. It has never surrendered.
+S['hart-fort'] = [{ dx: 1.55, dy: .92, box: [260, 300, 130, 284], clear: 0, r: .5, draw(k) {
+  shade(k, 0, 92); const snow = (y0, y1) => ['#ffffff', '#a9c8ee', y0, y1];
+  k.l('M-34 -150L-42 -272', '#8a5636', 9, 1); k.f('M-44 -268C-16 -286 10 -250 40 -264C62 -274 78 -262 88 -266L82 -218C64 -212 50 -226 30 -218C6 -208 -12 -236 -38 -222Z', ['#ff6a5a', '#b82a44', -276, -214]); k.d('M-14 -274C-4 -272 4 -266 12 -262L14 -215C6 -214 -2 -218 -10 -224ZM40 -264C48 -268 56 -269 64 -268L62 -220C54 -221 46 -222 38 -220Z', '#fff3d7'); k.f(E(-43, -274, 9), '#ffd35a', 2.4);
+  k.f('M-82 0L-76 -138V-176C-76 -184 -46 -184 -46 -176V-154H-18V-176C-18 -184 14 -184 14 -176V-154H42V-176C42 -184 74 -184 74 -176V-138L82 0Z', snow(-180, 0)); k.d('M-70 -4L-64 -138H-46L-52 -4Z', '#ffffff', .8); k.l('M-76 -112H-34M22 -112H76M-78 -74H-44M40 -74H78M-80 -36H-46M44 -36H80M-52 -112V-74M56 -74V-36M-62 -74V-36M50 -146V-112', '#8fb0dc', 5);
+  k.f('M-34 -98C-34 -132 34 -132 34 -98V0H-34Z', ['#4f74b4', '#26407c', -124, 0], 2.6); k.f('M-27 0V-90C-20 -106 20 -106 27 -90V0Z', WOOD(-104, 0), 2.4); k.l('M-9 -98V-3M9 -98V-3', '#6a3c28', 3.4); k.l('M-25 -70H25M-25 -28H25', '#d1304a', 7);
+  for (const [x, y] of [[-98, -13], [-72, -11], [-85, -34], [74, -12], [100, -13], [87, -35]]) { k.f(E(x, y, 15), snow(y - 15, y + 15), 2.4); k.d(E(x - 4, y - 5, 5), '#ffffff'); }
+} }];
+})(typeof window === 'undefined' ? globalThis : window);
+
+// A few things to press that looked like something else. play.js hands Art.prop the thing's name; these names get a picture of their own, and none has more pieces than the plain one it stands in for.
+(function (root) {
+'use strict';
+const { ell: E } = root.ArtKit, wave = Math.sin, prop0 = root.Art.prop, GOLD = (a, b) => ['#ffd98a', '#a86a2a', a, b];
+const NAMED = {
+  // two leaves, not a little tree
+  'One green shoot'(k) { k.f('M-24 0C-20 -13 20 -13 24 0Z', '#6a4028'); k.l('M0 -8C-3 -20 3 -26 0 -36', '#8fe05a', 6, 1); k.f('M0 -32C-20 -30 -28 -44 -27 -54C-10 -54 0 -46 0 -32ZM0 -34C18 -34 26 -48 24 -60C8 -58 -1 -48 0 -34Z', ['#d8ff8a', '#4fae4a', -60, -32]); k.light(0, -44, 48, '#d8ff8a', .5); },
+  'A branch Left has dropped'(k) { k.l('M-38 -6C-14 -16 10 -6 38 -18', '#8a5a3c', 9, 1); k.l('M2 -11C8 -20 12 -24 20 -28', '#8a5a3c', 6, 1); k.f(E(24, -34, 9), ['#ffb04a', '#c8502a', -43, -25], 2); k.f(E(40, -24, 8), ['#ffb04a', '#c8502a', -32, -16], 2); },
+  'A cake for a cottage, aged 300'(k, o) { k.f('M-30 0L-24 -30L-16 -30L-20 0ZM20 0L16 -30L24 -30L30 0Z', '#7a4a34'); k.f('M-46 -40H46L40 -27H-40Z', ['#fff6e2', '#d9bfd6', -40, -27]); k.f('M-32 -40V-72H32V-40Z', ['#e8a868', '#a85c3a', -72, -40], 2.4); k.f('M-35 -78H35V-64C28 -52 20 -66 12 -58C4 -50 -4 -66 -14 -58C-22 -52 -30 -62 -35 -62Z', '#fff3f0', 2.4); if (!o.used) k.l('M-24 -80V-90M-12 -80V-94M0 -80V-90M12 -80V-94M24 -80V-90', '#ff9ab8', 5); if (!o.used) k.d('M-28 -92L-24 -104L-20 -92ZM-16 -96L-12 -108L-8 -96ZM-4 -92L0 -104L4 -92ZM8 -96L12 -108L16 -96ZM20 -92L24 -104L28 -92Z', '#ffd24a'); },
+  // the door is still standing up. The house has gone
+  'A blue door, and no house'(k) { k.f('M-42 4L-34 -5V-96H34V-5L42 4Z', ['#fff3d7', '#a89a98', -96, 0]); k.d('M-25 -5V-87H25V-5Z', ['#5fa8f0', '#2f5fb4', -87, 0]); k.d('M-16 -78H16V-51H-16ZM-16 -40H16V-13H-16Z', '#234a94'); k.d(E(18, -46, 4.500), '#ffd35a'); },
+  // unlit until somebody lights it
+  'Dead street lamp'(k, o) { const on = o.used; if (on) k.light(0, -70, 80, '#ffb84a', .6); k.f('M-14 0L-6 -10L-4 -52L4 -52L6 -10L14 0Z', ['#5f7484', '#2a3a48', -52, 0]); k.f('M-15 -52L15 -52L19 -84L-19 -84Z', on ? ['#fff3b0', '#ffae3a', -84, -52] : ['#4a5a70', '#2a3448', -84, -52]); k.l('M0 -84L0 -52M-17 -68L17 -68', on ? '#8a4a1c' : '#8494a8', 2.600); k.f('M-24 -84L0 -104L24 -84Z', on ? ['#ffd06a', '#a85c24', -104, -84] : ['#7a8a9c', '#4a586a', -104, -84]); if (!on) k.l('M-12 -80L-2 -70L-8 -62', '#b8c8d8', 2.4); },
+  // not loaves
+  'The washing, a hundred years old'(k) { k.f('M-42 -46H42L34 -16H-34Z', ['#e0a060', '#93562f', -46, -16]); k.l('M-39 -36H39M-37 -26H37', '#7a4426', 2.600); k.f('M-38 -46C-44 -66 -22 -76 -10 -64L-4 -46Z', ['#ff8a7a', '#c43a50', -72, -46], 2.4); k.f('M-14 -46C-16 -72 14 -84 20 -62L18 -46Z', ['#fffaf0', '#cfd8ea', -78, -46], 2.4); k.f('M10 -46C10 -62 36 -72 42 -54L56 -30L46 -26L36 -46Z', ['#8fe0c0', '#2f8f7a', -68, -26], 2.4); for (const x of [-22, 22]) { k.f(E(x, -12, 14), '#6a3c24'); k.d(E(x, -12, 9), '#d99a5a'); k.l(`M${x - 9} -12h18M${x} -21v18`, '#6a3c24', 2.800); } k.l('M-40 -40L-56 -46', '#93562f', 5, 1); },
+  'Lot 4. One kettle, crooked'(k, o) { k.f('M-34 0L-28 -30H28L34 0Z', ['#8a4a78', '#4a2850', -30, 0]); k.at(0, -30, o.used ? wave(o.t * 9) * .06 : .08, 1, () => { k.l('M-18 -44C-22 -76 22 -76 18 -44', '#4a3a4a', 6, 1); k.f('M22 -8C34 -12 38 -26 46 -38L54 -34C50 -16 44 0 26 4C-4 4 -28 0 -28 0C-40 -22 -26 -46 0 -46C16 -46 28 -36 30 -22Z', GOLD(-46, 0)); k.d('M-22 -12C-26 -26 -16 -38 -4 -40C-14 -32 -17 -22 -14 -10Z', '#fff6d0', .8); k.d(E(0, -48, 6), '#ff8a6a'); }); k.d(E(-20, -14, 8), '#fff3d7'); },
+  'Lot 23. A chair, with somebody in it'(k, o) { const b = wave(o.t * 1.6) * 1.2; k.f('M-25 0L-24 -34L-20 -34L-22 -76C-14 -86 14 -86 22 -76L20 -34L24 -34L25 0H17L15 -18H-15L-17 0Z', ['#e88a6a', '#7a3440', -84, 0]); if (!o.used) { k.f(`M-20 -24C-24 -46 -14 ${-60 - b} 0 ${-60 - b}C14 ${-60 - b} 24 -46 20 -24Z`, ['#7fb4e0', '#3f66a0', -60, -24]); k.d('M-15 -44C-4 -37 6 -37 15 -44L15 -39C6 -32 -4 -32 -15 -39Z', '#fff3d7'); k.d('M10 -30L28 -26L25 -12L7 -16Z', '#fff3d7'); } }
+};
+root.Art.prop = (g, type, x, y, s, o) => { const f = o && o.name && Object.hasOwn(NAMED, o.name) && NAMED[o.name]; if (!f) return prop0(g, type, x, y, s, o); g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.fillStyle = 'rgba(8,20,26,.36)'; g.beginPath(); g.ellipse(0, 1, 38, 9, 0, 0, Math.PI * 2); g.fill(); root.ArtKit.draw(g, k => f(k, { t: 0, ...o })); g.restore(); };
+root.ArtWild.NAMED = NAMED;
+})(typeof window === 'undefined' ? globalThis : window);
+// The odd sights in the eight hidden clearings of the western areas. Data only: see sights() in art-land.js for how they are placed.
+(function (root) {
+'use strict';
+const { ell, INK, halo, disc } = root.ArtKit, S = (root.ArtWild = root.ArtWild || {}).SIGHTS = root.ArtWild.SIGHTS || {};
+const shade = (k, x, y, rx, ry) => k.d(ell(x, y, rx, ry), 'rgba(6,16,24,.36)');
+// A big piece stands in the solid wood at the side, where it shows from the whole clearing: its foot comes this far below the line it is sorted by, and the wood in front hides the rest.
+const LOW = 84, low = q => ({ ...q, box: [q.box[0], q.box[1], q.box[2], q.box[3] - LOW], draw(k, r) { k.at(0, LOW, 0, 1, () => q.draw(k, r)); }, live: q.live && ((g, t) => { g.translate(0, LOW); q.live(g, t); }) });
+// Two curls of steam for `live`: two strokes a frame.
+const steam = (g, t, x, y, h = 26) => { g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,250,235,.6)'; for (let i = 0; i < 2; i++) { const a = Math.sin(t * 1.6 + i * 2) * 5, X = x + i * 16, Y = y - i * 8; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + 9 + a, Y - h * .35, X, Y - h * .6); g.quadraticCurveTo(X - 9 - a, Y - h * .85, X + a, Y - h * 1.2); g.stroke(); } };
+
+// Seed Path. Derek's tea: a pot big enough for the whole family, in a cosy knitted to look like them.
+S['dereks-tea'] = [low({ dx: -5.85, dy: -2.6, box: [310, 280, 160, 246], clear: 2.1, draw(k) {
+  shade(k, 0, 0, 122, 20);
+  k.f('M-92 -4L-84 -34L84 -34L92 -4C60 14 -60 14 -92 -4Z', ['#a8764e', '#5d3a30', -34, 10]); k.f(ell(0, -34, 86, 16), ['#e8bd86', '#c08a58', -50, -18]); k.l('M-52 -34C-30 -26 30 -26 52 -34M-88 -14L-70 -8M60 -6L82 -14', '#8a5a3c', 3.5);
+  k.l('M-66 -132C-128 -140 -132 -66 -70 -64', '#fff0d2', 15, 1); k.f('M56 -72C92 -70 92 -112 118 -146L140 -138C132 -98 122 -44 58 -46Z', ['#fff7e2', '#d8bfa2', -146, -46]); k.d('M116 -138C104 -108 98 -80 74 -66C96 -74 106 -98 122 -138Z', '#ffffff', .8);
+  k.f('M-46 -38C-92 -56 -92 -146 0 -150C92 -146 92 -56 46 -38Z', ['#fff7e2', '#d8bfa2', -150, -38]);
+  k.f('M-79 -84C-86 -178 -34 -200 0 -202C34 -200 86 -178 79 -84L66 -70L53 -84L40 -70L27 -84L13 -70L0 -84L-13 -70L-27 -84L-40 -70L-53 -84L-66 -70Z', ['#b0508c', '#5c2650', -202, -72]);
+  k.l('M-74 -112C-40 -100 40 -100 74 -112M-72 -140C-36 -128 36 -128 72 -140M-58 -168C-30 -158 30 -158 58 -168', '#e986b4', 7); k.l('M-46 -186C-66 -150 -64 -110 -58 -84M0 -200L0 -86M46 -186C66 -150 64 -110 58 -84', '#7c3568', 4);
+  k.f('M-4 -198C-46 -204 -54 -232 -48 -240C-18 -240 -2 -222 -4 -198Z', ['#a6dc6a', '#3f8f4e', -240, -198]); k.f('M2 -198C0 -230 26 -242 54 -236C54 -214 34 -198 2 -198Z', ['#c0ea7a', '#4d9c50', -240, -198]);
+  k.d('M-44 -50C-60 -58 -66 -66 -68 -72L-54 -72C-50 -62 -44 -56 -36 -50Z', '#ffffff', .8);
+}, live(g, t) { steam(g, t, 126, -158, 34); } }),
+// Four cups in a stack. Derek has licked the top one.
+{ dx: -4.2, dy: -4.1, box: [130, 190, 62, 172], clear: .7, draw(k) {
+  shade(k, 0, 0, 42, 10); const C = [['#fff0d2', '#e2a8a0'], ['#bfe6dc', '#5a9c98'], ['#ffd98a', '#d08a4a'], ['#fff0d2', '#c08ab0']];
+  C.forEach((c, i) => k.at([0, 6, -5, 4][i], -i * 37, [0, .05, -.07, .12][i], 1, () => { k.f(ell(0, -4, 38, 8), [c[0], c[1], -12, 6]); k.l('M24 -28C46 -32 44 -10 22 -12', c[0], 6, 1); k.f('M-28 -38L28 -38C28 -18 18 -7 0 -6C-18 -7 -28 -18 -28 -38Z', [c[0], c[1], -38, -6]); k.d('M-20 -34L-12 -34C-12 -22 -8 -14 -4 -10C-14 -14 -20 -22 -20 -34Z', '#ffffff', .75); if (i === 3) { k.f(ell(0, -38, 28, 7), '#8a4a34', 2); k.l('M8 -38L30 -62M20 -50L18 -60M22 -53L34 -52', '#8c4470', 5, 1); } }));
+} }];
+
+// Flour Road. The mite school: an apple for the teacher, with a mite-shaped hole in one side and out the other.
+S['mite-school'] = [low({ dx: -4.2, dy: 5, box: [330, 280, 160, 256], clear: 2.1, draw(k) {
+  shade(k, 0, 0, 128, 20);
+  k.l('M0 -186C-4 -206 4 -226 18 -238', '#7a4a34', 13, 1); k.f('M14 -208C26 -244 70 -248 96 -230C82 -200 44 -190 14 -208Z', ['#c8ee6a', '#4b9a44', -244, -196]); k.l('M20 -210C44 -218 64 -224 86 -228', '#e6ffa8', 3.5);
+  k.f('M0 -186C-34 -216 -122 -204 -128 -118C-132 -48 -76 6 -34 2C-16 -2 16 -2 34 2C76 6 132 -48 128 -118C122 -204 34 -216 0 -186Z', ['#ff7a5a', '#a81f3c', -204, 4]);
+  k.d('M-104 -128C-104 -166 -78 -186 -54 -184C-82 -168 -90 -146 -90 -116C-92 -108 -104 -112 -104 -128Z', '#ffd0b0', .85); k.d('M128 -118C132 -48 76 6 34 2C16 -2 -16 -2 -34 2C36 -10 104 -40 112 -150C122 -142 128 -130 128 -118Z', '#6f1434', .35); k.d('M-26 -188C-10 -176 10 -176 26 -188C12 -168 -12 -168 -26 -188Z', '#7a1c30', .8);
+  // the hole: body, two ears of flour hat and six legs, and daylight at the other end
+  k.f('M50 -96C48 -122 104 -126 104 -98C112 -92 112 -78 104 -74L110 -58L100 -60L94 -70L88 -56L80 -57L79 -69L72 -57L64 -58L62 -71L50 -61L42 -65L51 -77C43 -82 43 -92 50 -96Z', ['#3a0f24', '#7a2434', -120, -58], 4); k.d('M70 -98C70 -108 92 -108 92 -98C96 -94 94 -84 90 -83L72 -83C66 -86 66 -94 70 -98Z', '#e6f6a8');
+  k.f('M-34 0L-34 -52C-34 -88 26 -88 26 -52L26 0Z', ['#ffe9bc', '#d8a86a', -80, 0]); k.f('M-24 0L-24 -50C-24 -76 16 -76 16 -50L16 0Z', ['#5aa7a0', '#28605e', -76, 0], 3); k.l('M-4 -68L-4 0', '#1f4c4c', 3); k.d(ell(8, -30, 4), '#ffe08a');
+  k.f(ell(-76, -84, 20, 22), '#ffe9bc'); k.d(ell(-76, -84, 13, 15), '#ffd35e'); k.l('M-76 -100L-76 -68M-90 -84L-62 -84', '#a8703c', 4);
+  k.f('M-34 -104L-38 -142L30 -142L26 -104Z', ['#c98a52', '#8a5636', -142, -104]); k.f('M-46 -140L-4 -168L38 -140Z', ['#ffe08a', '#d89a42', -168, -138]); k.d('M-24 -106L-24 -134L16 -134L16 -106Z', '#4a2a2c'); k.f('M-18 -110C-12 -116 -14 -130 -4 -131C6 -130 4 -116 10 -110Z', ['#fff0a0', '#d08a2a', -131, -110], 2.4); k.d(ell(-4, -108, 4), '#8a4a1c');
+  k.f('M-46 2L-40 -8L32 -8L38 2Z', '#e8d2a4', 2.6);
+} }),
+// Running in straight lines: three chalk lanes and a finishing post. Lines only, so red ground still shows through.
+{ dx: 2.35, dy: 4.55, box: [660, 140, 330, 8], r: 0, edge: 1, draw(k) {
+  if (!k.pass) return; const c = 'rgba(255,252,236,.85)'; for (let i = 0; i < 3; i++) k.l(`M-300 ${12 + i * 54}C-120 ${8 + i * 54} 90 ${16 + i * 54} ${300 - i * 5} ${12 + i * 54}`, c, 7); k.l('M-300 10L-300 122M-278 12L-278 120', c, 7);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 6; j++) k.d(ell(-224 + j * 92 + i * 24, 30 + i * 54, 8, 5) + ell(-200 + j * 92 + i * 24, 45 + i * 54, 8, 5), c);
+} },
+// And stopping: the sack at the end of the lanes, with the last class still printed on it.
+{ dx: 7.35, dy: 5.2, box: [170, 160, 86, 142], clear: .6, draw(k) {
+  shade(k, 0, 0, 66, 13); k.f('M-62 0C-78 -40 -66 -104 -54 -116C-24 -126 30 -126 54 -116C70 -96 76 -40 62 0C30 10 -30 10 -62 0Z', ['#fff0cc', '#c89c66', -122, 6]); k.f('M-54 -116C-66 -132 -56 -138 -44 -128ZM54 -116C68 -130 58 -138 44 -128Z', '#e2bd84'); k.l('M-54 -106C-20 -116 24 -116 54 -106', '#a8763e', 4);
+  for (const [x, y] of [[-30, -80], [26, -74], [-6, -30]]) { k.d(`M${x - 20} ${y}C${x - 20} ${y - 22} ${x + 20} ${y - 22} ${x + 20} ${y}C${x + 24} ${y + 14} ${x - 24} ${y + 14} ${x - 20} ${y}Z`, '#9c6c40'); k.l(`M${x - 16} ${y + 8}l-6 10M${x - 4} ${y + 10}l-2 10M${x + 6} ${y + 10}l3 10M${x + 17} ${y + 8}l6 9`, '#9c6c40', 5); k.d(`M${x - 13} ${y + 1}C${x - 12} ${y - 10} ${x + 12} ${y - 10} ${x + 13} ${y + 1}Z`, '#7a4e30', .7); }
+} }];
+
+// Millrace. Lost hats, please take only your own: one tree, and nobody's own.
+const topper = (k, a, b, c) => { k.f('M-22 -6L-26 -46L26 -46L22 -6Z', [a, b, -46, -6]); k.d('M-23 -18L23 -18L22 -8L-22 -8Z', c); k.f(ell(0, -5, 38, 8), [a, b, -13, 3]); }, bowler = (k, a, b, c) => { k.f('M-25 -5C-28 -46 28 -46 25 -5Z', [a, b, -38, -4]); k.d('M-26 -16C-10 -11 10 -11 26 -16L25 -6L-25 -6Z', c); k.f('M-40 -10C-20 -2 20 -2 40 -10C36 6 -36 6 -40 -10Z', [a, b, -10, 4]); }, woolly = (k, a, b, c) => { k.f('M-27 -8C-30 -50 30 -50 27 -8Z', [a, b, -42, -8]); k.l('M-23 -26C-8 -20 8 -20 23 -26', c, 6); k.f('M-31 -14L31 -14L30 2L-30 2Z', c); k.f(ell(0, -44, 11), c); }, straw = (k, a, b, c) => { k.f('M-22 -8C-22 -36 22 -36 22 -8Z', [a, b, -32, -6]); k.d('M-22 -16L22 -16L22 -7L-22 -7Z', c); k.f(ell(0, -4, 46, 9), [a, b, -13, 5]); };
+S['small-hat'] = [low({ dx: -3, dy: 4.9, box: [290, 356, 146, 332], clear: 1.9, draw(k) {
+  shade(k, 0, 0, 62, 14); k.l('M0 -8L-34 2M0 -8L34 2M0 -10L4 6', '#8a5636', 11, 1); k.l('M0 -8L0 -262', '#a86c42', 13, 1); k.l('M0 -66C-46 -66 -70 -78 -78 -100M0 -84C46 -84 72 -92 80 -116M0 -150C-44 -150 -66 -164 -74 -186M0 -172C40 -172 62 -182 70 -204', '#a86c42', 10, 1);
+  k.at(-78, -92, -.16, 1.12, () => topper(k, '#5b4f86', '#2c2850', '#ff8a7a')); k.at(82, -106, .14, 1.12, () => straw(k, '#ffe79a', '#d59a45', '#e0506a')); k.at(-74, -178, -.1, 1.1, () => woolly(k, '#ff8a6a', '#c23c52', '#fff0d2')); k.at(72, -196, .16, 1.12, () => bowler(k, '#7fb0a6', '#2f6468', '#ffd07a'));
+  k.at(0, -240, 0, 1.1, () => { k.f('M-24 -4L-28 -26C-52 -40 -34 -66 -16 -58C-8 -74 14 -74 20 -58C44 -64 50 -36 28 -26L24 -4Z', ['#ffffff', '#c9d2dc', -70, -4]); k.l('M-12 -26L-10 -10M2 -28L2 -10M16 -26L14 -10', '#aab6c4', 3); k.f('M-27 -10L27 -10L26 2L-26 2Z', '#eef2f4'); });
+  k.at(0, -118, .04, .95, () => { k.f('M-30 0C-34 -30 -8 -44 14 -70C16 -40 34 -28 30 0Z', ['#9ccf6a', '#3d7f4c', -66, 0]); k.f(ell(15, -70, 8), '#ffe08a'); k.f('M-35 -10L35 -10L33 3L-33 3Z', '#d8f0b0'); });
+  k.f('M-26 -22L30 -26L32 -48L-28 -44Z', '#fff3d7'); k.l('M-18 -36L22 -39M-16 -29L8 -31', '#8a7a68', 3.5);
+} }),
+// Two more, still arriving.
+{ dx: 3.1, dy: 2.2, box: [120, 90, 60, 64], r: 0, draw(k) { k.d('M-46 2C-46 -10 46 -10 46 2C40 14 -40 14 -46 2Z', '#ffffff', .4); k.at(0, 0, -.12, .9, () => topper(k, '#e87a5a', '#8f2f42', '#ffe9b0')); } },
+{ dx: 3.95, dy: 6.2, box: [120, 90, 60, 64], r: 0, draw(k) { k.d('M-46 2C-46 -10 46 -10 46 2C40 14 -40 14 -46 2Z', '#ffffff', .4); k.at(0, 0, .14, .9, () => straw(k, '#fff0b8', '#dba24e', '#4a9aa8')); } }];
+
+// Nettlecombe. The hopscotch cup: first place well worn, second and third never needed.
+S['hopscotch-cup'] = [low({ dx: -5.5, dy: -3.6, box: [310, 330, 155, 308], clear: 2.1, draw(k) {
+  shade(k, 0, 0, 138, 18);
+  k.f('M-134 0L-134 -36L-42 -36L-42 0Z', ['#b9a7c4', '#6d5c84', -36, 0]); k.f('M42 0L42 -26L134 -26L134 0Z', ['#b9a7c4', '#6d5c84', -26, 0]); k.d('M-132 -36L-44 -36L-50 -28L-126 -28ZM44 -26L132 -26L126 -19L50 -19Z', '#d8cade'); k.l('M-130 -34L-108 -6M-134 -14C-118 -14 -108 -22 -106 -34M-124 -34C-122 -22 -128 -20 -134 -22M132 -24L112 -2M108 -24C110 -14 122 -8 134 -8', '#fff8ff', 2.2);
+  k.f('M-50 2L-50 -66L50 -66L50 2Z', ['#ff9a6a', '#b0405a', -66, 2]); k.f('M-56 -62L-50 -74L50 -74L56 -62Z', '#ffd0a0'); k.d(ell(0, -30, 17), '#ffe9b0'); k.d(ell(0, -30, 7), '#a83c50'); k.d(ell(-98, -16, 4) + ell(-82, -16, 4) + ell(76, -10, 3.6) + ell(88, -10, 3.6) + ell(100, -10, 3.6), '#57486c');
+  k.l('M-50 -236C-112 -250 -106 -160 -34 -166M50 -236C112 -250 106 -160 34 -166', '#ffc94e', 13, 1);
+  k.f('M-34 -74L-28 -90C-12 -98 -10 -110 -9 -130L9 -130C10 -110 12 -98 28 -90L34 -74Z', ['#ffe07a', '#b8691f', -130, -74]); k.f(ell(0, -126, 15, 8), '#ffd24a');
+  k.f('M-62 -262L62 -262C64 -190 44 -136 0 -130C-44 -136 -64 -190 -62 -262Z', ['#ffe98a', '#d2852a', -262, -130]); k.d('M-46 -250L-26 -250C-28 -200 -20 -166 -6 -146C-32 -158 -46 -198 -46 -250Z', '#fffbe0', .9); k.d('M62 -262C64 -190 44 -136 0 -130C32 -148 44 -200 42 -262Z', '#a8541c', .35); k.f(ell(0, -262, 64, 12), ['#fff2b0', '#c8842e', -274, -250]); k.d(ell(0, -260, 50, 7), '#7a431c');
+  // one foot down, one foot up
+  k.d('M-2 -182C-14 -186 -14 -212 0 -214C14 -212 16 -188 6 -180C14 -172 8 -160 -4 -164Z', '#a85a1c'); k.d(ell(-14, -218, 4) + ell(-5, -223, 4) + ell(5, -223, 4) + ell(14, -218, 4), '#a85a1c');
+  k.f('M34 -168L52 -190L70 -178L62 -104L50 -118L36 -108Z', ['#6fb6e0', '#2f5a9c', -190, -104]); k.f(ell(50, -176, 17), '#ffffff'); k.d(ell(50, -176, 10), '#5a9ad4');
+} }),
+// Chalk on the boards, with a pip for each hop. Lines only.
+{ dx: 1.55, dy: -4.5, box: [640, 300, 320, 14], r: 0, edge: 1, draw(k) {
+  if (!k.pass) return; const c = 'rgba(255,252,240,.8)', q = [[-245, 138], [-145, 46], [-145, 230], [-45, 138], [55, 46], [55, 230], [155, 138], [255, 46], [255, 230]];
+  q.forEach(([x, y], i) => { k.l(`M${x - 37} ${y - 33}L${x + 38} ${y - 36}L${x + 36} ${y + 33}L${x - 39} ${y + 35}Z`, c, 5); let d = ''; for (let n = 0; n <= i; n++) d += ell(x - 20 + n % 3 * 20, y - 16 + Math.floor(n / 3) * 16, 4.6); k.d(d, c); });
+} }];
+
+// Ferry Queue. What the second queue was for: please take a ticket. A full roll.
+S['queue-tickets'] = [low({ dx: -1.2, dy: 4.8, box: [300, 330, 150, 300], clear: 1.9, draw(k) {
+  shade(k, 0, 0, 74, 15); k.f('M-52 4L-40 -14L-14 -20L-12 -110L12 -110L14 -20L40 -14L52 4Z', ['#8fa6ac', '#3f5a68', -110, 4]);
+  k.f('M-92 -188C-96 -262 -36 -290 8 -286C70 -282 98 -236 94 -178L118 -138L98 -116L-70 -104C-88 -124 -92 -156 -92 -188Z', ['#ff7a62', '#a8283e', -286, -104]); k.d('M-78 -190C-80 -244 -36 -274 4 -272C-34 -258 -58 -232 -62 -184C-62 -172 -78 -172 -78 -190Z', '#ffc8a8', .85); k.d('M118 -138L98 -116L-70 -104C-76 -110 -80 -118 -84 -128C-30 -120 60 -128 110 -150Z', '#6f1830', .4);
+  k.f(ell(2, -194, 60), '#6f1c30'); k.f(ell(2, -194, 53), ['#fffaf0', '#e6cfa4', -248, -140]); k.l('M2 -236A42 42 0 1 1 -40 -194A36 36 0 0 1 2 -228A32 32 0 1 1 -28 -194A24 24 0 0 1 4 -216', '#cfae7a', 3.5); k.f(ell(2, -194, 14), '#8a5a4a');
+  k.f('M94 -148C128 -142 136 -116 130 -84L132 -56L118 -66L106 -54L100 -84C104 -106 98 -122 80 -128Z', ['#fffaf0', '#e8d2a4', -148, -54]); k.l('M102 -100L132 -98', '#b08a58', 3); k.l('M108 -84L124 -83M108 -75L120 -74', '#c0506a', 4);
+  k.f('M-46 -62L46 -66L48 -100L-48 -96Z', '#fff3d7'); k.l('M-34 -82L-6 -83M4 -83L16 -84M-32 -74L6 -75', '#8a7a68', 3.5); k.f('M22 -90L42 -80L23 -71Z', '#e0506a', 2);
+  k.l('M-84 -236L-128 -286M-90 -206L-138 -226M-72 -256L-90 -298M-96 -214C-108 -222 -104 -240 -90 -238M-112 -219C-126 -238 -114 -262 -100 -252M-100 -252C-94 -268 -84 -270 -78 -264', 'rgba(240,250,246,.75)', 2.6);
+} }),
+// Rope and posts, so the queue goes round properly. Nothing is behind them.
+{ dx: 5.6, dy: -1.95, box: [240, 130, 120, 108], clear: .6, draw(k) {
+  shade(k, -82, 0, 26, 7); shade(k, 0, 0, 26, 7); shade(k, 82, 0, 26, 7); for (const x of [-82, 0, 82]) { k.f(ell(x, -2, 21, 7), ['#ffe08a', '#b07028', -9, 5]); k.l(`M${x} -4L${x} -72`, '#ffd062', 7, 1); k.f(ell(x, -80, 10), ['#fff2b0', '#d08a2e', -90, -70]); } k.l('M-82 -64C-62 -26 -20 -26 0 -64C20 -26 62 -26 82 -64', '#c8345a', 10, 1); k.l('M-72 -54C-56 -30 -26 -30 -10 -52M10 -54C26 -30 56 -30 72 -52', '#ff8a9c', 3);
+} }];
+
+// Eel Locks. The warm baths: the best towel in the building. NOT for eels.
+S['warm-towel'] = [low({ dx: -3.1, dy: 3.4, box: [360, 280, 180, 256], clear: 1.7, draw(k) {
+  shade(k, 0, 0, 150, 14); const p = '#e8a45a'; k.l('M-140 0L-140 -186C-140 -204 -130 -212 -114 -212L114 -212C130 -212 140 -204 140 -186L140 0', p, 14, 1); k.l('M-140 -40L140 -40M-140 -92L140 -92M-140 -150L140 -150', p, 9, 1); k.l('M-144 -14L-144 -184C-144 -200 -134 -215 -116 -215L112 -215', '#ffe0a8', 3.5);
+  for (const x of [-140, 140]) { k.f(ell(x, -2, 17, 7), '#a8643a'); k.f(ell(x, -120, 11), '#c98246'); }
+  k.f('M-104 -222C-60 -232 70 -232 104 -220C112 -160 96 -100 106 -28C90 -20 82 -30 66 -24C40 -16 20 -28 -6 -22C-34 -16 -60 -28 -98 -20C-108 -90 -94 -160 -104 -222Z', ['#fffaf0', '#e2cdb8', -226, -20]); k.d('M-104 -222C-60 -232 70 -232 104 -220C106 -208 106 -200 106 -192C60 -202 -60 -202 -102 -194Z', '#ffffff');
+  for (const [y, h] of [[-184, 22], [-62, 18]]) k.d(`M-101 ${y}C-50 ${y - 9} 50 ${y - 9} 103 ${y}L102 ${y + h}C50 ${y + h - 9} -50 ${y + h - 9} -99 ${y + h}Z`, '#ff7a6a'); k.l('M-99 -154C-50 -163 50 -163 101 -154M-100 -36C-60 -44 60 -44 102 -36', '#ffb8a0', 5); k.l('M-52 -214C-46 -160 -58 -90 -52 -30M46 -212C54 -150 42 -90 50 -30', '#c9a898', 3.5);
+  // no eels: a small blue one in a red ring
+  k.f(ell(0, -112, 34), '#fff3d7'); k.l('M-15 -98C-19 -114 2 -100 2 -114C2 -128 12 -132 18 -126', '#2f86a8', 9); k.l('M0 -143A31 31 0 1 1 -1 -143M-22 -134L22 -90', '#d83a4e', 7);
+  k.l('M-94 -20L-94 -8M-76 -22L-76 -10M-56 -24L-56 -11M-34 -20L-34 -8M-12 -22L-12 -10M10 -23L10 -10M32 -22L32 -10M54 -22L54 -10M76 -26L76 -13M96 -25L96 -12', '#fff3dc', 5);
+}, live(g, t) { steam(g, t, -128, -224, 28); steam(g, t + 2, 116, -224, 28); } }),
+// The duck has not been told about the eels.
+{ dx: 4.6, dy: 3.9, box: [150, 130, 74, 108], r: 0, draw(k) {
+  k.d(ell(0, 0, 62, 13), 'rgba(10,50,70,.45)'); k.f('M-58 -34C-46 -26 -36 -38 -8 -40C30 -44 54 -26 46 -8C38 6 -34 8 -46 -8C-54 -16 -58 -26 -58 -34Z', ['#ffe25e', '#e8962e', -44, 4]); k.f('M36 -66L66 -60C66 -50 52 -46 36 -48Z', ['#ff9a4a', '#d0502e', -66, -46]); k.f(ell(22, -62, 27), ['#fff08a', '#ffc23e', -89, -35]); k.d(ell(31, -68, 5, 7), INK); k.d(ell(32.5, -71, 2), '#ffffff'); k.f('M-28 -22C-18 -36 10 -34 14 -20C6 -8 -20 -8 -28 -22Z', '#ffd048', 3); k.f('M-4 -84C0 -106 44 -108 46 -84C34 -78 8 -78 -4 -84Z', ['#ff9ab0', '#c84a72', -102, -80]); k.d(ell(10, -92, 4) + ell(24, -96, 4) + ell(36, -90, 4), '#fff3d7');
+} }];
+
+// Bell Barge. The understudy's own theatre: curtain up, scenery painted, waiting on somebody being poorly.
+S['understudy'] = [{ dx: 2.15, dy: .4, box: [330, 360, 165, 262], clear: 1.35, draw(k) {
+  k.d('M-150 70L150 70L156 90L-150 90Z', 'rgba(6,16,24,.4)');
+  k.f('M-146 0L146 0L152 84L-152 84Z', ['#8a5a4a', '#4a2c34', 0, 84]); k.l('M-104 4L-108 82M-54 4L-56 82M0 4L0 82M54 4L56 82M104 4L108 82', '#3a2230', 3.5); k.f('M-46 84L-42 52L42 52L46 84Z', ['#d9a066', '#9a6440', 52, 84]); k.l('M-44 68L44 68', '#7a4a34', 4);
+  k.f('M-128 -22L-128 -200L128 -200L128 -22Z', ['#7fd0e0', '#ffe0b0', -200, -60]); k.d(ell(50, -128, 24), '#fff6c8'); k.d('M-126 -78C-100 -98 -84 -62 -58 -80C-34 -98 -18 -62 8 -80C32 -98 50 -62 76 -80C100 -96 112 -70 126 -80L126 -24L-126 -24Z', '#3f9ab8'); k.d('M-126 -52C-100 -70 -84 -36 -58 -54C-34 -70 -18 -36 8 -54C32 -70 50 -36 76 -54C100 -68 112 -44 126 -54L126 -24L-126 -24Z', '#246a92'); k.l('M-60 -200L-60 -164M-16 -200L-16 -172', '#8a7a68', 2.6); k.f('M-84 -146C-88 -164 -66 -172 -58 -160C-46 -170 -28 -160 -34 -146Z', '#fffaf0', 2.6); k.f('M-2 -160C-4 -172 -14 -174 -20 -168C-32 -170 -34 -158 -28 -154Z', '#fffaf0', 2.6);
+  k.f('M-150 0L150 0L138 -30L-138 -30Z', ['#e8b47a', '#b87a4c', -30, 0]); k.l('M-90 -28L-98 -2M-30 -28L-32 -2M30 -28L32 -2M90 -28L98 -2', '#8f5a3a', 3);
+  for (const s of [-1, 1]) k.at(0, 0, 0, s, () => { k.f('M144 -206L144 -14C126 -6 110 -16 96 -8C88 -50 102 -72 92 -92C62 -120 54 -170 52 -206Z', ['#e8485a', '#7a1a3a', -206, -8]); k.l('M126 -196C122 -140 128 -70 124 -16M106 -196C98 -150 112 -110 110 -18M82 -198C80 -160 92 -130 100 -104', '#a02648', 5); k.f('M88 -100L146 -88L146 -76L86 -86Z', '#ffd062', 2.6); }, 1);
+  k.f('M-158 -196L-158 -232C-90 -250 90 -250 158 -232L158 -196C142 -170 120 -170 106 -196C90 -170 68 -170 53 -196C38 -170 16 -170 0 -196C-16 -170 -38 -170 -53 -196C-68 -170 -90 -170 -106 -196C-120 -170 -142 -170 -158 -196Z', ['#ff6a6a', '#a8264a', -246, -174]); k.l('M-152 -198C-140 -180 -120 -180 -106 -200C-90 -180 -68 -180 -53 -200C-38 -180 -16 -180 0 -200C16 -180 38 -180 53 -200C68 -180 90 -180 106 -200C120 -180 142 -180 152 -198', '#ffd062', 5);
+  k.f(ell(0, -226, 27), ['#fff0a0', '#d08a2e', -253, -199]); k.d('M-13 -214C-7 -220 -10 -240 0 -241C10 -240 7 -220 13 -214Z', '#8a4a1c'); k.d(ell(0, -211, 4), '#8a4a1c');
+  for (const x of [-112, -68, 68, 112]) k.f(`M${x - 13} 4C${x - 13} -14 ${x + 13} -14 ${x + 13} 4Z`, ['#fff6c0', '#ffb84a', -10, 4], 2.6);
+} }];
+
+// Long Picnic. Pass the parcel: the music stopped nine years ago and nobody liked to open it.
+S['pass-the-parcel'] = [low({ dx: 2, dy: -.2, box: [320, 330, 160, 302], clear: 2.2, draw(k) {
+  shade(k, 0, 0, 124, 18);
+  k.f('M-112 0L-118 -164L112 -170L116 0C60 8 -60 8 -112 0Z', ['#6ac4e8', '#2c5fa8', -170, 4]); k.d('M112 -170L116 0C104 2 90 3 78 4L74 -168Z', '#1f3f80', .4);
+  for (const [x, y] of [[-88, -138], [-50, -150], [-92, -70], [-56, -96], [-60, -28], [-92, -14], [48, -146], [54, -84], [92, -120], [92, -52], [56, -24]]) k.d(ell(x, y, 8), '#fff3c0', .9);
+  // one corner undone, very politely, down through the layers
+  k.f('M112 -170L38 -168C44 -136 70 -110 113 -104Z', '#ffd062', 3); k.f('M112 -170L58 -168C64 -146 84 -128 113 -124Z', '#ff8a7a', 3); k.f('M112 -170L78 -169C84 -156 96 -146 113 -144Z', '#a8dc7a', 3); k.f('M38 -168C44 -136 70 -110 113 -104C92 -84 34 -108 38 -168Z', ['#e6f6ff', '#9cc4e0', -168, -92], 3);
+  k.f('M-16 4L-20 -168L14 -169L16 4Z', ['#ff7a8a', '#c02c58', -168, 4]); k.f('M-116 -70L-117 -100L114 -102L115 -72Z', ['#ff8a96', '#d03c62', -102, -70]);
+  k.f('M-4 -170C-30 -262 -122 -244 -106 -196C-98 -170 -40 -164 -4 -170Z', ['#ff96a0', '#c02c58', -246, -166]); k.f('M0 -170C26 -262 118 -248 102 -198C94 -172 40 -164 0 -170Z', ['#ff96a0', '#c02c58', -246, -166]); k.d('M-22 -180C-44 -220 -84 -222 -86 -200C-84 -184 -50 -178 -22 -180ZM20 -180C42 -222 80 -224 82 -202C80 -186 48 -178 20 -180Z', '#8f1c48'); k.f(ell(-2, -176, 20, 17), ['#ffb0b4', '#d03c62', -193, -159]);
+  // nine summers
+  k.f('M-120 -164C-116 -186 -72 -190 -64 -168C-72 -150 -84 -166 -92 -146C-100 -132 -112 -150 -120 -164Z', ['#a8dc6a', '#4a8f4a', -188, -136], 3); k.f('M-122 2C-128 -34 -96 -40 -88 -18C-76 -30 -58 -16 -62 4C-80 12 -108 12 -122 2ZM74 6C76 -16 98 -20 104 -8C122 -14 128 2 122 6Z', ['#8fd05e', '#3f7f46', -38, 8], 3);
+  for (const [x, y, s] of [[-84, -184, 1], [-56, -176, .7], [104, -14, .9]]) k.at(x, y, 0, s, () => { k.f('M-6 0L-5 -16L5 -16L6 0Z', '#fff3d7', 2.4); k.f('M-20 -12C-18 -36 18 -36 20 -12Z', ['#ffb25a', '#c8502e', -32, -12]); k.d(ell(-7, -20, 3.4) + ell(6, -24, 3), '#fff3d7'); });
+} }),
+// The music. A flower has come up through it.
+{ dx: -5.75, dy: -3.05, box: [190, 210, 86, 190], clear: .8, draw(k) {
+  shade(k, 0, 0, 52, 11); k.f('M-46 0L-42 -40L42 -40L46 0Z', ['#c0815a', '#6a3a34', -40, 0]); k.f(ell(0, -42, 40, 9), '#2c2440'); k.d(ell(0, -42, 12, 4), '#ff8a7a'); k.l('M44 -18L62 -18L62 -30', '#e0b05a', 5, 1); k.l('M-26 -44C-36 -70 -24 -82 -8 -88', '#e0b05a', 9, 1);
+  k.f('M-22 -92C2 -92 22 -118 26 -150L88 -106C58 -98 22 -80 -12 -74Z', ['#ffe08a', '#b8702c', -150, -74]); k.at(57, -128, .62, 1, () => { k.f(ell(0, 0, 40, 18), ['#fff0b0', '#d0923e', -18, 18]); k.d(ell(0, 1, 28, 11), '#6a3a28'); });
+  k.l('M54 -126C58 -148 52 -158 56 -168', '#5aa04e', 5, 1); for (const [x, y] of [[-11, 0], [11, 0], [0, -11], [0, 11]]) k.f(ell(56 + x, -170 + y, 9), '#fff6e8', 2.4); k.d(ell(56, -170, 7), '#ffb83e');
+} }];
 })(typeof window === 'undefined' ? globalThis : window);

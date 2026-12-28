@@ -13,16 +13,52 @@ const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag:
 const wide = new Map(), MORE = [42, 78, 64, 14], FELL = [92, 104, 56, 40]; function roomOf(type, act) { const key = type + (act === 'fall' ? '/' : ''); let b = wide.get(key); if (!b) { const [w, h, x, y] = boxOf(type, act), q = act === 'fall' ? FELL : MORE; wide.set(key, b = [w + q[0] + q[2], h + q[1] + q[3], x + q[0], y + q[1]]); } return b; }
 // A thin pale edge outside the ink, so a dark foe stands clear of dark ground on a small screen. Made once, with the picture.
 const pad = canvas(1, 1), RIM = '#f3ead0', ROUND = [[1, 0], [-.5, .87], [-.5, -.87]];
-function rim(c, d) {
+function copy(c, tint) {
   const w = c.width, h = c.height, a = pad.getContext('2d'); if (pad.width < w || pad.height < h) { pad.width = Math.max(w, pad.width); pad.height = Math.max(h, pad.height); }
-  a.save(); a.beginPath(); a.rect(0, 0, w, h); a.clip(); a.clearRect(0, 0, w, h); a.drawImage(c, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = RIM; a.fillRect(0, 0, w, h); a.restore();
-  const g = c.getContext('2d'), z = Math.max(1, 3.4 * d); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = .55; for (const [x, y] of ROUND) g.drawImage(pad, 0, 0, w, h, Math.round(x * z), Math.round(y * z), w, h); g.restore();
+  a.save(); a.beginPath(); a.rect(0, 0, w, h); a.clip(); a.clearRect(0, 0, w, h); a.drawImage(c, 0, 0); if (tint) { a.globalCompositeOperation = 'source-in'; a.fillStyle = tint; a.fillRect(0, 0, w, h); } a.restore();
+}
+function rim(c, d, hot) {
+  copy(c, hot ? '#fffdf2' : RIM); const w = c.width, h = c.height, g = c.getContext('2d'), z = Math.max(1, (hot ? 5 : 3.4) * d); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = hot ? 1 : .55; for (const [x, y] of ROUND) g.drawImage(pad, 0, 0, w, h, Math.round(x * z), Math.round(y * z), w, h); g.restore();
+}
+// How each foe winds up, told by its outline alone. u goes 0 to 1 and holds. Each sets its limbs in r and may turn, stretch or shift the whole figure about its feet: [turn, wide, tall, x, y].
+const WIND = {
+  husk(r, u) { r.la = 1.35 * u; r.ra = -1.6 * u; r.x = -8 * u; r.lean = -.14 * u; r.sq = 1 + .12 * u; }, // both claws up
+  prefect(r, u) { r.la = -.3 * u; r.ra = -2.3 * u; r.lean = -.2 * u; r.sq = 1 + .06 * u; }, // one ruler up
+  mite(r, u) { r.sq = 1; r.lean = .1 * u; r.la = r.ra = 0; return [0, 1 + .2 * u, 1 - .36 * u, -2 * u, 0]; }, // flat as a bun
+  beetle(r, u) { r.ra = 3.5 * u; r.lean = .1 * u; r.x = -24 * u; r.sq = 1 - .1 * u; }, // the umbrella comes down level, like a lance
+  magpie(r, u) { r.tail = 1.5 * u; r.la = 2.7 * u; r.lean = .3 * u; r.x = -14 * u; r.sq = 1 - .1 * u; r.head = -.15 * u; }, // tail and wing up, beak aimed
+  wasp(r, u) { r.lean = -.95 * u; r.y = -24 * u; r.x = -14 * u; }, // up, with the sting tucked under
+  jumper(r, u) { r.sq = 1 - .1 * u; r.lean = -.68 * u; r.head = .72 * u; r.x = 14 * u; r.y = -15 * u; }, // bent back like a bow
+  eel(r, u) { r.sq = 1; r.lean = 0; r.x = -4 * u; r.head = -.25 * u; return [0, 1 + .22 * u, 1 - .4 * u, 0, 0]; }, // coiled down
+  mole(r, u) { r.la = 1.4 * u; r.ra = -1.45 * u; r.lean = -.06 * u; r.x = -4 * u; r.sq = 1 + .12 * u; }, // paws up, ready to dive
+  'looking-glass'(r, u) { r.sq = 1 + .05 * u; r.lean = -.4 * u; r.x = 6 * u; r.la = -.8 * u; r.ra = 1.5 * u; }, // tips right back
+  twins(r, u) { r.ra = -1.9 * u; r.la = -1.2 * u; r.lean = -.36 * u; r.sq = 1 - .08 * u; }, // reel over the shoulder
+  snail(r, u) { r.lean = 0; r.sq = 1; r.x = 0; r.head = .3 * u; }, // the shell goes up: see CAST.snail
+  drummer(r, u) { r.x = 0; r.lean = -.1 * u; r.sq = 1 - .05 * u; }, // both sticks up: see CAST.drummer
+  porter(r, u) { r.la = 3 * u; r.ra = -2.5 * u; r.lean = -.1 * u; r.x = -4 * u; r.sq = 1 + .1 * u; }, // both slabs overhead
+  finch(r, u) { r.lean = -.32 * u; r.y = -16 * u; r.sq = 1 + .06 * u; r.tail = -.5 * u; }, // up on both wings, bucket back
+  clerk(r, u) { r.ra = -2 * u; r.la = -.5 * u; r.lean = -.2 * u; r.sq = 1 + .04 * u; }, // the stamp goes up
+  filer(r, u) { r.ra = -2.75 * u; r.la = -.4 * u; r.lean = -.22 * u; r.sq = 1; },
+  chandelier(r, u) { r.lean = -.62 * u; r.x = -16 * u; r.y = -12 * u; }, // swings back as if somebody let go of it
+  clinker(r, u) { r.sq = 1 - .2 * u; r.lean = -.12 * u; return [0, 1 + .1 * u, 1, 0, 0]; },
+  spitter(r, u) { return [-.12 * u, 1 + .06 * u, 1, 2 * u, 0]; }, // cheeks full
+  crust(r, u) { r.lean = -.3 * u; r.sq = 1 - .1 * u; },
+  knight(r, u) { r.arm = -.35 - 2 * u; r.wep = .42 - .2 * u; r.lean = -.36 * u; r.x = 4 * u; r.sq = 1 + .06 * u; r.la = -1 * u; r.rl = -.5 * u; }, // sword straight up
+  'bun-baker'(r, u) { r.sq = 1; return [-.36 * u, 1, 1 + .1 * u, 8 * u, 2 * u]; },
+  starter(r, u) { r.la = 3.4 * u; r.ra = -2.9 * u; r.lean = -.06 * u; r.x = 0; r.sq = 1; return [0, 1 - .12 * u, 1 + .3 * u, 0, 0]; }, // rises, as dough does
+  stag(r, u) { r.head = .8 * u; r.lean = .22 * u; r.x = -22 * u; r.y = 0; }, // antlers down, one hoof up
+  engine(r, u) { r.lean = 0; return [-.32 * u, 1, 1 + .05 * u, -6 * u, -10 * u]; }, // rears off its front wheels
+  root(r, u) { return [0, 1 + .05 * u, 1 - .1 * u, 0, 0]; }
+};
+// The last picture of a wind-up is struck bright, for the last eighth of it: now. The biggest are struck less, so nothing large glares.
+function strike(c, big) {
+  const w = c.width, h = c.height, g = c.getContext('2d'); copy(c); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'color-dodge'; g.fillStyle = big ? '#524b42' : '#7a7064'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(pad, 0, 0, w, h, 0, 0, w, h); g.restore();
 }
 function picture(type, act, f, back, d, white, carry = false, named = -1) {
   const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d; let c = kept.get(key); if (c) { return c; }
-  const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false;
-  const B = named >= 0 ? roomOf(type, act) : boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]); const args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry };
-  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9); if (!white && !(root.Art.lite > 1)) rim(c, d);
+  const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false; const ready = act === 'windup', turn = ready && WIND[type] ? WIND[type](r, 1 - (1 - p) ** 3) : null, now = ready && f === n - 1 && !white;
+  const B = named >= 0 ? roomOf(type, act) : boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]); if (turn) { g.translate(turn[3], turn[4]); g.rotate(turn[0]); g.scale(turn[1], turn[2]); } const args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry };
+  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9); if (now) strike(c, BIG[type]); if (!white && !(root.Art.lite > 1)) rim(c, d, now);
   px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
 }
 // ---- what a hero was doing a moment ago. Poses slide into each other instead of jumping, and cloth, tail and ears lag behind and swing past. Looks only.

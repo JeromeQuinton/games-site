@@ -10,3 +10,5 @@
 .ch textarea{width:100%;min-height:48px;padding:12px;border-radius:12px;border:2px solid #ffffff40;background:#142e30;color:var(--linen);font:400 16px/1.3 ui-monospace,monospace;resize:none;white-space:nowrap;overflow:hidden;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 .ch-off{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;font-size:16px;user-select:text;-webkit-user-select:text}
 .ch .ch-one{text-align:left;font-weight:400;background:#24484a}
+
+#away{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:#0d2527f2;color:#FFF3D7;padding:10px calc(12px + var(--r)) calc(10px + var(--foot)) calc(12px + var(--l));text-align:center}#away>div{max-width:440px}#away h2{margin:0 0 6px;color:#FFBC62}#away p{margin:0 0 12px}
