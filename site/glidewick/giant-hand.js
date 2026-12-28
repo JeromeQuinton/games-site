@@ -8,7 +8,7 @@ root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 1
 if (!root.document) return;
 
 // ---- pictures. Inside the drawing the road is at y = 0 and the leading fingertip reaches x = 0.
-const A = root.Art, { disc, CREAM, INK } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
+const A = root.Art, { disc, CREAM, INK } = A, { shine: halo, sight } = root.GiantChase, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
 const COPPER = '#e0703a', LIT = '#ffb27a', SHADE = '#a8431f', FAR = '#7d3230', FARLIT = '#a84d3c', BRASS = '#ffb52e', GOLD = '#ffe08a', TEAL = '#2fa39a', DEEP = '#1d6f78', EMBER = '#ffd23f', LIVE = '#7df9ff';
 const path = (g, P) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); }, line = (g, P, c, w) => { g.strokeStyle = c; g.lineWidth = w; path(g, P); g.stroke(); };
 const rivet = (g, x, y, r = .34) => { disc(g, x, y + .1, r + .12, SHADE); disc(g, x, y, r, GOLD); };
@@ -40,11 +40,12 @@ const palm = (g, k) => { g.beginPath(); g.moveTo(-6 + k, -9.6); g.bezierCurveTo(
 function puffs(g, x, y, time, n, back) { for (let i = 0; i < n; i++) { const u = (time * 1.3 + i / n) % 1; g.globalAlpha = (1 - u) * .7; disc(g, x - u * back + Math.sin(i * 3) * .5, y - u * 4.5, .7 + u * 2.3, i % 2 ? CREAM : '#ffd9b0'); } g.globalAlpha = 1; }
 // The hand itself, all but the near fingers.
 function hand(g, time, close) {
+  const L = sight(g)[0];
   // The end of the chain that held it, streaming behind like a tail.
-  for (let i = 9; i >= 0; i--) { const x = -29.5 - i * 1.9, y = -9 + Math.sin(time * 9 - i * .7) * i * .42; g.strokeStyle = INK; g.lineWidth = 1.15; g.beginPath(); g.ellipse(x, y, 1.25, i % 2 ? .35 : .85, 0, 0, TAU); g.stroke(); g.strokeStyle = '#b8c6e0'; g.lineWidth = .55; g.stroke(); }
+  for (let i = 9; i >= 0; i--) { const x = -29.5 - i * 1.9; if (x + 2 < L) continue; const y = -9 + Math.sin(time * 9 - i * .7) * i * .42; g.strokeStyle = INK; g.lineWidth = 1.15; g.beginPath(); g.ellipse(x, y, 1.25, i % 2 ? .35 : .85, 0, 0, TAU); g.stroke(); g.strokeStyle = '#b8c6e0'; g.lineWidth = .55; g.stroke(); }
   // Wrist and cuff.
   const bar = (x, y, w, h, c) => { g.fillStyle = INK; g.beginPath(); g.roundRect(x - .45, y - .45, w + .9, h + .9, 1.2); g.fill(); g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, .9); g.fill(); };
-  puffs(g, -28, -11, time, 5, 9); bar(-29.4, -12, 7, 5.4, DEEP); bar(-27.4, -14, 5.2, 9.6, TEAL); g.fillStyle = '#9ff0dc'; g.fillRect(-26.8, -13.5, 4, .7); for (const y of [-11.6, -9.2, -6.8]) rivet(g, -26.2, y);
+  if (L < -24) puffs(g, -28, -11, time, 5, 9); bar(-29.4, -12, 7, 5.4, DEEP); bar(-27.4, -14, 5.2, 9.6, TEAL); g.fillStyle = '#9ff0dc'; g.fillRect(-26.8, -13.5, 4, .7); for (const y of [-11.6, -9.2, -6.8]) rivet(g, -26.2, y);
   g.fillStyle = INK; palm(g, .5); g.fill(); g.fillStyle = COPPER; palm(g, 0); g.fill(); g.save(); palm(g, 0); g.clip();
   g.fillStyle = SHADE; g.beginPath(); g.ellipse(-16, -3.6, 15, 4.2, .03, 0, TAU); g.fill(); g.strokeStyle = LIT; g.lineWidth = .8; g.beginPath(); g.moveTo(-23, -12.3); g.bezierCurveTo(-18, -14.5, -11, -15.4, -7.4, -11.6); g.stroke();
   // Plates, and the fire inside showing at the seams.

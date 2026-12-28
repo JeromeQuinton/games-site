@@ -7,7 +7,7 @@ root.GiantChase.add('hollow', { giant: 'hollow', region: 3, from: 528, to: 756, 
 if (!root.document) return;
 
 // ---- pictures
-const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u;
+const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, { shine: halo, sight } = root.GiantChase, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u;
 const COAT = '#4a69d2', LITE = '#7fa8f6', DARK = '#26357c', PALE = '#dfe8ff', BONE = '#f7e4b4', GLOW = '#fff3a8', FAR = '#33489f';
 const curve = (g, a, b, c, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(b[0], b[1], c[0], c[1]); g.stroke(); };
 // A run of keys [u, a, b, c ...], smoothed between.
@@ -33,17 +33,18 @@ function draw(g, x, y, tilt, time, front, close) {
   // Up and away he grows small. fly: how much he is stretched out in the great leap.
   const [, k, fly] = leap ? keys([[0, 1, 0], [.12, .9, .6], [.3, .54, 1], [.48, .44, 1], [.66, .4, 0], [1, .24, 0]], leap) : [0, 1, 0]; if (front && leap) return;
   const w = time * 9.5, s = Math.sin(w), bob = s * .75 * (1 - fly); g.save(); g.lineJoin = g.lineCap = 'round'; g.translate(x, y); g.scale(k, k); g.rotate(tilt + Math.cos(w) * .035 * (1 - fly)); g.translate(0, bob);
-  const legs = near => { leg(g, -42, 10, w + (near ? 2.6 : 3.3), 0, near, k, fly); leg(g, -17, 9, w + (near ? 0 : .8), 1, near, k, fly); };
+  // Most of him is behind the edge of the screen in a chase: a leg, tail or light nobody can see is left out.
+  const [L, R, T, B] = sight(g), legs = near => { if (L < -18) leg(g, -42, 10, w + (near ? 2.6 : 3.3), 0, near, k, fly); leg(g, -17, 9, w + (near ? 0 : .8), 1, near, k, fly); };
   if (front) { legs(1); g.restore(); return; }
-  if (leap) for (let i = 0; i < (root.Feel && root.Feel.lite ? 11 : 26); i++) { const u = (i * .618 + time * .5) % 1, px = -44 - u * 46, py = 6 + Math.sin(i * 2.4) * 11 * (1 - u * .4) + u * 5; halo(g, px, py, 3 * (1 - u), i % 2 ? LIGHT : LITE, (1 - u) * .9); disc(g, px, py, .75 * (1 - u), CREAM); }
+  if (leap) for (let i = 0; i < (root.Feel && root.Feel.lite ? 11 : 26); i++) { const u = (i * .618 + time * .5) % 1, px = -44 - u * 46, py = 6 + Math.sin(i * 2.4) * 11 * (1 - u * .4) + u * 5; if (px + 3 < L || px - 3 > R || py + 3 < T || py - 3 > B) continue; halo(g, px, py, 3 * (1 - u), i % 2 ? LIGHT : LITE, (1 - u) * .9); disc(g, px, py, .75 * (1 - u), CREAM); }
   halo(g, -9, -7, 17, LIGHT, .55 + leap * .3); legs(0); antler(g, -8.4, -3.6, .92, .42, 0, time, leap ? 1 : 0);
   // Tail
-  for (const [q, c] of [[7.4, INK], [6.4, CREAM]]) leaf(g, -50, 2, q, 2.2, 3.5 + s * .3, c);
+  if (L < -40) for (const [q, c] of [[7.4, INK], [6.4, CREAM]]) leaf(g, -50, 2, q, 2.2, 3.5 + s * .3, c);
   const body = o => { g.beginPath(); g.moveTo(-8 + o, 4.5); g.bezierCurveTo(-9.6 + o, 7, -8.6 + o, 10, -11, 14 + o); g.bezierCurveTo(-16, 18 + o, -26, 15.5 + o, -35, 13 + o); g.bezierCurveTo(-42, 17 + o, -51 - o, 14, -51 - o, 5); g.bezierCurveTo(-51 - o, -1 - o, -45, -2.6 - o, -38, -.8 - o); g.bezierCurveTo(-32, .6 - o, -27, .6 - o, -22, -1.4 - o); g.bezierCurveTo(-16, -3 - o, -13, -3.4 - o, -9.5, -5 - o); g.closePath(); };
   g.fillStyle = INK; body(.5); g.fill(); g.fillStyle = COAT; body(0); g.fill(); g.save(); body(0); g.clip();
   g.fillStyle = DARK; g.beginPath(); g.ellipse(-34, 17.5, 20, 5, 0, 0, TAU); g.fill(); g.strokeStyle = LITE; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-9.5, -5); g.bezierCurveTo(-13, -3.4, -16, -3, -22, -1.4); g.bezierCurveTo(-27, .6, -32, .6, -38, -.8); g.bezierCurveTo(-45, -2.6, -51, -1, -51, 5); g.stroke();
   // Lights in his coat
-  for (let i = 0; i < 15; i++) { const a = -13.5 - i * 2.5, b = 1.6 + (i * 5 % 4) * 2.3; halo(g, a, b, 2.6, GLOW, .8); disc(g, a, b, .5 + i % 3 * .2, GLOW); } g.restore();
+  for (let i = 0; i < 15; i++) { const a = -13.5 - i * 2.5, b = 1.6 + (i * 5 % 4) * 2.3; if (a + 3 < L) break; halo(g, a, b, 2.6, GLOW, .8); disc(g, a, b, .5 + i % 3 * .2, GLOW); } g.restore();
   // The pale ruff on his chest, blowing back
   for (const [o, c] of [[.45, INK], [0, PALE]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-7.4 + o, 3.6 - o); for (let i = 0; i < 5; i++) { const a = -8 - i * .75, b = 6 + i * 2.2; g.quadraticCurveTo(a + 1.4 + o, b - .6, a - 2.6 - Math.sin(time * 12 + i) * .5, b + 1 + o); g.lineTo(a - .3 + o, b + .5); } g.quadraticCurveTo(-15.6 - o, 9, -12.6 - o, 3 - o); g.closePath(); g.fill(); }
   // Ears, streaming

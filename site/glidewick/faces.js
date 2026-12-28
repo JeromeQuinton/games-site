@@ -41,13 +41,15 @@ const WHO = {
   'Ottoline': ['#ffc78a', 'bun', '#c8ccd8', { mono: 1 }, '#7a3b8c'], 'Pepper': ['#ff7b5a', 'tufts', '#ffe14a', { freckles: 1, soot: 1 }, '#38456e'],
   'Perrin': ['#a8c8c0', 'hood', '#2a2f7a', { fly: 1 }, '#5a3b8c'], 'Bettan': ['#f0a0c0', 'bells', '#1f7f8a', {}, '#8a5bff'], 'Miss Amberley': ['#e8d27a', 'scholar', '#7a1f5c', { specs: 1 }, '#2f5d8c']
 };
-// Drawn into a square of 4 by 4.
-function draw(g, name, happy = true) {
-  const [body, hat, tone, extra, bg] = WHO[name]; g.save(); disc(g, 2, 2, 1.96, bg); g.beginPath(); g.arc(2, 2, 1.96, 0, TAU); g.clip(); g.translate(2, 2.62); g.scale(.93, .93);
+// The person alone, face centred on 0, 0 and feet at y 2.5.
+function body(g, name, happy = true) {
+  const [body, hat, tone, extra] = WHO[name];
   oval(g, 0, .55, 1.28, 1.95, CREAM); oval(g, 0, .58, 1.12, 1.78, body); if (extra.scarf) X.scarf(g, extra.scarf); if (extra.beard) X.beard(g, extra.beard);
   W[hat](g, tone); oval(g, -.68, .14, .19, .12, '#ff5d5d55'); oval(g, .68, .14, .19, .12, '#ff5d5d55');
   if (happy) { for (const x of [-.36, .36]) { oval(g, x, -.1, .15, .19, INK); disc(g, x + .05, -.17, .05, '#fff'); } arc(g, 0, .2, .26, .25, 2.9, INK, .1); } else { for (const x of [-.36, .36]) { oval(g, x, -.06, .14, .15, INK); line(g, [[x - .18, -.38 + (x < 0 ? .1 : -.02)], [x + .18, -.38 + (x < 0 ? -.02 : .1)]], INK, .08); } arc(g, 0, .58, .22, 3.7, 5.7, INK, .1); }
-  for (const k of ['freckles', 'soot', 'tache', 'specs', 'mono', 'fly']) if (extra[k]) X[k](g, extra[k]); g.restore();
+  for (const k of ['freckles', 'soot', 'tache', 'specs', 'mono', 'fly']) if (extra[k]) X[k](g, extra[k]);
 }
-root.Faces = { WHO, draw };
+// Drawn into a square of 4 by 4.
+function draw(g, name, happy = true) { g.save(); disc(g, 2, 2, 1.96, WHO[name][4]); g.beginPath(); g.arc(2, 2, 1.96, 0, TAU); g.clip(); g.translate(2, 2.62); g.scale(.93, .93); body(g, name, happy); g.restore(); }
+root.Faces = { WHO, draw, body };
 })(typeof window === 'undefined' ? globalThis : window);

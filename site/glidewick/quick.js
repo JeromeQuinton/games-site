@@ -72,8 +72,8 @@ function turn(S, C, nice) {
   if (state === 2 && slips > base) { state = 0; S.got = S.got.slice(0, calm.items.length); S.G = Object.assign({}, S.G, { base: S.G.base - HOW.light.more }); S.hx = S.x - 14; return [calm, 'The Hush has lost you. Take your time']; }
   return null;
 }
-// After a delivery: 2, put the next quick run first; 1, offer it beside the ordinary road; 0, say nothing.
-function offer(next, C, r) { if (!has(next)) return 0; const n = r.falls + r.hits; return C.night ? 0 : C.quick ? n <= 3 ? 2 : 1 : n <= 2 ? 1 : 0; }
+// After a delivery: 2, put the next Rush first; 1, offer it beside the ordinary road, however untidy the ride was; 0, say nothing.
+function offer(next, C, r) { if (!has(next)) return 0; const n = r.falls + r.hits; return C.night ? 0 : C.quick && n <= 3 ? 2 : 1; }
 // An ordinary record stays an ordinary record: a quick run can earn the Express mark, never a time that has to be beaten on the slower road.
 const time = (S, C) => C.quick || S.mixed ? Math.max(S.t, C.swift) : S.t, key = id => id + '-quick';
 function keep(save, C, S) { if (!C.quick || C.first) return false; const id = key(C.id), old = save.best[id], n = Object.assign({}, old); n.lights = Math.max(n.lights || 0, S.lights); n.clean = !!n.clean || !S.falls && !S.hits; if (!n.time || S.t < n.time) n.time = +S.t.toFixed(2); save.best[id] = n; return !old; }

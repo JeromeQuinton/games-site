@@ -4,7 +4,7 @@ const { clamp } = root.Core, soft = u => { u = clamp(u, 0, 1); return u * u * (3
 // lift: the one high branch of this stretch runs from 427 to 453, just where her eye would be, so she ducks under it.
 root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, lift: x => -4.2 * soft((x - 419) / 10) * (1 - soft((x - 459) / 14)), call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
 if (!root.document) return;
-const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
+const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, { shine: halo, sight } = root.GiantChase, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
 const DARK = '#12324f', BACK = '#1f6f96', SHINE = '#2fa9b8', BELLY = '#ffe3a6', GLOW = '#8ff5ff', MANE = ['#ff5d8f', '#ffb52e', '#5ff0d8', '#5fd8ff', '#c07bff'], LONG = 70;
 const thick = s => (s < 40 ? 3.5 - s * .02 : 2.7 * Math.max(.12, 1 - (s - 40) / 24)) * (1 - .12 * Math.exp(-s / 5));
 // ---- the finish. Where her nose is, measured from the end of the stretch: how far you have run, then across and down.
@@ -38,20 +38,23 @@ function spine(x, y, tilt, time, C) {
 }
 // o is across her: -1 along her back, 1 along her belly.
 const px = (p, o) => p.x - p.ty * p.r * o, py = (p, o) => p.y + p.tx * p.r * o;
-function part(g, P, time, lite) {
+// She is longer than the screen is wide, so only what can be seen of her is painted: E is the edges of the screen, m how far a leaf or a glow can reach.
+const seen = (p, E, m) => p.x > E[0] - m && p.x < E[1] + m && p.y > E[2] - m && p.y < E[3] + m;
+function part(g, P, time, lite, E) {
+  let i0 = 0, i1 = P.length - 1; while (i0 <= i1 && !seen(P[i0], E, 12)) i0++; if (i0 > i1) return; while (!seen(P[i1], E, 12)) i1--; P = P.slice(Math.max(0, i0 - 1), i1 + 2);
   const band = (a, b, c, k = 0) => { g.fillStyle = c; g.beginPath(); P.forEach((p, i) => { const o = a - k / p.r; i ? g.lineTo(px(p, o), py(p, o)) : g.moveTo(px(p, o), py(p, o)); }); for (let i = P.length - 1; i >= 0; i--) { const p = P[i], o = b + k / p.r; g.lineTo(px(p, o), py(p, o)); } g.fill(); };
   const ang = p => Math.atan2(p.ty, p.tx);
-  for (const p of P) { const n = Math.round(p.s / 1.25); if (n % 3 === 0) leaf(g, px(p, -.9), py(p, -.9), 1.3 + p.r * .8, .75, ang(p) - 2.45 + Math.sin(time * 6 + p.s) * .12, MANE[n / 3 % 2], '#ffffff66'); if (n % 6 === 2) for (let i = 0; i < 3; i++) leaf(g, px(p, .85), py(p, .85), (6 - i * 1.2) * p.r / 3.4, 1.05, ang(p) + 2.35 + i * .24 + Math.sin(time * 5 + p.s) * .16, [MANE[4], MANE[3], '#5dffb0'][i], '#ffffff55'); }
+  for (const p of P) { if (!seen(p, E, 12)) continue; const n = Math.round(p.s / 1.25); if (n % 3 === 0) leaf(g, px(p, -.9), py(p, -.9), 1.3 + p.r * .8, .75, ang(p) - 2.45 + Math.sin(time * 6 + p.s) * .12, MANE[n / 3 % 2], '#ffffff66'); if (n % 6 === 2) for (let i = 0; i < 3; i++) leaf(g, px(p, .85), py(p, .85), (6 - i * 1.2) * p.r / 3.4, 1.05, ang(p) + 2.35 + i * .24 + Math.sin(time * 5 + p.s) * .16, [MANE[4], MANE[3], '#5dffb0'][i], '#ffffff55'); }
   band(-1, 1, INK, .42); band(-1, 1, BACK); band(-.96, -.3, SHINE); band(.58, 1, BELLY);
-  g.strokeStyle = GLOW; g.lineWidth = .2; for (const p of P) if (Math.round(p.s / 1.25) % 2 === 0) { const a = ang(p); g.beginPath(); g.arc(px(p, -.12), py(p, -.12), p.r * .36, a + 2, a + 4.3); g.stroke(); }
+  g.strokeStyle = GLOW; g.lineWidth = .2; for (const p of P) if (Math.round(p.s / 1.25) % 2 === 0 && seen(p, E, 6)) { const a = ang(p); g.beginPath(); g.arc(px(p, -.12), py(p, -.12), p.r * .36, a + 2, a + 4.3); g.stroke(); }
   g.strokeStyle = '#d9a860'; g.lineWidth = .16; g.beginPath(); for (const p of P) { g.moveTo(px(p, .6), py(p, .6)); g.lineTo(px(p, .98), py(p, .98)); } g.stroke();
   g.strokeStyle = CREAM; g.lineWidth = .32; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(px(p, -.97), py(p, -.97)) : g.moveTo(px(p, -.97), py(p, -.97))); g.stroke();
-  for (const p of P) if (Math.round(p.s / 1.25) % 4 === 1) { const x = px(p, .3), y = py(p, .3), r = p.r / 3.4; if (!lite) halo(g, x, y, 3.2 * r, LIGHT, .75 + Math.sin(time * 4 + p.s) * .2); disc(g, x, y, .72 * r, LIGHT); disc(g, x, y, .36 * r, CREAM); }
+  for (const p of P) if (Math.round(p.s / 1.25) % 4 === 1 && seen(p, E, 8)) { const x = px(p, .3), y = py(p, .3), r = p.r / 3.4; if (!lite) halo(g, x, y, 3.2 * r, LIGHT, .75 + Math.sin(time * 4 + p.s) * .2); disc(g, x, y, .72 * r, LIGHT); disc(g, x, y, .36 * r, CREAM); }
 }
 function body(g, pts, near, time, lite) {
-  if (!near) { const p = pts[pts.length - 1], a = Math.atan2(-p.ty, -p.tx); for (let i = 0; i < 5; i++) leaf(g, p.x, p.y, 10 - i, 1.7, a - .6 + i * .3 + Math.sin(time * 5 + i) * .12, MANE[i], '#ffffff66'); }
+  const E = sight(g); if (!near && seen(pts[pts.length - 1], E, 12)) { const p = pts[pts.length - 1], a = Math.atan2(-p.ty, -p.tx); for (let i = 0; i < 5; i++) leaf(g, p.x, p.y, 10 - i, 1.7, a - .6 + i * .3 + Math.sin(time * 5 + i) * .12, MANE[i], '#ffffff66'); }
   // From the tail forward, so each turn of her lies over the one behind. Runs overlap by a point so no seam shows.
-  for (let i = pts.length - 1; i > 0;) { let k = i; while (k > 0 && pts[k].near === pts[i].near) k--; if (pts[i].near === near) part(g, pts.slice(near ? k : Math.max(0, k - 1), near ? i + 1 : Math.min(pts.length, i + 2)), time, lite); if (k === i) break; i = k; }
+  for (let i = pts.length - 1; i > 0;) { let k = i; while (k > 0 && pts[k].near === pts[i].near) k--; if (pts[i].near === near) part(g, pts.slice(near ? k : Math.max(0, k - 1), near ? i + 1 : Math.min(pts.length, i + 2)), time, lite, E); if (k === i) break; i = k; }
 }
 // The frill behind her cheek. Drawn again over the road side, so it covers the place where a near coil begins.
 function ruff(g, time) {

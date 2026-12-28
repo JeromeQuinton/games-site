@@ -44,6 +44,8 @@ if (!root.document) return;
 const A = root.Art, { leaf, disc, halo, CREAM, INK, LIGHT } = A, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u), mix = (a, b, u) => a + (b - a) * u;
 // A glow is round, so a big one is painted straight when the giant or the camera is tilted: it looks the same and costs a third less.
 const shine = (g, x, y, r, col, a) => { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f); halo(g, 0, 0, r, col, a); g.setTransform(m); };
+// The edges of the screen in the units being drawn in: left, right, top, bottom. What lies wholly outside is not painted.
+const sight = g => { const m = g.getTransform().invertSelf(), w = g.canvas.width, h = g.canvas.height, X = [0, m.a * w, m.c * h, m.a * w + m.c * h], Y = [0, m.b * w, m.d * h, m.b * w + m.d * h]; return [Math.min(...X) + m.e, Math.max(...X) + m.e, Math.min(...Y) + m.f, Math.max(...Y) + m.f]; };
 // In the air: 0 as it leaves the giant, 1 as it lands.
 const air = (S, o) => clamp((S.x - (o.x - LAND - THROW)) / THROW, 0, 1), hidden = (S, o) => !!o.thrown && !(S.big > 1) && air(S, o) < 1;
 // lift(x) raises a giant over a gap that is crossed high up. A giant may also bring its own path(x) where the road is too far below you to be its ground.
@@ -63,17 +65,17 @@ const BLUE = '#2f6f8f', DEEP = '#1f4d6b', PALE = '#bfe8e0', RIM = '#8fd3d8', GRE
 Object.assign(DRAW, {
   // Mossback at a gallop: a sky-ray the size of a village, the garden on her back streaming in the wind. x, y is the end of her nose.
   mossback(g, x, y, tilt, time, front, close) {
-    const f = Math.sin(time * 7.5), s = Math.sin(time * 3.7); g.save(); g.translate(x, y + s * .35); g.rotate(tilt + s * .015); g.lineJoin = g.lineCap = 'round';
+    const f = Math.sin(time * 7.5), s = Math.sin(time * 3.7); g.save(); g.translate(x, y + s * .35); g.rotate(tilt + s * .015); const L = sight(g)[0]; g.lineJoin = g.lineCap = 'round';
     // One great wing: root on her side, tip far out, beating.
     const wing = (rx, ry, lift, c, rim, size) => { const tx = rx - 15 * size, ty = ry + lift; for (const [k, col] of [[.42, INK], [0, c]]) { g.fillStyle = col; g.beginPath(); g.moveTo(rx + 5 * size + k, ry - k); g.bezierCurveTo(rx + 3 * size + k, ry + lift * .55 - k, tx + 6 * size, ty - 1.5 - k, tx - k, ty + k * Math.sign(lift)); g.bezierCurveTo(tx + 1.5 * size - k, ty - lift * .25, rx - 10 * size - k, ry + lift * .35 + k, rx - 9 * size - k, ry + k); g.closePath(); g.fill(); } g.strokeStyle = rim; g.lineWidth = .3; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(rx + 2 - i * 2.6 * size, ry + lift * .12); g.quadraticCurveTo(rx - 1 - i * 3 * size, ry + lift * .5, tx + (4.5 - i * .9) * size, ty - lift * (.12 + i * .03)); g.stroke(); } };
     if (front) { wing(-14, 3.2, 8.5 + f * 7.5, '#3a84a5', RIM, 1); g.restore(); return; }
     wing(-15, -2.5, -10 - f * 7, DEEP, '#3a7891', 1.05);
     // Tail, whipping.
-    const tail = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-37, .5); g.bezierCurveTo(-46, 1, -51, -4 + s * 4, -60, -1 - s * 5); g.stroke(); }; tail(3.4, INK); tail(2.6, BLUE);
+    const tail = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-37, .5); g.bezierCurveTo(-46, 1, -51, -4 + s * 4, -60, -1 - s * 5); g.stroke(); }; if (L < -34) { tail(3.4, INK); tail(2.6, BLUE); }
     // Body and head in one long line.
     const body = k => { g.beginPath(); g.moveTo(.4 + k, 1.6); g.bezierCurveTo(1 + k, -3.6 - k, -4.5, -7.2 - k, -11, -7.6 - k); g.bezierCurveTo(-24, -9 - k, -36, -5.4 - k, -41 - k, 0); g.bezierCurveTo(-34, 6.4 + k, -22, 8.6 + k, -12, 8 + k); g.bezierCurveTo(-4.5, 7.6 + k, .2 + k, 5.4 + k, .4 + k, 1.6); g.closePath(); };
     // The garden is behind the top of her back, so it seems to grow out of it.
-    const sway = Math.sin(time * 9) * .5 - 1; for (const [px, h, c, k] of [[-12.5, 3, '#ff9d3c', 1], [-15.5, 6.4, '#6fc25a', 0], [-19, 4, '#ff6fa5', 1], [-22.5, 8, '#4fa94f', 0], [-26, 4.4, '#ffd84f', 1], [-29.5, 6, '#7fd06a', 0], [-33.5, 3.2, '#ff8ac0', 1]]) { const by = -6.6 - Math.sin((px + 40) / 34 * Math.PI) * 1.7, tx = px + sway * h * .32, ty = by - h; g.strokeStyle = INK; g.lineWidth = k ? .5 : 1; g.beginPath(); g.moveTo(px, by + 1); g.quadraticCurveTo(px, by - h * .5, tx, ty); g.stroke(); if (k) { for (let i = 0; i < 6; i++) leaf(g, tx, ty, 1.7, .55, i * TAU / 6 + time * .8, c, '#ffffff66'); disc(g, tx, ty, .5, CREAM); } else { for (const [a, b, r] of [[-1.7, .5, 2.1], [1.5, .6, 1.9], [0, -.8, 2.4]]) disc(g, tx + a, ty + b, r + .32, INK); for (const [a, b, r] of [[-1.7, .5, 2.1], [1.5, .6, 1.9], [0, -.8, 2.4]]) disc(g, tx + a, ty + b, r, c); disc(g, tx + .5, ty - 1.4, .9, '#ffffff44'); } }
+    const sway = Math.sin(time * 9) * .5 - 1; for (const [px, h, c, k] of [[-12.5, 3, '#ff9d3c', 1], [-15.5, 6.4, '#6fc25a', 0], [-19, 4, '#ff6fa5', 1], [-22.5, 8, '#4fa94f', 0], [-26, 4.4, '#ffd84f', 1], [-29.5, 6, '#7fd06a', 0], [-33.5, 3.2, '#ff8ac0', 1]]) { if (px + 12 < L) continue; const by = -6.6 - Math.sin((px + 40) / 34 * Math.PI) * 1.7, tx = px + sway * h * .32, ty = by - h; g.strokeStyle = INK; g.lineWidth = k ? .5 : 1; g.beginPath(); g.moveTo(px, by + 1); g.quadraticCurveTo(px, by - h * .5, tx, ty); g.stroke(); if (k) { for (let i = 0; i < 6; i++) leaf(g, tx, ty, 1.7, .55, i * TAU / 6 + time * .8, c, '#ffffff66'); disc(g, tx, ty, .5, CREAM); } else { for (const [a, b, r] of [[-1.7, .5, 2.1], [1.5, .6, 1.9], [0, -.8, 2.4]]) disc(g, tx + a, ty + b, r + .32, INK); for (const [a, b, r] of [[-1.7, .5, 2.1], [1.5, .6, 1.9], [0, -.8, 2.4]]) disc(g, tx + a, ty + b, r, c); disc(g, tx + .5, ty - 1.4, .9, '#ffffff44'); } }
     g.fillStyle = INK; body(.45); g.fill(); g.fillStyle = BLUE; body(0); g.fill(); g.save(); body(0); g.clip();
     g.fillStyle = GREEN; g.beginPath(); g.ellipse(-24, -8.4, 17.5, 3.5, -.02, 0, TAU); g.fill(); g.fillStyle = '#7fd06a'; g.beginPath(); g.ellipse(-24, -9.1, 17, 3, -.02, 0, TAU); g.fill();
     g.fillStyle = PALE; g.beginPath(); g.ellipse(-14, 9.4, 24, 6.4, -.05, 0, TAU); g.fill(); g.strokeStyle = '#8cc6c6'; g.lineWidth = .3; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(-13 + i, 9.6, 21 - i * 2.7, 5.6 - i * .6, -.05, Math.PI * 1.03, Math.PI * 1.95); g.stroke(); }
@@ -103,5 +105,5 @@ function flying(g, S, C, time) {
     for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, ...at(q), 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
     g.save(); g.translate(x, y); g.rotate(time * 9); const r = .85 + w * .22; for (const [k, c] of [[1.75, CREAM], [1.45, '#e8304a']]) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 18; j++) { const a = j * TAU / 18, q = r * (j % 2 ? 1 : k); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } disc(g, .1, .1, r * .62, '#8f1238'); g.restore(); }
 }
-Object.assign(root.GiantChase, { shine, draw, view, aside, wall, lead, hidden, where, level, DRAW, EXIT });
+Object.assign(root.GiantChase, { shine, sight, draw, view, aside, wall, lead, hidden, where, level, DRAW, EXIT });
 })(globalThis);
