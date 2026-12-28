@@ -49,7 +49,7 @@ function tick(g, save, dt, quiet) {
   if (!H.slam && g.wave > 0 && climbing.length) { const q = mates(g).find(q => q.mate.level === 1 && !q.stone && q.r > 0 && climbing.filter(k => Math.hypot(k.x - q.c, k.y - q.r - .3) < R.SLAM).length > 2), name = q && R.MATES[q.mate.kind].name; if (q && save.gift) return { id: 'slam', text: `${name} is surrounded! Turn it to stone to slam them, and the rest have to climb round it.` }; if (!save.gift && (q && g.wave > 1 || g.wave > 3)) return { note: true, id: 'slam', text: `${q ? `${name} is surrounded! Tap it` : 'Tap a mate'} and turn it to stone. It slams every critter near it, the rest have to climb round it, and you can build on top.` }; }
   if (spend && g.wave > 4 && rich > IDLE && told < 0 && !boss && (H.buy || 0) < 2) { told = g.time; return { twice: 'buy', text: buy(g, spend) }; }
   if (!H.carve && g.time > told + 40 && g.wave > 4 && g.coins > 150 && cells(g).some(q => q.stone && q.stone.level < 3)) return { id: 'carve', text: 'Spare coins? Tap a stone to carve it stronger.' };
-  if (!H.early && save.runs > 2 && g.wave > 1 && R.canSend(g) && !climbing.length && g.gap > 1.5) return { id: 'early', text: 'All clear? Tap Next wave to bring it early for extra coins.' };
+  if (!H.early && save.runs > 2 && g.wave > 1 && R.canSend(g) && !climbing.length && g.gap > 1.5) return { id: 'early', text: 'All clear? Tap Send next wave to bring it early for extra coins.' };
   return null;
 }
 // Call for every game event. Returns a line to say the first time a newcomer does its job.
