@@ -39,7 +39,7 @@ p{margin:0;text-wrap:pretty}
 .saving.ready{background:var(--gold);color:var(--ink)}.saving.ready b{color:var(--ink)}.saving.ready i span{background:var(--red)}
 #cards .saving{background:#ffffff1c}#cards .saving.ready{background:var(--gold)}
 @keyframes fill{from{width:0}}
-.card.rule{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px;align-items:center}.rule canvas{width:92px;height:67px;grid-row:1/3}.rule strong{align-self:end}.rule small{align-self:start}
+.rules ol{margin:6px 0 0;padding-left:1.3em}.rules li+li{margin-top:5px}.card.rule{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px;align-items:center}.rule canvas{width:92px;height:67px;grid-row:1/3}.rule strong{align-self:end}.rule small{align-self:start}
 #lesson{position:fixed;inset:0;display:flex;align-items:end;justify-content:center;padding:14px 14px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(#1d142650,#1d1426e0);text-align:center}
 #lesson>div{width:min(400px,100%);padding:14px 20px 18px;border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:0 6px 0 #0007;animation:up .22s ease-out}
 #lesson canvas{width:210px;height:125px;margin:-4px auto 6px;display:block;border-radius:14px;background:#5d4a78}
@@ -106,19 +106,21 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 .card.job strong{font-size:18px}.card.vane{border-left:5px solid #c79bff}.card.vane em{color:#d9baff}.card.vane.done{border-color:var(--gold)}.paper .note{grid-column:1/-1;border-top:1px solid #241a2640;padding-top:5px;margin-top:3px;font-style:italic}.paper.ad p{grid-column:1/-1;margin:2px 0;font-size:17px;line-height:1.3}.card.done{border-color:var(--gold)}
 #purse{font:400 22px/1 'Lilita One',system-ui,sans-serif;color:var(--gold)}
 .row{display:flex;justify-content:space-between;align-items:baseline}
-#shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#shop button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;align-content:start;align-items:center;text-align:left;padding:8px;font-size:17px;background:#ffffff1c;color:var(--cream);border:3px solid #0000}
-#shop canvas{width:46px;height:46px}
-#shop small{grid-column:1/-1;font-size:13.5px;margin-top:4px}
+#shop,#decor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#shop button,#decor button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;align-content:start;align-items:center;text-align:left;padding:8px;font-size:17px;background:#ffffff1c;color:var(--cream);border:3px solid #0000}
+#shop canvas,#decor canvas{width:46px;height:46px}
+#shop small,#decor small{grid-column:1/-1;font-size:13.5px;margin-top:4px}
 #shop .goes{border-top:1px solid #ffffff38;padding-top:5px}#shop .goes b{color:var(--gold)}#shop button[aria-pressed=true] .goes{border-color:#241a2638}#shop button[aria-pressed=true] .goes b{color:#7a4a00}#shop .goes.lit b{background:var(--gold);color:var(--ink)!important;border-radius:5px;padding:0 5px}
 #chat{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 0}#chat[hidden]{display:none}#chat canvas{width:54px;height:63px}#chat p{position:relative;margin:0;background:var(--cream);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.3}#chat p:before{content:'';position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid #0000;border-left:0;border-right-color:var(--cream)}#chat b{display:block;font:400 15px/1.2 'Lilita One',system-ui,sans-serif;color:#7a4a00}
-#shop em{display:block;font:800 13.5px/1.25 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
-#shop button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--gold)}
-#shop button[aria-pressed=true] em{color:#7a4a00}
-#shop .far{opacity:.86}
+#shop em,#decor em{display:block;font:800 13.5px/1.25 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
+#shop button[aria-pressed=true],#decor button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--gold)}
+#shop button[aria-pressed=true] em,#decor button[aria-pressed=true] em{color:#7a4a00}
+#shop .far,#decor .far{opacity:.86}
 #wall,#papers{display:grid;gap:7px}
 #styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#styles .card{padding:8px 6px;text-align:center}#styles strong{font-size:16px}#styles .stars{color:var(--gold)}
 .paper{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:3px 10px;align-items:center;background:#f7f0df;color:#241a26;border-color:#f7f0df;border-radius:3px}.paper .mast{grid-column:1/-1;border-bottom:2px solid #241a26;font:800 13px/1.5 'Nunito Sans',system-ui,sans-serif;text-align:center}.paper strong{font-size:21px;line-height:1.12;text-wrap:balance}.paper canvas{width:62px;height:72px;background:#d9cfb8;filter:grayscale(1) contrast(1.1)}
+#rooms{display:flex;gap:4px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;padding:6px 0;background:#10404a}#rooms button{position:relative;flex:1 1 auto;min-height:46px;padding:4px 1px;font-size:clamp(14px,4.4vw,19px)}#rooms button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}#rooms .new:after{content:"New";position:absolute;right:-3px;top:-8px;padding:1px 6px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 12px/1.35 'Nunito Sans',system-ui,sans-serif}
+.den{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}.den #room,#parlour{width:100%}#parlour{display:block;aspect-ratio:400/420;border:2px solid var(--brass);border-radius:9px;touch-action:pan-y}#denSay{min-height:2.7em}#decor button{font-size:clamp(14px,4.2vw,17px)!important;overflow-wrap:anywhere}#oops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#oops .card{padding:7px 7px 9px;text-align:center}#oops canvas{width:100%;aspect-ratio:140/100;display:block}#oops strong{font-size:18px;line-height:1.1}#oops b{display:block;font:900 23px/1.15 var(--serif);color:#ffe9b8}#oops small{margin-top:2px}#pals{display:grid;gap:7px}.card.pal{display:grid;grid-template-columns:68px minmax(0,1fr);gap:2px 12px;align-items:center}.pal canvas{width:68px;height:82px;grid-row:1/4}.pal p{font:italic 700 17px/1.25 var(--serif)}.pal em{grid-column:2}.pal .stars{color:var(--gold)}
 .lamps{display:inline-flex;align-items:center;gap:4px}.lamps i{width:13px;height:13px;border-radius:50%;background:#ffffff2e}.lamps.m0{color:#8ff0ea}.lamps.m1{color:#ffb13d}.lamps.m2{color:#ff8a94}.lamps.m1 i:first-child,.lamps.m2 i{background:currentColor}
 #sheet.pick{background:linear-gradient(#1d142699 0,var(--ink) 32%)}#sheet.pick dl{padding:8px 13px;border-radius:12px;background:#0005}#sheet.pick dd{font-size:20px;white-space:nowrap}#sheet.pick #left{background:#8ff0ea}#sheet.pick .two button{min-height:76px;padding:9px 6px;font-size:clamp(18px,5.4vw,22px)}
 #record{color:var(--ink)}
@@ -159,9 +161,9 @@ button.go{background:linear-gradient(#fff0b8,#f0c55e 42%,#d9982f 82%,#f0cd74);co
 .stick .go{font-size:27px;box-shadow:0 4px 0 #6b431b}
 h1,h2{font-family:Limelight,var(--serif);letter-spacing:.01em}h2{font-size:27px;line-height:1.12;color:#ffe9b8}h3{font:900 23px/1.1 var(--serif);color:#ffe9b8;display:flex;align-items:center;gap:10px}h3:after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,var(--brass),#c8964a00)}.row h3{flex:1}
 dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-numeric:lining-nums}.card strong,#styles strong,#tricks strong{font-size:20px}dd{font-size:25px;color:#ffe9b8}#purse{font-size:24px}
-.card,#shop button,#thieves button,.drop{background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}
+.card,#shop button,#decor button,#thieves button,.drop{background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}
 .card[aria-pressed=true]{background:linear-gradient(#7c1a2c,#4d0f1d);border-color:#ffe0a0}
-#thieves button{font-size:18px}#thieves button[aria-pressed=true],#shop button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}
+#thieves button{font-size:18px}#thieves button[aria-pressed=true],#shop button[aria-pressed=true],#decor button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}
 #hideout{background:radial-gradient(120% 60% at 50% 0,#16505a,#0a2028 70%,#081820)}#room{border:2px solid var(--brass);border-radius:9px}
 #sheet{background:linear-gradient(#0000 0,#0a1c24 46%)}#sheet.free{background:linear-gradient(#0000 24%,#0a1c24 46%)}#sheet.solid{background:radial-gradient(120% 60% at 50% 0,var(--deep),#081820)}#sheet.pick{background:linear-gradient(#0a1c2499 0,#0a1c24 32%)}
 #sheet.free h2,#sheet.free #lead{text-shadow:0 1px 6px #0a1c24,0 0 3px #0a1c24}#sheet.pick #left{background:linear-gradient(#2f9a96,#17606a);color:#fffaf0;border-color:#8fe0d8}#sheet dl,#sheet.pick dl{padding:8px 13px;border-radius:9px;background:#06141bb0;border:1.5px solid #c8964a80}
@@ -169,7 +171,15 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 #hud b{font:900 25px/1 var(--serif);font-variant-numeric:lining-nums}#hud #cash{font-size:29px}#hint{background:#0a1c24f2;border:1.5px solid #c8964a90}#move{background:conic-gradient(#ffd666 calc(var(--n,0)*1%),#ffffff2e 0)}#move canvas,#about canvas{background:radial-gradient(#b8304b,#5d1022)}
 #trick{background:linear-gradient(#2f9a96,#17606a);color:#fffaf0;border-color:#8fe0d8}#trick:disabled{background:linear-gradient(#2f9a96,#17606a)}
 #chat p{font:700 18px/1.25 var(--serif)}.paper strong{font-family:var(--serif);font-size:23px}.card.paper{background:linear-gradient(#faf3e0,#e9dcbc);color:#241a26;border-color:#c9b48a;border-radius:3px}
-#cold h1,#cold p{font-family:Limelight,var(--serif)}.saving,#cards .saving{background:#06141b99}
+#cold h1,#cold p{font-family:Limelight,var(--serif)}
+.screen,#front,#lesson{touch-action:pan-y}
+#sheet:not(.free):not(.solid):not(.pick){background:linear-gradient(#0a1c24b0 0,#0a1c24 46%)}
+.saving .row b{flex:none}
+.things .card strong{font-size:16px;overflow-wrap:anywhere}
+#tower li .tag{flex:0 1 auto}#tower li .win{flex:0 99 auto;overflow:hidden}#tower .tag:not(:only-of-type){padding:0 4px}
+@media(max-height:420px){#lesson canvas{display:none}}
+@media(max-width:340px){#places button{letter-spacing:-.035em}#styles .card strong{font-size:17px}.things .card{gap:6px;grid-template-columns:28px minmax(0,1fr)}.things canvas{width:28px;height:28px}}
+.saving,#cards .saving{background:#06141b99}
 .opt{width:100%;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:0 12px;align-items:center;text-align:left;padding:8px 13px}.opt i{width:58px;height:32px;border-radius:16px;border:2px solid var(--brass);background:#06141b;position:relative;grid-row:1/3;grid-column:2}.opt i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#8d9a94;transition:left .12s}.opt[aria-checked=true] i{background:#17606a}.opt[aria-checked=true] i:after{left:29px;background:#ffd666}.opts{display:grid;gap:8px}
 #hud #cash.up{animation:up .22s ease-out}@keyframes up{40%{transform:scale(1.22)}}@media(prefers-reduced-motion:reduce){#hud #cash.up{animation:none}.opt i:after{transition:none}}
 </style>
@@ -191,20 +201,40 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 </section>
 <section id="hideout" class="screen" hidden>
 <h2>Your hideout</h2>
+<div id="rooms" role="group" aria-label="Rooms"><button data-room="crew">Crew</button><button data-room="parlour">Parlour</button><button data-room="workshop">Workshop</button><button data-room="museum">Museum</button></div>
+<div class="den" data-room="crew">
 <canvas id="room" width="1200" height="810" aria-label="Shelves showing the loot you have banked"></canvas>
 <div id="chat" hidden></div>
 <h3>Thieves</h3>
 <div id="thieves"></div>
 <div id="about" class="card"></div>
+<h3 id="stylesTitle">Styles</h3>
+<div id="styles"></div>
+</div>
+<div class="den" data-room="parlour">
+<canvas id="parlour" width="1200" height="1260" role="img"></canvas>
+<p id="denSay" class="small" role="status"></p>
+<div class="row"><h3>Furnish it</h3><b id="denPurse"></b></div>
+<p class="small">Buy decorations with stolen money. They make the place yours. They don’t change your runs.</p>
+<div id="decor"></div>
+</div>
+<div class="den" data-room="workshop">
 <div class="row"><h3>Workshop</h3><b id="purse"></b></div>
 <p id="shopLine" class="small" role="status"></p>
 <div id="shop"></div>
-<h3>Styles</h3>
-<div id="styles"></div>
+</div>
+<div class="den" data-room="museum">
+<h3>Museum of Mistakes</h3>
+<p id="oopsLine" class="small"></p>
+<div id="oops"></div>
+<h3>Old friends</h3>
+<p class="small">These five thieves keep losing their bags. They are computer-made. Bring a bag out and its owner writes to you.</p>
+<div id="pals"></div>
 <h3>Front pages</h3>
 <div id="papers"></div>
 <h3>Bag stories</h3>
 <div id="wall"></div>
+</div>
 <div class="stick two"><button id="back">Street</button><button id="start2" class="go">Break in</button></div>
 </section>
 <section id="sheet" class="screen" hidden>
@@ -217,6 +247,8 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 </section>
 <div id="lesson" role="dialog" aria-labelledby="lessonTitle" hidden><div><canvas id="lessonArt" width="630" height="375"></canvas><h2 id="lessonTitle"></h2><p id="lessonText"></p><button class="go">Got it</button></div></div>
 <script src="core.js"></script>
+<script src="band.js"></script>
+<script src="effects.js"></script>
 <script src="music.js"></script>
 <script src="sprites.js"></script>
 <script src="scenery.js"></script>
@@ -224,9 +256,14 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 <script src="street.js"></script>
 <script src="rooms.js"></script>
 <script src="worlds.js"></script>
+<script src="stages.js"></script>
 <script src="cast.js"></script>
 <script src="folk.js"></script>
 <script src="scenes.js"></script>
+<script src="gallery.js"></script>
+<script src="home.js"></script>
+<script src="parlour.js"></script>
+<script src="den.js"></script>
 <script src="feel.js"></script>
 <script>Deco.dress(Sprites, Scenery)</script>
 <script src="game.js"></script>

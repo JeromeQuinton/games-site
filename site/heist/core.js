@@ -61,7 +61,7 @@
       names: { plain: 'Cabins', dog: 'Sea dogs', vault: 'The royal suite', dark: 'Below deck', show: 'The Storm Deck' }, show: 'storm', prize: 'anchor', top: { name: 'The Kraken’s Pool', prize: 'pearl' }
     },
     theatre: {
-      name: 'The Royal Theatre', rule: 'Move with the music. When it stops, stand still.', quiet: 1, tiles: 0, spots: 0, tune: true, fewer: -1, from: 5, dim: 0,
+      name: 'The Royal Theatre', rule: 'Move with the music. When it stops, stand still.', quiet: 1, tiles: 0, spots: 0, tune: true, rich: 1.5, fewer: -1, from: 5, dim: 0,
       floors: [['plain', 0.42], ['dog', 0.18], ['vault', 0.2], ['dark', 0.2]],
       names: { plain: 'Dressing rooms', dog: 'Performing poodles', vault: 'The royal box', dark: 'Blackout', show: 'The Big Number' }, show: 'number', prize: 'star', top: { name: 'The Final Curtain', prize: 'ruby' }
     }
@@ -182,7 +182,7 @@
     const F = { loc, f, kind, show: top ? 'top' : show ? L.show : null, plan: 'grid', cut: null, cams: [], rival: null, safe: null, vents: [], ride: 0, called: false, mob: [], boss: null, blocks: [], walls: [], tiles: [], spots: [], lanes: null, belts: [], roll: 0, barrels: [], waves: null, tune: !!L.tune && !show, traps: null, train: null, plinths: [], laser: null, loot: [], guards: [], taken: 0, open: false, t: 0, stage: 0, backups: 0, owner: null, alarm: false, shaves: 0, mood: 0, panel: null, folk: null, cart: null, sw: null, dark: 0 };
     const inCol = pick([0, 1, 2, 3]); let outCol = pick([0, 1, 2, 3]); if (outCol === inCol) outCol = (outCol + 2) % 4;
     F.start = { x: XS[inCol], y: YS[0] }; F.stairs = { x: XS[outCol], y: YS[5] };
-    const holes = [], centre = c => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }), rich = kind === 'dark' ? 1.5 : 1;
+    const holes = [], centre = c => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }), rich = (kind === 'dark' ? 1.5 : 1) * (L.rich || 1);
     const loot = (p, it, mul = 1) => F.loot.push({ x: p.x, y: p.y, kind: it.kind, w: it.w, v: money(base(f) * it.v * mul * (0.85 + r() * 0.3)), on: p.on });
     const owned = ownerOn(seed, f, kind), at = !owned ? null : kind === 'vault' ? [2, 1] : [1 + Math.floor(r() * 3), Math.floor(r() * 3)];
     for (let row = 0; row < 5; row++) for (let col = 0; col < 3; col++) {
@@ -299,6 +299,24 @@
     if (kind === 0) F.rival = { name: NAMES.filter(n => !bags.some(b => b.name === n))[Math.floor(q() * 6)], mode: 'wait', wait: 3.5, x: F.start.x, y: F.start.y, dir: -Math.PI / 2, load: [], path: [], think: 0, moving: 0, dizzy: 0 };
     else if (kind === 1 && open.length) { const c = middle(open[0]); F.blocks.push({ x: c.x - 17, y: c.y - 15, w: 34, h: 26, look: 'safe' }); F.safe = { x: c.x, y: c.y + 20, left: 3, open: false }; }
     else if (kind === 2 && open.length > 1) { const [a, b] = [open[0], open.at(-1)].map(middle); if (dist(a, b) > 90) F.vents = [a, b]; }
+  }
+  // For somebody still learning. fresh lists the things they have never been told about, and at most one of those stays on an ordinary floor.
+  // Guards and noise come first, then whatever belongs to the building, then one of the extras.
+  const EXTRAS = { toy: F => F.loot.filter(l => TOYS.has(l.kind)), pose: F => F.plinths, cart: F => F.cart, lights: F => F.sw, safe: F => F.safe, vent: F => F.vents, rival: F => F.rival, folk: F => F.folk, dozy: F => F.guards.filter(g => g.type === 'dozy') }, TOYS = new Set(TROUBLE.map(t => t.kind));
+  function ease(F, fresh, seed) {
+    if (!fresh || !fresh.length || F.show) return F;
+    const is = id => fresh.includes(id), there = id => { const x = EXTRAS[id](F); return Array.isArray(x) ? x.length : x; };
+    const odd = Object.keys(EXTRAS).filter(id => there(id) && (id === 'toy' ? EXTRAS.toy(F).some(l => is(l.kind)) : is(id === 'folk' ? F.folk.id : id)));
+    const busy = (F.guards.length && (is('guard') || is('noise'))) || (F.guards.some(g => g.dog) && is('dog')) || (F.belts.length && is('belts')) || (F.roll && is('roll')) || (F.barrels.length && is('barrel')) || (F.tune && is('tune')) || (F.spots.length && is('spots')) || (F.cams.length && is('camera')) || (F.guards.some(g => g.type === 'chief') && is('chief'));
+    if (is('guard')) F.guards.length = Math.min(1, F.guards.length); // the first guard you ever meet is alone
+    if (!busy && odd.length) odd.splice(Math.floor(rng(seed * 331 + F.f * 17)() * odd.length), 1);
+    for (const id of odd) {
+      if (id === 'toy') for (const l of F.loot) { if (TOYS.has(l.kind) && is(l.kind)) { const t = TROUBLE.find(t => t.kind === l.kind), it = ITEMS.find(i => i.kind === 'vase'); Object.assign(l, { kind: it.kind, w: it.w, v: money(l.v * it.v / t.v) }); } }
+      else if (id === 'pose') F.plinths = []; else if (id === 'cart') F.cart = null; else if (id === 'lights') F.sw = null; else if (id === 'vent') F.vents = []; else if (id === 'rival') F.rival = null; else if (id === 'folk') F.folk = null;
+      else if (id === 'safe') { F.safe = null; F.blocks = F.blocks.filter(b => b.look !== 'safe'); }
+      else for (const g of F.guards) if (g.type === 'dozy') { delete g.type; g.mode = 'patrol'; }
+    }
+    return F;
   }
   // Somebody who isn't a guard, and something to use. Never both on a floor that already has a surprise.
   function extras(F, holes, q) {
@@ -575,11 +593,11 @@
 
   // gentle: a first run, with nobody but the sleeping owner on floor 1.
   function newRun(loc, seed, bags, kit = [], gentle = false, perk = {}) {
-    const run = { loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, coughs: 0, falls: 0 } };
+    const run = { loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, coughs: 0, falls: 0, chase: 0, crowd: 0 } };
     enter(run, kit.includes('lift') && run.kit.includes('lift') ? 3 : 1); run.from = run.f; return run;
   }
   const free = run => run.bags.filter(b => !run.load.some(i => i.bag === b));
-  const peek = (run, f, show) => makeFloor(run.loc, run.seed, f, free(run), show, run.alert);
+  const peek = (run, f, show) => ease(makeFloor(run.loc, run.seed, f, free(run), show, run.alert), run.fresh, run.seed);
   function enter(run, f, show = false) { run.f = f; run.banana = has(run, 'banana'); run.hunted = run.posed = false; run.power = run.ride = null; run.crowd = run.cover = false; run.wrapped = 0; run.still = 0; run.mark = run.stats.chased; run.tock = 0; for (const i of run.load) { i.used = true; if (i.treasure) i.away = true; } run.floor = peek(run, f, show); if (run.gentle && f === 1) run.floor.guards = []; if (has(run, 'lockpick')) run.floor.open = true; run.vented = false; if (show) run.stats.shows++; Object.assign(run, { x: run.floor.start.x, y: run.floor.start.y, dir: -Math.PI / 2, head: -Math.PI / 2, stride: f > 1 ? 0.5 : 0, leap: null, rest: 0, ring: 0, lit: 0, calm: 0, atStairs: false, grace: 1.2 }); if (run.trick && run.trick.left > 0) run.trick = null; }
 
   const NODES = []; for (let c = 0; c < 4; c++) for (let y = 0; y < 6; y++) NODES.push({ x: XS[c], y: YS[y], c, r: y });
@@ -827,7 +845,7 @@
       if (foe && (foe.solid || foe.type === 'chief')) { foe.tough = 1.2; ev.push({ type: 'shrug', g: foe, x: foe.x, y: foe.y }); } // too big to knock over with loot
       else if (foe) { foe.dizzy = 1.8 + (run.perk.stun || 0); foe.tough = 5; run.stats.fooled++; run.stats.bonks++; ev.push({ type: 'bonk', g: foe, x: foe.x, y: foe.y }); }
       if (it.kind === 'china') { ev.push({ type: 'smash', x: to.x, y: to.y, china: true }); noise2(run, to, 200, ev, 'throw'); }
-      else F.loot.push({ ...it, x: to.x, y: to.y, on: false, from: { x: run.x, y: run.y }, cool: 0.7, ...(it.kind === 'penguin' ? { act: 6, dir: run.dir } : it.kind === 'clock' ? { act: 5 } : it.kind === 'jelly' ? { bounce: 3 } : {}) }); if (['penguin', 'clock'].includes(it.kind)) run.stats.toys++; ev.push({ type: 'throw', x: to.x, y: to.y });
+      else F.loot.push({ ...it, x: to.x, y: to.y, on: false, from: { x: run.x, y: run.y }, cool: 0.7, ...(it.kind === 'penguin' ? { act: 6, dir: run.dir } : it.kind === 'clock' ? { act: 5 } : it.kind === 'jelly' ? { bounce: 3 } : {}) }); if (['penguin', 'clock'].includes(it.kind)) run.stats.toys++; ev.push({ type: 'throw', x: to.x, y: to.y, v: it.v });
       for (const g of F.guards) if (g.dizzy <= 0 && dist(g, to) < (it.kind === 'parrot' ? 230 : 125)) { if (g.mode === 'chase' && !sees(F, g, run)) g.mode = 'look'; hear(F, g, to, ev, 'throw'); if (g.why === 'throw' && g.mode === 'look') run.stats.fooled++; }
     }
     for (let i = F.loot.length - 1; i >= 0; i--) { const l = F.loot[i]; if (!(l.cool > 0) && dist(l, run) < reach(run, l)) { F.loot.splice(i, 1); l.act = l.bounce = 0; if (doing(run, 'light') && !l.used && l.w > 1) l.w = Math.ceil(l.w / 2); run.load.push(l); if (l.big && !F.called) { F.called = true; F.open = false; F.ride = T.ride[F.loc]; ev.push({ type: 'called' }); } if (l.wired) { l.wired = false; F.laser = { y: Math.min(H, run.y + T.sweep.gap), from: Math.min(H, run.y + T.sweep.gap), v: T.sweep.v, wait: T.sweep.wait, on: false, hit: false }; F.alarm = true; ev.push({ type: 'armed' }); } if (l.storm) { l.storm = false; F.storm = F.alarm = true; ev.push({ type: 'storm' }); noise2(run, run, 600, ev, 'crash'); } if (l.encore) { l.encore = false; F.alarm = true; F.traps.beat = 1.15; F.traps.warn = 0.6; ev.push({ type: 'encore' }); noise2(run, run, 600, ev, 'crash'); } if (l.ride) { l.ride = false; F.alarm = true; ev.push({ type: 'whistle' }); noise2(run, run, 600, ev, 'whistle'); } if (!l.used) { F.taken++; brave(run, l.treasure || l.prize ? 0.2 : 0.1, ev); } l.used = true; ev.push({ type: 'take', item: l }); if (F.taken >= T.need && !F.open && F.ride <= 0) { F.open = true; ev.push({ type: 'open' }); } } }
@@ -837,6 +855,7 @@
     for (const o of F.owner ? [F.owner, ...F.mob] : F.mob) { owner(run, o, dt, ev); if (run.over) { ev.push({ type: 'caught', g: o }); return ev; } }
     for (const g of F.guards) { guard(run, g, dt, ev); if (run.over) { ev.push({ type: 'caught', g }); return ev; } }
     run.hunted = F.guards.some(g => g.mode === 'chase') || !!(F.owner && F.owner.mode === 'chase') || F.mob.some(o => o.mode === 'chase');
+    if (run.hunted) { run.chasing = (run.chasing || 0) + dt; run.stats.chase = Math.max(run.stats.chase, run.chasing); run.stats.crowd = Math.max(run.stats.crowd, foes(F).filter(o => o.mode === 'chase').length); } else run.chasing = 0; // for the Museum of Mistakes
     if (F.open && !run.leap && !(doing(run, 'glide') && run.y > 40) && Math.abs(run.x - F.stairs.x) < 19 && run.y < F.stairs.y + 19) { if (run.hunted) { run.stats.dares++; tip(run, 1, 'escape', ev); } remember(run, ev); run.atStairs = true; run.power = null; ev.push({ type: 'stairs' }); }
     return ev;
   }
@@ -916,16 +935,16 @@
   const sum = chain => chain.reduce((s, c) => s + c.add, 0);
   const makeBag = (loc, floor, chain, extra) => { if (chain.length > 6) { const old = chain.slice(0, chain.length - 5); chain = [{ name: `${old.reduce((n, c) => n + (parseInt(c.name, 10) || 1), 0)} earlier thieves`, add: sum(old), floor: old.at(-1).floor, cpu: old.every(c => c.cpu) }, ...chain.slice(-5)]; } return { id: Math.random().toString(36).slice(2, 10), loc, floor, chain, value: sum(chain), name: chain.at(-1).name, cpu: true, ...extra }; };
   const ending = (r, loc, chain = []) => { const l = (r() < 0.5 ? ENDS.any : ENDS[loc]).filter(s => !chain.some(c => c.how === s)); return l[Math.floor(r() * l.length)]; };
-  function cpuBag(r, bags, loc) {
+  function cpuBag(r, bags, loc, who) { // who: somebody who keeps coming back, with their own excuse
     let f, tries = 0; do f = 2 + Math.floor(Math.pow(r(), 1.3) * 8); while (bags.some(b => b.floor === f) && ++tries < 40);
-    const names = NAMES.filter(n => !bags.some(b => b.name === n)), chain = [], links = 1 + Math.floor(Math.pow(r(), 0.8) * 4), total = base(f) * (2.7 + r() * 4 + links * 0.6);
+    const names = NAMES.filter(n => !bags.some(b => b.name === n) && !(who && who.name === n)), chain = [], links = 1 + Math.floor(Math.pow(r(), 0.8) * 4), total = base(f) * (2.7 + r() * 4 + links * 0.6);
     let at = Math.max(1, f - links + 1), left = 1;
     for (let i = 0; i < links; i++) { const share = i === links - 1 ? left : left * (0.3 + r() * 0.35); left -= share; chain.push({ name: names.splice(Math.floor(r() * names.length), 1)[0], add: money(total * share), floor: Math.min(f, at + i), cpu: true, how: ending(r, loc, chain) }); }
-    chain.at(-1).floor = f; return makeBag(loc, f, chain);
+    chain.at(-1).floor = f; if (who) Object.assign(chain.at(-1), who); return makeBag(loc, f, chain);
   }
-  function fill(bags, r, loc) { while (bags.filter(b => b.loc === loc && b.cpu).length < 4) bags.push(cpuBag(r, bags.filter(b => b.loc === loc), loc)); return bags; }
+  function fill(bags, r, loc, next) { while (bags.filter(b => b.loc === loc && b.cpu).length < 4) bags.push(cpuBag(r, bags.filter(b => b.loc === loc), loc, next && next(loc, bags))); return bags; }
   // Returns the new list of bags and what happened, given how the run ended.
-  function settle(run, how, all, r, thief = 'You') {
+  function settle(run, how, all, r, thief = 'You', next = null) {
     const news = [], held = run.load.map(i => i.bag).filter(Boolean), coins = value(run.load.filter(i => i.kind === 'coins')), kept = how === 'caught' ? coins : 0, total = value(run.load) - kept, away = all.filter(b => b.loc !== run.loc);
     let bags = run.bags.filter(b => !held.includes(b)).map(b => ({ ...b }));
     for (const b of bags) if (!b.cpu) b.runs--;
@@ -939,9 +958,9 @@
       bags = bags.filter(b => b.floor !== run.f || !b.cpu); bags.push(makeBag(run.loc, run.f, [...chains, { name: 'You', as: thief, add: own, floor: run.f, cpu: false, ...(run.how ? { how: run.how } : {}) }], { cpu: false, runs: T.bagRuns, name: 'You' }));
     }
     const cpu = bags.filter(b => b.cpu && !b.yours); if (cpu.length > 3 && r() < 0.35) bags.splice(bags.indexOf(cpu[Math.floor(r() * cpu.length)]), 1);
-    return { bags: [...away, ...fill(bags, r, run.loc)], news, total, kept };
+    return { bags: [...away, ...fill(bags, r, run.loc, next)], news, total, kept };
   }
   const own = n => n + (n.endsWith('s') ? '’' : '’s');
-  const api = { RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
+  const api = { ease, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
   if (typeof module !== 'undefined') module.exports = api; root.Core = api;
 })(globalThis);

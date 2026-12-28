@@ -1,56 +1,183 @@
-// All music and sound, made from plain waves. One tune for each building, in layers that join as trouble builds.
+// The music, and the desk every sound goes through. One tune for each building, played by a small 1930s dance band that fills up as trouble builds. band.js makes the instruments, effects.js the effects.
 (function (root) {
-  let ac = null, out, bus, echo, noise, timer = 0, on = true, place = 'hotel', want = 1, level = 1, still = false, next = 0, n = 0;
-  const hz = m => 440 * 2 ** ((m - 69) / 12);
-  // Bars have twelve steps, three to a beat, so everything swings. Chords are [bass, ...notes]; riffs are one letter a step, a = the key note.
+  'use strict';
+  const { SR, hz, clamp, INST, KIT, dice } = Band;
+  /* Bars have twelve steps, three to a beat, so everything swings. Notes count up from the key note.
+     Each tune is four-bar sections in the order of `form`: ch is chords [bass, ...notes], bass one note a beat, tune the quiet melody and hot the chase melody, one letter a step (a = the key note, m an octave up, A follows z).
+     band: who plays the tune, who doubles it, who takes over for section C, who plays chords and in what pattern, the bass, the drums, and who leads a chase. */
   const SONGS = {
-    hotel: { bpm: 122, hot: 168, key: 57, bars: [[0, 3, 7, 10], [0, 3, 7, 10], [5, 8, 12, 15], [7, 11, 14, 17]], walk: [[0, 3, 7, 9], [12, 10, 7, 3], [5, 8, 12, 9], [7, 5, 4, 2]], riff: ['....a.d..c..', 'a..........a', '....f.h..f..', 'g.....e.....'], lead: ['a..d..h.gh..', 'k..h..g.dc..', 'f..i..m.ki..', 'l..k..i.h.e.'], voice: 'triangle' },
-    museum: { bpm: 100, hot: 156, key: 53, bars: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 15], [6, 10, 13, 18]], walk: [[0, 0, 7, 0], [1, 1, 8, 1], [0, 0, 3, 0], [6, 6, 1, 6]], riff: ['m..h..d..h..', 'n.....i.....', 'm..p..o..m..', 's.....n..g..'], lead: ['m..p..m.op..', 'n..i..n.pq..', 'm..h..k.mp..', 's..q..n.k.g.'], voice: 'sine' },
-    factory: { bpm: 132, hot: 176, key: 60, bars: [[0, 4, 7, 12], [9, 12, 16, 19], [5, 9, 12, 17], [7, 11, 14, 17]], walk: [[0, 7, 0, 7], [9, 4, 9, 4], [5, 0, 5, 9], [7, 2, 7, 11]], riff: ['m.e.h.m.q.h.', 'j...m...q...', 'r.q.m.j.m.r.', 't...r..q.o..'], lead: ['m.mq.qt.tq..', 'y.xv.tq.qm..', 'r.rv.vy.yv..', 'x.vt.rq.oh..'], voice: 'square' },
-    ship: { bpm: 118, hot: 172, key: 55, bars: [[0, 3, 7, 12], [-2, 5, 10, 14], [0, 3, 7, 15], [7, 10, 14, 17]], walk: [[0, 7, 3, 7], [-2, 5, 2, 5], [0, 3, 7, 3], [7, 5, 3, 2]], riff: ['h..m.m.o.p..', 'k..o.m.k.h..', 'h..m.m.o.p.r', 't.r.p.o.k...'], lead: ['m.mp.ot.tp..', 'k.ko.mr.ro..', 'm.mp.ot.tw..', 'v.tr.po.oh..'], voice: 'triangle' },
-    theatre: { bpm: 126, hot: 174, key: 58, bars: [[0, 4, 9, 12], [9, 13, 16, 19], [2, 5, 9, 14], [7, 11, 14, 17]], walk: [[0, 4, 7, 4], [9, 7, 4, 1], [2, 5, 9, 5], [7, 5, 2, 11]], riff: ['m.mq.t..v.t.', 'v..t..q.n...', 'o.or.v..y.v.', 'x.v.t.r.o...'], lead: ['t.tv.ty.yv..', 'z.yv.tv.qn..', 'v.vy.vA.yv..', 'x.xv.tr.ot..'], voice: 'square' }
+    // Grand Hotel: the lobby band after midnight.
+    hotel: { bpm: 122, hot: 168, key: 57, minor: true, form: 'AABACCBA', calm: 1.05, wet: .16, band: { tune: 'vibes', solo: 'clarinet', answer: 'mute', comp: 'piano', way: 'charleston', bass: 'bass', drums: 'brush', lead: 'mute', second: 'clarinet', stab: 'brass' },
+      A: { ch: [[0, 3, 7, 10], [0, 3, 7, 10], [5, 8, 12, 15], [7, 11, 14, 17]], bass: [[0, 3, 7, 9], [12, 10, 7, 3], [5, 8, 12, 9], [7, 5, 4, 2]], tune: ['....a.d..c..', 'a..........a', '....f.h..f..', 'h.....f..c..'], hot: ['a..d..h.gh..', 'k..h..g.dc..', 'f..i..m.ki..', 'l..k..h.f.e.'] },
+      B: { ch: [[8, 12, 15, 18], [3, 7, 10, 14], [2, 5, 8, 12], [7, 11, 14, 17]], bass: [[8, 12, 15, 12], [3, 7, 10, 7], [2, 5, 8, 5], [7, 11, 14, 11]], tune: ['p....o.m....', 'o....m.k....', 'm..k..i..f..', 'h.....l..o..'], hot: ['p.sp.m..po..', 'o.rv.r..om..', 'r.ur.o..mi..', 't.xt.r..ol..'] },
+      C: { tune: ['m.pr.s..rp..', 'o.mk.h..k...', 'm.or.p..mi..', 't.ro.l..o...'] } },
+    // Night Museum: old bones, older curses.
+    museum: { bpm: 100, hot: 156, key: 53, minor: true, form: 'AABACABA', calm: 0.95, wet: .34, band: { tune: 'celesta', solo: 'ghost', answer: 'oboe', comp: 'guitar', way: 'roll', bass: 'bass', drums: 'bones', lead: 'xylo', second: 'oboe', stab: 'brass' },
+      A: { ch: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 15], [6, 10, 13, 18]], bass: [[0, 0, 7, 0], [1, 1, 8, 1], [0, 0, 3, 0], [6, 6, 1, 6]], tune: ['m..h..d..h..', 'n.....i.....', 'm..p..o..m..', 's.....n..g..'], hot: ['m..p..m.op..', 'n..i..n.pq..', 'm..h..k.mp..', 's..q..n.k.g.'] },
+      B: { ch: [[5, 8, 12, 15], [1, 5, 8, 13], [11, 14, 17, 20], [7, 11, 14, 17]], bass: [[5, 5, 12, 5], [1, 1, 8, 1], [11, 11, 5, 11], [7, 7, 2, 7]], tune: ['r..p..m..p..', 'n..p..r..q..', 'l..o..r..u..', 't..r..o..l..'], hot: ['r.pr.t..ur..', 'n.pr.u..rp..', 'l.or.u..xu..', 't.sr.o..nl..'] },
+      C: { tune: ['m...........', 'n.......p...', 'p.......o...', 's.....n.....'] } },
+    // Toy Factory: a ragtime machine that never switches off.
+    factory: { bpm: 132, hot: 176, key: 60, form: 'AABACABA', calm: 1.45, wet: .12, band: { tune: 'toy', solo: 'xylo', answer: 'clarinet', comp: 'banjo', way: 'stride', bass: 'tuba', drums: 'clockwork', lead: 'clarinet', second: 'glock', stab: 'brass' },
+      A: { ch: [[0, 4, 7, 12], [9, 12, 16, 19], [5, 9, 12, 17], [7, 11, 14, 17]], bass: [[0, 7, 0, 7], [9, 4, 9, 4], [5, 0, 5, 9], [7, 2, 7, 11]], tune: ['m.e.h.m.q.h.', 'j...m...q...', 'r.q.m.j.m.r.', 't...r..q.o..'], hot: ['m.mq.qt.tq..', 'y.xv.tq.qm..', 'r.rv.vy.yv..', 'x.vt.rq.oh..'] },
+      B: { ch: [[4, 8, 11, 14], [9, 12, 16, 19], [2, 6, 9, 12], [7, 11, 14, 17]], bass: [[4, 11, 4, 8], [9, 4, 9, 4], [2, 9, 2, 6], [7, 2, 7, 11]], tune: ['q.u.x.A.x.u.', 'v...y...v...', 's.v.y.v.s.o.', 't..x..A..t..'], hot: ['q.uq.u..xu..', 'v.tv.y..vt..', 's.vs.v..yv..', 'x.vt.r..ol..'] },
+      C: { tune: ['t.q.m.q.t.y.', 'v.t.q.m.j...', 'r.v.y.v.r.m.', 't.r.o.l.h...'] } },
+    // Moonlight Liner: dancing on a deck that won't keep still.
+    ship: { bpm: 118, hot: 172, key: 55, minor: true, form: 'AABACCBA', calm: 1.15, wet: .14, band: { tune: 'accordion', solo: 'clarinet', answer: 'mute', comp: 'guitar', way: 'rumba', bass: 'bass', drums: 'rumba', lead: 'accordion', second: 'mute', stab: 'brass' },
+      A: { ch: [[0, 3, 7, 12], [-2, 5, 10, 14], [0, 3, 7, 15], [7, 10, 14, 17]], bass: [[0, 7, 3, 7], [-2, 5, 2, 5], [0, 3, 7, 3], [7, 5, 3, 2]], tune: ['h..m.m.o.p..', 'k..o.m.k.h..', 'h..m.m.o.p.r', 't.r.p.o.k...'], hot: ['m.mp.ot.tp..', 'k.ko.mr.ro..', 'm.mp.ot.tw..', 'v.tr.po.oh..'] },
+      B: { ch: [[3, 7, 10, 15], [-2, 5, 10, 14], [5, 8, 12, 17], [7, 11, 14, 17]], bass: [[3, 7, 10, 7], [-2, 2, 5, 2], [5, 8, 12, 8], [7, 5, 2, -1]], tune: ['p..o..m..k..', 'o..m..k..f..', 'm..p..r..p..', 'o.....l.....'], hot: ['p.rt.r..pm..', 'r.ok.o..rt..', 'r.tu.r..pm..', 't.vt.r..ol..'] },
+      C: { tune: ['h.mp.t..p...', 'r.pr.o..k...', 't.rp.m..h...', 't.ro.k..h...'] } },
+    // Royal Theatre: at 120 a phrase lasts exactly three bars, six seconds, and the rule's two silent seconds are the fourth bar. The phrases take turns: A asks a question, B answers it. In a chase the six seconds are four bars.
+    theatre: { bpm: 120, hot: 160, key: 58, form: 'ABAB', steady: true, calm: 0.82, wet: .2, band: { tune: 'clarinet', solo: 'clarinet', answer: 'mute', comp: 'piano', way: 'stride', bass: 'bass', drums: 'tap', lead: 'mute', second: 'sax', stab: 'brass' },
+      A: { ch: [[0, 4, 9, 12], [9, 13, 16, 19], [2, 5, 9, 14], [7, 11, 14, 17]], bass: [[0, 4, 7, 4], [9, 7, 4, 1], [2, 5, 9, 5], [7, 5, 2, 11]], tune: ['m.mq.t..v.t.', 'v..t..q.n...', 'o.or.v..y.v.', 'x.v.t.r.o...'], hot: ['t.tv.ty.yv..', 'z.yv.tv.qn..', 'v.vy.vA.yv..', 'x.xv.tr.ot..'] },
+      B: { ch: [[2, 5, 9, 14], [7, 11, 14, 17], [0, 4, 7, 12], [0, 4, 9, 12]], bass: [[2, 5, 9, 12], [7, 11, 14, 11], [0, 7, 0, 0], [0, 4, 7, 9]], tune: ['v.ut.r..o...', 'r.tv.x..A...', 'y..v..y.....', 'y...........'], hot: ['v.yv.u..vr..', 'x.Ax.v..tr..', 'y.vy.t..vq..', 'y..y..y.....'] } },
+    // The title: a tune that climbs the stairs one step at a time. The hideout, the stairwell bell and the getaway all borrow it.
+    title: { bpm: 96, hot: 150, key: 57, minor: true, form: 'AABA', wet: .28, band: { tune: 'mute', solo: 'vibes', answer: 'clarinet', comp: 'piano', way: 'ballad', bass: 'bass', drums: 'brush', lead: 'mute', second: 'clarinet', stab: 'brass' },
+      A: { ch: [[0, 3, 7, 14], [8, 12, 15, 19], [5, 8, 12, 15], [7, 11, 14, 17]], bass: [[0, 0, 7, 3], [8, 8, 3, 8], [5, 5, 8, 5], [7, 7, 5, 2]], tune: ['a.cd.f..h...', 'h.....i..m..', 'f.hi.k..m...', 'o.....n..l..'] },
+      B: { ch: [[3, 7, 10, 14], [-2, 5, 10, 14], [5, 8, 12, 15], [7, 11, 14, 17]], bass: [[3, 3, 10, 7], [-2, -2, 5, 2], [5, 5, 8, 5], [7, 7, 5, 2]], tune: ['k.mo.p..r...', 'r.....o..m..', 'm.op.r..u...', 't.....r..o..'] } },
+    den: { bpm: 88, hot: 150, key: 53, form: 'AABACCBA', calm: 1.3, wet: .12, band: { tune: 'piano', solo: 'clarinet', answer: 'clarinet', comp: 'guitar', way: 'ballad', bass: 'bass', drums: 'brush', lead: 'clarinet', second: 'piano', stab: 'brass' },
+      A: { ch: [[0, 4, 7, 14], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]], bass: [[0, 0, 7, 4], [9, 9, 4, 9], [2, 2, 9, 5], [7, 7, 2, 11]], tune: ['a.ce.f..h...', 'j....h..e...', 'c.ef.h..j...', 'h....f..c...'] },
+      B: { ch: [[5, 9, 12, 16], [0, 4, 7, 14], [2, 6, 9, 12], [7, 11, 14, 17]], bass: [[5, 5, 9, 5], [0, 0, 7, 4], [2, 2, 6, 9], [7, 7, 5, 2]], tune: ['f.hj.m..o...', 'q....o..m...', 'm..k..j..g..', 'h....l..o...'] },
+      C: { tune: ['q.oq.t..q...', 't....q..m...', 'r.qr.t..v...', 't....r..o...'] } },
+    // The getaway: the stairs tune at a gallop, all the way home.
+    away: { bpm: 140, hot: 184, key: 60, form: 'ABAB', wet: .14, band: { tune: 'clarinet', solo: 'clarinet', answer: 'mute', comp: 'banjo', way: 'stride', bass: 'tuba', drums: 'brush', lead: 'clarinet', second: 'mute', stab: 'brass' },
+      A: { ch: [[0, 4, 7, 12], [1, 4, 7, 10], [2, 5, 9, 12], [7, 11, 14, 17]], bass: [[0, 7, 0, 7], [1, 7, 1, 7], [2, 9, 2, 9], [7, 2, 7, 11]], tune: ['m.oq.r..t...', 't.qt.n..q...', 'v.tr.o..rt..', 'x.vt.r..qo..'], hot: ['m.oq.r..t..q', 't.qt.n..q...', 'v.tr.o..rt..', 'x.vt.r..qo..'] },
+      B: { ch: [[5, 9, 12, 16], [5, 8, 12, 15], [0, 4, 7, 12], [7, 11, 14, 17]], bass: [[5, 0, 5, 9], [5, 0, 5, 8], [0, 7, 0, 4], [7, 2, 7, 11]], tune: ['y.vy.A..yv..', 'u.yu.y..Ay..', 't.qt.y..tq..', 'r.tv.x..A...'], hot: ['y.vy.A..yv..', 'u.yu.y..Ay..', 't.qt.y..tq..', 'r.tv.x..A...'] } }
   };
-  function tone(to, f, t, len, type = 'triangle', vol = 0.12, end = 0, cut = 0, att = 0.004) {
-    const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (end) o.frequency.exponentialRampToValueAtTime(end, t + len);
-    a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(vol, t + att); a.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    if (cut) { const q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(150, cut * 0.4), t + len); o.connect(q).connect(a); } else o.connect(a);
-    a.connect(to); o.start(t); o.stop(t + len + 0.02); return a;
+  const num = c => c === '.' || !c ? null : c >= 'a' ? c.charCodeAt(0) - 97 : c.charCodeAt(0) - 39;
+  const part = (S, letter, what) => S[letter] && S[letter][what] || S.A[what];
+  // How long each building rings, in seconds, and how bright.
+  const HALLS = { hotel: [.7, .5], museum: [1.7, .35], factory: [.6, .7], ship: [.45, .6], theatre: [1.1, .5], title: [1.1, .5], den: [.4, .4], away: [.5, .7] };
+
+  /* ---------- finished recordings, shared by every player. A helper thread makes them where the browser allows one, so play never stutters. ---------- */
+  const store = {}, asked = {}, line = []; let helper;
+  const keep = (id, r) => { const b = new AudioBuffer({ length: r.x.length, sampleRate: SR, numberOfChannels: 1 }); b.copyToChannel(r.x, 0); return store[id] = { b, loop: r.loop, f: r.f }; };
+  const make = id => { const [k, m] = id.split(':'); if (!(m ? INST[k] : KIT[k])) return { x: new Float32Array(32) }; return m ? INST[k].make(hz(+m)) : { x: KIT[k]() }; };
+  function ask(id) {
+    if (store[id] || asked[id] || !(id.includes(':') || KIT[id])) return; asked[id] = 1;
+    if (helper === undefined) { helper = null; try { const src = `(${Band.source})(self);(${Effects.source})(self);const done={};onmessage=e=>{if(Array.isArray(e.data)){for(const[k,f]of Effects.needs(...e.data)){if(done[k])continue;done[k]=1;const x=f();postMessage({id:'fx '+k,r:{x}},[x.buffer]);}return;}const[k,m]=e.data.split(':'),r=m?Band.INST[k].make(Band.hz(+m)):{x:Band.KIT[k]()};postMessage({id:e.data,r},[r.x.buffer]);}`, w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); w.onmessage = e => { if (!store[e.data.id]) keep(e.data.id, e.data.r); }; w.onerror = () => { helper = null; for (const k in warmed) delete warmed[k]; for (const id in asked) if (!store[id] && !line.includes(id)) line.push(id); }; helper = w; } catch { helper = null; } }
+    if (helper) helper.postMessage(id); else line.push(id);
   }
-  function hiss(to, t, len, vol, cut, type = 'highpass') { const s = ac.createBufferSource(), a = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = type; q.frequency.value = cut; a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(q).connect(a).connect(to); s.start(t, Math.random() * 0.3, len + 0.02); }
-  const snap = (t, v = 0.2) => { hiss(bus, t, 0.05, v, 2400, 'bandpass'); hiss(echo, t, 0.03, v * 0.5, 3000, 'bandpass'); }, kick = (t, v = 0.5) => tone(bus, 145, t, 0.18, 'sine', v, 44), snare = (t, v = 0.2) => { hiss(bus, t, 0.13, v, 1700, 'bandpass'); tone(bus, 215, t, 0.07, 'triangle', v * 0.7, 130); }, ride = (t, v = 0.05) => hiss(bus, t, 0.07, v, 7500);
-  function beat(S, step, bar, t, d) {
-    const three = step % 3 === 0, b = step / 3, c = S.bars[bar], at = (row, up) => { const ch = row[step]; return ch && ch !== '.' ? hz(S.key + ch.charCodeAt(0) - 97 + up) : 0; };
-    if (level < 1) { if (three && b % 2 === 0) tone(bus, hz(S.key - 24 + S.walk[bar][b]), t, d * 4, 'triangle', 0.2, 0, 500); if (step === 3 || step === 9) snap(t, 0.12); return; }
-    const hot = level >= 3;
-    if (three) tone(bus, hz(S.key - 24 + S.walk[bar][b]), t, d * 2.6, 'triangle', 0.34, 0, 900); if (hot && step % 3 === 2) tone(bus, hz(S.key - 12 + S.walk[bar][Math.floor(b)]), t, d * 1.2, 'sawtooth', 0.12, 0, 700);
-    if (step === 3 || step === 9) hot ? snare(t) : snap(t);
-    if (level >= 2 || step === 0) if (three && (hot || b % 2 === 0)) kick(t, hot ? 0.55 : 0.34);
-    if (three || step % 3 === 2 && (level >= 2 || step > 6)) ride(t, three ? 0.045 : 0.03);
-    if (!hot) { const f = at(S.riff[bar], 12); if (f && (level >= 2 || n % 96 < 48 || place !== 'hotel')) { const a = tone(bus, f, t, 0.5, S.voice === 'square' ? 'triangle' : S.voice, 0.13); a.connect(echo); tone(echo, f * 4, t, 0.12, 'sine', 0.03); } if (step === 0) for (const k of c.slice(1)) tone(bus, hz(S.key + k), t, d * 11, 'triangle', 0.028, 0, 900, 0.1); }
-    else {
-      const f = at(S.lead[bar], 12); if (f) { tone(bus, f, t, d * 2.4, 'sawtooth', 0.075, 0, 2600).connect(echo); tone(bus, f * 1.004, t, d * 2.2, 'square', 0.03, 0, 2200); }
-      if (step === 0 || step === 5 || (bar % 2 && step === 8)) for (const k of c.slice(1)) tone(bus, hz(S.key + k), t, d * (step ? 1.6 : 2.4), 'sawtooth', 0.05, 0, 2400, 0.01);
-      if (level >= 4 && step % 2 === 0) tone(bus, hz(S.key + 24 + c[1 + (step / 2) % 3]), t, d * 1.5, 'triangle', 0.05);
-      if (bar === 3 && step > 7) snare(t, 0.07 + (step - 8) * 0.03);
+  // The effects this building and thief will need, made ahead of time. Without a helper they are made one at a time between beats.
+  const warmed = {}, warm = (p, thief) => { const k = p + thief; if (warmed[k] || !Effects.needs || !SONGS[p]) return; warmed[k] = 1; if (helper) helper.postMessage([p, thief]); else for (const [key, f] of Effects.needs(p, thief)) line.push([key, f]); };
+  const askBand = name => { const S = SONGS[name], B = S.band; for (const k of ['kick', 'snare', 'brush', 'ride', 'hat', 'crash', 'snap', 'choke', 'block', 'block2', 'shoe']) ask(k); for (const k of ['tune', 'solo', 'answer', 'comp', 'bass', 'lead', 'second', 'stab']) for (const m of INST[B[k]].at) ask(B[k] + ':' + m); for (const m of INST.strings.at) ask('strings:' + m); for (const m of INST.timp.at) ask('timp:' + m); };
+  const nearest = (k, m) => INST[k].at.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+
+  /* ---------- a player: the live one, and one for each tape a test records ---------- */
+  function player(ctx, tape) {
+    let t0 = 0, song = 'hotel', want = 1, level = 1, near = 0, set0 = -1, still = false, cued = false, thin = 0, left0 = -1, phrase = 0, next = 0, n = 0, lift = 0, since = 0, room = null, roomAt = 0, wait = 0, busy = {}, chord = [57, 60, 64];
+    const rand = tape ? dice(7) : Math.random, now = () => tape ? t0 : ctx.currentTime, node = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    const squash = ctx.createDynamicsCompressor(); squash.threshold.value = -13; squash.ratio.value = 5; squash.attack.value = .004; squash.release.value = .18; const edge = ctx.createWaveShaper(), curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1, a = Math.abs(x) * 1.6; curve[i] = Math.sign(x) * (a < .7 ? a : .7 + .26 * Math.tanh((a - .7) / .26)); } edge.curve = curve; const half = ctx.createGain(); half.gain.value = 1 / 1.6; squash.connect(half).connect(edge).connect(ctx.destination); // rounds off the sharpest peaks
+    const out = node(tape || on ? .85 : 0, squash), fx = node(1, out), dip = node(1, out), gate = node(1, dip), lid = ctx.createBiquadFilter(); lid.type = 'lowpass'; lid.frequency.value = 3000; lid.Q.value = .4; lid.connect(gate); const bus = node(.9, lid), tense = node(0, bus), hall = ctx.createConvolver(), hall2 = ctx.createConvolver(), send = node(.15, hall), send2 = node(1, hall2), air = node(0, gate); hall.normalize = hall2.normalize = false; bus.connect(send); hall.connect(gate); hall2.connect(fx);
+    const pans = {}, pan = (v, to, name) => { v = Math.round(clamp(v || 0, -1, 1) * 6) / 6; if (!v || !ctx.createStereoPanner) return to; const k = name + v; if (!pans[k]) { pans[k] = ctx.createStereoPanner(); pans[k].pan.value = v; pans[k].connect(to); } return pans[k]; };
+    function walls() { const [secs, bright] = HALLS[song], len = Math.floor(secs * ctx.sampleRate), b = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), r = dice(3 + c); let z = 0, e = 0; for (let i = 0; i < len; i++) { const u = i / len; z += (bright * (1 - u * .7)) * ((r() * 2 - 1) - z); d[i] = i < ctx.sampleRate * .009 ? 0 : z * (1 - u) ** 2 * Math.exp(-3 * u); e += d[i] * d[i]; } const k = 1 / Math.sqrt(e); for (let i = 0; i < len; i++) d[i] *= k; } hall.buffer = b; hall2.buffer = b; send.gain.value = SONGS[song].wet * 1.6; }
+    const get = id => store[id] || (tape ? keep(id, make(id)) : (ask(id), null));
+    function voice(b, t, vol, { to = fx, tag = 'f', rate = 1, wet = 0, len = 0, loop = null, slide = 0, att = 0, rel = .05 } = {}, p = 0) {
+      const s = ctx.createBufferSource(), a = ctx.createGain(); s.buffer = b; s.playbackRate.setValueAtTime(rate, t); if (slide && len) s.playbackRate.exponentialRampToValueAtTime(rate * 2 ** (slide / 12), t + len);
+      if (att) { a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol, t + att); } else a.gain.setValueAtTime(vol, t);
+      if (loop) { s.loop = true; s.loopStart = loop[0]; s.loopEnd = loop[1]; } s.connect(a); a.connect(pan(p, to, tag)); if (wet) { const w = node(wet, send2); a.connect(w); }
+      s.start(t); if (len) { a.gain.setTargetAtTime(0, t + len, rel / 3); s.stop(t + len + rel * 2); } return s;
     }
+    function play1(inst, m, t, len, vol, o = {}, p = 0) {
+      if (!INST[inst] || !(vol > 0)) return; let at = nearest(inst, m), r = get(inst + ':' + at);
+      if (!r) { const have = INST[inst].at.filter(a => store[inst + ':' + a]).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0]; if (have !== undefined && Math.abs(have - m) < 13) r = store[inst + ':' + (at = have)]; else { const s = ctx.createOscillator(), a = ctx.createGain(); s.type = 'triangle'; s.frequency.value = hz(m); a.gain.setValueAtTime(vol * .5, t); a.gain.exponentialRampToValueAtTime(.0004, t + Math.min(len, .8)); s.connect(a).connect(o.to || fx); s.start(t); s.stop(t + Math.min(len, .8) + .02); return; } } // still being made: a plain note keeps the place
+      voice(r.b, t, vol, { ...o, rate: hz(m) / (r.f || hz(at)), len, loop: r.loop }, p);
+    }
+    const drum = (k, t, vol, p = 0, rate = 1) => { const r = get(k); if (r) voice(r.b, t, vol, { to: bus, tag: 'b', rate }, p); };
+    const mus = (inst, m, t, len, vol, p = 0, o = {}) => play1(inst, m, t, len, vol, { to: bus, tag: 'b', ...o }, p);
+    const fold = (m, lo, hi) => { while (m < lo) m += 12; while (m > hi) m -= 12; return m; };
+
+    /* ---------- one step of the band ---------- */
+    function kit(S, step, bar, t, hot) {
+      const three = step % 3 === 0, back = step === 3 || step === 9, way = S.band.drums, w = level >= 2 ? 1.25 : 1;
+      if (hot) { if (three) drum('kick', t, .42); if (back) drum('snare', t, .3, .15); if (three || step % 3 === 2) drum('ride', t, three ? .15 : .1, .3); if (way === 'bones' && step % 2 === 0) drum(step % 4 ? 'block' : 'block2', t, .1, -.4, 1.3); if (way === 'clockwork' && !three) drum('block2', t, .1, -.4, 1.4); if (way === 'tap' && step % 3 !== 1) drum('shoe', t, back ? .2 : .11, -.3); if (way === 'rumba' && [0, 5, 9].includes(step)) drum('block2', t, .15, -.4); return; }
+      if (level >= 2 && (step === 0 || step === 6)) drum('kick', t, .3);
+      if (way === 'brush') { if (three && !back) drum('sweep', t, .1 * w, .2); if (back) drum('brush', t, .22 * w, .2); if (step % 3 === 2 && (level >= 2 || step === 11)) drum('ride', t, .06, .3); }
+      if (way === 'bones') { if (step === 0) drum('tom', t, .2 * w, -.2, .8); if (step === 3 || step === 5 || step === 9) drum(step === 5 ? 'block2' : 'block', t, .12 * w, .35); if (level >= 2 && step % 3 === 2) drum('hat', t, .05, .3); }
+      if (way === 'clockwork') { if (three) drum(step % 6 ? 'block2' : 'block', t, .11 * w, .3); if (step % 3 === 2) drum('hat', t, .05 * w, -.3); if (back) drum('brush', t, .16 * w); }
+      if (way === 'rumba') { const two = bar % 2; if ((two ? [3, 6] : [0, 5, 9]).includes(step)) drum('block2', t, .16 * w, .35); if (three || step % 3 === 2) drum('brush', t, three ? .07 : .1, -.3, 1.3); if (step === 8 || step === 9) drum('tom', t, .13 * w, -.15); }
+      if (way === 'tap') { if (three) drum('shoe', t, back ? .24 * w : .14 * w, -.2); if (step % 3 === 2 && (bar % 2 || step > 6)) drum('shoe', t, .12 * w, .2, 1.1); if (bar === 1 && step > 6 && !three) drum('shoe', t, .1 * w, .1, 1.2); if (back) drum('brush', t, .12 * w, .2); if (level >= 2 && step % 3 === 2) drum('hat', t, .06, .3); }
+    }
+    function chords(S, step, bar, t, d, c, hot, v) {
+      const B = S.band, low = c.slice(1).map(k => fold(S.key + lift + k, 55, 71)).sort((a, b) => a - b), way = B.way, chop = (len, vol) => low.forEach((m, i) => mus(B.comp, m, t + i * .006, len, vol, -.25));
+      if (step === 0) chord = low;
+      if (hot) { if (step === 0 || step === 5 || (bar % 2 && step === 8)) low.forEach((m, i) => mus(B.stab, m, t, d * (step ? 1.3 : 2.4), .105, (i - 1) * .3)); if (step === 3 || step === 9) chop(d * 1.6, .13); return; }
+      if (way === 'charleston') { if (step === 0) chop(d * 3, .1 * v); if (step === 5) chop(d * 1.4, .085 * v); }
+      if (way === 'stride' && (step === 3 || step === 9)) chop(d * 1.7, .12 * v);
+      if (way === 'roll' && step % 3 === 0) mus(B.comp, low[[0, 1, 2, 1][step / 3] % low.length], t, d * 5, .17 * v, -.3);
+      if (way === 'rumba' && [0, 3, 5, 9].includes(step)) chop(d * 1.6, (step ? .08 : .1) * v);
+      if (way === 'ballad') { if (step === 0) low.forEach((m, i) => mus(B.comp, m, t + i * .03, d * 10, .09 * v, -.2)); if (step === 6) chop(d * 4, .05 * v); }
+    }
+    function beat(S, name, step, whole, t, d) {
+      const bar = whole % 4, letter = S.form[Math.floor(whole / 4) % S.form.length], B = S.band, three = step % 3 === 0, b = step / 3 | 0, K = S.key + lift, hot = level >= 3, L = hot && letter === 'C' ? 'A' : letter, c = part(S, L, 'ch')[bar], walk = part(S, L, 'bass')[bar], up = m => fold(m, B.bass === 'tuba' ? 29 : 28, 50);
+      if (t < thin && !hot) { if (step === 0) chord = c.slice(1).map(k => fold(K + k, 55, 71)).sort((x, y) => x - y); if (three) mus(B.bass, up(K - 24 + walk[b]), t, d * 1.2, .4); return; } // the band drops away so the count can be heard
+      if (level < 1) { // the stairwell: heard through the wall
+        if (step === 0 || step === 6) mus(B.bass, up(K - 24 + walk[b]), t, d * 5, .34); if (step === 3 || step === 9) drum('snap', t, .15, .2);
+        if (step === 0) { chord = c.slice(1).map(k => fold(K + k, 55, 71)).sort((x, y) => x - y); if (bar % 2 === 0) chord.forEach((m, i) => mus('piano', m, t + i * .04, d * 9, .05, -.2)); } if (whole % 8 < 2) { const m = num(S.A.tune[bar][step]); if (m !== null) mus(B.tune, fold(K + 12 + m, 64, 88), t, .7, .1, .2); } return;
+      }
+      if (three) mus(B.bass, up(K - 24 + walk[b]), t, d * (B.way === 'stride' && b % 2 && !hot ? 1.2 : 2.6), (hot ? .5 : level >= 2 ? .46 : .4) * (B.bass === 'tuba' ? .5 : 1));
+      if (hot && B.bass === 'bass' && step % 3 === 2 && step !== 8) mus('bass', up(K - 24 + walk[b]), t, d * .8, .2);
+      kit(S, step, bar, t, hot); chords(S, step, bar, t, d, c, hot, level >= 2 ? 1.15 : 1);
+      if (!hot) {
+        const solo = letter === 'C', who = solo ? B.solo : B.tune, m = num(part(S, letter, 'tune')[bar][step]);
+        if (m !== null) { const hold = [...part(S, letter, 'tune')[bar].slice(step + 1)].findIndex(x => x !== '.'), len = d * Math.min(9, hold < 0 ? 12 - step : hold + 1) * .95, high = who === 'celesta' || who === 'toy' ? 12 : 0, note = fold(K + 12 + m, 60, 86) + high; mus(who, note, t, Math.max(len, ['vibes', 'celesta', 'piano', 'toy', 'xylo'].includes(who) ? .8 : .12), { vibes: .27, celesta: .24, toy: .4, piano: .27, accordion: .12, clarinet: .17, ghost: .15, xylo: .24, mute: .16 }[who] || .18, .15); if (level >= 2 && letter !== 'C') mus(B.answer, note - high - (note - high > 74 ? 12 : 0), t, Math.max(.1, len * .8), .075, -.35); }
+        // wary: a pulse underneath and a rising worry on every second bar
+        if (level >= 2) { if (step === 0 || step === 2) mus('timp', fold(K - 12, 38, 50), t, .7, step ? .16 : .28); if (bar % 2 && step >= 8 && step !== 10) mus(B.answer, chord[Math.min(chord.length - 1, step - 8)] + 12, t, d * .9, .1, -.35); }
+        // the shiver in the strings, louder the closer they come
+        if (step % 2 === 0) { const top = chord[chord.length - 1] + 12; mus('strings', top, t, d * 1.5, .27, .45, { to: tense, tag: 't', att: .02 }); if (step % 4 === 0) mus('strings', top + (step === 8 && near > .6 ? 1 : 0) - 12, t, d * 3, .2, -.45, { to: tense, tag: 't', att: .03 }); }
+        return;
+      }
+      const m = num((part(S, L, 'hot') || part(S, L, 'tune'))[bar][step]); if (m !== null) { const note = fold(K + 12 + m, 64, 88); mus(B.lead, note, t, d * 2.3, { xylo: .32, accordion: .19, clarinet: .2, mute: .22 }[B.lead] || .2, .12); mus(B.second, note - (B.second === 'glock' ? 0 : note > 76 ? 12 : 0), t, d * 2, B.second === 'glock' ? .1 : .1, -.3); }
+      if (bar === 3 && step > 7) drum('snare', t, .1 + (step - 8) * .05, .15); if (step === 0 && whole % 8 === 0) drum('crash', t, .2, -.3);
+      if (step % 6 === 0) mus('timp', fold(K - 12 + (step ? 7 : 0), 38, 50), t, .5, name === 'museum' ? .1 : .2);
+      if (level >= 4) { if (step % 2 === 0) mus('xylo', chord[(step / 2) % chord.length] + 24, t, d * 1.5, .13, .4); if (step === 0 || step === 6) mus('strings', chord[chord.length - 1] + 12, t, d * 5.6, .14, .3, { att: .05 }); }
+    }
+    function change(to, S) { // the band turns on a beat
+      const was = level; level = to; since = 0; shade();
+      if (to >= 3 && was < 3) { n = Math.floor(n / 12) * 12; if (!still) { drum('crash', next, .3, -.3); chord.forEach((m, i) => mus('brass', m + (i ? 0 : 12), next, .28, .16, (i - 1) * .3)); } n -= n / 12 % 4 * 12; }
+      else if (to < 3 && was >= 3) { lift = 0; if (!still) { drum('choke', next, .25); [12, 10, 7, 3].forEach((k, i) => mus(S.band.answer, S.key + (S.minor ? k : [12, 9, 7, 4][i]), next + i * .16, .15, .12, -.3)); } }
+    }
+    function shade() { const at = now(), f = level >= 3 ? 16000 : level >= 2 ? 6500 + near * 6000 : level ? 3400 + near * 5500 : 1500; lid.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate * .45), at, .12); bus.gain.setTargetAtTime(level < 3 ? .9 * (SONGS[song].calm || 1) : .9, at, .1); tense.gain.setTargetAtTime(level >= 3 || level < 1 ? 0 : near ** 1.4 * .95 + (level >= 2 ? .18 : 0), at, .1); }
+    function schedule(until) {
+      while (next < until) {
+        const S = SONGS[song], step = ((n % 12) + 12) % 12; if (step % 3 === 0 && (want > level || step === 0) && want !== level) change(want, S);
+        const at = ((n % 12) + 12) % 12; if (at === 0 && level >= 4) lift = Math.min(3, Math.floor(since++ / 4)); // the escape climbs a step every four bars
+        const pace = level >= 3 ? S.hot * (level >= 4 && !S.steady ? 1.03 : 1) : S.steady ? S.bpm : S.bpm * (level >= 2 ? 1.07 : 1) * (1 + near * .04), d = 60 / pace / 3; if (!still) beat(S, song, at, Math.floor(n / 12), next, d); n++; next += d;
+      }
+    }
+    /* ---------- what an effect is given ---------- */
+    const desk = { get chord() { return chord; }, get key() { return SONGS[song].key + lift; }, get minor() { return !!SONGS[song].minor; }, get place() { return song; }, get level() { return level; }, rand,
+      scale(k) { const s = SONGS[song].minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return SONGS[song].key + lift + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
+      duck(v, secs) { const t = now(); dip.gain.cancelScheduledValues(t); dip.gain.setTargetAtTime(1 - clamp(v, 0, .9), t, .012); dip.gain.setTargetAtTime(1, t + secs, .12); } };
+    const me = {
+      out, desk, get want() { return want; }, get song() { return song; },
+      set(p, v) { if (SONGS[p] && p !== song) { song = p; n = 0; lift = 0; walls(); if (!tape) askBand(p); shade(); } want = v; },
+      near(v) { v = clamp(+v || 0, 0, 1); near = v; const t = now(); if (Math.abs(v - set0) > .03 && t >= wait) { wait = t + .08; set0 = v; shade(); } },
+      // The theatre's rule: the tune counts out its last second, stops dead, tails and all, then comes back on the first beat of its next phrase.
+      hush(v, left) { const t = now(); if (!v && !still && left > left0 + 1) { n = Math.ceil(n / 48) * 48; next = Math.max(next, t + .02); cued = false; } left0 = v || !left ? 9 : left; // a new floor starts on a new phrase
+        if (!v && !still && !cued && left > 0 && left <= 1) { cued = true; thin = t + left; for (let i = 0; i < 4; i++) { const r = get('block2'); if (r) voice(r.b, t + left * i / 4, .2 + i * .07, { rate: 1 + i * .08 }); } chord.forEach((m, i) => play1('brass', m + 12, t + Math.max(0, left - .12), .1, .15, {}, (i - 1) * .3)); const c = get('choke'); if (c) voice(c.b, t + Math.max(0, left - .12), .25); } if (!v && left > 1.2) { cued = false; thin = 0; }
+        if (v === still) return; still = v; thin = 0; if (v) phrase = Math.round(n / 48) * 48; else { cued = false; n = phrase; next = t + .02; } gate.gain.cancelScheduledValues(t); gate.gain.setTargetAtTime(v ? 0 : 1, t, v ? .012 : .004); },
+      play(name, o = {}) { const f = Effects.FX[name]; if (!f) { if (!busy['?' + name]) { busy['?' + name] = 1; console.warn('no sound called', name); } return; }
+        const t = now(), b = busy[name] = busy[name] || { t: -1, k: 0 }; if (t - b.t < .035) return; b.k = t - b.t < .3 ? Math.min(4, b.k + 1) : 0; b.t = t; const v = (o.v ?? 1) * .84 ** b.k, x = o.x === undefined ? 0 : (o.x - 180) / 260, base = t + .005 + (o.at || 0), P = q => ({ rate: q && q.rate || 1, wet: q && q.wet || 0, slide: q && q.slide || 0 });
+        const S = Object.create(desk, { note: { value: (inst, m, at, len, vol, q) => play1(inst, m, base + at, len, vol * v, P(q), (q && q.pan || 0) + x) }, hit: { value: (k, at, vol, q) => { const r = get(k); if (r) voice(r.b, base + at, vol * v, P(q), (q && q.pan || 0) + x); } }, buf: { value: (key, mk, at, vol, q) => { const r = store['fx ' + key] || keep('fx ' + key, { x: mk() }); voice(r.b, base + at, vol * v, P(q), (q && q.pan || 0) + x); } } });
+        try { f(S, o); } catch (e) { console.warn('sound', name, e.message); } },
+      room(v) { const R = Effects.ROOMS && Effects.ROOMS[song]; if (roomAt !== song) { if (room) { try { room.stop(now() + .3); } catch { /* already over */ } room = null; } roomAt = song; if (R && v > 0) { const r = store['room ' + song] || keep('room ' + song, { x: R() }); room = ctx.createBufferSource(); room.buffer = r.b; room.loop = true; room.connect(air); room.start(now()); } else roomAt = R ? 0 : song; } if (Math.abs((air.want || 0) - v) > .01) { air.want = v; air.gain.setTargetAtTime(v * .1, now(), .3); } },
+      tick(t) { t0 = t; if (next < now() - .02) next = now() + .05; schedule(now() + (level < 1 && want < 1 ? .5 : .16)); } // in the stairwell it plans further ahead, because drawing a new floor can hold everything up
+    };
+    walls(); shade(); return me;
   }
-  function schedule(until) { while (next < until) { const S = SONGS[place], step = n % 12, bar = Math.floor(n / 12) % 4; if (step % 3 === 0 && (want > level || step === 0)) level = want; const d = 60 / (level >= 3 ? S.hot : S.bpm) / 3; if (level >= 0 && !still) beat(S, step, bar, next, d); n++; next += d; } }
-  function setup(ctx) {
-    ac = ctx; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; out = ac.createGain(); out.gain.value = on ? 0.85 : 0; bus = ac.createGain(); bus.gain.value = 0.95; bus.connect(out); out.connect(lim).connect(ac.destination);
-    echo = ac.createGain(); echo.gain.value = 0.3; const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(); dl.delayTime.value = 0.31; fb.gain.value = 0.35; lp.type = 'lowpass'; lp.frequency.value = 2600; echo.connect(dl).connect(lp).connect(fb).connect(dl); lp.connect(bus);
-    noise = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.6), ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const ready = () => ac && on && ac.state === 'running';
+
+  /* ---------- the live one ---------- */
+  let on = true, live = null, ac = null, place = 'hotel', want = 1; const ready = () => live && on && ac.state === 'running', tell = (what, ...a) => { if (ready()) live[what](...a); };
   root.Music = {
-    wake() { try { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; setup(new A()); timer = setInterval(() => { if (!ready()) return; if (next < ac.currentTime) next = ac.currentTime + 0.05; schedule(ac.currentTime + 0.16); }, 40); } if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch { ac = null; } },
+    SONGS, get context() { return ac; }, get made() { return { ready: Object.keys(store).length, waiting: line.length, helper: !!helper }; },
+    wake() { try { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; ac = new A(); live = player(ac, false); askBand('hotel'); live.set(place, want); setInterval(() => { if (line.length) { const id = line.shift(); if (Array.isArray(id)) { if (!store['fx ' + id[0]]) keep('fx ' + id[0], { x: id[1]() }); } else if (!store[id]) keep(id, make(id)); } if (ready()) live.tick(); }, 40); } if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {}); } catch { ac = live = null; } },
     sleep() { if (ac && ac.suspend) ac.suspend().catch(() => {}); },
-    set(p, v) { if (p !== place && SONGS[p]) { place = p; n = 0; } want = v; }, get level() { return want; },
-    // The theatre's rule: everything stops, tails and all, then starts again on the first beat.
-    hush(v) { if (v === still) return; still = v; if (!v) n = 0; if (bus) { bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(v ? 0 : 0.95, ac.currentTime, v ? 0.03 : 0.01); } },
-    toggle(v) { on = v; if (out) out.gain.value = v ? 0.85 : 0; },
-    tone(f, len, type, vol, to = f, at = 0) { if (ready()) tone(out, f, ac.currentTime + at, len, type, vol, to === f ? 0 : to); },
-    hiss(len, vol, cut, type, at = 0) { if (ready()) hiss(out, ac.currentTime + at, len, vol, cut, type); },
-    // Tests render a few seconds without a loudspeaker.
-    async render(p, v, secs) { const c = new OfflineAudioContext(1, 44100 * secs, 44100), keep = [ac, out, bus, echo, noise, next, n, level, want, place]; setup(c); place = p; want = level = v; next = 0.05; n = 0; schedule(secs); const b = (await c.startRendering()).getChannelData(0); [ac, out, bus, echo, noise, next, n, level, want, place] = keep; return b; }
+    set(p, v) { if (SONGS[p]) place = p; want = v; if (live) live.set(place, want); }, get level() { return want; },
+    near(v) { tell('near', v); }, hush(v, left) { if (live) live.hush(v, left); }, play(name, o) { tell('play', name, o); }, room(v) { tell('room', v); },
+    follow(run, mode, thief, dt) { if (ready()) warm(run ? run.loc : place, thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
+    toggle(v) { on = v; if (live) live.out.gain.value = v ? .85 : 0; },
+    // Tests and demos record without a loudspeaker, through the same player.
+    async tape(secs, log, rate = 44100) { const c = new OfflineAudioContext(2, Math.ceil(rate * secs), rate), p = player(c, true); let i = 0; for (let t = 0; t < secs; t += .02) { while (i < log.length && log[i][0] <= t) { const [, what, ...a] = log[i++]; if (what in p) p[what](...a); } p.tick(t); } const b = await c.startRendering(); return { l: b.getChannelData(0), r: b.getChannelData(1) }; },
+    async render(p, v, secs) { const { l, r } = await this.tape(secs, [[0, 'set', p, v]]); return l.map((x, i) => (x + r[i]) / 2); }
   };
 })(globalThis);

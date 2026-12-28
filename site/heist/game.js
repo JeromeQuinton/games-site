@@ -6,16 +6,16 @@
   const NOTE = { plain: '', dark: 'Hard to see, but loot is worth half as much again.', dog: 'The dog can’t see you, but it hears twice as well.', vault: 'The king sleeps beside a very heavy crown.', carnival: 'Light beams swap lanes. Cross while your lane is dark.', rotating: 'The walls keep turning. Get in and out while there’s a gap.', train: 'The prize is on the train. Chase the last carriage, but mind the engine.', storm: 'Waves wash across the deck. Hide behind a lifeboat, then dash.', number: 'Trapdoors open in time with the music. Red ones are about to drop.' };
   const TOPS = { hotel: 'Four owners are asleep around the biggest diamond in town.', museum: 'The golden skull lies under a very big skeleton.', factory: 'The music box sits under a giant claw.', ship: 'Something very large is asleep in the swimming pool.', theatre: 'The Ruby Heart is centre stage, and there’s a full house.' }, noteOf = F => F.kind === 'top' ? TOPS[F.loc] : NOTE[F.show || F.kind];
   const PRIZE = { ...C.NAMED, horse: 'the golden carousel horse', comet: 'the crystal comet', robot: 'the golden robot', anchor: 'the golden anchor', star: 'the golden star' }, cap = s => s[0].toUpperCase() + s.slice(1);
-  const VOICE = { chef: ['My cheese!', 300, 420], singer: ['Thiiief!', 880, 1320], mummy: ['Mmmrrgh!', 110, 80], rex: ['RAWR!', 150, 70], king: ['My crown!', 240, 330], bear: ['My honey!', 130, 90], jack: ['Boing!', 500, 1100], butler: ['Ahem!', 220, 200], knight: ['Clank!', 160, 90], duck: ['QUACK!', 620, 380], captain: ['Mutiny!', 200, 300], pirate: ['Woooo!', 330, 590], walrus: ['ARF ARF!', 180, 260], panto: ['Neigh!', 520, 240], ballerina: ['Mon dieu!', 700, 990], magician: ['Abraca-STOP!', 260, 520] };
+  const VOICE = { chef: 'My cheese!', singer: 'Thiiief!', mummy: 'Mmmrrgh!', rex: 'RAWR!', king: 'My crown!', bear: 'My honey!', jack: 'Boing!', butler: 'Ahem!', knight: 'Clank!', duck: 'QUACK!', captain: 'Mutiny!', pirate: 'Woooo!', walrus: 'ARF ARF!', panto: 'Neigh!', ballerina: 'Mon dieu!', magician: 'Abraca-STOP!' };
 
   // ---- teaching. Each thing is explained once, on the floor where it first matters, with the game paused. One card a floor.
   const pic = (kind, x, y, s = 1) => g => { g.save(); g.translate(x, y); g.scale(s, s); Scenery.item(g, { x: 0, y: 0, kind, on: false, bag: { cpu: true, chain: [1, 2, 3] } }, 1); g.restore(); };
   const who = (f, x, y, s, o) => g => { g.save(); g.translate(x, y); g.scale(s, s); f(g, o); g.restore(); };
   const LESSONS = {
-    leap: ['New: leap over furniture', 'Run flat out in a straight line, and keep going. You’ll jump clean over beds, tables and sofas. A heavy bag keeps your feet on the ground.', [g => { g.translate(-8, 4); Scenery.PLACES.hotel.blocks[0](g, { x: -26, y: -26, w: 60, h: 34 }); g.translate(4, -46); g.rotate(-0.12); Sprites.thief(g, save.thief, { dir: 0, m: 1, t: 0.1, w: 6 }); }]],
+    leap: ['Leap over furniture', 'Run flat out in a straight line, and keep going. You’ll jump clean over beds, tables and sofas. A heavy bag keeps your feet on the ground.', [g => { g.translate(-8, 4); Scenery.PLACES.hotel.blocks[0](g, { x: -26, y: -26, w: 60, h: 34 }); g.translate(4, -46); g.rotate(-0.12); Sprites.thief(g, save.thief, { dir: 0, m: 1, t: 0.1, w: 6 }); }]],
     start: ['Rob it and get out', 'Drag anywhere to move. Grab the treasure, then run to the stairs at the top. The owner will wake up!', [g => Sprites.owner(g, 'chef', { dir: 1.57, m: 0, t: 0, mode: 'chase' }), pic('cheese', 34, -8)]],
-    guard: ['Stay out of the torch light', 'A guard who sees you gives chase. Pass behind them, or hide behind furniture.', [g => { g.fillStyle = '#fff0a6b0'; g.beginPath(); g.moveTo(0, -18); g.lineTo(62, -44); g.lineTo(62, 6); g.fill(); Sprites.guard(g, 'hotel', { dir: 0, m: 0, t: 0 }); }]],
-    noise: ['The white ring is your noise', 'Guards inside it come to look. Short drags are quiet. Heavy bags and tiles are loud.', [g => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -14, 40, 34, 0, 0, 7); g.stroke(); Sprites.thief(g, save.thief, { face: 'down', m: 0, t: 0, w: 8 }); }]],
+    guard: ['Stay out of the torch light', 'A guard who sees you gives chase. If one touches you, you’re caught. Hide behind furniture.', [g => { g.fillStyle = '#fff0a6b0'; g.beginPath(); g.moveTo(0, -18); g.lineTo(62, -44); g.lineTo(62, 6); g.fill(); Sprites.guard(g, 'hotel', { dir: 0, m: 0, t: 0 }); }]],
+    noise: ['The ring is your noise', 'Guards inside it come to look. Short drags keep it small. A heavy bag makes it bigger, and orange means a noisy floor.', [g => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -14, 40, 34, 0, 0, 7); g.stroke(); Sprites.thief(g, save.thief, { face: 'down', m: 0, t: 0, w: 8 }); }]],
     throw: ['Tap to throw', 'If someone is chasing you, a tap throws your last item and stuns them. You can pick it up again.', [pic('gold', -30, -22), g => { g.translate(16, 4); Sprites.guard(g, 'hotel', { dir: 1.57, m: 0, t: 0 }); Sprites.stars(g, -52, 1); }]],
     pose: ['Strike a pose', 'Stop on a round stand like this and guards take you for a statue. It won’t fool dogs, owners, or a guard who is already chasing you.', [g => { g.translate(0, 2); g.scale(1.25, 1.25); Scenery.plinth(g, save.loc, false, 0); Scenery.statue(g, save.thief, save.loc, 5, 3); }]],
     spots: ['Dodge the spotlights', 'Stand in one for half a second and nearby guards come to look.', [g => { Sprites.oval(g, 0, -10, 40, 30, '#fff6cfb0'); Sprites.thief(g, save.thief, { face: 'down', m: 0, t: 0, w: 0 }); }]],
@@ -44,7 +44,7 @@
     topMuseum: ['The Dinosaur Hall', 'Lift the skull and the skeleton charges in straight lines. Step aside and let it hit a pillar, until the way out arrives.', [pic('skull', 0, -8, 1.7)]],
     topFactory: ['The Claw', 'Lift the music box and a giant claw hunts you. When its shadow turns red, get out from under it. Hold on until the way out arrives.', [pic('musicbox', 0, -2, 1.4)]],
     topShip: ['The Kraken’s Pool', 'Lift the pearl and the Kraken wakes. When a shadow turns red, sidestep the arm. Then go round it until the way out arrives.', [pic('pearl', 0, -4, 1.5)]],
-    jobs: ['New: jobs', 'Each building has six jobs. Finish one and get out to earn 500. Do enough and new thieves join you.', [g => { for (const [i, k] of ['gold', 'horse', 'bag'].entries()) pic(k, -52 + i * 52, -12, 1.1)(g); }]],
+    jobs: ['Jobs', 'Each building has six jobs. Finish one and get out to earn 500. Do enough and new thieves join you.', [g => { for (const [i, k] of ['gold', 'horse', 'bag'].entries()) pic(k, -52 + i * 52, -12, 1.1)(g); }]],
     penguin: ['A wind-up penguin', 'Throw it and off it waddles, ticking loudly. Guards follow it. You can run after it and pick it up again.', [pic('penguin', 0, -8, 1.7)]],
     clock: ['An alarm clock', 'It counts down 3, 2, 1, then rings in your bag. Throw it and it rings where it lands, and guards run to it.', [pic('clock', 0, -8, 1.8)]],
     jelly: ['A giant jelly', 'Heavy, but bouncy. Throw it in a corridor and anyone chasing you bounces off. It lasts three bounces.', [pic('jelly', 0, -6, 1.7)]],
@@ -61,6 +61,8 @@
     get move() { const m = C.MOVES[thief().move]; return [`Special move: ${m.name}`, `${m.text} Tap the round button to use it. Stealing and daring escapes charge it up again.`, [g => { g.translate(0, -28); g.scale(2.2, 2.2); Sprites.power(g, thief().move); }]]; },
     leave: ['Leave, or climb?', 'Leave and everything in the bag is yours to spend. Climb for better loot, but if you’re caught you lose the bag. Coins are always yours.', [pic('bag', 0, -14, 2)]]
   };
+  // What this player has never been told about. The floors ahead hold back all but one of these at a time.
+  const unmet = () => Object.keys(LESSONS).filter(k => !save.seen.includes(k));
   let after = null; const TOYS = C.TROUBLE.map(l => l.kind);
   function draw(c, art) { const k = c.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, c.width, c.height); for (const f of art) { const s = c.height / 112; k.setTransform(s, 0, 0, s, c.width / 2, c.height * 0.8); f(k); } }
   function lesson(id, then) {
@@ -89,11 +91,11 @@
     styles: Object.fromEntries(Object.keys(C.STYLES).map(k => [k, num(old.styles && old.styles[k])])), papers: Array.isArray(old.papers) ? old.papers.filter(p => p && typeof p.text === 'string' && C.THIEVES.some(t => t.id === p.who)).map(p => ({ text: p.text.slice(0, 120), who: p.who, ...(typeof p.note === 'string' ? { note: p.note.slice(0, 120) } : {}) })).slice(0, 6) : [],
     chat: old.chat && typeof old.chat.text === 'string' && C.THIEVES.some(t => t.id === old.chat.who) ? { who: old.chat.who, text: old.chat.text.slice(0, 120) } : null,
     rep: Object.fromEntries(C.THIEVES.map(t => [t.id, num(old.rep && old.rep[t.id])])),
-    bags: Array.isArray(old.bags) ? old.bags.map(okBag).filter(Boolean) : [], run: null
+    bags: Array.isArray(old.bags) ? old.bags.map(okBag).filter(Boolean) : [], ...Home.load(old), ...Parlour.load(old), run: null
   };
   save.bags = save.bags.filter((b, i, a) => !b.cpu || a.findIndex(x => x.cpu && x.loc === b.loc && x.floor === b.floor) === i);
   const jobsIn = loc => Math.min(6, [...C.JOBS[loc].map(j => j.id), ...(C.RETIRED[loc] || [])].filter(k => save.jobs.includes(k)).length), unlocked = t => !t.need || save.jobs.length >= t.need; if (!unlocked(C.THIEVES.find(t => t.id === save.thief))) save.thief = 'magpie';
-  for (const loc in L) C.fill(save.bags, Math.random, loc);
+  const comeback = (loc, bags) => Home.next(loc, bags, Math.random, save.pals.last); for (const loc in L) C.fill(save.bags, Math.random, loc, comeback);
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage blocked: play on without saving */ } };
   const thief = () => C.THIEVES.find(t => t.id === save.thief), rank = (t = thief()) => C.rankOf(save.rep[t.id]), perk = () => C.perkOf(thief(), rank());
 
@@ -101,14 +103,14 @@
   const keys = {}, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- sound
-  const wake = () => { if (save.sound) Music.wake(); }, tone = (f, len, type = 'triangle', vol = 0.12, to = f, at = 0) => Music.tone(f, len, type, vol, to, at), hiss = (...a) => Music.hiss(...a), hz = m => 440 * 2 ** ((m - 69) / 12);
+  const wake = () => { if (save.sound) Music.wake(); };
   // How much trouble you are in, 0 to 4. It drives the music, the light and the camera.
   function trouble() { const F = run && run.floor; if (!F || mode === 'stairs' || mode === 'ditch' || mode === 'end') return 0; if (F.ride > 0 || (F.boss && F.boss.mode !== 'sleep')) return 4; if (F.alarm || F.guards.some(d => d.mode === 'chase' && d.dizzy <= 0)) return 3; return F.stage || F.guards.some(d => d.mode === 'look') ? 2 : 1; }
   const buzz = p => { if (save.buzz) try { navigator.vibrate && navigator.vibrate(p); } catch { /* not allowed */ } };
 
   function size() {
     const d = Math.min(save.lite ? 1.5 : 3, devicePixelRatio || 1), w = innerWidth, h = innerHeight; cv.width = w * d; cv.height = h * d;
-    const top = 52, foot = h > 700 ? 70 : 54, s = Math.min((w - 12) / (C.W + 10), (h - top - foot) / (C.H + Scenery.TOP + 8)); view = { s: s * d, x: Math.round((w - C.W * s) / 2 * d), y: Math.round((top + Scenery.TOP * s) * d), d };
+    const edge = (id, k, less) => Math.max(0, (parseFloat(getComputedStyle($(id))[k]) || 0) - less), top = 52 + edge('hud', 'top', 5), foot = (h > 700 ? 70 : 54) + edge('foot', 'bottom', h > 640 ? 10 : 6), s = Math.min((w - 12) / (C.W + 10), (h - top - foot) / (C.H + Scenery.TOP + 8)); view = { s: s * d, x: Math.round((w - C.W * s) / 2 * d), y: Math.round((top + Scenery.TOP * s) * d), d };
   }
   addEventListener('resize', size);
   $('lesson').addEventListener('click', () => { if ($('lesson').hidden || performance.now() - openedAt < 450) return; $('lesson').hidden = true; wake(); const f = after; after = null; if (f) f(); });
@@ -128,12 +130,12 @@
   function street(news) {
     mode = 'street'; run = null; away = null; only('street'); document.documentElement.dataset.place = save.loc; const here = save.bags.filter(b => b.loc === save.loc), place = L[save.loc];
     $('news').textContent = news || place.rule;
-    $('places').replaceChildren(...Object.entries(L).map(([id, l]) => { const open = save.keys.includes(id), b = el('button'); b.append(tileOf(id), el('span', '', l.name.replace('The ', ''))); if (!open) b.append(el('small', '', save.tried.includes(id) ? n(C.KEYS[id]) : 'Free')); b.setAttribute('aria-pressed', id === save.loc);
+    $('places').replaceChildren(...Object.entries(L).map(([id, l]) => { const open = save.keys.includes(id), b = el('button'); b.append(tileOf(id), el('span', '', l.name.replace('The ', ''))); if (!open) b.append(el('small', '', save.tried.includes(id) || save.cash >= C.KEYS[id] ? n(C.KEYS[id]) : 'Free')); b.setAttribute('aria-pressed', id === save.loc);
       b.addEventListener('click', () => visit(id)); return b; }));
     const top = Math.max(innerHeight < 600 ? 5 : C.T.top, ...here.map(b => b.floor)), rows = [];
     for (let f = top; f > 0; f--) {
-      const label = C.isTop(f) ? place.top.name : C.isShow(f) ? place.names.show : '', li = el('li', label ? C.isTop(f) ? 'show top' : 'show' : ''); li.append(el('b', '', f), el('span', 'win', label));
-      for (const b of here.filter(b => b.floor === f)) { const tag = el('button', 'tag' + (b.cpu && !b.yours ? '' : ' you')); tag.innerHTML = SACK; tag.append(el('span', '', `${b.cpu ? b.name : 'Your bag'} ${n(b.value)}`)); tag.addEventListener('click', () => bagSheet(b)); li.append(tag); }
+      const label = C.isTop(f) ? place.top.name : C.isShow(f) ? place.names.show : '', li = el('li', label ? C.isTop(f) ? 'show top' : 'show' : ''); li.append(el('b', '', f), el('span', 'win', here.filter(b => b.floor === f).length > 1 ? '' : label));
+      for (const b of here.filter(b => b.floor === f)) { const tag = el('button', 'tag' + (b.cpu && !b.yours ? '' : ' you')); tag.innerHTML = SACK; tag.append(el('span', '', here.filter(x => x.floor === f).length > 1 ? n(b.value) : `${b.cpu ? b.name : 'Your bag'} ${n(b.value)}`)); tag.addEventListener('click', () => bagSheet(b)); li.append(tag); }
       rows.push(li);
     }
     $('floors').replaceChildren(...rows); $('faceName').textContent = thief().name; $('faceLine').textContent = `Rank ${rank()}`; $('toHideout').setAttribute('aria-label', `${thief().name}, rank ${rank()}. Your hideout and workshop`); goalButton(); $('next').replaceChildren(nextUp());
@@ -143,8 +145,8 @@
   // The card for the next thing to save up for.
   function nextUp() {
     const w = wants()[0], b = el('button', 'own'); if (!w) { b.append(el('span', '', 'Best haul')); b.lastChild.append(el('small', '', n(save.best))); b.addEventListener('click', hideout); return b; }
-    const ready = save.cash >= w.price, c = el('canvas'), s = el('span'), i = el('i'), fill = el('span'), k = c.getContext('2d'); c.width = c.height = 108; if (w.key) k.drawImage(tileOf(w.id), 27, 0, 136, 161, 9, 0, 91, 108); else { k.scale(2, 2); k.translate(27, 27); Sprites.tool(k, w.id); }
-    fill.style.width = Math.min(100, save.cash / w.price * 100) + '%'; i.append(fill); s.append(el('small', '', ready ? 'Tap to buy' : w.label), document.createTextNode(ready ? w.label : n(w.price)), i); b.append(c, s); b.classList.toggle('ready', ready); b.setAttribute('aria-label', `${ready ? 'Tap to buy' : 'Next'}: ${w.label}, ${n(w.price)}. You have ${n(save.cash)}.`); b.addEventListener('click', () => ready && w.key ? visit(w.id) : hideout()); return b;
+    const ready = save.cash >= w.price, c = el('canvas'), s = el('span'), i = el('i'), fill = el('span'), k = c.getContext('2d'); c.width = c.height = 108; if (w.key) k.drawImage(tileOf(w.id), 27, 0, 136, 161, 9, 0, 91, 108); else { k.scale(2, 2); k.translate(27, 27); w.den ? Den.icon(k, w.id) : Sprites.tool(k, w.id); }
+    fill.style.width = Math.min(100, save.cash / w.price * 100) + '%'; i.append(fill); s.append(el('small', '', ready ? 'Tap to buy' : w.label), document.createTextNode(ready ? w.label : n(w.price)), i); b.append(c, s); b.classList.toggle('ready', ready); b.setAttribute('aria-label', `${ready ? 'Tap to buy' : 'Next'}: ${w.label}, ${n(w.price)}. You have ${n(save.cash)}.`); b.addEventListener('click', () => ready && w.key ? visit(w.id) : hideout(w.den ? 'parlour' : 'workshop')); return b;
   }
   let inked = 0, name0 = '';
   function paintStreet(t) {
@@ -158,11 +160,11 @@
     save.loc = id; keep(); street(open ? '' : `You bought the keys to ${the}. ${l.rule}`);
   }
   // What to save for: always the cheapest thing you don't have yet.
-  const wants = () => [...Object.entries(C.TOOLS).filter(([k]) => !save.tools.includes(k)).map(([id, k]) => ({ id, label: k.name, name: /s$/.test(k.name) ? k.name : `the ${k.name}`, price: k.price })), ...Object.keys(L).filter(k => !save.keys.includes(k)).map(id => ({ id, key: true, label: `${L[id].name.replace('The ', '')} keys`, name: `the ${L[id].name.replace('The ', '')} keys`, price: C.KEYS[id] }))].sort((a, b) => a.price - b.price);
+  const wants = () => [...Object.entries(C.TOOLS).filter(([k]) => !save.tools.includes(k)).map(([id, k]) => ({ id, label: k.name, name: /s$/.test(k.name) ? k.name : `the ${k.name}`, price: k.price })), ...Object.keys(L).filter(k => !save.keys.includes(k)).map(id => ({ id, key: true, label: `${L[id].name.replace('The ', '')} keys`, name: `the ${L[id].name.replace('The ', '')} keys`, price: C.KEYS[id] }))].sort((a, b) => a.price - b.price).concat(Parlour.want(save)); // decorations come last, when every gadget and key is owned
   function saving(button) {
     const w = wants()[0], b = el(button ? 'button' : 'div', 'saving'); if (!w) { b.append(el('span', '', `You own everything. Best haul to beat: ${n(save.best)}`)); return b; }
     const ready = save.cash >= w.price, bar = el('i'), fill = el('span'), top = el('span', 'row'); fill.style.width = Math.min(100, save.cash / w.price * 100) + '%'; bar.append(fill);
-    top.append(el('span', '', `${ready ? 'Tap to buy' : 'Next'}: ${w.label}`), el('b', '', ready ? n(w.price) : `${n(save.cash)} of ${n(w.price)}`)); b.append(top, bar); if (ready) b.classList.add('ready'); if (button) b.addEventListener('click', () => ready && w.key ? visit(w.id) : hideout()); return b;
+    top.append(el('span', '', `${ready ? 'Tap to buy' : 'Next'}: ${w.label}`), el('b', '', ready ? n(w.price) : `${n(save.cash)} of ${n(w.price)}`)); b.append(top, bar); if (ready) b.classList.add('ready'); if (button) b.addEventListener('click', () => ready && w.key ? visit(w.id) : hideout(w.den ? 'parlour' : 'workshop')); return b;
   }
   function goalButton() { const next = C.JOBS[save.loc].find(j => !save.jobs.includes(j.id)); $('goal').replaceChildren(document.createTextNode(`Jobs ${jobsIn(save.loc)} of 6`), el('small', '', next ? (next.thanks ? `Lord Vane: ${next.text}` : next.text) : 'All done. Gold medal!')); }
   $('goal').addEventListener('click', () => {
@@ -171,14 +173,46 @@
   });
   function bagSheet(b) {
     mode = 'bag'; sheet(b.cpu ? `${C.own(b.name)} bag` : 'Your bag', `On floor ${b.floor}, worth ${n(b.value)}.` + (b.cpu ? '' : ` It stays there for ${some(b.runs, 'more run')} here.`), [], [], ['Back', '', () => street()], ['Break in', '', begin], true);
+    const pal = b.cpu && Home.ownerOf(b); if (pal) $('cards').append(friend(pal, `${pal.line}. Bring this bag out and you’ll get a letter.`));
     $('cards').append(card(`Lost by ${losers(b.chain)}`, '', b.chain.some(c => !c.cpu) ? 'You’re part of this one.' : 'These thieves are computer-made.', b.chain));
   }
 
   // ---- the hideout
-  function hideout() {
-    mode = 'hideout'; run = null; only('hideout');
+  // Three rooms, one at a time. A room can be asked for by name.
+  let room = 'crew', fresh0 = false;
+  function enterRoom(id) { room = id; if (id === 'museum') { fresh0 = false; mistakes(); } if (id === 'parlour') parlour(); for (const d of document.querySelectorAll('.den')) d.hidden = d.dataset.room !== id; for (const b of $('rooms').children) { b.setAttribute('aria-pressed', b.dataset.room === id); b.classList.toggle('new', b.dataset.room === 'museum' && fresh0); } }
+  for (const b of $('rooms').children) b.addEventListener('click', () => { enterRoom(b.dataset.room); $('hideout').scrollTop = 0; });
+  // Pictures are painted two a frame, so opening the museum never holds the game up.
+  const toPaint = [], painting = () => { for (const f of toPaint.splice(0, 2)) f(); if (toPaint.length) requestAnimationFrame(painting); };
+  const paint = (w, h, u, f) => { const c = el('canvas'); c.width = w * 3; c.height = h * 3; const k = c.getContext('2d'); k.setTransform(w * 3 / u, 0, 0, w * 3 / u, w * 1.5, h * 1.5); if (toPaint.push(() => f(k)) === 1) requestAnimationFrame(painting); return c; };
+  // Somebody who keeps losing bags: their face, how many bags you've brought back, and a line.
+  function friend(p, text) { const n0 = save.pals[p.id] || 0, d = el('div', 'card pal'), s = el('span', 'stars', '★'.repeat(Math.min(n0, Home.FULL)) + '☆'.repeat(Math.max(0, Home.FULL - n0))); s.setAttribute('aria-label', `${n0} of ${Home.FULL} bags brought back`); d.append(paint(68, 82, 80, k => Gallery.face(k, p.id, n0 > 0 || mode === 'bag', 0)), el('strong', '', p.name), s, el('p', '', text)); return d; }
+  function letter(l) { const d = friend(Home.byId(l.id), `‘${l.text}’`); d.classList.add('job', 'done'); if (l.gift) d.append(el('em', '', `A present: ${l.thing || l.gift}. It’s in your parlour.`)); else if (l.n < Home.FULL) d.append(el('em', '', `${some(Home.FULL - l.n, 'more bag')} for a present`)); return d; }
+  function mishaps(list) { const d = card(list.some(o => o.first) ? 'New in the Museum of Mistakes' : 'A new personal worst', list.map(o => `${o.name}: ${o.say(o.n)[0].toLowerCase() + o.say(o.n).slice(1)}`).join('. ') + '.', 'Hanging in your hideout'); d.classList.add('job'); return d; }
+  function mistakes() {
+    const got = Home.OOPS.filter(o => save.oops[o.id]).length; $('oopsLine').textContent = got === Home.OOPS.length ? 'All eight are on show. You can still do worse.' : `Your very worst moments, framed. ${got} of ${Home.OOPS.length} on show.`;
+    $('oops').replaceChildren(...Home.OOPS.map(o => { const e = save.oops[o.id], d = el('div', 'card'); d.append(paint(168, 120, 140, k => Gallery.exhibit(k, o.id, !!e, 0)), el('strong', '', o.name)); if (e) d.append(el('b', '', o.say(e.n)), el('small', '', `${C.THIEVES.find(t => t.id === e.who).name}, ${L[e.loc].name.replace('The ', '')}${o.id === 'near' ? '' : `, floor ${e.f}`}`), el('small', '', o.note)); else d.append(el('small', '', o.get)); return d; }));
+    $('pals').replaceChildren(...Home.PALS.map(p => { const k = save.pals[p.id] || 0, d = friend(p, k ? `‘${k > Home.FULL ? p.more : p.notes[k - 1]}’` : `${p.line}. Look for ${p.name}’s bag on the street.`); if (k >= Home.FULL) d.append(el('em', '', `Gave you ${p.thing}`)); return d; }));
+  }
+  // ---- the parlour: decorations are only for show. Tapping a thief makes them say something.
+  const crewIn = () => C.THIEVES.filter(unlocked).map(t => t.id), onShow = () => [...save.den.out, ...Home.gifts(save.pals)], said = {}, inRoom = () => crewIn().filter(id => Parlour.ITEMS.some(i => i.who === id && save.den.out.includes(i.id)));
+  function parlour(news) {
+    const left = Parlour.ITEMS.length - save.den.own.length, here = inRoom(); $('denPurse').textContent = `${n(save.cash)} to spend`; $('denSay').textContent = news || (!save.den.own.length ? 'Your parlour. It needs work.' : here.length ? 'Tap somebody to hear what they think.' : left ? 'Some pieces bring one of the crew with them.' : 'Not a bare brick left.');
+    $('parlour').setAttribute('aria-label', `Your parlour. ${onShow().length ? 'On show: ' + [...save.den.out.map(id => Parlour.byId(id).name), ...Home.PALS.filter(p => save.pals[p.id] >= Home.FULL).map(p => p.thing)].join(', ') : 'Bare bricks and one light bulb'}.`);
+    $('decor').replaceChildren(...Parlour.ITEMS.map(i => {
+      const mine = save.den.own.includes(i.id), on = save.den.out.includes(i.id), b = el('button', !mine && save.cash < i.price ? 'far' : ''), c = el('canvas'), s = el('span', '', i.name), t = i.who && C.THIEVES.find(t => t.id === i.who); c.width = c.height = 138; const q = c.getContext('2d'); q.setTransform(2.9, 0, 0, 2.9, 69, 69); Den.icon(q, i.id);
+      s.append(el('em', '', on ? 'On show' : mine ? 'Tap to put out' : `Buy for ${n(i.price)}`)); b.append(c, s, el('small', '', i.text + (!t ? '' : unlocked(t) ? ' ' + i.does : ` ${t.name} comes too, after ${t.need} jobs.`))); if (mine) b.setAttribute('aria-pressed', on);
+      b.addEventListener('click', () => {
+        const r = Parlour.tap(save, i.id), old = r.instead && Parlour.byId(r.instead).name; if (r.did === 'short') return parlour(`You need ${n(r.by)} more for the ${i.name.toLowerCase()}.`);
+        keep(); if (r.did === 'bought') { chaching(); $('hideout').scrollTop = 0; } parlour(r.did === 'away' ? `${i.name} put away. Tap it to put it back.` : `${i.name} ${r.did === 'bought' ? 'delivered' : 'put out'}.${old ? ` ${old} put away.` : ''}${r.did === 'bought' && t && unlocked(t) ? ' ' + i.does : ''}`);
+      }); return b;
+    }));
+  }
+  $('parlour').addEventListener('click', e => { const b = $('parlour').getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 400, y = (e.clientY - b.top) / b.width * 400, id = inRoom().filter(id => { const s = Den.SPOTS[id]; return s && x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h; }).at(-1); if (!id) return; const L = Parlour.SAYS[id], k = said[id] = (said[id] ?? Math.floor(Math.random() * L.length) - 1) + 1; wake(); Music.play('tap'); $('denSay').replaceChildren(el('b', '', `${C.THIEVES.find(t => t.id === id).name}: `), L[k % L.length]); });
+  function hideout(at) {
+    mode = 'hideout'; run = null; only('hideout'); enterRoom(typeof at === 'string' ? at : 'crew');
     $('thieves').replaceChildren(...C.THIEVES.map(t => { const b = el('button', unlocked(t) ? '' : 'locked'); b.dataset.id = t.id; b.setAttribute('aria-pressed', t.id === save.thief); const c = el('canvas'); c.width = 186; c.height = 234; b.append(c, el('span', '', t.name)); if (unlocked(t)) { const s = el('span', 'stars', '★'.repeat(rank(t)) + '☆'.repeat(4 - rank(t))); s.setAttribute('aria-label', `Rank ${rank(t)} of 4`); b.append(s); } if (!unlocked(t)) b.append(el('small', '', `${save.jobs.length} of ${t.need} jobs`)); b.addEventListener('click', () => { if (!unlocked(t)) { about(t); return; } save.thief = t.id; keep(); for (const x of $('thieves').children) x.setAttribute('aria-pressed', x.dataset.id === t.id); line(); }); return b; }));
-    shop(); $('styles').replaceChildren(...Object.entries(C.STYLES).map(([k, S]) => { const d = el('div', 'card'), h = C.MARKS.filter(m => save.styles[k] >= m).length, s = el('span', 'stars', '★'.repeat(h) + '☆'.repeat(3 - h)); s.setAttribute('aria-label', `${h} of 3 stars`); d.append(el('strong', '', S.name), s, el('small', '', some(save.styles[k], 'run'))); return d; }));
+    shop(); $('stylesTitle').hidden = $('styles').hidden = !Object.values(save.styles).some(k => k > 0); $('styles').replaceChildren(...Object.entries(C.STYLES).map(([k, S]) => { const d = el('div', 'card'), h = C.MARKS.filter(m => save.styles[k] >= m).length, s = el('span', 'stars', '★'.repeat(h) + '☆'.repeat(3 - h)); s.setAttribute('aria-label', `${h} of 3 stars`); d.append(el('strong', '', S.name), s, el('small', '', some(save.styles[k], 'run'))); return d; }));
     $('papers').replaceChildren(...(save.papers.length ? [...save.papers.slice(0, 1).map(paper), ...(C.JOBS.hotel.some(j => j.thanks && !save.jobs.includes(j.id)) ? [advert()] : []), ...save.papers.slice(1).map(paper)] : [card('No news yet', 'Every robbery makes the front page.')]));
     const line = () => { about(thief()); shop(); }; about(thief());
     const says = $('chat'); says.hidden = !save.chat; if (save.chat) { const c = el('canvas'), p = el('p'); c.width = 150; c.height = 174; portrait(c, save.chat.who, 0.4, 7); p.append(el('b', '', C.THIEVES.find(t => t.id === save.chat.who).name), el('span', '', save.chat.text)); says.replaceChildren(c, p); }
@@ -191,14 +225,16 @@
     const b = el('div', 'saving'), top = el('span', 'row'), bar = el('i'), fill = el('span'); if (!next) { b.append(el('span', '', 'Top rank. Nothing left to prove.')); box.append(b); return; }
     fill.style.width = save.rep[t.id] / next * 100 + '%'; bar.append(fill); top.append(el('span', '', `Rank ${k + 1}: ${AHEAD(t)[k - 1]}`), el('b', '', `${n(save.rep[t.id])} of ${n(next)}`)); b.append(top, bar); box.append(b);
   }
-  const chaching = () => { wake(); [880, 1175, 1568].forEach((x, i) => tone(x, 0.16, 'triangle', 0.13, x, i * 0.07)); buzz(25); };
+  const chaching = () => { wake(); Music.play('buy'); buzz(25); };
   const paired = P => P.tool ? save.kit.includes(P.tool) : P.thief ? save.thief === P.thief : P.rank ? rank() >= P.rank : false;
+  // A pairing is only shown once its other half means something to this player.
+  const met = P => paired(P) || (P.loot ? save.seen.includes(P.loot) : P.spot === 'panel' ? save.seen.includes('mood') : P.spot === 'treasure' ? save.tools.length > 0 : true);
   const slots = () => C.CARRY + (save.tools.includes('pockets') ? 1 : 0);
   function shop(news) {
     $('purse').textContent = `${n(save.cash)} to spend`; $('shopLine').textContent = news || `Buy gadgets with stolen money, then carry any ${slots()} on each run.`;
     $('shop').replaceChildren(...Object.entries(C.TOOLS).map(([id, k]) => {
       const mine = save.tools.includes(id), on = save.kit.includes(id) || (mine && id === 'pockets'), b = el('button', !mine && save.cash < k.price ? 'far' : ''), c = el('canvas'), s = el('span', '', k.name); c.width = c.height = 138; const q = c.getContext('2d'); q.setTransform(2.9, 0, 0, 2.9, 69, 69); Sprites.tool(q, id);
-      s.append(el('em', '', on ? 'Carrying' : mine ? 'Tap to carry' : `Buy for ${n(k.price)}`)); b.append(c, s, el('small', '', k.text)); const P = C.PAIRS[id]; if (P) { const lit = on && paired(P), w = el('small', lit ? 'goes lit' : 'goes'); w.append(el('b', '', `${lit ? '✓' : '+'} ${P.name}:`), ` ${P.text}`); b.append(w); } if (mine) b.setAttribute('aria-pressed', on);
+      s.append(el('em', '', on ? 'Carrying' : mine ? 'Tap to carry' : `Buy for ${n(k.price)}`)); b.append(c, s, el('small', '', k.text)); const P = C.PAIRS[id]; if (P && met(P)) { const lit = on && paired(P), w = el('small', lit ? 'goes lit' : 'goes'); w.append(el('b', '', `${lit ? '✓' : '+'} ${P.name}:`), ` ${P.text}`); b.append(w); } if (mine) b.setAttribute('aria-pressed', on);
       b.addEventListener('click', () => {
         let say = '';
         if (!mine) { if (save.cash < k.price) return shop(`You need ${n(k.price - save.cash)} more for the ${k.name}.`); save.cash -= k.price; save.tools.push(id); if (id !== 'pockets' && save.kit.length < slots()) save.kit.push(id); chaching(); say = id === 'pockets' ? 'Bigger Pockets bought. Pick a third gadget.' : `${k.name} bought. ${save.kit.includes(id) ? 'You’re carrying it.' : 'Tap it again to carry it.'}`; }
@@ -220,7 +256,7 @@
     wake(); run = C.newRun(save.loc, 1 + Math.floor(Math.random() * 1e9), save.bags, save.tools.includes('pockets') ? ['pockets', ...save.kit] : save.kit, !save.seen.includes('start'), perk()); away = null; play(); smash();
   }
   // Every run starts by dropping in through the skylight.
-  function smash() { if (mode === 'lesson') return; fall = 1; hiss(0.3, 0.22, 3200); [2100, 2600, 3300].forEach((f, i) => tone(f, 0.12, 'triangle', 0.05, f * 0.7, i * 0.03)); for (let i = 0; i < 14; i++) spark(run.x, run.y - 30, ['#dff6ff', '#9fdcf2', '#ffffff'][i % 3], 150, 0.7); }
+  function smash() { if (mode === 'lesson') return; fall = 1; Music.play('breakin'); for (let i = 0; i < 14; i++) spark(run.x, run.y - 30, ['#dff6ff', '#9fdcf2', '#ffffff'][i % 3], 150, 0.7); }
   // The first time the game opens you are already running. Time stands still until you touch the screen.
   function coldOpen() {
     run = C.newRun('hotel', 39, save.bags, [], true, thief().perk); C.midway(run); away = null; mode = 'play'; fx = []; stick = null; acc = 0; wipe = 0; toss = trick = false; only(null); hud(); held = true; heat = 1; document.documentElement.dataset.place = 'hotel'; $('cold').hidden = false;
@@ -229,9 +265,9 @@
   const spark = (x, y, c, v = 90, life = 0.6, r = 3) => { const a = Math.random() * 6.28, q = v * (0.4 + Math.random() * 0.6); fx.push({ dot: true, x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * 0.35, g: v * 2.2, c, r, t: 0, life: life * (0.6 + Math.random() * 0.4) }); };
   function play() {
     mode = 'play'; fx = []; stick = null; wipe = 1; streak = 0; toss = trick = power = false; acc = 0; only(null); hud(); const F = run.floor, note = noteOf(F); icon();
-    if (F.owner && run.f < 4 && save.runs < 6) hint(`Grab ${C.NAMED[F.owner.thing]}, then run for the stairs!`, 4); else if (note) hint(note, 4); else if (F.mood) hint(F.mood > 1 ? 'On alert: a guard is moving the jewels.' : 'The guards are wary. An alarm box on the wall calms things down.', 4); else if (run.f === 2 && save.runs < 12) hint('Tiptoe up behind a guard to pick their pocket.', 5); else hint('');
-    if (F.mood > 1) [587, 784, 587, 784].forEach((x, i) => tone(x, 0.13, 'square', 0.05, undefined, 0.15 + i * 0.15)); else if (F.mood) [330, 330].forEach((x, i) => tone(x, 0.16, 'triangle', 0.13, undefined, 0.15 + i * 0.22));
-    const once = [[run.f === 1, 'start'], [F.kind === 'top', 'top' + cap(run.loc)], [run.perk.move && run.nerve >= 1, 'move'], [F.show && F.show !== 'top', F.show], [F.cams.length, 'camera'], [F.guards.some(d => d.type === 'chief'), 'chief'], [F.guards.some(d => d.type === 'dozy'), 'dozy'], [F.guards.some(d => d.jewels), 'jewels'], [F.folk, F.folk && F.folk.id], [F.cart, 'cart'], [F.sw, 'lights'], [F.safe, 'safe'], [F.vents.length, 'vent'], [F.guards.some(d => d.dog), 'dog'], [F.belts.length, 'belts'], [F.roll, 'roll'], [F.tune, 'tune'], [F.barrels.length, 'barrel'], [F.spots.length, 'spots'], [F.guards.length, 'guard'], [F.guards.length, 'noise'], [F.plinths.length, 'pose'], [F.loot.some(l => l.kind === 'bag' && l.bag.cpu), 'bag']]; for (const [on, id] of once) if (on && !save.seen.includes(id)) { lesson(id); break; }
+    if (F.owner && run.f < 4 && save.runs < 6) hint(`Grab ${C.NAMED[F.owner.thing]}, then run for the stairs!`, 4); else if (note) hint(note, 4); else if (F.mood) hint(F.mood > 1 ? 'On alert: a guard is moving the jewels.' : 'The guards are wary. An alarm box on the wall calms things down.', 4); else if (run.f === 2 && !save.runs) hint('Steal something to unlock the stairs.', 5); else if (run.f === 2 && save.runs < 12) hint('Tiptoe behind a calm guard to pick their pocket. Never touch one with a ?', 5); else hint('');
+    if (F.mood) Music.play('arrive', { mood: F.mood });
+    const once = [[run.f === 1, 'start'], [F.kind === 'top', 'top' + cap(run.loc)], [run.perk.move && run.nerve >= 1, 'move'], [F.show && F.show !== 'top', F.show], [F.cams.length, 'camera'], [F.guards.some(d => d.type === 'chief'), 'chief'], [F.guards.some(d => d.type === 'dozy'), 'dozy'], [F.guards.some(d => d.jewels), 'jewels'], [F.folk, F.folk && F.folk.id], [F.cart, 'cart'], [F.sw, 'lights'], [F.safe, 'safe'], [F.vents.length, 'vent'], [F.guards.some(d => d.dog), 'dog'], [F.belts.length, 'belts'], [F.roll, 'roll'], [F.tune, 'tune'], [F.barrels.length, 'barrel'], [F.spots.length, 'spots'], [F.guards.length, 'guard'], [F.guards.length, 'noise'], [F.plinths.length, 'pose'], [F.loot.some(l => l.kind === 'bag' && l.bag.cpu), 'bag']]; for (const [on, id] of once) if (on && !save.seen.includes(id)) { const say = $('hint').classList.contains('off') ? '' : $('hint').textContent; lesson(id, () => { mode = 'play'; if (say) hint(say, 4); }); break; }
   }
   function hud() {
     const w = C.burden(run), F = run.floor; $('floor').textContent = 'Floor ' + run.f; $('cash').textContent = n(C.value(run.load)); const mood = F.tune && C.hushed(F) ? 'Silence!' : F.tune && !F.alarm && C.tuneIn(F) < C.T.tune.warn ? 'Get ready' : F.ride > 0 ? `Hold on: ${Math.ceil(F.ride)}` : F.alarm ? 'Run!' : F.mood > 1 && F.stage === 1 ? 'On alert' : ['All calm', 'Getting wary', 'Searching'][F.stage]; if ($('mood').textContent !== mood) $('mood').textContent = mood;
@@ -254,7 +290,7 @@
   // The switches for comfort, and how smoothly this phone draws. On the Options sheet and on the pause sheet.
   function options() {
     const box = el('div', 'opts'), row = (name, about, is, flip) => { const b = el('button', 'opt'); b.append(el('span', '', name), el('i'), el('small', '', about)); b.setAttribute('role', 'switch'); const show = () => b.setAttribute('aria-checked', is()); show(); b.onclick = () => { flip(); keep(); show(); }; box.append(b); };
-    row('Sound', 'Music and effects', () => save.sound, () => { save.sound = !save.sound; Music.toggle(save.sound); wake(); soundLabel(); tone(660, 0.12); });
+    row('Sound', 'Music and effects', () => save.sound, () => { save.sound = !save.sound; Music.toggle(save.sound); wake(); soundLabel(); });
     if (navigator.vibrate) row('Vibration', 'A buzz when you grab, crash or get seen', () => save.buzz, () => { save.buzz = !save.buzz; buzz(30); });
     if (!calm.matches) row('Shaking', 'The view jolts when something hits hard', () => save.shake, () => { save.shake = !save.shake; });
     row('Lighter drawing', 'Less sharp, but smoother on a slow phone', () => !!save.lite, () => { save.lite = !save.lite; beat.clear(); save.pace = null; line.textContent = smooth(); size(); });
@@ -267,7 +303,7 @@
     const F = C.peek(run, f, show), dogs = F.guards.filter(d => d.dog).length, men = F.guards.length - dogs, who = [dogs ? 'a dog' : '', men ? some(men, 'guard') : ''].filter(Boolean).join(' and '), extra = [F.spots.length && F.kind !== 'show' && some(F.spots.length, 'spotlight'), F.cams.length && some(F.cams.length, 'camera'), F.safe && 'a safe', F.folk && { walker: 'a sleepwalker', tour: 'a tour party', wrapper: 'a gift wrapper', conga: 'a conga line', understudy: 'an understudy' }[F.folk.id]].filter(Boolean).map(s => ', ' + s).join('');
     const jewels = F.guards.find(d => d.jewels), loot = F.loot.filter(l => l.kind !== 'bag'), prize = loot.find(l => l.prize), own = F.owner && loot.find(l => l.treasure && !l.prize), bag = F.loot.find(l => l.kind === 'bag'), notes = [];
     if (jewels) notes.push(`One guard is carrying a jewel case worth ${n(jewels.jewels)}`); if (prize) notes.push(`${cap(PRIZE[prize.kind])} is worth ${n(prize.v)}`); if (own) notes.push(`${C.NAMED[F.owner.id]} is asleep beside ${C.NAMED[own.kind]}, worth ${n(own.v)}`); if (bag) notes.push(`${bag.bag.cpu ? C.own(bag.bag.name) + ' bag' : 'Your bag'} is here: ${n(bag.v)}, lost by ${losers(bag.bag.chain)}${bag.bag.chain.at(-1).how && !(bag.bag.chain.length > 1 && !show) ? ` (${bag.bag.chain.at(-1).how.toLowerCase()})` : ''}`);
-    return [show ? 'show' : 'plain', `Floor ${f}: ${F.kind === 'top' ? L[run.loc].top.name : L[run.loc].names[F.kind]}`, `${who[0].toUpperCase()}${who.slice(1)}${extra}. ${n(loot.reduce((s, l) => s + l.v, 0) + (jewels ? jewels.jewels : 0) + (F.folk && F.folk.v || 0))} of loot up there. ${noteOf(F)}`, notes.join('. '), bag && !show && bag.bag.chain.length > 1 ? bag.bag.chain.slice(-3) : null];
+    return [show ? 'show' : 'plain', `Floor ${f}: ${F.kind === 'top' ? L[run.loc].top.name : L[run.loc].names[F.kind]}`, `${who[0].toUpperCase()}${who.slice(1)}${extra}. ${n(loot.reduce((s, l) => s + l.v, 0) + (jewels ? jewels.jewels : 0) + (F.folk && F.folk.v || 0))} of loot up there. ${noteOf(F)}`, notes.join('. '), bag && !show && save.runs > 2 && bag.bag.chain.length > 1 ? bag.bag.chain.slice(-3) : null];
   }
   // How the building feels, as lamps you can read at a glance.
   const lamps = k => { const d = el('span', 'lamps m' + k); d.append(el('i'), el('i'), C.MOOD[k]); return d; };
@@ -285,29 +321,30 @@
     const cards = run.load.map((i, at) => ({ i, at })).filter(({ i }) => C.canDitch(i)).sort((a, b) => b.i.w - a.i.w).map(({ i, at }) => { const b = el('button', 'card'), c = el('canvas'), t = el('span'); c.width = c.height = 132; const q = c.getContext('2d'); q.setTransform(3, 0, 0, 3, 66, 84); Scenery.item(q, { x: 0, y: 0, kind: i.kind, on: false, bag: i.bag, v: i.v }, 1); t.append(el('strong', '', named(i)), el('small', '', `${n(i.v)}, ${i.w < 0 ? 'lifts ' + -i.w : 'weighs ' + i.w}`)); b.append(c, t); b.setAttribute('aria-pressed', false); b.addEventListener('click', () => { k = at; for (const x of $('cards').firstChild.children) x.setAttribute('aria-pressed', x === b); show(); }); return b; }), grid = el('div', 'things'); grid.append(...cards);
     sheet('Leave something behind?', 'You can’t come back for it.', [['', '']], [grid], ['Keep it all', '', back], ['Leave it here', '', () => {
       if (k < 0) return; if (C.precious(run, k) && !sure) { sure = true; openedAt = performance.now(); $('right').replaceChildren('Yes, leave it', el('small', '', `Really give up ${n(run.load[k].v)}?`)); buzz(20); return; }
-      const i = C.ditch(run, k); $('right').disabled = false; tone(220, 0.16, 'triangle', 0.16, 110); hiss(0.1, 0.12, 800, 'lowpass'); buzz(25); if (i) stairs();
+      const i = C.ditch(run, k); $('right').disabled = false; Music.play('drop'); buzz(25); if (i) stairs();
     }]); $('sheet').classList.add('pick'); show();
   }
   function stairs() {
-    if (C.isTop(run.f)) return bank(); mode = 'stairs'; const v = C.value(run.load), f = run.f + 1, two = C.isShow(f), met = v ? C.JOBS[run.loc].filter(j => !save.jobs.includes(j.id) && j.done(run)).length : 0;
+    if (C.isTop(run.f)) return bank(); mode = 'stairs'; const first = run.cold; if (first) { run.cold = false; run.seed = 1 + Math.floor(Math.random() * 1e9); } run.fresh = unmet(); if (save.runs < 2 && !save.seen.includes('mood')) run.alert = 0; const v = C.value(run.load), f = run.f + 1, two = C.isShow(f), coins = C.value(run.load.filter(i => i.kind === 'coins')), met = v ? C.JOBS[run.loc].filter(j => !save.jobs.includes(j.id) && j.done(run)).length : 0;
     save.run = { from: run.from, loc: run.loc, seed: run.seed, kit: run.kit, smoked: run.smoked, nerve: run.nerve, f: run.f, time: run.time, stats: run.stats, alert: run.alert, unseen: run.unseen, trick: run.trick && !run.trick.left ? run.trick.id : null, load: run.load.map(i => ({ kind: i.kind, w: i.w, v: i.v, prize: !!i.prize, treasure: !!i.treasure, bag: i.bag ? i.bag.id : null })) }; keep();
-    const w = wants()[0], buys = w && v && save.cash < w.price ? (save.cash + v >= w.price ? ` Get out now to buy ${w.name}!` : ` ${n(w.price - save.cash - v)} more buys ${w.name}.`) : '', mood = run.unseen ? run.alert ? 'Nobody saw you, so things are settling down.' : 'Nobody saw you.' : run.alert ? 'They’re on their guard after that chase.' : '';
-    sheet(v ? `${n(v)} in the bag` : 'Nothing in the bag yet', `${mood}${met ? ` ${some(met, 'job')} done if you get out now.` : ''}${buys}`.trim(), [['of 10 floors', String(run.f)], ['bag', heavy()], ['building', lamps(run.alert)]], [], [v ? 'Get out' : 'Give up', v ? `Bank ${n(v)}` : 'Go home', bank], [C.isTop(f) ? 'To the top!' : 'One more floor', v ? `Risk ${n(v)} for more` : 'Nothing to lose', null]); $('sheet').classList.add('pick');
+    const w = wants()[0], buys = w && v && save.cash < w.price ? (save.cash + v >= w.price ? ` Get out now to buy ${w.name}!` : ` ${n(w.price - save.cash - v)} more buys ${w.name}.`) : '', mood = first ? 'You got away!' : run.unseen ? run.alert ? 'Nobody saw you, so things are settling down.' : 'Nobody saw you.' : run.alert ? 'They’re on their guard after that chase.' : '';
+    sheet(v ? `${n(v)} in the bag` : 'Nothing in the bag yet', `${mood}${met ? ` ${some(met, 'job')} done if you get out now.` : ''}${buys}${coins ? ` ${n(coins)} of it is coins, yours even if you’re caught.` : ''}`.trim(), [['of 10 floors', String(run.f)], ['bag', heavy()], ['building', lamps(run.alert)]], [], [v ? 'Get out' : 'Give up', v ? `Bank ${n(v)}` : 'Go home', bank], [C.isTop(f) ? 'To the top!' : 'One more floor', v ? v > coins ? `Risk ${n(v - coins)} for more` : 'Your coins are safe' : 'Nothing to lose', null]); $('sheet').classList.add('pick');
     let pick = () => null; const offer = C.offers(run.f) && !run.trick;
     if (offer) { $('tricks').append(el('p', 'small', 'Take one free trick, if you like. It works once.')); pick = choices($('tricks'), [['none', 'No trick', 'Travel light.'], ...Object.entries(C.TRICKS).map(([id, k]) => [id, k.name, id === 'double' ? 'A cut-out of you draws guards.' : 'Silent for 8 seconds. Weighs 2.'])], 'none'); }
     let way = () => 'plain'; if (two) way = choices($('cards'), [door(f, false), door(f, true)], 'plain'); else { const d = door(f, false); $('cards').append(card(d[1], d[2], d[3], d[4])); }
     if (run.load.some(C.canDitch)) { const b = el('button', 'drop'), q = C.feel(run); b.append(el('span', '', 'Leave something behind'), el('small', '', `Speed ${Math.round(q.speed * 100)}%, noise ${Math.round(q.noise * 100)}%`)); b.id = 'drop'; b.addEventListener('click', () => { if (performance.now() - openedAt > 350) ditch(); }); $('cards').append(b); }
-    onRight = () => { if (offer) C.give(run, pick()); run.cold = false; C.enter(run, f, way() === 'show'); play(); }; const back = () => { mode = 'stairs'; openedAt = 0; }; if (!(v && lesson('leave', back)) && run.alert) lesson('mood', back);
+    onRight = () => { if (offer) C.give(run, pick()); C.enter(run, f, way() === 'show'); play(); }; const back = () => { mode = 'stairs'; openedAt = 0; }; if (!(v && lesson('leave', back)) && run.alert) lesson('mood', back);
   }
   // The takings tick up on the way out.
-  function count(total) { if (!total || calm.matches) return; const t0 = performance.now(), full = n(total); let was = 0; const go = () => { const u = Math.min(1, (performance.now() - t0) / 900), h = $('title'); if (mode !== 'end' || !h.dataset) return; h.textContent = h.dataset.full.replace(full, n(total * (1 - (1 - u) ** 3))); if (u < 1) { if (performance.now() - was > 70) { was = performance.now(); tone(900 + u * 900, 0.04, 'square', 0.03); } requestAnimationFrame(go); } }; requestAnimationFrame(() => { $('title').dataset.full = $('title').textContent; go(); }); }
+  function count(total) { if (!total || calm.matches) return; const t0 = performance.now(), full = n(total); let was = 0; const go = () => { const u = Math.min(1, (performance.now() - t0) / 900), h = $('title'); if (mode !== 'end' || !h.dataset) return; h.textContent = h.dataset.full.replace(full, n(total * (1 - (1 - u) ** 3))); if (u < 1) { if (performance.now() - was > 70) { was = performance.now(); Music.play('count', { u }); } requestAnimationFrame(go); } }; requestAnimationFrame(() => { $('title').dataset.full = $('title').textContent; go(); }); }
   const BONUS = 500;
   function finish(how) {
-    const load = run.load, bags = load.map(i => i.bag).filter(Boolean), jobs = how === 'banked' && C.value(load) ? C.JOBS[run.loc].filter(j => !save.jobs.includes(j.id) && j.done(run)) : [], shut = C.THIEVES.filter(t => !unlocked(t)), news = C.headline(run, how, save.thief, Math.random), style = how === 'banked' && C.styleOf(run), r = C.settle(run, how, save.bags, Math.random, thief().name), cards = [];
+    const load = run.load, bags = load.map(i => i.bag).filter(Boolean), jobs = how === 'banked' && C.value(load) ? C.JOBS[run.loc].filter(j => !save.jobs.includes(j.id) && j.done(run)) : [], shut = C.THIEVES.filter(t => !unlocked(t)), news = C.headline(run, how, save.thief, Math.random), style = how === 'banked' && C.styleOf(run), extra0 = [], r = C.settle(run, how, save.bags, Math.random, thief().name, comeback), cards = [];
     const keptBest = save.best; save.bags = r.bags; save.runs++; save.run = null; r.jobs = jobs; r.best = how === 'banked' && r.total > save.best;
     if (how === 'banked') {
       const k0 = rank(); save.rep[save.thief] += r.total; if (rank() > k0) r.up = rank(); save.banked += r.total; save.cash += r.total; save.best = Math.max(keptBest, r.total); for (const i of load) if (i.kind in save.trophies) save.trophies[i.kind]++;
       for (const b of bags) { const title = b.cpu ? `${C.own(b.name)} bag` : 'Your own bag', text = `You got it out as ${thief().name}, worth ${n(b.value)}, after ${losers(b.chain)} had lost it.`; tell(title, text, b.chain); cards.push(card(title, text, '', b.chain)); }
+      for (const l of Home.thank(save.pals, bags)) { fresh0 = true; extra0.push(letter(l)); }
     } else { save.cash += r.kept; save.banked += r.kept; } if (how !== 'banked' && r.total) { const mine = save.bags.find(b => !b.cpu && b.loc === run.loc && b.floor === run.f); if (mine) { if (bags.length) tell('Lost again', `You lost it on floor ${run.f} as ${thief().name}. It’s now worth ${n(mine.value)}.`, mine.chain); cards.push(card(`Your ${n(mine.value)} bag stays on floor ${run.f}`, `It’s there for your next ${some(C.T.bagRuns, 'run')} here. Then another thief finds it.`, bags.length ? 'Your name is now on its story' : '', bags.length ? mine.chain : null)); } }
     for (const x of r.news) { const text = x.type === 'gone' ? `${x.by} found your ${n(x.value)} bag and got away with it.` : `${x.by} found your bag, then lost it on floor ${x.floor}. It’s now worth ${n(x.value)}.`; cards.push(card('News of your bag', text, 'Computer-made thief')); const b = x.type === 'passed' && save.bags.find(b => b.yours && b.floor === x.floor && b.value === x.value); tell('News of your bag', text, b ? b.chain : []); }
     save.jobs.push(...jobs.map(j => j.id)); save.cash += BONUS * jobs.length; const extra = [];
@@ -317,45 +354,53 @@
     for (const j of jobs) if (j.thanks) { const d = card(`‘${j.thanks}’`, 'Lord Aloysius Vane', ''); d.classList.add('vane'); extra.push(d); }
     if (style) { const S = C.STYLES[style], had = save.styles[style]++, pay = C.STYLE * C.robbed(run), up = C.MARKS.includes(had + 1), next = C.MARKS.find(m => m > had + 1); save.cash += pay; const d = card(`${S.name} run: +${n(pay)}`, `${S.text}.`, `${up ? 'New star! ' : ''}${next ? `${some(next - had - 1, 'more')} for the next star`.replace('mores', 'more') : 'All three stars earned'}`); d.classList.add('job', 'done'); extra.push(d); }
     run.vane = jobs.filter(j => j.thanks).length; save.papers.unshift({ text: news, who: save.thief, note: C.barnaby(run, how, save.thief, save.runs, save.papers.map(p => p.note), Math.random) }); save.papers.length = Math.min(6, save.papers.length); save.chat = C.chat(run, how, save.thief, C.THIEVES.filter(unlocked).map(t => t.id), Math.random);
-    cards.unshift(paper(save.papers[0]), ...extra, saving(true));
+    const oops = Home.hang(save.oops, run, how, save.thief); if (oops.length) { fresh0 = true; extra0.push(mishaps(oops)); }
+    cards.unshift(...(save.runs < 4 ? [saving(true), paper(save.papers[0]), ...extra, ...extra0] : [paper(save.papers[0]), ...extra, ...extra0, saving(true)]));
     keep(); r.cards = cards; return r;
   }
   function bank() {
-    const f = C.robbed(run), top = C.isTop(run.f), w = C.weight(run.load), loc = run.loc, r = finish('banked'); mode = 'end'; if (r.total) [523, 659, 784, 1047].forEach((x, i) => tone(x, 0.25, 'triangle', 0.13, x, i * 0.08));
+    const f = C.robbed(run), top = C.isTop(run.f), w = C.weight(run.load), loc = run.loc, r = finish('banked'); mode = 'end'; Music.play('getaway', { who: save.thief, place: loc }); if (r.total) Music.play('win', { top });
     count(r.total); sheet(top ? `You reached the top! ${n(r.total)}` : r.total ? `You got out with ${n(r.total)}` : 'You left with nothing', [top ? `${L[loc].name} has nothing left to rob tonight.` : '', r.best ? 'Your best haul yet.' : ''].join(' ').trim(), [['floors robbed', f], ['best haul', n(save.best)], ['to spend', n(save.cash)]], r.cards, ['See the building', '', () => street()], ['Go again', '', begin]); away = { t: 0, w, loc }; $('sheet').classList.add('free');
   }
-  function caught(why, tip) { const f = run.f, r = finish('caught'); if (tip) r.cards.unshift(card('Next time', tip)); if (r.kept) why = `${why || ''} You keep ${n(r.kept)} in coins.`.trim(); mode = 'end'; sheet(r.total ? `Caught with ${n(r.total)}` : `Caught on floor ${f}`, why || '', [['floor', f], ['best haul', n(save.best)], ['to spend', n(save.cash)]], r.cards, ['See the building', '', () => street()], ['Go again', '', begin]); }
+  function caught(why, tip) { const f = run.f, r = finish('caught'); if (tip) r.cards.unshift(card('Next time', tip)); if (r.kept) why = `${why || ''} You keep ${n(r.kept)} in coins.`.trim(); if (r.total && save.runs < 6) why = `${why || ''} The bag is lost, but everything you banked before is safe.`.trim(); mode = 'end'; sheet(r.total ? `Caught with ${n(r.total)}` : `Caught on floor ${f}`, why || '', [['floor', f], ['best haul', n(save.best)], ['to spend', n(save.cash)]], r.cards, ['See the building', '', () => street()], ['Go again', '', begin], true); }
   for (const [id, f] of [['left', () => onLeft], ['right', () => onRight]]) $(id).addEventListener('click', () => { if (performance.now() - openedAt > 350) { wake(); const go = f(); if (go) go(); } });
   for (const id of ['start', 'start2']) $(id).addEventListener('click', begin);
   $('toHideout').addEventListener('click', hideout); $('back').addEventListener('click', () => street());
-  $('rules').addEventListener('click', () => { mode = 'bag'; sheet('How to play', (save.runs ? `Best haul ${n(save.best)}. Banked ${n(save.banked)} in ${some(save.runs, 'run')}. ` : '') + 'Rough test version: the other thieves are computer-made, and everything is saved on this device only.', [], Object.entries(LESSONS).filter(([k]) => save.seen.includes(k) || (!/^(top|jobs|move)/.test(k) || save.seen.includes(k)) && ![...TOYS, 'mood', 'jewels', ...Object.values(C.FOLK), ...(save.keys.includes('museum') ? [] : ['rotating', 'spots']), ...(save.keys.includes('factory') ? [] : ['train', 'belts']), ...(save.keys.includes('ship') ? [] : ['storm', 'roll', 'barrel']), ...(save.keys.includes('theatre') ? [] : ['number', 'tune'])].includes(k)).map(([, l]) => { const d = card(l[0], l[1]), c = el('canvas'); c.width = 260; c.height = 190; draw(c, l[2]); d.classList.add('rule'); d.prepend(c); return d; }), ['Back', '', () => street()], ['Break in', '', begin], true); $('sheet').scrollTop = 0; });
+  const RULES = ['Steal something to unlock the stairs.', 'On the stairs, choose: get out and keep it all, or climb for better loot.', 'Get caught and you lose the bag. Coins, gadgets and anything banked are always yours.', 'A heavy bag makes you slower and louder. Tap to throw something out of it.', 'Spend what you bank on gadgets and new buildings.'], BASIC = ['guard', 'noise', 'throw', 'leap', 'leave'];
+  function rulebook() { const d = el('div', 'card rules'), ol = el('ol'), more = unmet().filter(k => !BASIC.includes(k)).length; ol.append(...RULES.map(t => el('li', '', t))); d.append(el('strong', '', 'The whole game'), ol); return [d, ...Object.keys(LESSONS).filter(k => k !== 'start' && (save.seen.includes(k) || BASIC.includes(k))).sort((a, b) => BASIC.includes(b) - BASIC.includes(a)).map(k => { const l = LESSONS[k], d = card(l[0], l[1]), c = el('canvas'); c.width = 260; c.height = 190; draw(c, l[2]); d.classList.add('rule'); d.prepend(c); return d; }), ...(more ? [card(`${more} more surprises`, 'Each one is explained the first time you meet it.')] : [])]; }
+  $('rules').addEventListener('click', () => { mode = 'bag'; sheet('How to play', (save.runs ? `Best haul ${n(save.best)}. Banked ${n(save.banked)} in ${some(save.runs, 'run')}. ` : '') + 'Rough test version: the other thieves are computer-made, and everything is saved on this device only.', [], rulebook(), ['Back', '', () => street()], ['Break in', '', begin], true); $('sheet').scrollTop = 0; });
   // pointerdown, not click: the other thumb is usually still dragging, and a second finger never makes a click
   for (const [id, f] of [['trick', () => { trick = true; }], ['move', () => { power = true; }]]) { $(id).addEventListener('pointerdown', e => { e.preventDefault(); wake(); f(); }); $(id).addEventListener('click', e => { if (!e.detail) f(); }); }
-  $('sound').addEventListener('click', () => { save.sound = !save.sound; keep(); Music.toggle(save.sound); wake(); soundLabel(); tone(660, 0.12); });
+  $('sound').addEventListener('click', () => { save.sound = !save.sound; keep(); Music.toggle(save.sound); wake(); soundLabel(); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'trick' && b.id !== 'move') Music.play('tap'); });
   Music.toggle(save.sound); soundLabel(); $('coldName').textContent = $('name').textContent = document.title;
 
+  // The second half of a double tap must not press whatever the first half brought up in the same place.
+  let tapped = { t: -1e4, x: 0, y: 0, el: null }; const twice = (x, y, t) => t - tapped.t < 400 && Math.hypot(x - tapped.x, y - tapped.y) < 40;
+  document.addEventListener('click', e => { if (!e.isTrusted || !e.detail || e.target === cv) return; if (e.target !== tapped.el && twice(e.clientX, e.clientY, e.timeStamp)) { e.stopImmediatePropagation(); e.preventDefault(); return; } tapped = { t: e.timeStamp, x: e.clientX, y: e.clientY, el: e.target }; }, true);
+
   // ---- one thumb: drag to move, quick tap to throw. A second finger's tap also throws.
-  const letGo = () => { if (held) { held = false; $('cold').hidden = true; shake = 0.25; slow = 0.25; shout(run.floor.owner.x, run.floor.owner.y - 74, 'My cheese!', '#fff', 30); tone(196, 0.4, 'sawtooth', 0.12, 620); } };
+  const letGo = () => { if (held) { held = false; $('cold').hidden = true; shake = 0.25; slow = 0.25; shout(run.floor.owner.x, run.floor.owner.y - 74, 'My cheese!', '#fff', 30); Music.play('shout', { who: 'chef', x: run.floor.owner.x }); } };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); wake(); if (mode !== 'play') return; if (stick) { toss = true; return; } try { cv.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0, t: performance.now(), far: 0 }; });
   cv.addEventListener('pointermove', e => {
-    if (!stick || e.pointerId !== stick.id) return; const dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, d = Math.hypot(dx, dy); stick.far = Math.max(stick.far, d);
+    if (!stick && mode === 'play' && e.buttons) stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0, t: 0, far: 99 }; if (!stick || e.pointerId !== stick.id) return; const dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, d = Math.hypot(dx, dy); stick.far = Math.max(stick.far, d);
     if (d > 52) { stick.x0 += dx * (1 - 52 / d); stick.y0 += dy * (1 - 52 / d); }
     if (d > 12) letGo(); const m = d < 7 ? 0 : Math.min(1, d / 46); stick.x = d ? dx / d * m : 0; stick.y = d ? dy / d * m : 0;
   });
-  const up = e => { if (!stick || e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.t < 260) toss = true; stick = null; };
+  const up = e => { if (!stick || e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.t < 260 && !twice(e.clientX, e.clientY, stick.t)) toss = true; stick = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
   const MAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 's', ShiftRight: 's' };
   addEventListener('keydown', e => { if (mode !== 'play') return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) toss = true; } if (e.code === 'KeyE') trick = true; if (e.code === 'KeyQ') power = true; const k = MAP[e.code]; if (k) { wake(); letGo(); keys[k] = true; if (k !== 's') e.preventDefault(); } });
   addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = false; });
   addEventListener('blur', () => { stick = null; for (const k in keys) keys[k] = false; });
-  const pause = () => { if (mode !== 'play' || held) return; mode = 'paused'; sheet('Paused', '', [], [options()], ['Give up', 'Lose the loot', () => caught()], ['Carry on', '', () => { goFull(); only(null); hud(); mode = 'play'; }]); };
+  const pause = () => { if (mode !== 'play' || held) return; mode = 'paused'; sheet('Paused', '', [], [options()], ['Give up', 'Lose the loot', () => run.cold ? coldOpen() : caught()], ['Carry on', '', () => { goFull(); only(null); hud(); mode = 'play'; }]); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { Music.sleep(); pause(); } else if (save.sound && Music.level >= 0) wake(); });
   // Full screen: the first touch anywhere asks for it (a browser won't allow it any sooner), and so does Break in after that; the corner button turns it on and off, and coming out of it pauses the run. Where a phone refuses, the button stays away or nothing changes.
   const page = document.documentElement, fulls = [...document.querySelectorAll('.full')], isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement), canFull = !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (page.requestFullscreen || page.webkitRequestFullscreen)); let wantFull = save.full, wasFull = false;
   const goFull = () => { if (!canFull || !wantFull || isFull()) return; try { const p = page.requestFullscreen ? page.requestFullscreen({ navigationUI: 'hide' }) : page.webkitRequestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch { /* refused: play on in the page */ } };
   const fullSeen = () => { const on = isFull(); for (const b of fulls) { b.classList.toggle('is', on); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); } if (wasFull && !on) pause(); wasFull = on; setTimeout(() => dispatchEvent(new Event('resize')), 60); };
   page.classList.toggle('can', canFull); for (const b of fulls) { b.hidden = !canFull; b.onclick = () => { wantFull = save.full = !isFull(); keep(); if (wantFull) goFull(); else { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } }; } for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, fullSeen); for (const id of ['start', 'start2']) $(id).addEventListener('click', goFull);
-  let asked = false; const first = e => { if (asked || e.target.closest && e.target.closest('.full')) return; asked = true; goFull(); }; for (const e of ['pointerup', 'click', 'keydown']) document.addEventListener(e, first, true);
+  let asked = false; const first = e => { if (asked || e.target.closest && e.target.closest('.full')) return; asked = true; wake(); goFull(); }; for (const e of ['pointerup', 'click', 'keydown']) document.addEventListener(e, first, true);
 
   function read() {
     if (window.game.hook) return window.game.hook(run); // tests play through this
@@ -371,106 +416,96 @@
   }
   const party = (x, y, k) => { for (let i = 0; i < k; i++) spark(x, y, ['#ffd23f', '#ff5c95', '#8ff0ea', '#fff6e2'][i % 4], 230, 1, 4); };
   function getOut(hot) { // a beat to enjoy it before the stairwell
-    if (!hot) return stairs(); mode = 'out'; slow = 0.6; party(run.x, run.y + 6, 34); shout(180, 230, run.cold ? 'Made it!' : 'Got away!', '#ffd95e', 58); [0, 4, 7, 12, 16].forEach((k, i) => tone(hz(69 + k), 0.28, 'triangle', 0.15, undefined, i * 0.055)); hiss(0.4, 0.1, 5000); buzz([20, 30, 60]); const mine = run; setTimeout(() => { if (run === mine && mode === 'out') stairs(); }, 750);
+    if (!hot) return stairs(); mode = 'out'; slow = 0.6; party(run.x, run.y + 6, 34); shout(180, 230, run.cold ? 'Made it!' : 'Got away!', '#ffd95e', 58); buzz([20, 30, 60]); const mine = run; setTimeout(() => { if (run === mine && mode === 'out') stairs(); }, 750);
   }
   function tick(dt) {
     feel(dt);
     let due = null; // a card never cuts in before everything that happened in this instant has been dealt with, or a caught thief or a reached stairway is lost
     for (const e of C.step(run, read(), dt)) {
-      if (e.type === 'take') { const l = e.item, bag = l.kind === 'bag'; streak = streakT > 0 ? streak + 1 : 0; streakT = 4; const up = 2 ** (Math.min(12, streak * 2) / 12); tone(660 * up, 0.09, 'triangle', 0.14); tone(990 * up, 0.16, 'triangle', 0.12, 990 * up, 0.07); burst(l.x, l.y - 8, bag || l.treasure ? 18 : 9); if (!calm.matches) fx.push(Feel.fly(l, run, () => { thud = Math.max(thud, 0.7); bump(); })); else bump(); freeze = bag || l.treasure ? 0.1 : 0.04; pop(l.x, l.y - 18, bag ? `${l.bag.cpu ? C.own(l.bag.name) + ' bag' : 'Your bag'}! +${n(l.v)}` : '+' + n(l.v)); buzz(12); if (TOYS.includes(l.kind)) due = due || l.kind; }
-      else if (e.type === 'open') tone(1050, 0.2, 'triangle', 0.09, 1400, 0.12);
-      else if (e.type === 'throw') { tone(180, 0.2, 'square', 0.1, 70); fx.push({ x: e.x, y: e.y, r: 110, t: 0, life: 0.5 }); }
-      else if (e.type === 'tip') { tone(1320, 0.08, 'square', 0.05); tone(1760, 0.18, 'square', 0.05, 1760, 0.08); shout(run.x, run.y - (e.why === 'bow' ? 4 : 46), `${{ bow: 'Bravo!', leap: 'Great leap!', rival: 'Stop, thief!', wallet: 'Pickpocket!', shave: 'Close shave!', pose: 'Fooled them!', escape: 'Just made it!', unseen: 'Nobody saw!', flowers: 'Encore!' }[e.why]} +${n(e.v)}`, '#8ff0ea', 22); burst(run.x, run.y - 14, 10); buzz(20); if (e.why === 'shave') slow = Math.max(slow, 0.3); }
+      Effects.event(Music, e, run, save.thief);
+      if (e.type === 'take') { const l = e.item, bag = l.kind === 'bag'; streak = streakT > 0 ? streak + 1 : 0; streakT = 4; burst(l.x, l.y - 8, bag || l.treasure ? 18 : 9); if (!calm.matches) fx.push(Feel.fly(l, run, () => { thud = Math.max(thud, 0.7); bump(); })); else bump(); freeze = bag || l.treasure ? 0.1 : 0.04; pop(l.x, l.y - 18, bag ? `${l.bag.cpu ? C.own(l.bag.name) + ' bag' : 'Your bag'}! +${n(l.v)}` : '+' + n(l.v)); buzz(12); if (TOYS.includes(l.kind)) due = due || l.kind; }
+      else if (e.type === 'throw') { fx.push({ x: e.x, y: e.y, r: 110, t: 0, life: 0.5 }); if (e.v) pop(run.x, run.y - 40, `Threw ${n(e.v)}`, '#ffb39d'); }
+      else if (e.type === 'tip') { shout(run.x, run.y - (e.why === 'bow' ? 4 : 46), `${{ bow: 'Bravo!', leap: 'Great leap!', rival: 'Stop, thief!', wallet: 'Pickpocket!', shave: 'Close shave!', pose: 'Fooled them!', escape: 'Just made it!', unseen: 'Nobody saw!', flowers: 'Encore!' }[e.why]} +${n(e.v)}`, '#8ff0ea', 22); burst(run.x, run.y - 14, 10); buzz(20); if (e.why === 'shave') slow = Math.max(slow, 0.3); }
       else if (e.type === 'wake' && run.floor.mob.indexOf(e.o) > 0) shout(e.o.x, e.o.y - 74, 'My diamond!', '#fff', 22);
-      else if (e.type === 'wake') { freeze = 0.22; shake = 0.4; buzz([40, 30, 60]); tone(196, 0.5, 'sawtooth', 0.12, 784); tone(988, 0.5, 'square', 0.05, 740, 0.25); shout(e.o.x, e.o.y - 74, run.floor.mob.length ? 'My diamond!' : VOICE[e.o.id][0], '#fff', 30); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 350); if (learning() && !run.floor.mob.length) hint(`${C.NAMED[e.o.id]} is awake. Get to the stairs!`, 4); }
-      else if (e.type === 'shout') { tone(VOICE[e.o.id][1], 0.35, e.o.id === 'singer' || e.o.id === 'jack' ? 'triangle' : 'sawtooth', 0.09, VOICE[e.o.id][2]); fx.push({ x: e.o.x, y: e.o.y - 20, r: 90, t: 0, life: 0.5 }); }
-      else if (e.type === 'calm') { tone(520, 0.3, 'triangle', 0.1, 260); pop(e.o.x, e.o.y - 60, 'Aah… zzz', '#fff'); }
-      else if (e.type === 'bonk') { freeze = 0.12; shake = 0.2; buzz(35); tone(150, 0.16, 'square', 0.16, 60); tone(900, 0.3, 'triangle', 0.08, 300, 0.08); star(e.x, e.y - 66, 46); shout(e.x, e.y - 60, e.trap ? 'Going down!' : e.jelly ? 'Boing!' : e.banana ? 'Whoops!' : e.bowl ? 'Bowled over!' : 'Bonk!', '#ffd95e', 32); burst(e.x, e.y - 30, 12); }
-      else if (e.type === 'ready') { [660, 880, 1320].forEach((x, i) => tone(x, 0.14, 'triangle', 0.12, x, i * 0.06)); buzz([15, 25, 15]); burst(run.x, run.y - 20, 12); hud(); if (!save.seen.includes('move')) due = due || 'move'; else hint(`${C.MOVES[run.perk.move].name} is ready!`, 2.5); }
-      else if (e.type === 'power') { freeze = 0.1; shake = 0.25; buzz([20, 20, 50]); const up = { glide: [392, 1568], fade: [990, 220], light: [262, 784], bow: [523, 1047], zoom: [220, 1200], tea: [880, 1320] }[e.id]; tone(up[0], 0.45, e.id === 'zoom' ? 'sawtooth' : 'triangle', 0.15, up[1]); if (e.id === 'bow') [0, 0.12, 0.2, 0.33, 0.41, 0.55, 0.62, 0.78].forEach(a => tone(1500 + Math.random() * 900, 0.03, 'square', 0.06, 900, a)); hiss(0.35, 0.12, e.id === 'fade' ? 900 : 4200); shout(run.x, run.y - 58, `${C.MOVES[e.id].name}!`, RIM[save.thief], 38); party(run.x, run.y - 14, 18); fx.push({ x: run.x, y: run.y - 10, r: e.id === 'tea' ? 230 : e.id === 'bow' ? 190 : 80, t: 0, life: 0.6 }); }
-      else if (e.type === 'powerEnd') { tone(660, 0.2, 'triangle', 0.08, 330); burst(run.x, run.y - 14, 8); }
-      else if (e.type === 'smoke') { freeze = 0.15; buzz(60); tone(120, 0.6, 'sawtooth', 0.12, 40); shout(e.x, e.y - 50, 'Poof!', '#d9b0ff', 40); if (e.lost) hint(`Your best item, worth ${n(e.lost)}, is still back there. Go back, or run?`, 5); for (const r of [50, 90, 120]) fx.push({ x: e.x, y: e.y, r, t: 0, life: 0.7 }); burst(e.x, e.y, 24); burst(run.x, run.y, 12); }
-      else if (e.type === 'pose') { tone(1040, 0.05, 'square', 0.05); tone(1560, 0.35, 'triangle', 0.1, 1540, 0.05); burst(run.x, run.y - 18, 7); buzz(15); }
-      else if (e.type === 'admire') { tone(392, 0.14, 'sine', 0.12, 440); tone(330, 0.3, 'sine', 0.12, 294, 0.16); pop(e.g.x, e.g.y - 60, e.gift ? ['Ooh, a present!', 'Who’s it for?', 'It’s got feet.'][Math.floor(Math.random() * 3)] : ['Hmm. Lovely.', 'Is that new?', 'So lifelike!', 'Bit ugly.'][Math.floor(Math.random() * 4)], '#fff'); }
-      else if (e.type === 'camera') { tone(1250, 0.12, 'square', 0.07); tone(1250, 0.12, 'square', 0.07, 1250, 0.2); buzz(30); pop(run.x, run.y - 44, 'Smile!', '#ff9db0'); hint('The camera saw you. Guards are coming!', 4); }
-      else if (e.type === 'rival') { tone(330, 0.12, 'triangle', 0.1, 494); tone(262, 0.2, 'triangle', 0.1, 392, 0.14); pop(e.o.x, e.o.y - 60, 'After you!', '#ffb3cf'); if (!save.seen.includes('rival')) due = due || 'rival'; else hint(`${e.o.name} is robbing this floor too.`, 4); }
-      else if (e.type === 'rivalTake') { tone(520, 0.1, 'triangle', 0.06, 390); pop(e.o.x, e.o.y - 60, 'Mine!', '#ffb3cf'); }
-      else if (e.type === 'rivalHit') { star(e.o.x, e.o.y - 68, 40); freeze = 0.1; shake = 0.25; buzz(35); tone(150, 0.16, 'square', 0.14, 60); shout(e.o.x, e.o.y - 62, 'Oof!', '#ffb3cf', 28); burst(e.o.x, e.o.y - 16, 16); }
-      else if (e.type === 'rivalOut') { tone(494, 0.2, 'triangle', 0.08, 247); hint(`${e.o.name} got away with ${n(e.v)}.`, 4); }
-      else if (e.type === 'click') { tone(1900, 0.03, 'square', 0.05); buzz(8); }
-      else if (e.type === 'safe') { freeze = 0.1; tone(1320, 0.1, 'square', 0.06); tone(180, 0.3, 'square', 0.12, 90, 0.06); shout(run.x, run.y - 50, 'Click!', '#ffd95e', 30); burst(run.x, run.y - 26, 20); buzz([20, 30, 40]); }
-      else if (e.type === 'vent') { tone(300, 0.22, 'sine', 0.14, 900); wipe = 0.6; pop(e.to.x, e.to.y - 34, 'Whoosh!', '#fff'); burst(e.to.x, e.to.y, 12); buzz(15); }
-      else if (e.type === 'woke') { tone(392, 0.16, 'triangle', 0.1, 587); pop(e.g.x, e.g.y - 60, 'Huh? Wha?', '#fff'); }
-      else if (e.type === 'shrug') { tone(240, 0.12, 'square', 0.1, 180); shout(e.g.x, e.g.y - 70, e.g.ghost ? 'Missed!' : 'Pah!', '#fff', 26); if (e.g.ghost) hint('Loot goes straight through a ghost. It’s slow, so outrun it.', 4); else if (learning()) hint('The head guard doesn’t mind being hit. Get out of sight!', 4); }
-      else if (e.type === 'called') { buzz([40, 30, 40, 30, 80]); [392, 523, 392, 523].forEach((x, i) => tone(x, 0.2, 'square', 0.05, x, i * 0.2)); hint(`Your way out is ${Math.round(run.floor.ride)} seconds away. Hold on!`, 5); }
-      else if (e.type === 'arrived') { [523, 784, 1047].forEach((x, i) => tone(x, 0.25, 'triangle', 0.14, x, i * 0.1)); buzz(60); shout(180, 250, 'GO!', '#8ff0ea', 72); hint('It’s here. Get to the stairs!', 4); }
-      else if (e.type === 'boss') { freeze = 0.2; shake = 0.5; tone(70, 0.9, 'sawtooth', 0.16, 130); shout(180, 200, e.o.id === 'bones' ? 'It’s alive!' : e.o.id === 'kraken' ? 'The Kraken wakes!' : e.o.id === 'show' ? 'It’s showtime!' : 'Clank. Whirr.', '#ff9d8a', 38); }
-      else if (e.type === 'aim') tone(700, 0.4, 'square', 0.05, 350);
-      else if (e.type === 'clang') { shake = 0.35; tone(130, 0.25, 'square', 0.15, 50); tone(1700, 0.3, 'triangle', 0.06, 1300); fx.push({ x: e.o.x, y: e.o.y, r: 60, t: 0, life: 0.4 }); }
-      else if (e.type === 'swell') hiss(1, 0.05, 500, 'lowpass');
-      else if (e.type === 'wave') { hiss(1.1, 0.2, 900, 'lowpass'); shake = Math.max(shake, 0.12); }
-      else if (e.type === 'storm') { freeze = 0.18; shake = 0.5; buzz([40, 30, 80]); hiss(1.2, 0.25, 600, 'lowpass'); tone(60, 0.9, 'sawtooth', 0.14, 35); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The storm is getting worse. Get to the stairs!', 4); }
-      else if (e.type === 'fade') { tone(523, 0.12, 'triangle', 0.1, 494); tone(440, 0.2, 'triangle', 0.1, 392, 0.14); }
+      else if (e.type === 'wake') { freeze = 0.22; shake = 0.4; buzz([40, 30, 60]); shout(e.o.x, e.o.y - 74, run.floor.mob.length ? 'My diamond!' : VOICE[e.o.id], '#fff', 30); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 350); if (learning() && !run.floor.mob.length) hint(`${C.NAMED[e.o.id]} is awake. Get to the stairs!`, 4); }
+      else if (e.type === 'shout') { fx.push({ x: e.o.x, y: e.o.y - 20, r: 90, t: 0, life: 0.5 }); }
+      else if (e.type === 'open') { if (learning() && !run.floor.alarm) hint('The stairs are open. Leave now, or take more?', 3); }
+      else if (e.type === 'calm') { pop(e.o.x, e.o.y - 60, 'Aah… zzz', '#fff'); }
+      else if (e.type === 'bonk') { freeze = 0.12; shake = 0.2; buzz(35); star(e.x, e.y - 66, 46); shout(e.x, e.y - 60, e.trap ? 'Going down!' : e.jelly ? 'Boing!' : e.banana ? 'Whoops!' : e.bowl ? 'Bowled over!' : 'Bonk!', '#ffd95e', 32); burst(e.x, e.y - 30, 12); }
+      else if (e.type === 'ready') { buzz([15, 25, 15]); burst(run.x, run.y - 20, 12); hud(); if (!save.seen.includes('move')) due = due || (trouble() < 3 ? 'move' : null); else hint(`${C.MOVES[run.perk.move].name} is ready!`, 2.5); }
+      else if (e.type === 'power') { freeze = 0.1; shake = 0.25; buzz([20, 20, 50]); shout(run.x, run.y - 58, `${C.MOVES[e.id].name}!`, RIM[save.thief], 38); party(run.x, run.y - 14, 18); fx.push({ x: run.x, y: run.y - 10, r: e.id === 'tea' ? 230 : e.id === 'bow' ? 190 : 80, t: 0, life: 0.6 }); }
+      else if (e.type === 'powerEnd') { burst(run.x, run.y - 14, 8); }
+      else if (e.type === 'smoke') { freeze = 0.15; buzz(60); shout(e.x, e.y - 50, 'Poof!', '#d9b0ff', 40); if (e.lost) hint(`Your best item, worth ${n(e.lost)}, is still back there. Go back, or run?`, 5); for (const r of [50, 90, 120]) fx.push({ x: e.x, y: e.y, r, t: 0, life: 0.7 }); burst(e.x, e.y, 24); burst(run.x, run.y, 12); }
+      else if (e.type === 'pose') { burst(run.x, run.y - 18, 7); buzz(15); }
+      else if (e.type === 'admire') { pop(e.g.x, e.g.y - 60, e.gift ? ['Ooh, a present!', 'Who’s it for?', 'It’s got feet.'][Math.floor(Math.random() * 3)] : ['Hmm. Lovely.', 'Is that new?', 'So lifelike!', 'Bit ugly.'][Math.floor(Math.random() * 4)], '#fff'); }
+      else if (e.type === 'camera') { buzz(30); pop(run.x, run.y - 44, 'Smile!', '#ff9db0'); hint('The camera saw you. Guards are coming!', 4); }
+      else if (e.type === 'rival') { pop(e.o.x, e.o.y - 60, 'After you!', '#ffb3cf'); if (!save.seen.includes('rival')) due = due || 'rival'; else hint(`${e.o.name} is robbing this floor too.`, 4); }
+      else if (e.type === 'rivalTake') { pop(e.o.x, e.o.y - 60, 'Mine!', '#ffb3cf'); }
+      else if (e.type === 'rivalHit') { star(e.o.x, e.o.y - 68, 40); freeze = 0.1; shake = 0.25; buzz(35); shout(e.o.x, e.o.y - 62, 'Oof!', '#ffb3cf', 28); burst(e.o.x, e.o.y - 16, 16); }
+      else if (e.type === 'rivalOut') { hint(`${e.o.name} got away with ${n(e.v)}.`, 4); }
+      else if (e.type === 'click') { buzz(8); }
+      else if (e.type === 'safe') { freeze = 0.1; shout(run.x, run.y - 50, 'Click!', '#ffd95e', 30); burst(run.x, run.y - 26, 20); buzz([20, 30, 40]); }
+      else if (e.type === 'vent') { wipe = 0.6; pop(e.to.x, e.to.y - 34, 'Whoosh!', '#fff'); burst(e.to.x, e.to.y, 12); buzz(15); }
+      else if (e.type === 'woke') { pop(e.g.x, e.g.y - 60, 'Huh? Wha?', '#fff'); }
+      else if (e.type === 'shrug') { shout(e.g.x, e.g.y - 70, e.g.ghost ? 'Missed!' : 'Pah!', '#fff', 26); if (e.g.ghost) hint('Loot goes straight through a ghost. It’s slow, so outrun it.', 4); else if (learning()) hint('The head guard doesn’t mind being hit. Get out of sight!', 4); }
+      else if (e.type === 'called') { buzz([40, 30, 40, 30, 80]); hint(`Your way out is ${Math.round(run.floor.ride)} seconds away. Hold on!`, 5); }
+      else if (e.type === 'arrived') { buzz(60); shout(180, 250, 'GO!', '#8ff0ea', 72); hint('It’s here. Get to the stairs!', 4); }
+      else if (e.type === 'boss') { freeze = 0.2; shake = 0.5; shout(180, 200, e.o.id === 'bones' ? 'It’s alive!' : e.o.id === 'kraken' ? 'The Kraken wakes!' : e.o.id === 'show' ? 'It’s showtime!' : 'Clank. Whirr.', '#ff9d8a', 38); }
+      else if (e.type === 'clang') { shake = 0.35; fx.push({ x: e.o.x, y: e.o.y, r: 60, t: 0, life: 0.4 }); }
+      else if (e.type === 'wave') { shake = Math.max(shake, 0.12); }
+      else if (e.type === 'storm') { freeze = 0.18; shake = 0.5; buzz([40, 30, 80]); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The storm is getting worse. Get to the stairs!', 4); }
       else if (e.type === 'hush') { shout(run.x, run.y - 56, 'Shh!', '#fff', 30); buzz(18); }
-      else if (e.type === 'tune') { hiss(0.25, 0.08, 6000); tone(880, 0.1, 'triangle', 0.08); }
-      else if (e.type === 'acting') { [659, 784, 988, 1319].forEach((x, i) => tone(x, 0.12, 'triangle', 0.11, undefined, i * 0.06)); shout(e.o.x, e.o.y - 66, 'My big moment!', '#ffd95e', 26); party(e.o.x, e.o.y - 14, 12); buzz(25); hint('They’re off, and the guards think it’s you.', 4); }
-      else if (e.type === 'bowout') { tone(660, 0.25, 'triangle', 0.08, 330); pop(e.o.x, e.o.y - 40, 'Thank you! Thank you!', '#fff'); burst(e.o.x, e.o.y - 14, 12); }
-      else if (e.type === 'trap') { tone(150, 0.09, 'square', 0.09, 70); tone(e.k % 4 ? 392 : 523, 0.08, 'triangle', 0.07); }
-      else if (e.type === 'encore') { freeze = 0.18; shake = 0.4; buzz([40, 30, 60]); [523, 659, 784, 1047, 1319].forEach((x, i) => tone(x, 0.18, 'square', 0.06, undefined, i * 0.07)); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The band is speeding up. Get to the stairs!', 4); }
-      else if (e.type === 'star') { tone(1047, 0.14, 'triangle', 0.09, 1319); hiss(0.4, 0.07, 3000, 'bandpass'); }
-      else if (e.type === 'dim') { tone(392, 0.25, 'sawtooth', 0.07, 262); hint('Get back in the light!', 2); }
-      else if (e.type === 'blink') { tone(400, 0.2, 'sine', 0.13, 1300); for (const p of [e.from, e.to]) { fx.push({ x: p.x, y: p.y, r: 50, t: 0, life: 0.5 }); party(p.x, p.y - 20, 8); } pop(e.to.x, e.to.y - 70, 'Ta-da!', '#d9b0ff'); }
-      else if (e.type === 'thump') tone(95, 0.1, 'square', 0.05, 60);
-      else if (e.type === 'barrel') { star(run.x, run.y - 66, 36); freeze = 0.1; shake = 0.35; buzz([50, 30, 50]); tone(120, 0.25, 'square', 0.16, 50); shout(run.x, run.y - 50, 'Oof!', '#ffd95e', 30); burst(run.x, run.y - 10, 12); }
-      else if (e.type === 'slam') { shake = 0.4; tone(70, 0.4, 'sawtooth', 0.16, 38); hiss(0.4, 0.16, 800, 'lowpass'); burst(e.x, e.y, 14); }
-      else if (e.type === 'charge') { tone(90, 0.6, 'sawtooth', 0.14, 190); shake = 0.2; }
-      else if (['grabbed', 'trampled', 'washed', 'slapped', 'fell', 'heckled'].includes(e.type)) { star(run.x, run.y - 68, 38, '#ffd9d2'); freeze = 0.14; shake = 0.5; buzz([60, 40, 90]); tone(160, 0.35, 'square', 0.16, 45); shout(run.x, run.y - 50, { grabbed: 'Dropped!', washed: 'Splash!', slapped: 'Slap!', fell: 'Aaaah!', heckled: 'Boo! Hiss!' }[e.type] || 'Oof!', '#ff8a9d', 34); burst(run.x, run.y - 14, 16); hint('You dropped something. Go back for it, or run?', 4); }
-      else if (e.type === 'smash') { star(e.x, e.y - 36, 48); shake = 0.5; tone(100, 0.5, 'sawtooth', 0.15, 35); burst(e.x, e.y, 26); shout(e.x, e.y - 30, 'Crash!', '#fff', 30); }
-      else if (e.type === 'thud') { shake = Math.max(shake, 0.25); tone(75, 0.25, 'square', 0.15, 40); }
-      else if (e.type === 'armed') { freeze = 0.18; shake = 0.3; buzz([40, 30, 60]); tone(440, 0.6, 'sawtooth', 0.09, 55); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The lights are out and a laser is coming up behind you!', 4); }
-      else if (e.type === 'laser') tone(110, 1.6, 'sawtooth', 0.06, 330);
-      else if (e.type === 'zap') { star(run.x, run.y - 66, 36, '#d9f6ff'); freeze = 0.08; shake = 0.35; buzz([50, 30, 50]); tone(1800, 0.25, 'sawtooth', 0.09, 90); shout(run.x, run.y - 50, 'Zap!', '#ff8a9d', 32); burst(run.x, run.y - 14, 14); }
-      else if (e.type === 'bump') { star(run.x, run.y - 66, 38); freeze = 0.12; shake = 0.45; buzz([50, 30, 50]); tone(90, 0.3, 'square', 0.18, 40); tone(880, 0.5, 'triangle', 0.09, 830, 0.1); shout(run.x, run.y - 50, 'Choo choo!', '#ffd95e', 30); burst(run.x, run.y, 14); }
-      else if (e.type === 'whistle') { shake = 0.3; for (const x of [784, 988]) { tone(x, 0.25, 'triangle', 0.09); tone(x, 0.6, 'triangle', 0.09, x, 0.32); } setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The whistle called every guard. Get to the stairs!', 4); }
-      else if (e.type === 'tick') { tone(1400, 0.04, 'square', 0.06); shout(run.x, run.y - 48, String(e.n), '#ffd95e', 26); }
-      else if (e.type === 'ring') { for (let i = 0; i < 6; i++) tone(i % 2 ? 1568 : 1865, 0.06, 'square', 0.06, undefined, i * 0.07); pop(e.x, e.y - 30, 'RRRING!', '#ff9d8a'); fx.push({ x: e.x, y: e.y, r: 150, t: 0, life: 0.5 }); buzz(30); }
-      else if (e.type === 'waddle') { tone(1100, 0.03, 'square', 0.05); tone(820, 0.03, 'square', 0.05, undefined, 0.12); fx.push({ x: e.x, y: e.y, r: 60, t: 0, life: 0.5 }); }
-      else if (e.type === 'splat') { hiss(0.3, 0.18, 500, 'lowpass'); shout(e.x, e.y - 24, 'Splat!', '#ff9db8', 26); burst(e.x, e.y, 14); }
-      else if (e.type === 'crack') { tone(2100, 0.06, 'triangle', 0.12, 1500); tone(2600, 0.1, 'triangle', 0.08, 1900, 0.06); pop(run.x, run.y - 40, `Crack! Now ${n(e.v)}`, '#bfe3ff'); }
-      else if (e.type === 'jewels') { [1047, 1319, 1568, 2093].forEach((x, i) => tone(x, 0.12, 'triangle', 0.11, undefined, i * 0.05)); shout(e.g.x, e.g.y - 64, 'My jewels!', '#fff', 28); burst(e.g.x, e.g.y - 12, 20); }
-      else if (e.type === 'panel') { [784, 659, 523].forEach((x, i) => tone(x, 0.2, 'triangle', 0.12, undefined, i * 0.1)); buzz(30); shout(run.x, run.y - 50, 'All clear!', '#8ff0ea', 32); burst(run.x, run.y - 20, 16); }
-      else if (e.type === 'pinch') { tone(1568, 0.12, 'triangle', 0.1); tone(2093, 0.2, 'triangle', 0.08, undefined, 0.08); pop(e.o.x, e.o.y - 60, 'Zzz… mm?', '#fff'); burst(e.o.x, e.o.y - 14, 12); }
-      else if (e.type === 'scream') { freeze = 0.12; shake = 0.35; buzz([50, 30, 70]); tone(1100, 0.7, 'triangle', 0.16, 1750); tone(1108, 0.7, 'sawtooth', 0.05, 1760); shout(e.o.x, e.o.y - 66, 'AAAGH!', '#fff', 36); fx.push({ x: e.o.x, y: e.o.y - 16, r: 250, t: 0, life: 0.7 }); hint('You woke her. Every guard nearby is coming!', 4); }
-      else if (e.type === 'crowd') { [523, 659, 784].forEach((x, i) => tone(x, 0.12, 'triangle', 0.09, undefined, i * 0.06)); shout(run.x, run.y - 56, 'Blending in', '#8ff0ea', 26); if (learning()) hint('Let go of the screen to walk along with them.', 4); }
-      else if (e.type === 'wrapped') { hiss(0.3, 0.14, 3800); [659, 880, 1175].forEach((x, i) => tone(x, 0.14, 'triangle', 0.12, undefined, i * 0.07)); shout(run.x, run.y - 58, 'All wrapped up!', '#ff9ccb', 30); party(run.x, run.y - 14, 16); buzz(25); hint('Walk, don’t run, or the paper tears.', 4); }
-      else if (e.type === 'unwrap') { hiss(0.25, 0.2, 2600, 'bandpass'); shout(run.x, run.y - 52, 'Rrrip!', '#ff9ccb', 28); for (let i = 0; i < 12; i++) spark(run.x, run.y - 16, ['#ff5c95', '#ffd23f', '#fff6e2'][i % 3], 150, 0.8, 4); }
-      else if (e.type === 'conga') { [523, 523, 523, 659, 784].forEach((x, i) => tone(x, 0.11, 'square', 0.06, undefined, i * 0.12)); freeze = 0.08; buzz(30); shout(e.g.x, e.g.y - 62, 'Conga!', '#ffd95e', 34); party(e.g.x, e.g.y - 14, 14); }
-      else if (e.type === 'ride') { tone(240, 0.3, 'sawtooth', 0.08, 620); hiss(0.4, 0.1, 1200, 'bandpass'); shout(run.x, run.y - 58, 'Wheee!', '#ffd95e', 36); buzz([15, 15, 15]); }
-      else if (e.type === 'rattle') { hiss(0.12, 0.1, 700, 'bandpass'); tone(130 + Math.random() * 40, 0.07, 'square', 0.05, 90); fx.push({ x: run.x, y: run.y, r: 150, t: 0, life: 0.4 }); }
-      else if (e.type === 'crash') { star(e.x, e.y - 54, 44); shake = 0.45; buzz([50, 30, 60]); tone(110, 0.3, 'square', 0.16, 45); hiss(0.3, 0.18, 900); shout(e.x, e.y - 48, 'Crash!', '#fff', 30); burst(e.x, e.y - 8, 18); }
-      else if (e.type === 'hop') tone(420, 0.12, 'triangle', 0.1, 700);
-      else if (e.type === 'dark') { tone(500, 0.05, 'square', 0.1, 200); tone(180, 0.6, 'sine', 0.14, 60, 0.05); shout(run.x, run.y - 56, 'Lights out!', '#d9b0ff', 32); buzz(30); }
-      else if (e.type === 'light') { tone(300, 0.05, 'square', 0.1, 700); tone(880, 0.2, 'triangle', 0.08); pop(180, 200, 'The lights are back', '#fff'); }
-      else if (e.type === 'squawk') { tone(1500, 0.1, 'sawtooth', 0.07, 2300); tone(1900, 0.14, 'sawtooth', 0.07, 1100, 0.12); pop(run.x, run.y - 44, 'Squawk!', '#ff9d8a'); fx.push({ x: run.x, y: run.y, r: 165, t: 0, life: 0.5 }); }
-      else if (e.type === 'plink') { for (let i = 0; i < 2; i++) tone(hz([72, 74, 76, 79, 81][Math.floor(Math.random() * 5)]), 0.35, 'triangle', 0.12, undefined, i * 0.07); pop(run.x, run.y - 44, 'Plink!', '#d9b0ff'); fx.push({ x: run.x, y: run.y, r: 115, t: 0, life: 0.4 }); }
-      else if (e.type === 'trick') { tone(600, 0.25, 'triangle', 0.12, 1500); fx.push({ x: run.x, y: run.y - 14, r: 60, t: 0, life: 0.45 }); }
-      else if (e.type === 'trickEnd') { tone(900, 0.15, 'triangle', 0.08, 400); if (e.x) fx.push({ x: e.x, y: e.y, r: 40, t: 0, life: 0.4 }); }
-      else if (e.type === 'turn') tone(90, 0.7, 'sawtooth', 0.05, 60);
-      else if (e.type === 'lit') { tone(740, 0.3, 'square', 0.07, 520); buzz(30); pop(run.x, run.y - 44, 'Lit up!', '#fff'); if (learning()) hint('The light gave you away. Guards are coming to look.', 4); }
-      else if (e.type === 'heard' && e.why === 'steps') tone(330, 0.12, 'sine', 0.12, 420);
-      else if (e.type === 'spotted') { tone(880, 0.12, 'square', 0.09); tone(1170, 0.2, 'square', 0.09, 1170, 0.12); buzz(40); if (e.g) shout(e.g.x, e.g.y - 66, 'Oi!', '#ff8a7a', 26); freeze = 0.06; shake = 0.25; if (learning()) hint('Tap to throw loot at them, or get out of sight!', 4); }
-      else if (e.type === 'pressure') { tone(e.stage === 1 ? 440 : 392, 0.4, 'sawtooth', 0.05, e.stage === 1 ? 560 : 660); hint(e.stage === 1 ? 'The guards are getting wary.' : 'They’re searching the whole floor now.', 4); }
-      else if (e.type === 'backup') { tone(523, 0.5, 'sawtooth', 0.05, 392); hint('Another guard has come in behind you.', 4); }
-      else if (e.type === 'stairs') { tone(392, 0.16); tone(587, 0.24, 'triangle', 0.12, 587, 0.1); hud(); if (run.cold) { for (const k of ['cold', 'start']) if (!save.seen.includes(k)) save.seen.push(k); keep(); } return getOut(run.hunted || run.cold); }
-      else if (e.type === 'leap') { tone(300, 0.2, 'triangle', 0.16, 820); hiss(0.18, 0.1, 1400, 'bandpass'); buzz(12); if (e.hunted || run.cold) { slow = 0.22; } }
-      else if (e.type === 'land') { thud = 1; shake = Math.max(shake, 0.12); tone(120, 0.12, 'sine', 0.3, 55); hiss(0.07, 0.12, 900, 'lowpass'); for (let i = 0; i < 6; i++) fx.push({ dot: true, x: run.x, y: run.y + 5, vx: Math.cos(i * 1.05) * 60, vy: Math.sin(i * 1.05) * 26, g: 0, c: '#fff6e2', soft: true, r: 5, t: 0, life: 0.35 }); if (!save.seen.includes('leap')) { save.seen.push('leap'); keep(); hint('You leapt it! Run straight at furniture to jump over it.', 5); } }
-      else if (e.type === 'caught' && run.cold) { mode = 'fall'; shake = 0.4; tone(300, 0.4, 'sawtooth', 0.1, 90); buzz(50); setTimeout(() => { if (mode === 'fall') { coldOpen(); $('coldTip').textContent = 'So close! Drag and run for the stairs'; } }, 550); return; }
-      else if (e.type === 'caught') { tone(300, 0.7, 'sawtooth', 0.12, 60); buzz([60, 40, 120]); shake = 0.5; mode = 'fall'; pop(run.x, run.y - 50, 'Caught!', '#fff'); const why = e.g.thing ? `${C.NAMED[e.g.id]} wanted ${C.NAMED[e.g.thing]} back.` : e.g.dog ? 'The dog heard you.' : e.g.mode === 'chase' ? 'A guard saw you and ran you down.' : e.g.mode === 'look' ? (e.g.why === 'light' ? 'A guard came to see who was in the light.' : e.g.why === 'camera' ? 'A guard came to where the camera saw you.' : 'A guard came to see what the noise was.') : 'You ran straight into a guard.'; const tip = run.floor.mob.length && e.g.thing ? 'Run in circles around the table until your way out arrives. A thrown item stuns one of them.' : e.g.ghost ? 'The ghost floats through furniture but it’s slow. Keep running in the open.' : e.g.type === 'chief' && e.g.mode === 'chase' ? 'Thrown loot bounces off the head guard. Get furniture between you.' : e.g.thing ? 'Tap to throw something at them, or throw their treasure away and they’ll go back to bed.' : e.g.dog ? 'Dogs only hear. Make short drags near them.' : e.g.mode === 'chase' ? 'Tap to throw loot at a chaser and stun them, or get furniture between you.' : e.g.mode === 'look' ? (e.g.why === 'light' ? 'Wait for the light to pass before you cross.' : e.g.why === 'camera' ? 'Once a camera sees you, leave the spot at once. Guards go to where you were.' : 'Your white ring is how far guards hear you. Short drags shrink it.') : 'Watch which way the torch is moving, and pass behind.';
+      else if (e.type === 'acting') { shout(e.o.x, e.o.y - 66, 'My big moment!', '#ffd95e', 26); party(e.o.x, e.o.y - 14, 12); buzz(25); hint('They’re off, and the guards think it’s you.', 4); }
+      else if (e.type === 'bowout') { pop(e.o.x, e.o.y - 40, 'Thank you! Thank you!', '#fff'); burst(e.o.x, e.o.y - 14, 12); }
+      else if (e.type === 'encore') { freeze = 0.18; shake = 0.4; buzz([40, 30, 60]); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The band is speeding up. Get to the stairs!', 4); }
+      else if (e.type === 'dim') { hint('Get back in the light!', 2); }
+      else if (e.type === 'blink') { for (const p of [e.from, e.to]) { fx.push({ x: p.x, y: p.y, r: 50, t: 0, life: 0.5 }); party(p.x, p.y - 20, 8); } pop(e.to.x, e.to.y - 70, 'Ta-da!', '#d9b0ff'); }
+      else if (e.type === 'barrel') { star(run.x, run.y - 66, 36); freeze = 0.1; shake = 0.35; buzz([50, 30, 50]); shout(run.x, run.y - 50, 'Oof!', '#ffd95e', 30); burst(run.x, run.y - 10, 12); }
+      else if (e.type === 'slam') { shake = 0.4; burst(e.x, e.y, 14); }
+      else if (e.type === 'charge') { shake = 0.2; }
+      else if (['grabbed', 'trampled', 'washed', 'slapped', 'fell', 'heckled'].includes(e.type)) { star(run.x, run.y - 68, 38, '#ffd9d2'); freeze = 0.14; shake = 0.5; buzz([60, 40, 90]); shout(run.x, run.y - 50, { grabbed: 'Dropped!', washed: 'Splash!', slapped: 'Slap!', fell: 'Aaaah!', heckled: 'Boo! Hiss!' }[e.type] || 'Oof!', '#ff8a9d', 34); burst(run.x, run.y - 14, 16); hint('You dropped something. Go back for it, or run?', 4); }
+      else if (e.type === 'smash') { star(e.x, e.y - 36, 48); shake = 0.5; burst(e.x, e.y, 26); shout(e.x, e.y - 30, 'Crash!', '#fff', 30); }
+      else if (e.type === 'thud') { shake = Math.max(shake, 0.25); }
+      else if (e.type === 'armed') { freeze = 0.18; shake = 0.3; buzz([40, 30, 60]); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The lights are out and a laser is coming up behind you!', 4); }
+      else if (e.type === 'zap') { star(run.x, run.y - 66, 36, '#d9f6ff'); freeze = 0.08; shake = 0.35; buzz([50, 30, 50]); shout(run.x, run.y - 50, 'Zap!', '#ff8a9d', 32); burst(run.x, run.y - 14, 14); }
+      else if (e.type === 'bump') { star(run.x, run.y - 66, 38); freeze = 0.12; shake = 0.45; buzz([50, 30, 50]); shout(run.x, run.y - 50, 'Choo choo!', '#ffd95e', 30); burst(run.x, run.y, 14); }
+      else if (e.type === 'whistle') { shake = 0.3; setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The whistle called every guard. Get to the stairs!', 4); }
+      else if (e.type === 'tick') { shout(run.x, run.y - 48, String(e.n), '#ffd95e', 26); }
+      else if (e.type === 'ring') { pop(e.x, e.y - 30, 'RRRING!', '#ff9d8a'); fx.push({ x: e.x, y: e.y, r: 150, t: 0, life: 0.5 }); buzz(30); }
+      else if (e.type === 'waddle') { fx.push({ x: e.x, y: e.y, r: 60, t: 0, life: 0.5 }); }
+      else if (e.type === 'splat') { shout(e.x, e.y - 24, 'Splat!', '#ff9db8', 26); burst(e.x, e.y, 14); }
+      else if (e.type === 'crack') { pop(run.x, run.y - 40, `Crack! Now ${n(e.v)}`, '#bfe3ff'); }
+      else if (e.type === 'jewels') { shout(e.g.x, e.g.y - 64, 'My jewels!', '#fff', 28); burst(e.g.x, e.g.y - 12, 20); }
+      else if (e.type === 'panel') { buzz(30); shout(run.x, run.y - 50, 'All clear!', '#8ff0ea', 32); burst(run.x, run.y - 20, 16); }
+      else if (e.type === 'pinch') { pop(e.o.x, e.o.y - 60, 'Zzz… mm?', '#fff'); burst(e.o.x, e.o.y - 14, 12); }
+      else if (e.type === 'scream') { freeze = 0.12; shake = 0.35; buzz([50, 30, 70]); shout(e.o.x, e.o.y - 66, 'AAAGH!', '#fff', 36); fx.push({ x: e.o.x, y: e.o.y - 16, r: 250, t: 0, life: 0.7 }); hint('You woke her. Every guard nearby is coming!', 4); }
+      else if (e.type === 'crowd') { shout(run.x, run.y - 56, 'Blending in', '#8ff0ea', 26); if (learning()) hint('Let go of the screen to walk along with them.', 4); }
+      else if (e.type === 'wrapped') { shout(run.x, run.y - 58, 'All wrapped up!', '#ff9ccb', 30); party(run.x, run.y - 14, 16); buzz(25); hint('Walk, don’t run, or the paper tears.', 4); }
+      else if (e.type === 'unwrap') { shout(run.x, run.y - 52, 'Rrrip!', '#ff9ccb', 28); for (let i = 0; i < 12; i++) spark(run.x, run.y - 16, ['#ff5c95', '#ffd23f', '#fff6e2'][i % 3], 150, 0.8, 4); }
+      else if (e.type === 'conga') { freeze = 0.08; buzz(30); shout(e.g.x, e.g.y - 62, 'Conga!', '#ffd95e', 34); party(e.g.x, e.g.y - 14, 14); }
+      else if (e.type === 'ride') { shout(run.x, run.y - 58, 'Wheee!', '#ffd95e', 36); buzz([15, 15, 15]); }
+      else if (e.type === 'rattle') { fx.push({ x: run.x, y: run.y, r: 150, t: 0, life: 0.4 }); }
+      else if (e.type === 'crash') { star(e.x, e.y - 54, 44); shake = 0.45; buzz([50, 30, 60]); shout(e.x, e.y - 48, 'Crash!', '#fff', 30); burst(e.x, e.y - 8, 18); }
+      else if (e.type === 'dark') { shout(run.x, run.y - 56, 'Lights out!', '#d9b0ff', 32); buzz(30); }
+      else if (e.type === 'light') { pop(180, 200, 'The lights are back', '#fff'); }
+      else if (e.type === 'squawk') { pop(run.x, run.y - 44, 'Squawk!', '#ff9d8a'); fx.push({ x: run.x, y: run.y, r: 165, t: 0, life: 0.5 }); }
+      else if (e.type === 'plink') { pop(run.x, run.y - 44, 'Plink!', '#d9b0ff'); fx.push({ x: run.x, y: run.y, r: 115, t: 0, life: 0.4 }); }
+      else if (e.type === 'trick') { fx.push({ x: run.x, y: run.y - 14, r: 60, t: 0, life: 0.45 }); }
+      else if (e.type === 'trickEnd') { if (e.x) fx.push({ x: e.x, y: e.y, r: 40, t: 0, life: 0.4 }); }
+      else if (e.type === 'lit') { buzz(30); pop(run.x, run.y - 44, 'Lit up!', '#fff'); if (learning()) hint('The light gave you away. Guards are coming to look.', 4); }
+      else if (e.type === 'spotted') { buzz(40); if (e.g) shout(e.g.x, e.g.y - 66, 'Oi!', '#ff8a7a', 26); freeze = 0.06; shake = 0.25; if (save.runs < 3) run.grace = Math.max(run.grace, 0.8); if (run.banana) hint('Tap to drop your banana!', 4); else if (learning()) hint(run.load.length ? 'Tap to throw loot at them, or get out of sight!' : 'Get out of sight!', 4); }
+      else if (e.type === 'pressure') { hint(e.stage === 1 ? 'The guards are getting wary.' : 'They’re searching the whole floor now.', 4); }
+      else if (e.type === 'backup') { hint('Another guard has come in behind you.', 4); }
+      else if (e.type === 'stairs') { hud(); if (run.cold) { for (const k of ['cold', 'start']) if (!save.seen.includes(k)) save.seen.push(k); keep(); } return getOut(run.hunted || run.cold); }
+      else if (e.type === 'leap') { buzz(12); if (e.hunted || run.cold) { slow = 0.22; } }
+      else if (e.type === 'land') { thud = 1; shake = Math.max(shake, 0.12); for (let i = 0; i < 6; i++) fx.push({ dot: true, x: run.x, y: run.y + 5, vx: Math.cos(i * 1.05) * 60, vy: Math.sin(i * 1.05) * 26, g: 0, c: '#fff6e2', soft: true, r: 5, t: 0, life: 0.35 }); if (!save.seen.includes('leap')) { save.seen.push('leap'); keep(); hint('You leapt it! Run straight at furniture to jump over it.', 5); } }
+      else if (e.type === 'caught' && run.cold) { mode = 'fall'; shake = 0.4; buzz(50); setTimeout(() => { if (mode === 'fall') { coldOpen(); $('coldTip').textContent = 'So close! Drag and run for the stairs'; } }, 550); return; }
+      else if (e.type === 'caught') { buzz([60, 40, 120]); shake = 0.5; mode = 'fall'; pop(run.x, run.y - 50, 'Caught!', '#fff'); const why = e.g.thing ? `${C.NAMED[e.g.id]} wanted ${C.NAMED[e.g.thing]} back.` : e.g.dog ? 'The dog heard you.' : e.g.mode === 'chase' ? 'A guard saw you and ran you down.' : e.g.mode === 'look' ? (e.g.why === 'light' ? 'A guard came to see who was in the light.' : e.g.why === 'camera' ? 'A guard came to where the camera saw you.' : 'A guard came to see what the noise was.') : 'You ran straight into a guard.'; const tip = run.floor.mob.length && e.g.thing ? 'Run in circles around the table until your way out arrives. A thrown item stuns one of them.' : e.g.ghost ? 'The ghost floats through furniture but it’s slow. Keep running in the open.' : e.g.type === 'chief' && e.g.mode === 'chase' ? 'Thrown loot bounces off the head guard. Get furniture between you.' : e.g.thing ? 'Tap to throw something at them, or throw their treasure away and they’ll go back to bed.' : e.g.dog ? 'Dogs only hear. Make short drags near them.' : e.g.mode === 'chase' ? 'Tap to throw loot at a chaser and stun them, or get furniture between you.' : e.g.mode === 'look' ? (e.g.why === 'light' ? 'Wait for the light to pass before you cross.' : e.g.why === 'camera' ? 'Once a camera sees you, leave the spot at once. Guards go to where you were.' : 'Your ring is how far guards hear you. Short drags shrink it.') : 'Watch which way the torch is moving, and pass behind.';
         const mine = run; setTimeout(() => { if (run === mine && mode === 'fall') caught(why, tip); }, 650); }
     }
     if (mode === 'play' && due && lesson(due)) return;
     if (mode === 'play' && !save.seen.includes('throw') && run.load.length && !run.load.at(-1).treasure && run.load.at(-1).kind !== 'coins' && [...F0().guards.filter(d => d.type !== 'chief'), F0().owner, ...F0().mob].some(d => d && d.mode === 'chase' && C.dist(d, run) < 105) && lesson('throw')) return;
-    foot += dt * run.moving; if (foot > 0.24) { foot = 0; tone(run.tile ? 190 : 70 + 40 / (1 + C.weight(run.load) / 8), 0.06, run.tile ? 'square' : 'sine', Math.min(0.12, 0.02 + run.ring / 1100), 45); }
+    foot += dt * run.moving; if (foot > 0.24) { foot = 0; Music.play('step', { who: save.thief, x: run.x, hard: !!run.tile, heavy: C.weight(run.load), soft: Math.min(1.2, 0.3 + run.ring / 80) }); }
     if (learning() && run.f === 1 && !run.load.length && run.floor.t > 6 && run.floor.t < 6.02) hint('Touch the treasure to grab it. The stairs open once you steal something.', 5);
     hud();
   }
@@ -481,10 +516,11 @@
   function frame(now) {
     const gap = now - last, dt = Math.min(0.1, (now - last) / 1000 || 0), t = now / 1000; last = now;
     if (mode === 'play' && was === 'play' && beat.add(gap)) { save.pace = beat.read(); if (save.lite === null && save.pace[0] < 42) slowed = true; } was = mode; if (slowed && mode === 'stairs') { slowed = false; save.lite = true; beat.clear(); save.pace = null; keep(); size(); } // a slow phone gets the lighter drawing, between floors
-    streakT -= dt; wipe = Math.max(0, wipe - dt * 3); { const T = trouble(), q = T >= 3 && (mode === 'play' || mode === 'out') ? 1 : 0; heat += (q - heat) * Math.min(1, dt * 4); Music.set(run ? run.loc : save.loc, away ? 1 : T || (run ? 0 : 1)); Music.hush(!!(run && !away && run.floor && run.floor.tune && ['play', 'out', 'fall'].includes(mode) && C.hushed(run.floor))); } slow = Math.max(0, slow - dt); fall = Math.max(0, fall - dt * 2.6); thud = Math.max(0, thud - dt * 5); if (held && mode === 'play') { run.floor.t += dt * 0.3; run.moving = 1; } else if (freeze > 0 && mode === 'play') freeze -= dt; else if (mode === 'play') { acc += slow > 0 && !calm.matches ? dt * 0.4 : dt; while (acc >= 1 / 60 && mode === 'play' && freeze <= 0) { acc -= 1 / 60; tick(1 / 60); } }
+    streakT -= dt; wipe = Math.max(0, wipe - dt * 3); { const T = trouble(), q = T >= 3 && (mode === 'play' || mode === 'out') ? 1 : 0; heat += (q - heat) * Math.min(1, dt * 4); const F = run && !away && ['play', 'out', 'fall'].includes(mode) && run.floor; if (away) Music.set('away', 3); else if (!$('front').hidden) Music.set('title', 1); else if (mode === 'hideout') Music.set('den', 1); else Music.set(run ? run.loc : save.loc, T || (run ? 0 : 1)); Music.hush(!!(F && F.tune && C.hushed(F)), F && F.tune ? C.tuneIn(F) : undefined); Music.follow(run, away ? 'end' : mode, save.thief, dt); } slow = Math.max(0, slow - dt); fall = Math.max(0, fall - dt * 2.6); thud = Math.max(0, thud - dt * 5); if (held && mode === 'play') { run.floor.t += dt * 0.3; run.moving = 1; } else if (freeze > 0 && mode === 'play') freeze -= dt; else if (mode === 'play') { acc += slow > 0 && !calm.matches ? dt * 0.4 : dt; while (acc >= 1 / 60 && mode === 'play' && freeze <= 0) { acc -= 1 / 60; tick(1 / 60); } }
     for (const p of fx) { p.t += dt; if (p.dot) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; } } fx = fx.filter(p => p.t < p.life); shake = Math.max(0, shake - dt);
     if (away || !run) lean(0); if (mode === 'street') { portrait($('face'), save.thief, t); paintStreet(t); }
-    else if (mode === 'hideout') { const r = $('room'); r.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); Scenery.room(r.getContext('2d'), r.width, r.height, save.thief, save.trophies, t, Object.fromEntries(Object.keys(L).map(k => [k, jobsIn(k)]))); for (const b of $('thieves').children) portrait(b.firstChild, b.dataset.id, t, 5); }
+    else if (mode === 'hideout' && room === 'parlour') { const p = $('parlour'), g = p.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); Den.parlour(g, p.width, p.height, onShow(), crewIn(), t, calm.matches); }
+    else if (mode === 'hideout' && room === 'crew') { const r = $('room'); r.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); Scenery.room(r.getContext('2d'), r.width, r.height, save.thief, save.trophies, t, Object.fromEntries(Object.keys(L).map(k => [k, jobsIn(k)]))); for (const b of $('thieves').children) portrait(b.firstChild, b.dataset.id, t, 5); }
     else if (away) { away.t += calm.matches && away.t > 2.6 ? 0 : dt; g.setTransform(1, 0, 0, 1, 0, 0); const w = Math.min(cv.width, 520 * view.d); g.fillStyle = '#1d1426'; g.fillRect(0, 0, cv.width, cv.height); g.save(); g.translate((cv.width - w) / 2, 0); g.beginPath(); g.rect(0, 0, w, cv.height); g.clip(); Scenery.getaway(g, w, cv.height, away.loc, save.thief, away.t, away.w); g.restore(); }
     else if (run) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = Scenery.PLACES[run.loc].page; g.fillRect(0, 0, cv.width, cv.height);
@@ -494,12 +530,12 @@
     }
     requestAnimationFrame(frame);
   }
-  let resuming = !!old.run; size(); street(); resuming = false; const fresh = !old.run && !save.seen.includes('cold');
+  let resuming = true; size(); street(); resuming = false; const fresh = !old.run && !save.seen.includes('cold');
   const s = old.run; // closing the game mid-floor brings you back to the last stairwell
   if (s && L[s.loc] && num(s.seed) && num(s.f) && Array.isArray(s.load) && s.load.every(i => i && Number.isFinite(i.w) && i.w >= -3 && num(i.v) && typeof i.kind === 'string')) {
     const bagIds = Array.isArray(old.bags) ? old.bags.map(b => b && b.id) : [], valid = Array.isArray(old.bags) ? old.bags.map(okBag) : [];
     save.loc = s.loc; const find = id => { const b = valid[bagIds.indexOf(id)]; return id && b && save.bags.find(x => x.loc === b.loc && x.floor === b.floor && x.value === b.value && x.name === b.name); };
-    run = C.newRun(s.loc, s.seed, save.bags, Array.isArray(s.kit) ? s.kit.filter(k => C.TOOLS[k]) : [], false, perk()); run.nerve = Math.max(run.nerve, Math.min(1, num(s.nerve))); run.from = num(s.from) || 1; run.smoked = !!s.smoked; run.alert = Math.min(2, Math.round(num(s.alert))); run.load = s.load.map(i => { const b = find(i.bag); return { kind: i.kind, w: i.w, v: i.v, used: true, ...(i.prize ? { prize: true } : {}), ...(i.treasure ? { treasure: true, away: true } : {}), ...(b ? { bag: b } : {}) }; }).filter(i => i.kind !== 'bag' || i.bag); C.enter(run, Math.min(C.T.top - 1, s.f)); run.time = num(s.time); if (s.stats) for (const k in run.stats) run.stats[k] = num(s.stats[k]); if (s.trick) C.give(run, s.trick); run.unseen = !!s.unseen; document.documentElement.dataset.place = s.loc; stairs();
+    run = C.newRun(s.loc, s.seed, save.bags, Array.isArray(s.kit) ? ['pockets', ...s.kit.filter(k => C.TOOLS[k])] : [], false, perk()); run.nerve = Math.max(run.nerve, Math.min(1, num(s.nerve))); run.from = num(s.from) || 1; run.smoked = !!s.smoked; run.alert = Math.min(2, Math.round(num(s.alert))); run.load = s.load.map(i => { const b = find(i.bag); return { kind: i.kind, w: i.w, v: i.v, used: true, ...(i.prize ? { prize: true } : {}), ...(i.treasure ? { treasure: true, away: true } : {}), ...(b ? { bag: b } : {}) }; }).filter(i => i.kind !== 'bag' || i.bag); C.enter(run, Math.min(C.T.top - 1, s.f)); run.time = num(s.time); if (s.stats) for (const k in run.stats) run.stats[k] = num(s.stats[k]); if (s.trick) C.give(run, s.trick); run.unseen = !!s.unseen; document.documentElement.dataset.place = s.loc; stairs();
   }
   // The title picture.
   const art = $('pic'), front = on => { $('front').hidden = !on; };
