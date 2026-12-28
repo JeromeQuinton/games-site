@@ -35,12 +35,14 @@ function fire(S, o, id, good, a, late) {
 
 // ---- plates: you can never land on the colour you just left. From the ground, orange comes first.
 // An extra leap or a dash in the air makes every plate solid, or the Skipping stone and Comet pin would carry you past the right one.
+// A press just before touch-down jumps in the very step that lands, so the feet are never seen on the plate. It is a jump like any other and swaps them too.
+const stood = (S, C) => near(C, S.x).pieces.some(i => { const p = C.pieces[i]; if (S.x < p.x0 || S.x > p.x1 || Math.abs(surf(p, S.x, S.x) - S.y) > .02) return false; S.last = p.ink || 0; return true; });
 THINGS.relay = {
   make(it, x) { return { w: it[2], near: it[2] + 20, wide: 40 }; },
   touch(S, C, o) {
     if (!o.list) { o.list = []; C.pieces.forEach((p, n) => { if (p.ink != null && p.x0 > o.x - 1 && p.x0 < o.x + o.w) o.list.push(n); }); }
     const p = S.on >= 0 ? C.pieces[S.on] : null;
-    if (S.ride) S.flip = 2; else if (p) { if (p.ink == null) S.flip = 0; S.last = p.ink == null ? 0 : p.ink; S.feet = 1; } else if (S.jumped && S.airT === 0 && S.feet) { S.flip = 1 - S.last; S.feet = 0; S.swap = S.t; S.ev.push(['swap', S.flip]); } else if ((S.G.hop || S.G.dash) && !S.hop) S.flip = 2; else if (S.coy <= 0) S.feet = 0;
+    if (S.ride) S.flip = 2; else if (p) { if (p.ink == null) S.flip = 0; S.last = p.ink == null ? 0 : p.ink; S.feet = 1; } else if (S.jumped && S.airT === 0 && (S.feet || S.swap !== S.t && !tracing(S) && stood(S, C))) { S.flip = 1 - S.last; S.feet = 0; S.swap = S.t; S.ev.push(['swap', S.flip]); } else if ((S.G.hop || S.G.dash) && !S.hop) S.flip = 2; else if (S.coy <= 0) S.feet = 0;
     for (const n of o.list) S.broke[n] = S.flip === 2 || C.pieces[n].ink === (S.flip || 0) || n === S.on ? S.t : -1e10;
   }
 };
@@ -107,7 +109,7 @@ courses: [
   .g(14, 1, 0, [['bramble', 8], ['line', 4.8, .14]]).g(10, 0, 0, [['line', 8.6, .9]]).say('Red belts drag you back. Leap them', -9).gap(0, 0, [], BACK).g(10, 0, 0).gap(0, 0).g(16, 2, 0, [['row', 7, 4]])
   .g(10, 0, 0, [['line', 8.6, 9]]).gap(6, .5, [], BACK).g(9, 0, 0).gap(0, 0).g(18, 5, .3, [['beacon', 6], ['row', 8, 5]])
   .g(12, 1, 0).gap(0, 0, [], GO).g(16, 0, 0, [['line', 14.4, .14, 15]]).gap(9, -1.5, [], GO).g(15, 0, 0, [['light', 7, 3.6], ['line', 13.4, .14, 15]]).gap(9, -1.5, [], GO).g(15, 0, 0, [['line', 13.4, .9, 15]]).gap(19, 3, [['hoop', 9, 6.4]]).g(20, 5, .2, [['beacon', 9], ['row', 11, 5]])
-  .g(14, 1, 0, [['bell', 9, 3.4]]).g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'fast']]).ledge(9, -7.4, 40, 0, [['row', 3, 19], ['card', 37, 5]], RUSH).g(14, 0, 0, [['line', 12.6, .14]]).gap(6, 0, [], BACK).g(12, 0, 0, [['bramble', 6, 1.4, 1.2]]).gap(0, 0).g(16, 3, 0, [['light', 9, 1.4]])
+  .g(14, 1, 0, [['bell', 9, 3.4]]).g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'fast']]).ledge(9, -7.4, 40, 0, [['row', 3, 19], ['card', 37, 5]], RUSH).g(14, 0, 0, [['line', 12.6, .14]]).gap(6, 0, [], BACK).g(12, 0, 0, [['bramble', 10.5, 1.4, 1.2]]).gap(0, 0).g(16, 3, 0, [['light', 9, 1.4]])
   .g(16, 6, .4, [['beacon', 3], ['row', 5, 6]]).g(10, 1, -.5, [['free', 8, 1.2, 15]]).gap(17, 1, [['light', 9, 6.6]]).g(16, 3, 0, [['beacon', 7]])
   .g(8, 0, 0).say('Hold on tight', -6).shot(4, 46, { zoom: 5, roll: .03 }).gap(0, 0, [], GO).g(54, 14, .3, [['row', 3, 12], ['bramble', 30, 1.4, 1.2, 1], ['line', 25.6, .14, 15], ['row', 36, 8]]).g(12, 1, -.6, [['free', 10, 9, 16]])
   .gap(29, 6, [['hoop', 13, 9.5], ['light', 24, 7.5]]).g(20, 5, .2, [['beacon', 9]]).g(14, 1, 0, [['line', 12.6, .9]]).gap(0, 0, [], BACK).g(9, 0, 0).gap(5, 0, [], BACK).g(8, 0, 0, [['row', 1, 3, 4.4]]).gap(0, 0).g(16, 3, .2, [['row', 7, 5]])
@@ -145,12 +147,12 @@ courses: [
 
 [{ id: 'lode', name: 'Lodestone Hall', line: 'Jump, and the ceiling catches you.', theme: 3, dark: -0.1, swift: 73, rush: .8, spice: { gap: 17, room: 8, mix: [2, 'wide', 'duck', 1], wide: 5.5 }, card: 'I dropped a spanner in 1912. It fell up. I moved my bed the same evening. Ottoline.' }, w => { w
   .g(10, 1).g(18, 7, .3, [['row', 4, 8]]).g(8, 1, 0).say('Jump. The ceiling will catch you', -5).g(34, 0, 0, [['lode', 4, 8.4, 30], ['line', 7, .14], ['bramble', 18, 1.6, 1.3, 1], ['bramble', 26, 1.6, 1.3, 1], ['light', 22, 6.8]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
-  .g(8, 1, 0).say('Tap to drop back down', -4).g(52, 0, 0, [['lode', 3, 8.4, 46], ['line', 5, .14], ['bramble', 15, 1.6, 1.3, 1], ['stud', 25, 7.4], ['light', 26, 1.4], ['bramble', 38, 1.6, 1.3, 1], ['light', 44, 6.8]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
+  .g(8, 1, 0).say('Tap to drop back down', -4).g(52, 0, 0, [['lode', 3, 8.4, 46], ['line', 5, .14], ['bramble', 15, 1.6, 1.3, 1], ['stud', 25, 8], ['light', 26, 1.4], ['bramble', 38, 1.6, 1.3, 1], ['light', 44, 6.8]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
   .g(12, 0, 0, [['line', 9.4, .14]]).say('No floor. Stay up there', -8).gap(24, 0, [['lode', -5, 8.4, 22, { kick: 3 }]]).g(16, 1, 0, [['light', 6, 1.4], ['line', 13.4, .14]]).gap(30, 1, [['lode', -5, 8.4, 28, { kick: 6 }]]).g(24, 2, 0, [['beacon', 8], ['row', 10, 6], ['calm', 17, 0], ['calm', 24, 0]])
   .g(16, 6, .5, [['row', 0, 8]]).g(10, 1, -.5, [['free', 8, 1.4, 15]]).gap(17, 1, [['light', 9, 6.8]]).g(16, 3, 0, [['beacon', 7]])
   .g(12, 0, 0, [['line', 9.4, .14]]).gap(24, 0, [['lode', -5, 8.4, 22, { kick: 9 }]]).g(10, 0, 0).ledge(7, -7.4, 24, 2, [['row', 3, 5], ['light', 12, 1.4], ['card', 21, 5]], BEAM).g(26, 2, 0, [['bell', 8, 3.4], ['bramble', 17, 1.2, 1.3, 2], ['line', 13.8, .14]]).g(16, 5, .3, [['beacon', 4], ['row', 6, 6]])
-  .g(10, 1, 0).g(98, 0, 0, [['lode', 3, 8.4, 92], ['line', 5, .14], ['bramble', 13, 1.6, 1.3, 1], ['stud', 20, 7.4], ['bramble', 27.5, 3, 1.3], ['stud', 35, 7.4], ['bramble', 42.5, 1.2, 1.3, 2], ['stud', 50, 7.4], ['light', 50, 1.4], ['bramble', 57.5, 3, 1.3], ['stud', 65, 7.4], ['bramble', 72.5, 1.6, 1.3, 1], ['stud', 80, 7.4], ['light', 58, 6.8]]).g(18, 5, .2, [['beacon', 9]])
-  .g(12, 0, 0, [['line', 9.4, .14]]).gap(6, 0, [['lode', -5, 8.4, 40]], BACK).g(28, 0, 0, [['bramble', 6, 1.6, 1.3], ['stud', 10, 7.4], ['bramble', 17, 1.6, 1.3], ['line', 13.8, .14], ['stud', 27, 7.4]]).gap(6, 0).g(20, 1, 0, [['beacon', 8]]).g(12, 0, 0, [['line', 10.4, .14]]).gap(30, -4, [['cannon', 6, -.4, 'bank', { T: 1.1, win: .42 }]]).g(16, 4, 0, [['beacon', 8]])
+  .g(10, 1, 0).g(98, 0, 0, [['lode', 3, 8.4, 92], ['line', 5, .14], ['bramble', 13, 1.6, 1.3, 1], ['stud', 21.5, 8], ['bramble', 27.5, 3, 1.3], ['stud', 36.5, 8], ['bramble', 42.5, 1.2, 1.3, 2], ['stud', 51.5, 8], ['light', 50, 1.4], ['bramble', 57.5, 3, 1.3], ['stud', 66.5, 8], ['bramble', 72.5, 1.6, 1.3, 1], ['stud', 81.5, 8], ['light', 58, 6.8]]).g(18, 5, .2, [['beacon', 9]])
+  .g(12, 0, 0, [['line', 9.4, .14]]).gap(6, 0, [['lode', -5, 8.4, 40]], BACK).g(28, 0, 0, [['bramble', 6, 1.6, 1.3], ['stud', 10, 8], ['bramble', 17, 1.6, 1.3], ['line', 13.8, .14], ['stud', 27, 8]]).gap(6, 0).g(20, 1, 0, [['beacon', 8]]).g(12, 0, 0, [['line', 10.4, .14]]).gap(30, -4, [['cannon', 6, -.4, 'bank', { T: 1.1, win: .42 }]]).g(16, 4, 0, [['beacon', 8]])
   .g(12, 0, 0, [['line', 9.4, .14]]).say('The underside of the Iron Whale', -9)
   .shot(0, 112, { zoom: 11, up: 3 }).gap(112, -14, [['lode', -5, 8.4, 34, { k: -.1, kick: 9, hull: 1 }], ['lode', 33, 11.5, 34, { k: -.1, kick: 9, hull: 2 }], ['lode', 71, 14.6, 34, { k: -.12, kick: 12, hull: 3 }], ['light', 31, 9], ['light', 69, 11.6], ['hoop', 108, 18.5]]).g(24, 8, .3, [['beacon', 9], ['row', 11, 6]])
   .g(22, 11, .55, [['row', 1, 11]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(28, 9, [['hoop', 12, 9]]).g(18, 4, 0, [['light', 9, 1.4]]).g(46, 0, 0); }],
@@ -160,14 +162,14 @@ courses: [
   .gap(26, -4, [['rod', 11, 5]]).g(20, 5, .2, [['beacon', 7], ['row', 9, 6]])
   .g(16, 2, 0, [['bramble', 9, 1.6, 1.3, 1], ['line', 5.8, .14]]).g(12, 0, 0, [['line', 10, .5]]).say('One, two', -8)
   .gap(38, -8, [['rod', 11, 5], ['rod', 25, 7], ['light', 18, 9], ['burr', 18, 3.4, 1.2]]).g(24, 1, 0, [['beacon', 6], ['row', 8, 7], ['calm', 15, 0]])
-  .g(18, 8, .5, [['row', 1, 9]]).g(10, 1, -.5, [['free', 8, 1, 15]]).gap(44, -5, [['rod', 17, 7.5], ['rod', 31, 9], ['burr', 24, 4, 1.3], ['light', 37, 9]]).g(24, 1, 0, [['beacon', 8], ['calm', 16, 0]]).g(46, 1, 0, [['lode', 2, 8.4, 42], ['line', 4, .14], ['bramble', 11, 1.6, 1.3, 1], ['stud', 21, 7.4], ['bramble', 28.5, 4, 1.3], ['stud', 38, 7.4]])
+  .g(18, 8, .5, [['row', 1, 9]]).g(10, 1, -.5, [['free', 8, 1, 15]]).gap(44, -5, [['rod', 14, 6.5, { up: 13 }], ['rod', 31, 9], ['burr', 24, 4, 1.3], ['light', 37, 9]]).g(24, 1, 0, [['beacon', 8], ['calm', 16, 0]]).g(46, 1, 0, [['lode', 2, 8.4, 42], ['line', 4, .14], ['bramble', 11, 1.6, 1.3, 1], ['stud', 21, 8], ['bramble', 28.5, 4, 1.3], ['stud', 38, 8]])
   .g(16, 1, 0, [['moth', 12, 1, .4], ['line', 8.4, .4]]).g(12, 0, 0, [['line', 10, .5]]).ledge(28, -12, 24, 2, [['row', 4, 5], ['light', 10, 1.4], ['light', 17, 1.4], ['card', 22, 5]], BEAM).gap(9, -2, [['rod', 10, 6.5, { up: 11 }], ['rod', 22, 12, { up: 9 }]]).g(42, 1, 0, [['bell', 12, 3.4], ['bramble', 26, 1.6, 1.3, 1], ['line', 22.8, .14]]).g(24, 1, 0, [['beacon', 4], ['row', 6, 6]]).g(14, -1, 0, [['row', 3, 5]])
-  .g(12, 0, 0, [['line', 9.4, .14]]).gap(56, -9, [['lode', -5, 8.4, 28, { kick: 9 }], ['rod', 38, 9], ['light', 30, 9.5]]).g(20, 5, .2, [['beacon', 9], ['row', 11, 5], ['calm', 16, 0]])
+  .g(12, 0, 0, [['line', 9.4, .14]]).gap(56, -9, [['lode', -5, 8.4, 28, { kick: 9 }], ['rod', 37, 8], ['light', 30, 9.5]]).g(20, 5, .2, [['beacon', 9], ['row', 11, 5], ['calm', 16, 0]])
   .g(12, 0, 0, [['line', 10, .5]]).gap(50, 2, [['rod', 11, 5, { up: 8 }], ['flower', 25, 17, 0], ['rod', 37, 8], ['burr', 18, 10.5, 1.3]]).g(20, 5, .2, [['beacon', 9]])
   .g(10, 0, 0).gap(0, 0, [], GO).g(48, 2, 0, [['bramble', 11, 1.2, 1.3, 2], ['bell', 20, 3.4], ['bramble', 31, 4.5, 1.3], ['line', 46.4, .9, 15]]).gap(20, 1, [['light', 10, 6.4]]).g(18, 3, 0, [['beacon', 8]]).g(10, 0, 0, [['line', 8.6, .14]]);
   plates(w, [[6, 0, 8, 1, [['line', 6.4, .14]]], [6, -1.4, 8, 0, [['line', 6.4, .14], ['light', 5, 3.6]]], [6, -1.4, 8, 1, [['line', 6.4, .5]]]]); w.gap(20, 0, [['rod', 10, 5, { up: 4 }]]).g(36, 1, 0, [['beacon', 8], ['calm', 18, 0], ['bramble', 28, 1.6, 1.3, 1], ['line', 24.8, .14]])
   .g(12, 0, 0, [['line', 10, .5]]).say('Up through the storm. Do not stop', -10)
-  .shot(0, 150, { zoom: 11, up: 5 }).gap(150, -44, [['rod', 11, 5], ['rod', 24, 10], ['rod', 37, 15.5], ['rod', 50, 21], ['rod', 63, 27], ['rod', 76, 33], ['rod', 89, 40, { up: 13 }], ['light', 43, 20], ['light', 70, 31.5], ['burr', 31, 6.6, 1.2], ['burr', 57, 17.4, 1.2], ['burr', 83, 29.6, 1.2], ['rod', 102, 42, { up: 17, vx: 15 }], ['hoop', 118, 46.5]]).g(26, 9, .3, [['beacon', 12], ['row', 14, 5]])
+  .shot(0, 150, { zoom: 11, up: 5 }).gap(150, -44, [['rod', 11, 3.5, { up: 12 }], ['rod', 24, 10], ['rod', 37, 15.5], ['rod', 50, 21], ['rod', 63, 27], ['rod', 76, 33], ['rod', 89, 38, { up: 13 }], ['light', 43, 20], ['light', 70, 31.5], ['burr', 31, 6.6, 1.2], ['burr', 57, 17.4, 1.2], ['burr', 83, 29.6, 1.2], ['rod', 102, 42, { up: 17, vx: 15 }], ['hoop', 118, 46.5]]).g(26, 9, .3, [['beacon', 12], ['row', 14, 5]])
   .g(22, 11, .55, [['row', 1, 11]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(28, 9, [['hoop', 12, 9]]).g(18, 4, 0, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
 [{ id: 'thrum', name: 'Old Thrum', line: 'The Hush stopped his heart. Go and start it.', theme: 5, dark: -0.05, swift: 69, rush: 1, spice: { gap: 16, room: 8, mix: [2, 'wide', 'duck', 1], wide: 6 }, hush: { from: 24, to: 790, v: 10.8 }, card: 'He was never a monster. He was the clock, and the forge, and the weather. He was only waiting for somebody to knock. Ottoline.' }, w => { w
@@ -178,12 +180,12 @@ courses: [
   .g(12, 0, 0, [['line', 10.4, .14]]).gap(56, -6, [['cannon', 6, -.4, 'next', { T: 1, win: .42, per: 1.5 }], ['cannon', 28, 2.4, 'bank', { T: 1.15, win: .42, per: 1.5 }], ['light', 39, 11]]).g(18, 4, 0, [['beacon', 8]]).say('Something is moving', -4)
   // His hand comes up out of the cloud and lifts you.
   .shot(-4, 72, { zoom: 9, up: -2 }).gap(8, 1, [], { hand: 30, look: 'hand' }).g(30, 0, 0, [['row', 6, 6], ['light', 20, 1.4], ['calm', 14, 0]]).g(4, -1, -.5, [['gust', 2, 21, 14]]).gap(26, -4, [['hoop', 12, 9]], { hand: 34, look: 'hand' }).g(30, 0, 0, [['beacon', 6], ['row', 9, 6], ['line', 28, .5], ['calm', 18, 0]])
-  .gap(9, 1).g(34, 0, 0, [['lode', 2, 8.4, 30], ['line', 5, .14], ['bramble', 17, 1.6, 1.3, 1], ['stud', 25, 7.4]]).g(18, 4, .2, [['beacon', 8], ['row', 10, 5]])
+  .gap(9, 1).g(34, 0, 0, [['lode', 2, 8.4, 30], ['line', 5, .14], ['bramble', 17, 1.6, 1.3, 1], ['stud', 25, 8]]).g(18, 4, .2, [['beacon', 8], ['row', 10, 5]])
   .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [24, -6, 13, 1], 'wild']]).ledge(10, -7.2, 26, 3, [['light', 7, 1.4], ['bramble', 13.5], ['light', 13.5, 4.3], ['light', 19, 1.4], ['card', 22, 5], ['row', 3, 3]], BEAM).g(40, 3, 0, [['moth', 11, 1, 0], ['line', 7.4, .4], ['bell', 30, 3.4]]).g(16, 5, .3, [['beacon', 4], ['row', 6, 6]]).say('Up his arm!', 0)
   .g(10, 1, 0, [['line', 8.4, .14]]).gap(6, 0, [], { arm: 26, look: 'arm' }).g(66, 0, 0, [['beacon', 5], ['row', 12, 7], ['bell', 31, 3.5], ['calm', 18, 0], ['calm', 46, 0], ['light', 38, 1.4], ['row', 44, 6], ['line', 64.4, .5]])
   .gap(10, -26).g(12, 0, 0, [['beacon', 4], ['line', 10.4, .14]]);
   plates(w, [[6, 0, 10, 1, [['line', 8.4, .14]]], [6, -1.2, 14, 0, [['bell', 8, 3.4], ['line', 12.4, .14]]], [6, 0, 10, 1, [['line', 8.4, .14]]]]).gap(6, 0).g(14, 0, 0, [['line', 12, .5]]).say('Start his heart', -10)
-  .shot(0, 96, { zoom: 11, up: 4 }).gap(92, -20, [['body', 50, 18], ['rod', 11, 5], ['rod', 24, 9], ['rod', 37, 13.5], ['rod', 50, 18, { heart: 1, up: 12 }], ['rod', 63, 21, { up: 11 }], ['light', 43, 19], ['light', 70, 24]], { hand: 30, look: 'hand' }).g(28, 0, 0, [['beacon', 7], ['row', 10, 5], ['calm', 16, 0]]).say('He is awake', -20).g(5, -1.5, -.6, [['gust', 2.6, 24, 16]])
+  .shot(0, 96, { zoom: 11, up: 4 }).gap(92, -20, [['body', 50, 18], ['rod', 11, 3.5, { up: 12 }], ['rod', 24, 9], ['rod', 37, 13.5], ['rod', 50, 18, { heart: 1, up: 12 }], ['rod', 63, 21, { up: 11 }], ['light', 43, 19], ['light', 70, 24]], { hand: 30, look: 'hand' }).g(28, 0, 0, [['beacon', 7], ['row', 10, 5], ['calm', 16, 0]]).say('He is awake', -20).g(5, -1.5, -.6, [['gust', 2.6, 24, 16]])
   .shot(-4, 78, { zoom: 13, up: 4, roll: .04 }).gap(70, 10, [['hoop', 14, 15], ['hoop', 28, 19.5], ['hoop', 42, 15], ['light', 28, 17.6]]).g(26, 8, .2, [['row', 12, 7]]).g(48, 1, 0); }]
 ] });
 
@@ -226,7 +228,7 @@ function tower(g, t, x, h, s, col, lit, r) {
   else if (k === 2) { g.fillRect(x - 5 * s, -h * 1.6, 10 * s, h * 1.6); g.fillRect(x - 26 * s, -h * 1.6, 78 * s, 6 * s); poly(g, [[x, -h * 1.6 - 18 * s], [x + 50 * s, -h * 1.6], [x - 24 * s, -h * 1.6]], col); g.fillRect(x + 44 * s, -h * 1.6, 2 * s, 34 * s); g.fillRect(x + 36 * s, -h * 1.6 + 32 * s, 18 * s, 13 * s); }
   else { g.fillRect(x - 17 * s, -h, 34 * s, h); poly(g, [[x - 22 * s, -h], [x, -h - 36 * s], [x + 22 * s, -h]], col); disc(g, x, -h + 18 * s, 11 * s, t.mist); g.fillStyle = col; g.fillRect(x - 1.5 * s, -h + 9 * s, 3 * s, 10 * s); for (let n = 0; n < 3; n++) { g.fillStyle = t.mist; g.fillRect(x - 11 * s + n * 9 * s, -h * .45, 4 * s, 8 * s); } }
 }
-function sky(g, t, W, H, u) { const [sx, sy] = t.sun, X = sx * W, Y = sy * H; g.globalAlpha = .13; cog(g, X, Y, 210 * u, 18, .1, CREAM, null); g.globalAlpha = .1; cog(g, X - 230 * u, Y + 120 * u, 120 * u, 12, .3, CREAM, null); g.globalAlpha = 1;
+function sky(g, t, W, H, u) { u = Math.min(u, H / 560); /* on a wide screen the cogs would outgrow the sky, and only stray teeth would show */ const [sx, sy] = t.sun, X = sx * W, Y = sy * H; g.globalAlpha = .13; cog(g, X, Y, 210 * u, 18, .1, CREAM, null); g.globalAlpha = .1; cog(g, X - 230 * u, Y + 120 * u, 120 * u, 12, .3, CREAM, null); g.globalAlpha = 1;
   if (mood(t) === 'thrum') sleeper(g, t, W, H, u); }
 // Old Thrum asleep on the horizon, before you ever reach him.
 function sleeper(g, t, W, H, u) { const x = W * .3, y = H * .46, s = u * 1.25; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = mix(t.sky[1], t.deep, .45); g.beginPath(); g.moveTo(-240, 560); g.lineTo(-190, 260); g.quadraticCurveTo(-170, 60, -62, 34); g.quadraticCurveTo(-74, -50, -44, -78); g.quadraticCurveTo(0, -104, 44, -78); g.quadraticCurveTo(74, -50, 62, 34); g.quadraticCurveTo(170, 60, 190, 260); g.lineTo(240, 560); g.fill(); for (const k of [-34, -4, 24]) g.fillRect(k, -118 + Math.abs(k) * .4, 13, 40); g.strokeStyle = mix(t.sky[2], t.deep, .3); g.lineWidth = 5; g.lineCap = 'round'; for (const k of [-26, 26]) { g.beginPath(); g.arc(k, -26, 11, .25, Math.PI - .25); g.stroke(); } g.restore(); }
@@ -269,17 +271,22 @@ const piece = {
 
 // ---- the moving parts
 const at = (o, w, h, u) => [o.x + o.vx * u, o.y + 1.2 + o.vy * u + .5 * G * u * u - 1];
+const puff = (g, x, y, s, col) => { g.fillStyle = col; g.beginPath(); for (const [X, Y, r] of [[-1.05, .12, .36], [-.45, -.02, .52], [.3, -.08, .58], [.95, .1, .38]]) { g.moveTo(x + (X + r) * s, y + Y * s); g.arc(x + X * s, y + Y * s, r * s, 0, TAU); } g.fill(); };
 const draw = {
   cannon(g, o, S, t, time, got, C) {
     prep(o, C); const c = S.carry && S.carry.t === 'cannon' && S.carry.i === o.id ? S.carry : null, s = o.big ? 1.9 : 1.15, a = c ? c.a : o.aim, kick = o.shot ? Math.max(0, 1 - (time - o.shot) * 3.2) : 0, lit = c && (c.lit || o.auto);
     if (!got || c) { g.globalAlpha = c ? .95 : .28; for (let n = 1; n < 24; n++) { const q = at(o, 0, 0, o.T * n / 24); disc(g, q[0], q[1], c ? .2 : .14, lit ? GREEN : CREAM); } g.globalAlpha = 1; }
-    g.save(); g.translate(o.x, o.y); g.lineCap = 'round'; line(g, [[-1.5 * s, 1.4 * s], [-2.4 * s, 3.4 * s]], t.deep, .5 * s); line(g, [[1.5 * s, 1.4 * s], [2.4 * s, 3.4 * s]], t.deep, .5 * s);
-    for (const d of [-1, 1]) { g.save(); g.translate(d * 2.7 * s, 3.5 * s); g.fillStyle = '#ffffff99'; g.beginPath(); g.ellipse(0, .5 * s, Math.abs(Math.cos(time * 21)) * 1.5 * s + .3, .22 * s, 0, 0, TAU); g.fill(); disc(g, 0, 0, .55 * s, BRASS); g.restore(); }
+    g.save(); g.translate(o.x, o.y); g.lineCap = 'round';
+    // On the ground the barrel sits in an iron cradle, drawn last; in the air each foot rides its own small cloud.
+    const under = o.under === undefined ? o.under = C.pieces.find(q => q.main && o.x >= q.x0 && o.x <= q.x1 && yAt(q, o.x) - o.y < 4 * s && yAt(q, o.x) > o.y) || null : o.under, foot = under && [-1, 1].map(d => [d * 2.7 * s, yAt(under, o.x + d * 2.7 * s) - o.y]);
+    if (!under) for (const d of [-1, 1]) { const x = d * 2.7 * s, y = 3.5 * s, b = Math.sin(time * 2 + d) * .06; line(g, [[d * 1.5 * s, 1.4 * s], [d * 2.4 * s, 3.4 * s]], t.deep, .5 * s); disc(g, x, y, .55 * s, BRASS); puff(g, x, y + .72 * s + b, s, mix(t.mist, t.far[1], .35)); puff(g, x, y + .58 * s + b, s, mix(t.mist, '#ffffff', .72)); }
     if (!got && !c) { g.strokeStyle = CREAM; g.lineWidth = .14; for (let n = 0; n < 3; n++) { const q = 1 - (time * .8 + n / 3) % 1; g.globalAlpha = (1 - q) * .7; g.beginPath(); g.arc(0, 0, (2.2 + q * 3.6), 0, TAU); g.stroke(); } g.globalAlpha = 1; }
+    if (foot) { g.beginPath(); g.moveTo(-60, foot[0][1]); g.lineTo(...foot[0]); g.lineTo(...foot[1]); g.lineTo(60, foot[1][1]); g.lineTo(60, -60); g.lineTo(-60, -60); g.clip(); }
     g.rotate(a); g.translate(-kick * 1.1, 0); g.scale(s, s); if (c) halo(g, 1, 0, 4.6, lit ? GREEN : LIGHT, .8);
     box(g, -1.9, -1.65, 4.9, 3.3, .8, CREAM); box(g, -1.7, -1.45, 4.5, 2.9, .7, o.big ? RED : COPPER); box(g, -1.7, -1.45, 4.5, 1, .5, o.big ? '#ff7a8c' : '#ff9a4f'); box(g, 2.2, -1.95, 1.1, 3.9, .4, CREAM); box(g, 2.35, -1.8, .8, 3.6, .3, BRASS); box(g, -.4, -1.6, .55, 3.2, .1, BRASS); disc(g, -1.2, 0, .5, c ? LIGHT : INK); disc(g, -1.2, 0, .24, c ? CREAM : BRASS);
     if (c) { g.lineJoin = 'round'; const j = lit ? 1.25 : 1; poly(g, [[4, -.5 * j], [6.2 * j, -.5 * j], [6.2 * j, -1.3 * j], [8.2 * j, 0], [6.2 * j, 1.3 * j], [6.2 * j, .5 * j], [4, .5 * j]], INK); poly(g, [[4.2, -.28 * j], [6.45 * j, -.28 * j], [6.45 * j, -.8 * j], [7.7 * j, 0], [6.45 * j, .8 * j], [6.45 * j, .28 * j], [4.2, .28 * j]], lit ? GREEN : CREAM); }
-    g.restore(); if (lit && !o.auto) { box(g, o.x - 1.9, o.y - 5.8 * Math.sqrt(s), 3.8, 1.6, .6, INK); g.fillStyle = GREEN; g.font = '800 1.2px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('TAP', o.x, o.y - 5.8 * Math.sqrt(s) + 1.22); }
+    g.restore(); if (foot) { g.save(); g.translate(o.x, o.y - .1); g.lineCap = 'round'; line(g, foot.map(q => [q[0] * .62, q[1] - .55 * s]), t.deep, .8 * s); line(g, foot, t.deep, .6 * s); for (const q of foot) disc(g, q[0], q[1] - .25 * s, .55 * s, BRASS); g.restore(); }
+    if (lit && !o.auto) { box(g, o.x - 1.9, o.y - 5.8 * Math.sqrt(s), 3.8, 1.6, .6, INK); g.fillStyle = GREEN; g.font = '800 1.2px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('TAP', o.x, o.y - 5.8 * Math.sqrt(s) + 1.22); }
   },
   relay(g, o, S, t, time, got, C) {
     if (!o.list) return; const k = S.swap ? Math.max(0, 1 - (S.t - S.swap) * 5) : 0; g.lineCap = 'round';

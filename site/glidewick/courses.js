@@ -30,7 +30,7 @@ function Course(meta, write) {
     else if (t === 'draft') add({ t, x: X, y: top + (c || 6), w: a, h: b });
     else if (t === 'moth') add({ t, x: X, y: top - a, a: b == null ? 1 : b, p: c || 0 });
     else if (t === 'bramble') add({ t, x: X, y: top, w: a || 1.6, h: b || 1.3, k: c || 0 });
-    else if (t === 'burr') add({ t, x: X, y: top - a, r: b || 1 });
+    else if (t === 'burr') add({ t, x: X, y: top - a, r: b || 1, up: c || 0 });
     else if (t === 'post') add({ t, x: X, y: top - a });
     else if (t === 'wind') add({ t, x: X, y: top + (it[5] || 5), w: a, h: b, d: c });
     else if (t === 'flower') add({ t, x: X, y: top - (b || 0), v: a || 16.5 });
@@ -59,6 +59,8 @@ function Course(meta, write) {
   }
   for (const o of items.slice()) if (o.t === 'ring') { const T = clampT(o), n = Math.round(Math.hypot(o.tx - o.x, o.ty - o.y) / 1.9); for (let i = 1; i < n; i++) { const u = i / n, a = 2 * u ** 3 - 3 * u * u + 1, b = u ** 3 - 2 * u * u + u, c = 1 - a, d = u ** 3 - u * u; found.push([a * o.x + b * 11 * T + c * o.tx + d * o.ex * T, a * o.y + b * 0 + c * o.ty + d * o.ey * T, 1]); } }
   const keep = []; for (const q of found) if (!keep.some(r => Math.abs(r[0] - q[0]) < 1.1 && Math.abs(r[1] - q[1]) < 1.1) && !items.some(o => (o.t === 'bramble' || o.t === 'bell' || o.t === 'burr') && Math.hypot(o.x - q[0], o.y - q[1]) < 1.7)) keep.push(q);
+  // A burr can be lifted clear of the trail once the sparks are laid, so their number stays the same.
+  for (const o of items) if (o.t === 'burr') o.y -= o.up;
   keep.sort((a, b) => a[0] - b[0]).forEach(q => items.push({ t: 'mote', x: q[0], y: q[1], id: items.length }));
   C.motes = keep.length; C.lights = items.filter(o => o.t === 'light').length; index(C); return C;
 }
@@ -87,7 +89,7 @@ function season(C) {
   const busy = C.items.filter(o => !['light', 'card', 'rope', 'wind', 'hoop'].includes(o.t)).map(o => [o.x, o.t === 'moth' || o.t === 'flower' ? 15 : o.t === 'bramble' || o.t === 'bell' ? 11.5 : 0]), r = C.spice, room = r.room || 9.5; let n = 0, last = -99, high = -99;
   for (const p of C.pieces) if ((p.main || (p.x1 - p.x0 >= 20 && C.id.slice(0, 4) !== 'dew')) && !p.frail && !p.ink && !(p.belt < 0) && p.look !== 'ray' && p.look !== 'swift' && !p.serpent && !(p.x1 - p.x0 > 65 && C.id.startsWith('bough')) && p.x1 < C.end - 4 && p.x0 > 5) for (let x = p.x0 + (p.main && C.pieces.some(q => q.main && q !== p && q.x1 < p.x0 && q.x1 > p.x0 - 28) ? 11 : p.main && p.x0 > 5 ? 25 : 10); x < p.x1 - 9; x++) {
     if (x - (p.main ? last : high) < r.gap || Math.abs(slope(p, x)) > .5 || Math.abs(slope(p, x - 4)) > .5 || busy.some(([b, after]) => b > x - Math.max(room, after) && b < x + (after ? 11.5 : room)) || C.items.some(o => o.w && THINGS[o.t] && o.x < x + 6 && o.x + o.w > x - 6) || C.items.some(o => o.t === 'rope' && x > o.x0 - 2 && x < o.x1 + 14 && p.main) || (p.main && C.pieces.some(q => !q.main && q.x0 < x + 5 && q.x1 > x - 6 && surf(q, Math.max(q.x0, Math.min(q.x1, x)), 0) > surf(p, x, 0) - 6))) continue;
-    const it = { x, y: surf(p, x, x), id: C.items.length }, k = r.mix[n++ % r.mix.length]; if (k === 'moth') Object.assign(it, { t: 'moth', y: it.y - 1, a: .8, p: x }); else Object.assign(it, { t: 'bramble', w: k === 2 ? 1.2 : k === 'wide' ? r.wide || 4 : 1.6, h: 1.3, k: k === 'wide' || k === 'duck' ? 0 : k }); C.items.push(it); let to = x; if (k === 'duck' && x + 14 < p.x1 && !busy.some(([b]) => b > x + 1 && b < x + 20)) { to = x + 8.5; C.items.push({ t: 'bell', x: to, y: surf(p, to, to) - 3.4, id: C.items.length }); busy.push([to, 11.5]); } if (p.main) last = x; else high = x; busy.push([x, k === 'moth' ? 15 : 11.5]); }
+    const it = { x, y: surf(p, x, x), id: C.items.length }, k = r.mix[n++ % r.mix.length]; if (k === 'moth') Object.assign(it, { t: 'moth', y: it.y - 1, a: .8, p: x }); else Object.assign(it, { t: 'bramble', w: k === 2 ? 1.2 : k === 'wide' ? r.wide || 4 : 1.6, h: 1.3, k: k === 'wide' || k === 'duck' ? 0 : k }); C.items.push(it); let to = x; if (k === 'duck' && x + 14 < p.x1 && !busy.some(([b]) => b > x + 1 && b < x + 20)) { to = x + (r.duck || 8.5); C.items.push({ t: 'bell', x: to, y: surf(p, to, to) - 3.4, id: C.items.length }); busy.push([to, 11.5]); } if (p.main) last = x; else high = x; busy.push([x, k === 'moth' ? 15 : 11.5]); }
 }
 // Three kinds of road. Fast ones throw you forward and give little back; wild ones are full of thorns and lights; the low road is safe and steady.
 // A ring's last word says which it leads to, and a painted sign stands before the leap.
@@ -116,7 +118,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   .g(12, 0, 0, [['beacon', 2], ['line', 9.2, .7]]).gap(10, -.5).g(27, 4, 0, [['bramble', 21], ['line', 17.8, .15]]).gap(7, 1.5).g(16, 4, .3)
   .g(20, 9, .45, [['row', 2, 10]]).g(10, 1, -.5, [['free', 8, 9, 15]]).gap(24, 6, [['hoop', 11, 5.5], ['card', 17, 10.5]]).g(20, 5, .2).g(14, 1.5, 0, [['light', 4, 1.4], ['row', 6, 4]]).g(46, 0, 0); }],
 
-[{ id: 'dew', dark: -0.2, name: 'Dewdrop Descent', line: 'Land on the bellblooms and let them throw you.', theme: 1, song: 1, card: 'Pip says the flowers only bounce for couriers. I have tried. It is true.', swift: 41, spice: { gap: 40, mix: [0, 2] } }, w => { w
+[{ id: 'dew', dark: -0.2, name: 'Dewdrop Descent', line: 'Land on the bellblooms and let them throw you.', theme: 1, song: 1, card: 'Pip says the flowers only bounce for couriers. I have tried. It is true.', swift: 41, spice: { gap: 40, room: 15, mix: [0, 2] } }, w => { w
   .g(10, 1).g(24, 12, .5, [['row', 6, 9]]).g(10, 2, 0).say('Bellblooms bounce you', -4).g(8, 0, 0, [['flower', 4], ['free', 3, 1.1, 12]])
   .ledge(6, -6.5, 14, 1, [['light', 5, 1.3], ['row', 7, 3]]).g(26, 4, 0, [['row', 8, 4], ['beacon', 20]])
   .g(10, 0, 0, [['line', 8, .12]]).gap(12, 2, [['flower', 6, 15, -1.2], ['light', 9, 7]]).g(16, 5, .3).g(12, 1.5, 0, [['row', 1, 6]])
@@ -199,8 +201,11 @@ function daily(day) {
 // Played rides stand outside the regions: one speed, and every step of the road on a beat of its own tune.
 const PLAYED = {}, played = id => { const q = PLAYED[id]; if (!q) return null; if (q.end) return q; const C = Course(q[0], q[1]); q[2](C); C.items.forEach((o, n) => o.id = n); index(C); q[2].notes(C); C.items.forEach((o, n) => o.id = n); index(C); return PLAYED[id] = C; };
 function play(meta, write, after) { BPM[meta.song] = meta.bpm; PLAYED[meta.id] = [meta, write, after]; }
+// On three nights an added thorn left too little time after a long glide or the thorn before it. [where it falls, where it stands instead, how wide], or only the first to leave it out. Done once the sparks are laid, so those stay as they are.
+const EASE = { tower: [[276, 274]], belt: [[101], [505, 505.8, 1.2]], drift: [[153, 152.1]] };
+function easeOff(C) { for (const [x, to, w] of EASE[C.day] || []) { const o = C.items.find(q => q.t === 'bramble' && q.x === x); if (!o) continue; if (to == null) C.items.splice(C.items.indexOf(o), 1); else { const p = C.pieces.find(q => q.main && x >= q.x0 && x <= q.x1); o.x = to; o.y = surf(p, to, to); if (w) o.w = w; } } }
 const dark = {}; function night(i) {
-  if (dark[i]) return dark[i]; const [m, f, after] = sources[i], C = Course(Object.assign({}, m, { id: m.id + '-night', day: m.id, theme: m.theme + 100, night: true, rush: m.rush - m.pace / 2 + .7, show: null, hush: { from: 24, to: m.hush ? m.hush.to : list[i].end - 30, v: 10.9 + m.rush - m.pace * .95 + (m.dark || 0) }, spice: { gap: m.spice ? Math.max(15, m.spice.gap * .7) : 30, room: m.spice ? 7.2 : 9, mix: m.spice ? ['duck', 2, 'wide', 1] : [0, 2, 1], wide: m.spice ? Math.min(6.5, (m.spice.wide || 4) + .7) : 4 } }), f); if (after) after(C); let lamp = 0; C.items = C.items.filter(o => !(o.t === 'beacon' && lamp++ % 2) && o.t !== 'card' && o.t !== 'tap' && o.t !== 'hold'); C.items.forEach((o, n) => o.id = n); index(C); C.says = []; return dark[i] = C;
+  if (dark[i]) return dark[i]; const [m, f, after] = sources[i], C = Course(Object.assign({}, m, { id: m.id + '-night', day: m.id, theme: m.theme + 100, night: true, rush: m.rush - m.pace / 2 + .7, show: null, hush: { from: 24, to: m.hush ? m.hush.to : list[i].end - 30, v: 10.9 + m.rush - m.pace * .95 + (m.dark || 0) }, spice: { gap: m.spice ? Math.max(15, m.spice.gap * .7) : 30, room: m.spice ? 7.2 : 9, mix: m.spice ? ['duck', 2, 'wide', 1] : [0, 2, 1], wide: m.spice ? Math.min(6.5, (m.spice.wide || 4) + .7) : 4 } }), f); if (after) after(C); easeOff(C); let lamp = 0; C.items = C.items.filter(o => !(o.t === 'beacon' && lamp++ % 2) && o.t !== 'card' && o.t !== 'tap' && o.t !== 'hold'); C.items.forEach((o, n) => o.id = n); index(C); C.says = []; return dark[i] = C;
 }
 // Wicks: three special flames a course, then a trickier three. Places are found and proved by test/wicks.js. set 0 or 1, n 0 to 2.
 function wicks(table) { for (const C of list) { const t = table[C.id]; if (!t || C.items.some(o => o.t === 'wick')) continue; t.forEach((q, i) => C.items.push({ t: 'wick', set: i / 3 | 0, n: i % 3, x: q[0], y: q[1], id: C.items.length })); index(C); } }

@@ -8,7 +8,7 @@ const POWER = [null,
   { id: 'lode', name: 'Lodestar', say: 'Lights and sparks come to you', secs: 9, col: '#ffe14a', give: G => ({ pull: (G.pull || 0) + 5 }) },
   { id: 'wings', name: 'Wings', say: 'Tap again in the air', secs: 10, col: '#b8a1ff', give: { hop: true, dash: false } }];
 // Rockets come in as you run, so where they meet you never changes. from: which side. SPEED: how fast it closes, against your own pace.
-const SPEED = { low: 1.5, high: 1.5, back: .75 }, THIEF = { gap: 17, len: 135, near: 5, v: 11.2 };
+const SPEED = { low: 1.5, high: 1.5, back: .75 }, THIEF = { gap: 17, len: 135, near: 5, v: 11.2 }, FAIR = 1.3;
 THINGS.rocket = {
   touch(S, C, o, i, dx) {
     if (S.ride) { if (dx > 1) S.got[i] = 1; return; } const feet = o.y0 - S.y, low = o.way !== 'high', reach = .62;
@@ -27,7 +27,9 @@ function spared(S, what) {
 }
 // Once a step on a rush run.
 function tick(S, C) {
-  if (S.mode !== 'run') { if (S.mode === 'back') { drop(S); if (S.thief) { S.thief = 0; S.ev.push(['thiefaway']); } S.warned = 0; } return; }
+  if (S.mode !== 'run') { if (S.mode === 'back') { drop(S); if (S.thief) { S.thief = 0; S.ev.push(['thiefaway']); } S.warned = 0; S.clear = 0; } return; }
+  // Setting off from a lamp, after a fall or in practice: a rocket too close to be warned of in good time is passed over. 2 means it was never fired.
+  if (!S.clear) { S.clear = 1; if (C.rockets) for (const i of C.rockets) { const o = C.items[i]; if (!S.got[i] && o.x > S.x && o.x - S.x < FAIR * S.G.base) S.got[i] = 2; } }
   if (S.pow) { const was = S.powT, k = S.pow; S.powT -= DT; if (was > 1.5 && S.powT <= 1.5) S.ev.push(['powerout', k]); if (S.powT <= 0) { drop(S); S.ev.push(['powerend', k]); }
     // Someone whose own gear already jumps twice gets a third from the wings.
     if (S.pow === 4 && S.G0.hop) { if (S.on >= 0) S.flap = 0; else if (!S.hop && !S.flap) { S.flap = 1; S.hop = true; } } }
@@ -44,7 +46,7 @@ const place = (o, x) => o.way === 'back' ? [o.x + (x - o.x) * (1 + SPEED.back), 
 const CODE = { r: (x, y) => ({ t: 'rocket', way: 'low', x, y: y - .95, y0: y }), u: (x, y) => ({ t: 'rocket', way: 'high', x, y: y - 3.7, y0: y }), e: (x, y) => ({ t: 'rocket', way: 'back', x, y: y - .95, y0: y }), t: (x, y) => ({ t: 'thief', x, y }) };
 for (const k of [1, 2, 3, 4]) CODE[k] = (x, y) => ({ t: 'power', k, x, y: y - 2.2 });
 function ready(C) { C.rockets = C.items.map((o, i) => o.t === 'rocket' ? i : -1).filter(i => i >= 0).sort((a, b) => C.items[a].x - C.items[b].x); C.tick = tick; return C; }
-root.Core.spared = spared; root.Rush = { POWER, THIEF, CODE, grant, drop, tick, ready, place };
+root.Core.spared = spared; root.Rush = { POWER, THIEF, FAIR, CODE, grant, drop, tick, ready, place };
 if (!root.document) return;
 
 // ---- pictures
@@ -80,7 +82,7 @@ function orb(g, k, x, y, r, time) {
 function draw(g, S, C, x0, x1, time, groundAt, top = -1e9) {
   if (!C.tick) return;
   C.items.forEach((o, i) => { if (S.got[i]) return; if (o.t === 'power' && o.x > x0 - 3 && o.x < x1 + 3) orb(g, o.k, o.x, o.y + Math.sin(time * 3 + o.x) * .25, 1.05, time); });
-  for (const i of C.rockets) { const o = C.items[i], d = o.x - S.x; if (d < -14 || d > 30) continue; if (S.got[i] && o.boom) continue; const [x, y, dir] = place(o, S.x); if (x < x0 - 8 || x > x1 + 8) continue; const at = o.way === 'back' && d > 0 ? groundAt(x) - .95 : y; missile(g, x, at + (y - at) * clamp(1 - d / 10, 0, 1), dir, time); }
+  for (const i of C.rockets) { const o = C.items[i], d = o.x - S.x; if (d < -14 || d > 30) continue; if (S.got[i] === 2 || S.got[i] && o.boom) continue; const [x, y, dir] = place(o, S.x); if (x < x0 - 8 || x > x1 + 8) continue; const at = o.way === 'back' && d > 0 ? groundAt(x) - .95 : y; missile(g, x, at + (y - at) * clamp(1 - d / 10, 0, 1), dir, time); }
   if (S.thief && S.mode === 'run') {
     // It swoops in over the courier's head, and never flies out of the picture while it can still be caught.
     const o = C.items[S.thief - 1], ran = S.x - o.x, u = clamp(ran / 10, 0, 1), e = u * (2 - u), at = Math.min(S.x + 3 + S.gap * .72, x1 - 7), x = S.x - 9 + (at - S.x + 9) * e, y0 = S.y - 7.5, y = y0 + (groundAt(Math.min(at, C.end)) - 5.2 + Math.sin(time * 4) * .5 - y0) * e;

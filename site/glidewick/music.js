@@ -250,6 +250,7 @@ function second(B, g, s, c, d, t) {
   const q = at(B.b[s]); if (q >= 0) { const f = hz(deg(g, c + q) - 24); tone(musG, 'sawtooth', f < 62 ? f * 2 : f, t, d * (B.b.length > 8 && s % 8 === 0 && B.b[s + 2] === '.' ? 3.4 : 2.2), .2, 0, 640); }
 }
 function step(g, s, bar, half, t, d, L, abs) {
+  if (gone && t > gone) return; // the old road, once a relay's lantern has changed hands
   if (s === 0 && !g.plan) shape(abs, g, d, L, t);
   const Q = g.plan && g.plan[Math.min(abs, g.plan.length - 1)]; if (Q) { lifted = Q.up || 0; level = want > 1 ? Q.lv : Math.min(Q.lv, want); if (Q.call && s === 0) call(t); } else if (s === 0) lifted = (arc === 'home' ? 2 : 0) + base; if (push > .1 && want > 1 && !Q && !quietNow) level = 4; else if (racing && !Q && !g.giant && !quietNow) level = Math.min(level, flowNow >= HEAT[1] ? 3 : 2);
   const rest = arc === 'rest' && push < .1, busy = !Q && level > 2, B = g.giant ? (level > 1 ? g.band : null) : (half && level > 1 && !secret && !quietNow ? SECOND[song] : null), far = g.giant && near2 < .25;
@@ -270,7 +271,7 @@ function step(g, s, bar, half, t, d, L, abs) {
   }
   if (s % 2 === 0) { const q = Q || far ? -1 : at(lead[bar * L / 2 + (s >> 1)]); if (Q && Q.lv > 3) { const e = at(Q.lead[s >> 1]); if (e >= 0) tone(musG, 'triangle', hz(deg(g, e) + top(g) - 12), t, d * 3, .07).connect(echo); } if (q >= 0) { LEAD[v](g, hz(deg(g, q) + top(g)), t, d * 5, d); if (t < shine) { tone(musG, 'sine', hz(deg(g, q + 2) + top(g)) * 2, t, d * 4, .05, 0, 0, .004).connect(echo); tone(musG, 'triangle', hz(deg(g, q + 4) + top(g)), t, d * 3, .05).connect(echo); } } }
   if (Q && Q.roll && s >= 8) snare(t, .04 + (s - 8) * .022);
-  if (busy && (heat || rest)) { const e = at(ANSWERS[g.ans != null ? g.ans : song % 7][(abs % 2) * 16 + s]); if (e >= 0 && (s % 2 || at(lead[bar * L / 2 + (s >> 1)]) < 0)) { let f = cn(e, t); if (f > 2100) f /= 2; MATES[mate](f, t, rest ? .1 : .075); } }
+  if (busy && (heat || rest)) { const e = at(ANSWERS[g.ans != null ? g.ans : song % 7][(abs % 2) * 16 + s]); if (e >= 0 && (s % 2 || at(lead[bar * L / 2 + (s >> 1)]) < 0)) { let f = cn(e, t); if (f > 2100) f /= 2; (carry && !g.giant ? (f, t, v) => via(musG, echo, () => RIVALS[RUN[carry - 1]].sing(f, t, .22, v / .16)) : MATES[mate])(f, t, rest ? .1 : .075); } }
   if (busy && heat > 1 && s % 2 === 0) { const q = at(lead[bar * L / 2 + (s >> 1)]); if (q >= 0) { let e = q - 2; while (e > q - 5 && ![0, 2, 4].includes(((e - c) % 7 + 7) % 7)) e--; tone(musG, 'triangle', hz(deg(g, e) + top(g)), t, d * 4, .06); if (heat > 2) tone(musG, 'sine', hz(deg(g, q) + top(g)) * 2, t, d * 3, .045, 0, 0, .003).connect(echo); } }
   if (arc === 'home' && busy) { hat(t, s % 2 ? .05 : .03); if (s % 8 === 4) hit('clap', t, .13); if (s % 4 === 2) hit('open', t, .07); if (s % 4 === 0) tone(musG, 'sawtooth', hz(deg(g, c + (s % 8 ? 7 : 4))), t, d * 2.6, .055, 0, 2600).connect(echo); }
   if (rest && level > 1) { if (s % 4 === 2) hat(t, .05); if (s === 0) tone(musG, 'triangle', hz(deg(g, c) - 12), t, d * 7, .13); if (abs === restEnd - 1 && s >= L / 2) snare(t, .04 + (s - L / 2) / L * .26); }
@@ -439,12 +440,54 @@ function bell(f, t, vol, to = out) { for (const [m, len, v] of [[1, 1.8, 1], [2,
 const AIR = [[[4, 3], [5, 1], [7, 2], [4, 2], [2, 4]], [[4, 3], [5, 1], [7, 2], [9, 2], [8, 4]], [[9, 3], [8, 1], [7, 2], [5, 2], [4, 4]], [[4, 3], [2, 1], [4, 2], [8, 2], [7, 7]]], AIRCH = [[0, 5], [0, 4], [5, 2], [0, 4, 0]];
 const RIVALS = {
   // Steps up the chord and lengths in half-sixteenths. Brisk whistles, Mallow drifts, Wren says as little as possible.
-  brisk: { go: [[1, 2], [1, 1], [2, 1], [3, 2], [2, 2], [4, 4]], up: [[2, 1], [3, 1], [5, 3]], down: [[4, 1], [3, 1], [1, 3]], sing(f, t, len) { tone(out, 'triangle', f, t, len * .7, .17); tone(out, 'square', f * 2, t, .07, .03, 0, 5000); } },
-  mallow: { go: [[2, 3], [4, 3], [3, 2], [5, 3], [4, 5]], up: [[3, 2], [5, 2], [6, 4]], down: [[5, 2], [4, 2], [2, 4]], sing(f, t, len) { tone(out, 'sine', f, t, len * 1.8, .14, 0, 0, .04).connect(echo); tone(out, 'sine', f * 2.005, t, len * 1.2, .05, 0, 0, .05).connect(echo); } },
+  brisk: { go: [[1, 2], [1, 1], [2, 1], [3, 2], [2, 2], [4, 4]], up: [[2, 1], [3, 1], [5, 3]], down: [[4, 1], [3, 1], [1, 3]], sing(f, t, len, v = 1, to = out) { tone(to, 'triangle', f, t, len * .7, .17 * v); tone(to, 'square', f * 2, t, .07, .03 * v, 0, 5000); } },
+  mallow: { go: [[2, 3], [4, 3], [3, 2], [5, 3], [4, 5]], up: [[3, 2], [5, 2], [6, 4]], down: [[5, 2], [4, 2], [2, 4]], sing(f, t, len, v = 1, to = out) { for (const [m, l, q, a] of [[1, 1.8, .14, .04], [2.005, 1.2, .05, .05]]) { const n = tone(to, 'sine', f * m, t, len * l, q * v, 0, 0, a); if (to === out) n.connect(echo); } } },
   // Anyone else, such as a friend: a call with room left for an answer.
-  friend: { go: [[1, 2], [3, 2], [2, 2], [4, 6]], up: [[3, 1], [4, 1], [6, 3]], down: [[4, 2], [3, 1], [2, 3]], sing(f, t, len) { ping(f, t, len, .16); tone(out, 'sine', f * 2, t, len * .6, .05).connect(echo); } },
-  wren: { go: [[3, 6], [2, 2], [4, 6]], up: [[4, 3], [5, 4]], down: [[3, 3], [2, 4]], sing(f, t, len) { breath(f, t, len * 1.5, .115); } }
+  friend: { go: [[1, 2], [3, 2], [2, 2], [4, 6]], up: [[3, 1], [4, 1], [6, 3]], down: [[4, 2], [3, 1], [2, 3]], sing(f, t, len, v = 1, to = out) { if (to === out) ping(f, t, len, .16 * v); else tone(to, 'triangle', f, t, len, .16 * v); const n = tone(to, 'sine', f * 2, t, len * .6, .05 * v); if (to === out) n.connect(echo); } },
+  wren: { go: [[3, 6], [2, 2], [4, 6]], up: [[4, 3], [5, 4]], down: [[3, 3], [2, 4]], sing(f, t, len, v = 1, to = out) { breath(f, t, len * 1.5, .115 * v, to); } }
 };
+// Arrivals: what each doorstep does with the light. Everything is in the last chord of the ride, starts half a second after the firework, when the drawing moves, and is over before the card opens.
+// A door is [kind, height]; the scene is given its start and how many lights came home, 1 to 6, so a full lantern sounds fuller.
+const DOORS = {
+  wood: (t, h) => { tone(out, 'triangle', 520 * h, t, .08, .32, 330 * h, 0, .002); hiss(out, t, .045, .24, 1700 * h, 'bandpass'); tone(out, 'sawtooth', 460 * h, t + .1, .24, .07, 620 * h, 2600, .05); },
+  cloth: t => { hiss(out, t, .14, .34, 900, 'bandpass', 2600); hiss(out, t + .14, .2, .26, 2600, 'bandpass', 900); },
+  metal: (t, h) => { for (let i = 0; i < 7; i++) hiss(out, t + i * .05, .035, .3 - i * .018, (1700 + i * 170) * h, 'bandpass'); tone(out, 'square', 520 * h, t + .37, .08, .12, 380 * h, 2600, .002); },
+  glass: (t, h) => { tone(out, 'sine', 1900 * h, t, .12, .17, 0, 0, .002); hiss(out, t + .02, .24, .17, 2600, 'bandpass', 4200); },
+  hush: t => { tone(out, 'triangle', 440, t, .08, .12, 330, 0, .008); hiss(out, t + .32, .28, .07, 3800, 'bandpass', 3000); }
+};
+const each = (n, f) => { for (let i = 0; i < n; i++) f(i); }, UP = [4, 7, 9, 11, 14, 16], twinkle = (d, t, v = .1) => { tone(out, 'sine', k(d), t, .3, v, 0, 0, .004).connect(echo); if (k(d) < 2400) tone(out, 'sine', k(d) * 2, t, .1, v * .35, 0, 0, .004); }, glass = (f, t, v) => { tone(out, 'sine', f, t, .9, v, 0, 0, .003).connect(echo); tone(out, 'sine', f * 2.76, t, .3, v * .3, 0, 0, .002); }, slide = (a, b, t, len, v, type = 'sine') => tone(out, type, k(a), t, len, v, k(b), 0, .03);
+const SCENES = {
+  light: [['wood', 1.3], (t, n) => each(n * 2, i => twinkle([7, 11, 9, 14, 11, 16][i % 6], t + i * .11 + (i % 3) * .02, .115))],
+  dew: [['wood', .9], (t, n) => { each(n, i => chink(out, d => k(d - 7), t + i * .13 + (i % 2) * .03, .14)); hiss(out, t, 1, .07, 3200, 'bandpass', 5200); }],
+  fork: [['cloth'], (t, n) => each(n, i => { const w = t + i * .2, d = UP[i % 3 + 1]; tone(out, 'triangle', k(d - 3), w, .17, .18, k(d)); tone(out, 'triangle', k(d), w + .17, .09, .14, 0, 0, .002); })],
+  moth: [['hush'], t => [[9, 0], [7, .4], [4, .8]].forEach(([d, a]) => tone(out, 'sine', k(d), t + .1 + a, .6, .06, 0, 0, .09))],
+  bough: [['wood', .8], t => { bell(k(7), t, .16); bell(k(4), t + .75, .1); }],
+  fall: [['cloth'], (t, n) => { hiss(out, t, .55, .14, 600, 'bandpass', 2400); [0, .16, .3].forEach((a, i) => [7, 9, 11].slice(0, 1 + Math.ceil(n / 3)).forEach(d => tone(out, 'triangle', k(d) * .94, t + .35 + a, i > 1 ? .5 : .1, .09, k(d), 0, .015))); }],
+  line: [['wood', 1], t => { each(6, i => hiss(out, t - .5 + i * (.1 + i * .012), .035, .08, 1300, 'bandpass')); [0, .22].forEach(a => { tone(out, 'sine', k(14), t + .1 + a, .8, .13, 0, 0, .002).connect(echo); tone(out, 'sine', k(14) * 2.76, t + .1 + a, .15, .035, 0, 0, .002); }); }],
+  wind: [['wood', 1.1], (t, n) => { hiss(out, t, 1.2, .26, 700, 'bandpass', 2400); let w = t, g = .15; each(n * 2 + 2, i => { tone(out, 'triangle', k(UP[i % 3 + 1]), w, .09, .2, 0, 0, .003); w += g; g = Math.max(.055, g * .87); }); }],
+  glass: [['glass', 1], (t, n) => each(n, i => glass(k([4, 7, 9, 11, 14, 16][i]), t + i * .13, .11))],
+  star: [['metal', .8], (t, n) => each(n, i => { const S = [7, 11, 9, 14, 11, 16]; twinkle(S[i], t + i * .19, .12); if (i < n - 1) slide(S[i], S[i + 1], t + i * .19 + .04, .17, .05); })],
+  serpent: [['glass', .7], (t, n) => each(n, i => slide(UP[i] - 2, UP[i], t + i * .16, .5, .095))],
+  tower: [['glass', 1.1], (t, n) => { each(2, i => { hiss(out, t + i * .62, .3, .07, 1200, 'bandpass', 4200); }); [4, 7, 11].forEach((d, i) => glass(k(d), t + i * .16, .08 + n * .008)); hiss(out, t + .55, .3, .1, 3000, 'bandpass', 900); }],
+  belt: [['metal', .7], (t, n) => { each(n, i => tone(out, 'triangle', k(4 + i % 3), t + i * .05, .24, .13, k(9 + i % 3))); each(n, i => { hiss(out, t + .7 + i * .06, .05, .17, 1100 + i * 160, 'bandpass'); }); hit('anvil', t + 1.1, .12, 1.2, out); }],
+  boom: [['wood', .85], (t, n) => { tone(out, 'triangle', 480, t, .16, .24, 120, 0, .002); hiss(out, t, .22, .16, 1600, 'lowpass', 400); each(8, i => hiss(out, t + .18 + i * .07, .05, .06, 3800 + i % 3 * 900, 'bandpass')); each(n, i => twinkle(UP[i], t + .3 + i * .1, .08)); }],
+  // A cuckoo, twice. The hands are already ticking: see arrive().
+  plate: [['wood', 1.2], t => [0, .6].forEach(a => { [[11, 0, .16], [9, .2, .3]].forEach(([d, b, len]) => { tone(out, 'sine', k(d), t + a + b, len, .15, 0, 0, .012); tone(out, 'triangle', k(d), t + a + b, len, .06, 0, 1800, .012); hiss(out, t + a + b, .04, .03, 2200, 'bandpass'); }); })],
+  lode: [['metal', 1.1], t => { hit('anvil', t - .15, .16, .7, out); [0, 4].forEach(d => tone(out, 'sawtooth', k(d) * .97, t, 1.3, .06, k(d), 1500, .3)); each(2, i => slide(7 + i * 2, 11 + i * 3, t + .3 + i * .22, .8, .08)); }],
+  storm: [['wood', .75], (t, n) => each(n, i => { const w = t + i * .15 + (i % 2) * .03, f = k(UP[(i * 2) % 5]); hiss(out, w, .05, .22, 4200, 'bandpass', 1800); tone(out, 'square', f * 1.5, w, .1, .09, f, 5000, .002); tone(out, 'triangle', f, w + .02, .24, .14, 0, 0, .002); })],
+  thrum: [['metal', .9], (t, n) => { each(n, i => glass(k([11, 7, 14, 9, 16, 4][i]), t + i * .09, .09)); each(3, i => { tone(out, 'triangle', k(7), t + i * .4, .12, .17, k(4), 0, .003); hit('anvil', t + i * .4, .07, .8, out); }); }],
+  shore: [['wood', .7], (t, n) => [0, 4, 7, 9, 11].slice(0, 2 + Math.ceil(n / 2)).forEach((d, i) => [0, .75].forEach((a, j) => tone(out, 'triangle', k(d), t + a + i * .03, .85, j ? .055 : .075, 0, 1900, .3).connect(echo)))],
+  // Small to large, just as they hang.
+  chime: [['glass', .9], (t, n) => each(n, i => { const f = k([16, 14, 11, 9, 7, 4][i]); tone(out, 'sine', f, t - .1 + i * .13, 1.1, .115, 0, 0, .002).connect(echo); tone(out, 'sine', f * 2.4, t - .1 + i * .13, .25, .035, 0, 0, .002); })],
+  drift: [['wood', 1.15], (t, n) => { each(4, i => { tone(out, 'sine', k(14), t - .1 + i * .13, .35, .1, 0, 0, .002); tone(out, 'sine', k(14) * 2.76, t - .1 + i * .13, .08, .04, 0, 0, .002); }); each(n + 2, i => twinkle([7, 9, 11, 9, 7, 4, 7, 9][i], t + .5 + i * .1, .08)); }],
+  pale: [['hush'], t => [[11, 0], [9, .3], [7, .6], [4, .95]].forEach(([d, a]) => tone(out, 'sine', k(d), t + a, .5, .06, 0, 0, .06).connect(echo))],
+  deep: [['wood', .65], (t, n) => { each(n, i => twinkle(UP[n - 1 - i], t + i * .08, .09)); const w = t + n * .08 + .06; hiss(out, w, .5, .12, 700, 'bandpass', 3600); [0, 4, 7, 11].forEach(d => tone(out, 'triangle', k(d), w, 1, .09, 0, 0, .06).connect(echo)); }],
+  hollow: [['wood', .8], (t, n) => { [4, 7, 9].forEach((d, i) => breath(k(d), t + i * .22, i > 1 ? .9 : .35, .12)); each(n, i => twinkle([16, 14, 11, 14, 11, 9][i], t + .5 + i * .14, .07)); }]
+};
+// The lantern relay: one tune in four short lines, each in the voice of the runner who carries the light. Scale steps, and lengths in units of an eighth of a second.
+// Every line but the last leaves a question for the next runner to answer. carry: whose stretch it is, from 1, or 0 when there is no relay.
+const RUN = ['brisk', 'mallow', 'wren', 'friend'], RELAY = [[[7, 1], [9, 1], [8, 1], [9, 1], [11, 2]], [[12, 2], [11, 1], [9, 1], [8, 2]], [[9, 2], [11, 2], [8, 2]], [[8, 1], [9, 1], [11, 1], [9, 1], [7, 2]]]; let carry = 0, given = 0, gone = 0, ahead2 = null;
+const line = (who, f, t, v, to) => { let at = 0; for (const [d, len] of RELAY[who]) { RIVALS[RUN[who]].sing(f(d), t + at * .125, len * .125 + .08, v, to); at += len; } return at * .125; };
 // A quiet moment for a tune of its own: the song steps back, and comes back when the tune is over. Anything that starts a new song ends it.
 function tell(secs, dip = .06) { hush(); tellG = ac.createGain(); tellG.gain.value = 1; tellG.connect(out); tellG.connect(echo); duckEnd = 0; const t = now(); tellEnd = t + secs; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(dip, t, .12); drumG.gain.setTargetAtTime(0, t, .05); musG.gain.setTargetAtTime(1, tellEnd, .5); drumG.gain.setTargetAtTime(1, tellEnd, .5); return tellG; }
 function hush() { if (!tellG) return; const g = tellG, t = now(); tellG = null; tellQ = []; duckEnd = 0; g.gain.setTargetAtTime(0, t, .04); for (const o of tellO) try { o.stop(t + .3); } catch (e) { } tellO = []; setTimeout(() => g.disconnect(), 4000); if (t < tellEnd) { for (const p of [musG.gain, drumG.gain]) { p.cancelScheduledValues(t); p.setTargetAtTime(1, t, .05); sets.delete(p); } } tellEnd = 0; }
@@ -474,7 +517,10 @@ const TALES = {
 };
 // In a Rush the everyday sounds step back, so the big ones and the band can be heard. They still play, more quietly, and dip the music less.
 const SMALL = new Set('jump land skim clean perfect move bounce stomp hop hoop vault launch draft gust crack hook off tail beacon close old whale'.split(' '));
-const quieter = f => { const full = out, ring = echo; out = soft; echo = softEcho; small = true; try { f(); } finally { out = full; echo = ring; small = false; } };
+const via = (a, e, f) => { const full = out, ring = echo; out = a; echo = e; try { f(); } finally { out = full; echo = ring; } }, quieter = f => { small = true; try { via(soft, softEcho, f); } finally { small = false; } };
+// What happens on the doorstep has a volume of its own, so a card opened early can fade it.
+let porch = null; const atEnd = f => { if (!porch) { porch = [ac.createGain(), ac.createGain()]; porch[0].connect(out); porch[1].connect(echo); } via(porch[0], porch[1], f); };
+const leave = () => { if (!porch) return; const p = porch; porch = null; for (const g of p) g.gain.setTargetAtTime(0, now(), .04); setTimeout(() => p.forEach(g => g.disconnect()), 5000); };
 const recent = {};
 function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(echo.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
 function build(ctx) {
@@ -486,7 +532,7 @@ function build(ctx) {
   const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
   const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bake(); bed();
 }
-root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
+root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
   sleep() { if (ac) ac.suspend().catch(() => {}); },
   // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.
@@ -497,6 +543,27 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, kit: { tone, hiss, k, c
     if (id === 'hush') { if (what === 'go') chasing = true; if (ready() && own(HUSH, what)) HUSH[what](now()); return; }
     const R = own(RIVALS, id) ? RIVALS[id] : RIVALS.friend; if (!ready()) return; const t = now(), P = what === 'go' ? R.go : what === 'won' || what === 'ahead' ? R.up : R.down, q = six() / 2, u = grid(t + (what === 'go' ? .25 : 0), 2); let at = 0; duck(t, .6, .3);
     for (const [c, len] of P) { R.sing(cn(c, u + at * q), u + at * q, len * q + .08); at += len; } if (P === R.up) { ping(k(9), u + at * q, .4, .13); ping(k(11), u + (at + 1) * q, .5, .13); }
+  },
+  // Somebody opens a door, and then does something with the light. id: the course; what: 'door' just after the line, 'light' as finale() lands; lights: how many came home. The relay ends with its own tune, so it only opens the door.
+  arrive(id, what, lights) {
+    const q = own(SCENES, id) ? SCENES[id] : null; if (!ready() || !q) return; const t = now();
+    if (what === 'door') atEnd(() => { const [d, h = 1] = q[0]; DOORS[d](t, h); if (id === 'plate' && endAt > t) for (let i = 0, w = t + .35; w < endAt - .1 && i < 12; i++, w += .16) { tone(out, 'square', i % 2 ? 900 : 1150, w, .03, .05, 0, 4000, .001); } });
+    if (what === 'light' && !carry && lights > 0) atEnd(() => q[1](t + .5, lim(Math.round(lights), 1, 6)));
+  },
+  // The lantern relay. leg: whose stretch it is, 0 Brisk, 1 Mallow, 2 Wren, 3 you. what: 'go' just after song() as a stretch begins, 'near' when the next runner comes into view, 'hand' as a handover begins,
+  // 'light' for each light that lands and 'last' for the last of them, 'home' just after finale(). A new song ends it. 'hand' returns how long it lasts, and expects the next road's song after about 2.4 seconds. to: that song.
+  relay(leg, what, to) {
+    leg = lim(leg | 0, 0, 3); if (what === 'go') carry = leg + 1; if (!ready()) return 0; const t = now(), f = d => k(d);
+    if (what === 'go') { if (!leg) this.rival('brisk', 'go'); return 0; }
+    if (what === 'near') { if (leg > 2) return 0; const V = RIVALS[RUN[leg + 1]], q = six() / 2, u = grid(t, 2); let at = 0; duck(t, .7, .3); for (const [c, len] of V.up) { V.sing(cn(c, u + at * q), u + at * q, len * q + .08, leg > 1 ? 1.2 : .8); at += len; } return at * q; }
+    if (what === 'hand') {
+      if (leg > 2) return 0; const n = get(own(SONGS, to) ? to : song), up = n.key - dark + top(n), next = d => hz(up + n.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)), G = tell(8, .3); given = 0; gone = t + 1.1; ahead2 = next; line(leg, f, t + .04, 1, G);
+      // The old road is gone before the new key is heard, so the two never rub.
+      musG.gain.setTargetAtTime(0, t + 1.1, .07); for (const d of [4, 6, 8]) tone(G, 'triangle', next(d - 7), t + 1.45, 1.05, .06, 0, 1800, .05); line(leg + 1, next, t + 1.45, 1, G); return 2.4;
+    }
+    if (what === 'light' || what === 'last') { const w = [4, 5, 7, 8, 9, 11][Math.min(given++, 5)], G = tellG && t < tellEnd ? tellG : out, f = d => gone && t > gone + .28 ? ahead2(d) : k(d); tone(G, 'sine', f(w), t, .26, .13, 0, 0, .002); tone(G, 'sine', f(w) * 2, t, .16, .05, 0, 0, .002); if (what === 'last') tone(G, 'sine', f(11) * 2, t + .06, .3, .07, 0, 0, .002); return 0; }
+    // Home: two notes from each friend in turn, then all four together on the last chord.
+    if (what === 'home') { let end = 0; atEnd(() => { const u = (endAt > t ? endAt : t) + 6 * six(), q = .16; [[0, 7], [0, 9], [1, 12], [1, 11], [2, 9], [2, 8]].forEach(([w, d], i) => RIVALS[RUN[w]].sing(f(d), u + i * q, q + .08, i < 2 ? 1.5 : 1)); [[0, 11], [1, 9], [2, 7], [3, 14]].forEach(([w, d]) => RIVALS[RUN[w]].sing(f(d), u + 6 * q, 1, .75)); end = u + 6 * q + 1 - t; }); return end; } return 0;
   },
   // The lead over the Hush in seconds, once a step if you like. Without it, 'close' and 'clear' do the same in one move.
   chase(gap) { if (chasing && isFinite(gap)) pull = lim((2.6 - gap) / 2.4, 0, 1) * .8; },
@@ -557,7 +624,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, kit: { tone, hiss, k, c
     tone(out, 'sine', k(0) / 4, u, 2.6, .22, k(0) / 8 * 1.98); hit('kick', u, .55, 1, out); hit('crash', u, .18, 1, out); [7, 9, 11, 14].forEach((d, i) => ping(k(d), u + (i + 1) * q, 1.1, .13)); return u - t;
   },
   // mood: true or 'night' for a night run, 'secret' for a secret course.
-  song(i, v, mood) { const night = mood && mood !== 'secret', hid = mood === 'secret'; if (i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
+  song(i, v, mood) { const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
   wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.min(.16, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1)), .1); },
   toggle(v) { on = v; if (out) out.gain.value = on ? 1.05 : 0; },
   add(id, g) { SONGS[id] = g; }, tie(beat) { if (ready() && !endAt) tie(beat); },
@@ -566,7 +633,8 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, kit: { tone, hiss, k, c
   get lag() { return lag(); }, set lag(v) { set1 = v == null ? null : lim(v, 0, .5); }, get clock() { return ac ? ac.currentTime : 0; },
   quiet(v) { if (ac) bus.gain.setTargetAtTime(v ? 0 : .6, now(), .05); },
   click(at, high) { if (!ready()) return; tone(out, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(out, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
-  play(name) { if (!ready() || typeof FX[name] !== 'function') return; const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t)); else FX[name](t); if (racing && name === 'rocketwarn') { soft.gain.setTargetAtTime(SOFT * .2, t, .008); soft.gain.setTargetAtTime(SOFT, t + .36, .08); } },
+  play(name) { if (!ready() || typeof FX[name] !== 'function' || name === 'done' && carry && carry < 4) return; // a relay's stretch ends with the runner's own line
+    const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t)); else FX[name](t); if (racing && name === 'rocketwarn') { soft.gain.setTargetAtTime(SOFT * .2, t, .008); soft.gain.setTargetAtTime(SOFT, t + .36, .08); } },
   mote() { if (!ready()) return; const t = now(); run = t - last > .9 ? 0 : run + 1; last = t; const p = [0, 1, 2, 4, 5][run % 5] + 7 * Math.min(2, Math.floor(run / 5) % 3); const ring = () => { ping(k(p), t, .16, .12); tone(out, 'sine', k(p) * 2, t, .1, .05); }; if (racing) quieter(ring); else ring(); },
   // Called once a frame during a run. Reads the courier and never changes anything. True when something was only just missed.
   follow(S, C, view) {

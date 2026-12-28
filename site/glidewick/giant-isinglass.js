@@ -1,7 +1,8 @@
 // Isinglass chases the Rush run of Last Light Tower: a race, not a hunt. She winds herself round the road behind you, loops the loop round your last leap, and is gone ahead before you reach the stretch where she herself is the road.
 (function (root) {
-const { clamp } = root.Core;
-root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
+const { clamp } = root.Core, soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+// lift: the one high branch of this stretch runs from 427 to 453, just where her eye would be, so she ducks under it.
+root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, lift: x => -4.2 * soft((x - 419) / 10) * (1 - soft((x - 459) / 14)), call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
 if (!root.document) return;
 const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
 const DARK = '#12324f', BACK = '#1f6f96', SHINE = '#2fa9b8', BELLY = '#ffe3a6', GLOW = '#8ff5ff', MANE = ['#ff5d8f', '#ffb52e', '#5ff0d8', '#5fd8ff', '#c07bff'], LONG = 70;
@@ -76,7 +77,13 @@ function head(g, x, y, tilt, time, close) {
   for (const [a, b, l] of [[0, -9.4, 6], [1, 7.6, 7.5]]) { const tx = -l * .55 + w * .5, ty = b + Math.sin(time * 4 + a * 2) * .8; g.strokeStyle = GLOW; g.lineWidth = .34; g.beginPath(); g.moveTo(-.4, a ? .9 : -1.9); g.bezierCurveTo(3.4, a ? 1.6 : -3.4, 2.4, ty * .8, tx, ty); g.stroke(); halo(g, tx, ty, 3.6, LIGHT); disc(g, tx, ty, .72, LIGHT); disc(g, tx, ty, .4, CREAM); }
   g.restore();
 }
+// A hanging thorn she has reached is brushed aside, so its long cord never lies across her face. It is behind you by then.
+const hung = A.REG[1].items, bell = hung.bell;
+hung.bell = (g, o, S, ...rest) => { const a = S.big > 0 && S.big < 4 ? clamp(1 - (S.gx - o.x - 1) / 2.5, 0, 1) : 1; if (!a) return; g.save(); g.globalAlpha *= a; bell(g, o, S, ...rest); g.restore(); };
+// Under the branch her eye is as low as the tall plants, so she flattens each one as she comes to it. Plants are only for looks.
+const tread = (C, x) => { for (const p of C.pieces) if (p.spots && p.x1 > 412 && p.x0 < 466) for (const s of p.spots) if (s.back && s.x > 412 && s.x < 466) { s.full = s.full || s.s; s.s = s.full * (1 - .75 * soft((x - s.x) / 3)); } };
 root.GiantChase.look('isinglass', { y: 4.4, exit, draw(g, x, y, tilt, time, front, close, C) {
+  if (!front && x < 500) tread(C, x);
   const lite = root.Feel && root.Feel.lite, pts = spine(x, y, tilt, time, C); g.save(); g.lineJoin = g.lineCap = 'round'; body(g, pts, front, time, lite); if (front && !(flight && flight.x === x && flight.y === y)) { g.translate(x, y); g.rotate(tilt + Math.sin(time * 3.6) * .035); ruff(g, time); } g.restore(); if (!front) head(g, x, y, tilt, time, close);
 } });
 })(globalThis);
