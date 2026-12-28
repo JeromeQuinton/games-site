@@ -253,6 +253,8 @@
   const snore = (g, o, t) => { for (let i = 0; i < 3; i++) { const u = (t * 0.45 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); text(g, 'z', o.x + 13 + u * 15, o.y - 44 - u * 28, `400 ${11 + u * 9}px 'Lilita One',sans-serif`, '#fff6e2'); g.globalAlpha = 1; } };
   let base = null, shade = null, key = null;
   const layer = (c, w, h) => { c = c || document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
+  // Draws some other floor without losing the kept picture of this one.
+  function aside(f) { const b = base, k = key; base = key = null; try { f(); } finally { if (base && base.close) base.close(); base = b; key = k; } }
   function floor(g, run, fx, view, who) {
     const F = run.floor, P = PLACES[run.loc], t = F.t; night0 = true;
     if (key !== F || base.s !== view.s) { if (base && base.close) base.close(); const w = Math.ceil((W + 16) * view.s), h = Math.ceil((H + TOP + 8) * view.s), c = root.OffscreenCanvas ? new OffscreenCanvas(w, h) : layer(null, w, h), k = c.getContext('2d', { alpha: false }); k.fillStyle = P.page; k.fillRect(0, 0, w, h); k.setTransform(view.s, 0, 0, view.s, Math.round(8 * view.s), Math.round(TOP * view.s)); box(k, -8, -TOP, W + 16, H + TOP + 8, 7, S.INK); box(k, -5, -TOP + 3, W + 10, H + TOP + 2, 5, root.Stages.frame(run.loc, F, P.frame)); k.save(); k.beginPath(); k.rect(0, -WALL, W, H + WALL); k.clip(); P.floor(k, F); P.wall(k, F); k.restore(); box(k, F.start.x - 19, H - 6, 38, 6, 2, S.INK); g.lineWidth = 1; key = F; base = c.transferToImageBitmap ? c.transferToImageBitmap() : c; base.s = view.s; }
@@ -386,5 +388,5 @@
     Object.keys(PLACES).forEach((loc, i) => { const m = medals[loc] || 0, x = 20 + i * 19, y = 104, gold = m >= 6; for (const k of [-1, 1]) shape(g, m ? '#b3283d' : '#24524d', [[x + k * 1, y + 6], [x + k * 9, y + 22], [x + k * 2, y + 19]]); oval(g, x, y, 9.4, 9.4, gold ? '#d18f12' : m >= 3 ? '#8592a8' : '#1d4742'); oval(g, x, y, 7.4, 7.4, gold ? '#ffd23f' : m >= 3 ? '#dfe8f2' : '#24524d'); g.fillStyle = m >= 3 ? S.INK : '#cfe6e0'; g.font = "400 11px 'Lilita One',sans-serif"; g.textAlign = 'center'; g.fillText(String(m), x, y + 4); });
     g.save(); g.translate(58, fl + 32); g.scale(2, 2); S.thief(g, who, { face: 'down', m: 0, t, w: 0 }); g.restore(); g.restore();
   }
-  root.Scenery = { raw: item0, day() { night0 = false; }, alarm, lever, wheels, safe, barrel, vent, camera, belt, plinth, statue, floor, getaway, room, item, PLACES, TROPHIES, WALL, TOP };
+  root.Scenery = { raw: item0, day() { night0 = false; }, alarm, lever, wheels, safe, barrel, vent, camera, belt, plinth, statue, floor, aside, getaway, room, item, PLACES, TROPHIES, WALL, TOP };
 })(globalThis);
