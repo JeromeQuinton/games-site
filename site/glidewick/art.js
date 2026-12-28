@@ -61,13 +61,15 @@ const layers = {}; function layer(theme, n) {
       if (n < 2 && k % 2 === 0) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(w, 0); g.quadraticCurveTo(w + 80, 60, w + 170, 14); g.stroke(); for (let j = 1; j < 6; j++) poly(g, [[w + j * 26, 8 + Math.sin(j / 6 * 3.1) * 28], [w + j * 26 + 12, 8 + Math.sin(j / 6 * 3.1) * 28], [w + j * 26 + 6, 24 + Math.sin(j / 6 * 3.1) * 28]], lit); }
     });
   }
-  return layers[key] = c;
+  c.top = bare(g, W, H); return layers[key] = c;
 }
+// The sky above the highest island is empty on every sheet, about half of what shows on a wide screen, so it is never painted.
+const bare = (g, W, H) => { const d = g.getImageData(0, 0, W, H >> 1), p = new Uint32Array(d.data.buffer); let i = 0; while (i < p.length && !p[i]) i++; return Math.max(0, Math.floor(i / W) - 2); };
 const clouds = {}; function cloud(theme) { if (clouds[theme]) return clouds[theme]; const t = th(theme), W = 900, c = canvas(W, 300), g = c.getContext('2d'), r = rnd(theme + 9); for (const [a, dy, col] of [[.55, 0, mix(t.far[0], t.mist, .5)], [.8, 46, t.mist]]) { g.globalAlpha = a; g.fillStyle = col; for (let i = 0; i < 22; i++) { const x = i * W / 22 + r() * 20, q = 34 + r() * 46; for (const o of [-W, 0, W]) disc(g, x + o, 96 + dy, q); } g.fillRect(0, 96 + dy, W, 300); } return clouds[theme] = c; }
 function backdrop(g, theme, W, H, camx, prog, t, zoom = 1, lift = 0, over) {
   keep(theme);
   const F = root.Feel; if (F) { g.drawImage(F.dome(W, H, prog), 0, 0); if (over) over(); } else g.drawImage(sky(theme, W, H), 0, 0); const u = Math.max(W / 780, H / 1100) * zoom;
-  for (let n = 0; n < 3; n++) { const L = layer(theme, n), I = root.Feel && n < 2 ? root.Feel.haze(L, n, prog) : L, tr = th(theme).style === 'trunks', w = Math.round(L.width * u), par = [.04, .09, .17][n], y = tr ? -H * .04 : H * ([.12, .2, .3][n] - prog * [.12, .3, .62][n]) + lift * [.9, 1.8, 3.4][n] * u * 2; let x = -Math.round(((camx * par * 40 * u) % w + w) % w); const hh = tr ? H * .95 : L.height * u; for (; x < W; x += w) { g.drawImage(I, x, y, w, hh); if (F && n) F.windows(g, L, x, y, w, hh, prog, t, W, n); } if (n === 1) { sea(g, theme, W, H, camx * .1, t * 5, .74 + lift * .003, u, .75); } }
+  for (let n = 0; n < 3; n++) { const L = layer(theme, n), I = root.Feel && n < 2 ? root.Feel.haze(L, n, prog) : L, tr = th(theme).style === 'trunks', w = Math.round(L.width * u), par = [.04, .09, .17][n], y = tr ? -H * .04 : H * ([.12, .2, .3][n] - prog * [.12, .3, .62][n]) + lift * [.9, 1.8, 3.4][n] * u * 2; let x = -Math.round(((camx * par * 40 * u) % w + w) % w); const hh = tr ? H * .95 : L.height * u, up = L.top || 0, uy = hh * up / L.height; for (; x < W; x += w) { up ? g.drawImage(I, 0, up, L.width, L.height - up, x, y + uy, w, hh - uy) : g.drawImage(I, x, y, w, hh); if (F && n) F.windows(g, L, x, y, w, hh, prog, t, W, n); } if (n === 1) { sea(g, theme, W, H, camx * .1, t * 5, .74 + lift * .003, u, .75); } }
   if (reg(theme).air) reg(theme).air(g, th(theme), W, H, camx, t, u);
   sea(g, theme, W, H, camx * .3, t * 11, .84 + lift * .006, u, .9);
 }

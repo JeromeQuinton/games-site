@@ -40,6 +40,8 @@ if (!root.document) return;
 
 // ---- pictures
 const A = root.Art, { leaf, disc, halo, CREAM, INK, LIGHT } = A, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u), mix = (a, b, u) => a + (b - a) * u;
+// A glow is round, so a big one is painted straight when the giant or the camera is tilted: it looks the same and costs a third less.
+const shine = (g, x, y, r, col, a) => { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f); halo(g, 0, 0, r, col, a); g.setTransform(m); };
 // In the air: 0 as it leaves the giant, 1 as it lands.
 const air = (S, o) => clamp((S.x - (o.x - LAND - THROW)) / THROW, 0, 1), hidden = (S, o) => !!o.thrown && !(S.big > 1) && air(S, o) < 1;
 // lift(x) raises a giant over a gap that is crossed high up. A giant may also bring its own path(x) where the road is too far below you to be its ground.
@@ -87,7 +89,7 @@ function wreck(g, C, x, y, time, close) {
 }
 function draw(g, S, C, time, front) {
   if (!C.giant || !S.big) return; const w = where(S, C); if (!w) return; const [x, y, tilt] = w, c = near(S);
-  if (!front) { g.globalAlpha = 1; halo(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
+  if (!front) { g.globalAlpha = 1; shine(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
 }
 // Thorns in the air, and a ring on the road where each will come down.
 function flying(g, S, C, time) {
@@ -97,5 +99,5 @@ function flying(g, S, C, time) {
     for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, mix(x0, o.x, q), mix(y0, o.y - .7, q) - Math.sin(q * Math.PI) * 7, 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
     g.save(); g.translate(x, y); g.rotate(time * 9); const r = .85 + w * .22; for (const [k, c] of [[1.75, CREAM], [1.45, '#e8304a']]) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 18; j++) { const a = j * TAU / 18, q = r * (j % 2 ? 1 : k); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } disc(g, .1, .1, r * .62, '#8f1238'); g.restore(); }
 }
-Object.assign(root.GiantChase, { draw, view, lead, hidden, where, level, DRAW, EXIT });
+Object.assign(root.GiantChase, { shine, draw, view, lead, hidden, where, level, DRAW, EXIT });
 })(globalThis);

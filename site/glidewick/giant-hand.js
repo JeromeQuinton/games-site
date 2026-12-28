@@ -2,13 +2,13 @@
 // He is asleep and knows nothing about it. It only wants to play.
 (function (root) {
 const NOSE = 5, soft = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 13.77, far: 15, back: 14,
+root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 14.4, far: 15, back: 14,
   // Over the long gap you hang from the ceiling, so it climbs after you. On the steep hill it keeps low.
   lift: x => 10 * soft((x - 695) / 75) * (1 - soft((x - 783) / 26)) - 3 * soft((x - 808) / 16), call: 'A giant hand is loose! Outrun it!', won: 'You outran the hand! +1 light and 40 sparks', lost: 'It has wound down. It only wanted to play' });
 if (!root.document) return;
 
 // ---- pictures. Inside the drawing the road is at y = 0 and the leading fingertip reaches x = 0.
-const A = root.Art, { disc, halo, CREAM, INK } = A, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
+const A = root.Art, { disc, CREAM, INK } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
 const COPPER = '#e0703a', LIT = '#ffb27a', SHADE = '#a8431f', FAR = '#7d3230', FARLIT = '#a84d3c', BRASS = '#ffb52e', GOLD = '#ffe08a', TEAL = '#2fa39a', DEEP = '#1d6f78', EMBER = '#ffd23f', LIVE = '#7df9ff';
 const path = (g, P) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); }, line = (g, P, c, w) => { g.strokeStyle = c; g.lineWidth = w; path(g, P); g.stroke(); };
 const rivet = (g, x, y, r = .34) => { disc(g, x, y + .1, r + .12, SHADE); disc(g, x, y, r, GOLD); };

@@ -12,14 +12,18 @@ const HOW = {
   bough: { more: 1.2, v: 11.1, free: [471, 513], go: 'Hold in the wind to climb' },
   fall: { more: .9, v: 11.8, keep: [340, 592], go: 'The Hush is right behind you' },
   line: { more: .9, v: 12.4, go: 'Hold the lines. Let go late' }, wind: { more: .8, v: 10.5, free: [604, 652], go: 'Fast air ahead. Hold to ride it' }, glass: { more: .9, v: 11.4, free: [252, 300], go: 'The glass will not wait' },
-  star: { more: .7, v: 11.2, go: 'Swing hard, let go high' }, serpent: { more: .7, v: 9.3, go: 'She is awake. Run along her back' }, tower: { more: 1.1, v: 10.9, keep: [284, 598], go: 'The Hush is close behind' }
+  star: { more: .7, v: 11.2, go: 'Swing hard, let go high' }, serpent: { more: .7, v: 9.3, go: 'She is awake. Run along her back' }, tower: { more: 1.1, v: 10.9, keep: [284, 598], go: 'The Hush is close behind' },
+  belt: { more: .9, v: 11.2, free: [440, 488], go: 'The yard is running fast tonight' }, boom: { more: .7, v: 15.1, free: [384, 432], go: 'Cannons and rockets. Pick your moment' }, plate: { more: .8, v: 13.1, go: 'The clock is running fast' },
+  lode: { more: 1.2, v: 11.2, keep: [601, 856], go: 'Hold to stick. Let go to fly' }, storm: { more: .5, v: 11.5, go: 'Lightning first, rockets second' }, thrum: { more: .5, v: 10.9, go: 'Old Thrum is throwing things' },
+  shore: { more: .9, v: 10.8, go: 'Not so quiet today' }, chime: { more: .8, v: 12.2, free: [682, 730], go: 'Keep the beat. Keep your head down' }, drift: { more: .7, v: 11.5, go: 'Follow the fireflies, quickly' },
+  pale: { more: .7, v: 11.9, free: [610, 658], go: 'Rockets in the orchard' }, deep: { more: .6, v: 11.7, go: 'The Hush is right behind you' }, hollow: { more: 1, v: 11.5, keep: [528, 756], go: 'Hollow is watching. Run' }
 };
 const made = {}, has = i => !!(Courses.list[i] && HOW[Courses.list[i].id]);
 // Where the added thorns stand, found and proved by test/tuning-rushlay.js, tuning-rushpowers.js, tuning-rushfair.js and tuning-rushthief.js. a: still, b and c: tumbling and falling, w: wide, d: a bell to stay under.
 const ADD = {
   light: '136 r82.7 r129.1 a213 r256.7 2262 b297 t301 u390 3449 e472.4',
   dew: 'u36 344 t55 c61 w80 2270 r278.7 1349.6 a373 b423 u475.6',
-  fork: 'r26 131 t58 4176 2304 r464.8',
+  fork: 'r26 131 t58 u108 4176 2304 u456',
   moth: 'a26 e54.5 1119 u158.6 t202 r273.8 2303.4 4430 b464 w521',
   bough: 'r26 t34 179 3364 2406 r411 r556.2',
   fall: 'w29 r70.6 3153 r242.1 1312 u647',
@@ -28,7 +32,19 @@ const ADD = {
   glass: 'r26 1163 t325 4341 r550.9 2612 w635 c688',
   star: 'w30 174 r165.7 t172 u253.4 2348 r353.2 c435 r548.7 4555.5 w582 c640',
   serpent: 'c26 t85 r89.8 1163 3326 r416.1 w437 2660 a682 e748',
-  tower: 'w26 t82 3135 e210.8 1268 r609.5 2748 b753 u831.8 a851'
+  tower: 'w26 t82 3135 e210.8 1268 r609.5 2748 b753 u831.8 a851',
+  belt: 'w28 u53.5 1154 u212.3 r306 2353 w393 t481 r571.5 3577 c649 b712',
+  boom: 'c26 t34 391 r99.1 r200.9 e432.7 2485 w553 u610.3 1633.4 r792.1 a814 b836',
+  plate: 'u26 1116 r237.1 4399 t514 r518.1 2700 w727 c783',
+  lode: 'a26 r84.3 t97 e157 3162 e261.4 2374 1548 b896',
+  storm: 'c26 1101 w107 c189 a263 t385 3527 e589.5 c603 2807 w813 r975.6 a1016 b1072',
+  thrum: 'w26 377 t94 e304.8 1505 2724 r929.8 u949',
+  shore: 'a26 r105.1 1111 t262 2316 u370.2 b524 3541 r603.6',
+  chime: '3134 2317 u395 t556 e574 1651 r773',
+  drift: 'w26 t136 1141 4405 u465.4 r588.8 u608.2 2636 b654 a709',
+  pale: 'a26 180 r98.7 u172.9 t193 b248 u402.3 2445 4545 w701',
+  deep: 'a26 r175 1180 u274.4 3314 t403 w456 2639 r718.3',
+  hollow: 'u137 t157 3177 e296.3 2303 1486 r803'
 };
 const THORN = { a: [1.6, 0], b: [1.6, 1], c: [1.2, 2], w: [5, 0] };
 // Fewer on the very first ride, with room to breathe between them.

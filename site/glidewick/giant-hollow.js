@@ -3,11 +3,11 @@
 // His way down the sky: he leaps up from below the antlers you left by, follows the fireflies, then keeps to the road. [x, height of the ground under him]
 const WAY = [[516, 24], [534, 19], [548, 9], [560, -1], [574, -3], [588, -4], [600, 1], [612, 5], [641, 5], [681, 9], [712, 11], [735, 14], [746, 20], [757, 24], [770, 26], [783, 30], [792, 36], [806, 40], [840, 41]];
 let leap = 0; const path = x => { leap = 0; let i = 1; while (i < WAY.length - 1 && WAY[i][0] < x) i++; const [a, b] = WAY[i - 1], [c, d] = WAY[i], u = Math.max(0, Math.min(1, (x - a) / (c - a))); return b + (d - b) * u * u * (3 - 2 * u); };
-root.GiantChase.add('hollow', { giant: 'hollow', region: 3, from: 528, to: 756, v: 12.46, far: 19, back: 15, wait: 556, path, call: 'Hollow is awake! He wants to run too!', won: 'What a run! He is wide awake now! +1 light and 40 sparks', lost: 'Over you he goes. He only wanted to run' });
+root.GiantChase.add('hollow', { giant: 'hollow', region: 3, from: 528, to: 756, v: 13.2, far: 19, back: 15, wait: 556, path, call: 'Hollow is awake! He wants to run too!', won: 'What a run! He is wide awake now! +1 light and 40 sparks', lost: 'Over you he goes. He only wanted to run' });
 if (!root.document) return;
 
 // ---- pictures
-const A = root.Art, { leaf, disc, halo, CREAM, INK, LIGHT } = A, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u;
+const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u;
 const COAT = '#4a69d2', LITE = '#7fa8f6', DARK = '#26357c', PALE = '#dfe8ff', BONE = '#f7e4b4', GLOW = '#fff3a8', FAR = '#33489f';
 const curve = (g, a, b, c, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(b[0], b[1], c[0], c[1]); g.stroke(); };
 // A run of keys [u, a, b, c ...], smoothed between.
