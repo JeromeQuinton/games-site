@@ -11,8 +11,8 @@ const next = (q, n, road) => steps(q, road).find(s => s.need > n);
 function owed(held, save) { const out = []; held.forEach((n, q) => steps(q, '').forEach(s => { if (n >= s.need && !(s.kind === 'trail' ? save.trails : save.pods).includes(s.id)) out.push(s); })); return out; }
 function give(held, save) { const out = owed(held, save); for (const s of out) { (s.kind === 'trail' ? save.trails : save.pods).push(s.id); save.prize = s.id; } return out; }
 // Keeps only what exists, so a damaged save still opens.
-function mend(s) { for (const [list, on, all] of [['trails', 'trail', T().TRAILS], ['pods', 'pod', T().LAMPS]]) { const first = all[0].id; s[list] = [...new Set(s[list].filter(id => all.some(q => q.id === id)))]; if (!s[list].includes(first)) s[list].unshift(first); if (!s[list].includes(s[on])) s[on] = first; } if (s.prize != null && !s.trails.concat(s.pods).includes(s.prize)) s.prize = null; return s; }
-const fresh = () => ({ trails: ['plain'], trail: 'plain', pods: ['pod'], pod: 'pod', prize: null });
+function mend(s) { for (const [list, on, all] of [['trails', 'trail', T().TRAILS], ['pods', 'pod', T().LAMPS]]) { const first = all[0].id; s[list] = [...new Set(s[list].filter(id => all.some(q => q.id === id)))]; if (!s[list].includes(first)) s[list].unshift(first); if (!s[list].includes(s[on])) s[on] = first; } if (s.prize != null && !s.trails.concat(s.pods).includes(s.prize)) s.prize = null; const c = Array.isArray(s.chase) ? s.chase : [], n = (v, top) => Number.isInteger(v) ? Math.max(0, Math.min(top, v)) : 0; s.chase = [n(c[0], 4), n(c[1], 1)]; return s; }
+const fresh = () => ({ trails: ['plain'], trail: 'plain', pods: ['pod'], pod: 'pod', prize: null, chase: [0, 0] });
 const word = n => ['no', 'one', 'two', 'three', 'four'][n] || n;
 // The mark nearest to being earned. each: { i, name, swift, b: best, m: [bright, express, clean] }
 function nearest(each) {

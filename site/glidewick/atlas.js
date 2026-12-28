@@ -35,7 +35,7 @@ const course = id => root.Courses.list.find(c => c.id === id), all = () => [0, 1
 // Which roads hold which creature. Worked out once, the first time the book is opened.
 const haunts = w => { if (!places) { places = {}; for (const q of WILD) places[q.id] = q.has ? all().filter(q.has) : []; } return places[w.id]; };
 const PEOPLE = () => { const m = {}; for (const c of root.Courses.list) { const j = root.Jobs.JOBS[c.id]; if (j) (m[j.who] = m[j.who] || []).push(c); } return Object.keys(root.Faces.WHO).filter(n => m[n]).map(n => ({ id: n, name: n, jobs: m[n] })); };
-const RIDERS = () => root.Racers.LIST.concat(VESPER);
+const RIDERS = () => root.Racers.LIST.filter(q => q.id !== 'hush').concat(VESPER);
 const met = {
   folk: p => p.jobs.some(c => X.save.jobs[c.id]), riders: q => q.id === 'vesper' ? root.Courses.list.some(c => X.marks(c)[1]) : X.foes().includes(q),
   wild: w => w.id === 'whale' ? !!X.save.best.whale : haunts(w).some(did), moves: m => !!X.save.moves[m.id], posts: p => inList(X.save.maren, p.id)

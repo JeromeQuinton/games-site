@@ -1,0 +1,198 @@
+// Postcards: a still picture of the best moment of a ride, painted by the game's own drawing code and framed for sending home.
+// During a ride this only notes when the thumb changed. The rules have no clock and no chance in them, so afterwards the same ride
+// can be run again in a few milliseconds, the good moments picked out, and one of them drawn large. Nothing here touches a result or a save.
+(function (root) {
+const A = root.Art, F = root.Feel, K = root.Core, { DT, clamp, mainY } = K, { CREAM, INK, LIGHT, disc, poly, halo, leaf, mix } = A, TAU = Math.PI * 2, $ = id => document.getElementById(id);
+const WX = root.Weather, TR = root.Trails, BIG = "'Bowlby One', Impact, sans-serif", SMALL = 'Figtree, system-ui, sans-serif';
+
+// ---- while riding: a handful of numbers
+let C = null, first = null, log = [], n = 0, thumbWas = false, gearWas = null, endAt = null;
+function start(S, course) { C = course; first = K.copy(S); log = []; n = 0; thumbWas = !!S.down; gearWas = S.G; found = null; }
+function thumb(S, down) { if (down !== thumbWas || S.down !== thumbWas || S.G !== gearWas) { log.push([n, down, S.down, S.G]); thumbWas = down; gearWas = S.G; } n++; }
+
+// ---- afterwards: the same ride again, step by step
+function again(upto, see) {
+  const S = K.copy(first); let i = 0, down = !!first.down; S.ev = [];
+  for (let k = 0; k < upto; k++) { while (i < log.length && log[i][0] === k) { const q = log[i++]; down = q[1]; S.down = q[2]; S.G = q[3]; } K.step(S, C, down); if (see) see(S, down, k + 1); S.ev.length = 0; if (S.mode === 'done') break; }
+  return S;
+}
+const GIANT = { whale: 'Mossback swam by', skin: 'The skin Isinglass shed', pipe: 'Old Thrum’s spare arm', antler: 'Hollow’s old antler' };
+const HELD = { cannon: ['Loaded and ready', 5], lode: ['Upside down on a magnet', 9], rod: ['Riding the lightning', 9], swarm: ['Carried by fireflies', 11] };
+let found = null;
+// Every good moment of the ride, scored, then the best two that are well apart, and the arrival.
+function moments() {
+  if (found) return found; const all = [], add = (k, at, x, score, text, more) => { const was = all.find(q => q.k === k); if (was && was.score >= score) return; if (was) all.splice(all.indexOf(was), 1); all.push(Object.assign({ k, n: at, x, score, text }, more)); };
+  const big = []; if (!C.daily) { const q = root.Giants && Giants.find(C); if (q) big.push([q[1] - 9, 15, GIANT[q[0]], q[0] === 'whale' ? 20.5 : 20]); }
+  if (C.ray) big.push([C.ray.x0 + (C.ray.x1 - C.ray.x0) - 13, 16, 'Along Mossback’s back', 19.5]); const snake = C.pieces.filter(p => p.serpent || p.look === 'serpent').pop(); if (snake) big.push([(snake.x0 + snake.x1) / 2, 16, 'Running on Isinglass', 18.5]); const stag = C.pieces.find(p => p.stag); if (stag) big.push([stag.x0 + 60, 17, 'The day Hollow stood up', 31]);
+  if (C.whales) { const q = C.whales.filter(p => p.whale === 2).pop(); if (q) big.push([q.x1 - 22, 18, 'Across the great whale', 22]); }
+  let top = null, wingAt = null, swing = 0, close = 99; const M = root.Moves; if (M) M.start();
+  const S = again(n, (S, down, k) => {
+    const ok = S.mode === 'run', h = mainY(C, S.x) - S.y, free = S.on < 0 && !S.ride && !S.carry && !S.swing && S.rope < 0;
+    if (ok && free && S.x < C.end - 6) { const wing = down && S.vy > .3; if (!top || h > top.h + (top.wing && !wing ? 1.5 : wing && !top.wing ? -1.5 : 0)) top = { h, n: k, x: S.x, wing }; if (wing) { if (!wingAt) wingAt = [k, S.x]; } else wingAt = null; } else if (ok && wingAt && k - wingAt[0] > 50) add('glide', (k + wingAt[0]) >> 1, (S.x + wingAt[1]) / 2, 6 + Math.min(7, (k - wingAt[0]) / 40), 'One long glide'), wingAt = null; else wingAt = null;
+    if (M) for (const id of M.watch(S, C)) { const at = free || !top ? { n: k, x: S.x, h: Math.max(0, h) } : top; if (at.x < C.end - 6) add('move', at.n, at.x, 9 + M.find(id).pay * .6 + Math.min(4, at.h * .3), M.find(id).name); }
+    if (S.on >= 0 && top) { if (top.h > 3.4) add('leap', top.n, top.x, 4 + Math.min(9, top.h * .6), 'The highest leap'); top = null; }
+    if (ok && S.swing && Math.sin(S.swing.a) > .45 && S.vx > 0) add('swing', k, S.x, 17, 'Swinging from a star'); if (ok && S.rope >= 0) { const p = C.items[S.rope]; if (S.x > (p.x0 + p.x1) / 2 - .2 && S.x < (p.x0 + p.x1) / 2 + .2) add('rope', k, S.x, 12 + (p.x1 - p.x0) * .06, 'Down the lantern line'); }
+    if (ok && S.carry && HELD[S.carry.t] && !S.carry.hide) { swing++; if (swing === 26) add('held', k, S.x, HELD[S.carry.t][1], HELD[S.carry.t][0]); } else swing = 0;
+    if (ok && C.hush && !S.gentle && S.x > C.hush.from + 12 && S.x < C.hush.to - 4 && !S.inv && S.x - S.hx < close) { close = S.x - S.hx; if (close < 6.4) add('hush', k, S.x, 13 - Math.max(0, close - 2) * .8, 'One step ahead of the Hush'); }
+    for (const q of big) if (!q.done && ok && S.x >= q[0]) { q.done = 1; add('big' + q[0], k, S.x, q[1], q[2], { wide: q[3] }); }
+    for (const e of S.ev) if (e[0] === 'card') add('card', k - 5, S.x, 8, 'A letter, found'); else if (e[0] === 'level' && e[1] === 3) add('fire', k + 20, S.x, 6, 'Flying along');
+  });
+  if (M) M.start(); all.sort((a, b) => b.score - a.score); const best = []; for (const q of all) if (best.length < 2 && best.every(o => Math.abs(o.x - q.x) > 24)) best.push(q);
+  if (!best.length) { const half = again(n, (s, d, k) => { if (!best.length && s.mode === 'run' && s.on >= 0 && s.x > C.end * .55) best.push({ k: 'run', n: k, x: s.x, score: 1, text: 'On the road' }); }); void half; }
+  const l = S.lights; best.push({ k: 'home', n, x: C.end, score: 0, text: l > 1 ? `Home with ${['', '', 'two', 'three', 'four', 'five', 'six'][l] || l} lights` : l ? 'Home with one light' : 'Home, safe and sound' }); endAt = { x: S.x, t: S.t, lights: l, done: S.mode === 'done' }; return found = best;
+}
+
+// ---- the picture itself
+// The weather of the ride, if it had any. A card of another hour wears the same weather, and then the ride's own is put back.
+const song = () => C.theme >= 200 && C.theme < 1000, plain = dark => Object.assign({}, C, { theme: C.theme % 100 + (dark ? 100 : 0) });
+function scene(g, W, H, m, dark) {
+  if (!WX || !WX.on || song()) return still(g, W, H, m, song() ? C.theme : C.theme % 100 + (dark ? 100 : 0)); const [sky, hour] = WX.now;
+  try { return still(g, W, H, m, WX.begin(plain(dark), `${sky} ${hour}`, { calm: false }).theme, sky); } finally { WX.begin(plain(night()), `${sky} ${hour}`, info.save); }
+}
+function still(g, W, H, m, theme, sky) {
+  const C2 = Object.assign(Object.create(null), C, { theme }), home = m.k === 'home', lite = F.lite, marks = C.items.map(o => [o.hit, o.shot, o.from]), woke = C.pieces.map(p => p.woke), own = A.REG[theme % 100 / 6 | 0], no = () => { };
+  C.items.forEach(o => { delete o.hit; delete o.shot; }); C.pieces.forEach(p => { delete p.woke; }); F.lite = false; F.start(C2, !!C.secret);
+  try {
+    let hist = [], trail = [], tilt = 0, time = 0, down = false, flow = 0; const keep = (x, y, still) => { hist.unshift([x, y - 1]); if (hist.length > 90) hist.pop(); const nx = x - .15, ny = y - 1.72; if (!trail.length) for (let i = 0; i < 11; i++) trail.push([nx - i * .3, ny]); trail[0] = [nx, ny]; for (let i = 1; i < 11; i++) { const p = trail[i], a = trail[i - 1]; p[0] -= DT * (still ? 9 : 7); p[1] += Math.sin(time * 11 - i * .8) * DT * 5 + DT * (still ? -.6 : 1.2); const dx = p[0] - a[0], dy = p[1] - a[1], d = Math.hypot(dx, dy) || 1; p[0] = a[0] + dx / d * .32; p[1] = a[1] + dy / d * .32; } };
+    const dry = sky && sky !== 'mist' && document.createElement('canvas').getContext('2d'), far = { x: 0, y: 0, v: 24 }, damp = (S, x, y, s) => { far.x = x - W / s * .47; far.y = y; WX.far(dry, W, H, far, s, time, S); WX.body(dry, S, x, y, trail, time, cols); }; if (dry) dry.canvas.width = dry.canvas.height = 1; // the last second and a half of rain, snow and footprints, off to one side
+    const S = again(m.n, (S, d, k) => {
+      time = k * DT; down = d; for (const e of S.ev) { const o = typeof e[1] === 'number' ? C.items[e[1]] : null; if (o && (e[0] === 'bounce' || e[0] === 'beacon')) o.hit = time; if (own && own.on) own.on(e, S, C, { puff: no, note: no, say: no, shake: no, buzz: no, time }); if (k > m.n - 200 && (e[0] === 'clean' || e[0] === 'land')) F.land(S, 9, time); }
+      if (k > m.n - 260) F.pass(S, DT, time); if (k > m.n - 100 && S.mode !== 'back') { keep(S.x, S.y); const p = C.pieces[S.on], want = S.on < 0 ? clamp(S.vy * .022, -.3, .4) : p ? Math.atan(K.slope(p, S.x)) * .75 : 0; tilt += (want - tilt) * DT * 14; if (dry && k > m.n - 90) damp(S, S.x, S.y, H / 13); }
+    });
+    let x = S.x, y = S.y; const floor = C.pieces.filter(p => p.main).pop();
+    if (home) { for (let i = 0; i < 70; i++) { time += DT; S.x = x = Math.min(C.end + 1.1, x + DT * 9); y = A.yAt(floor, x) - Math.sin(clamp((i - 40) / 30, 0, 1) * 1.7) * 1.5; keep(x, y, i > 40); } S.y = y; tilt = -.06; }
+    // Where to stand. Close enough to see a face, far enough back to see what made it worth a picture.
+    const h = Math.max(0, mainY(C, x) - y), air = S.on < 0 && !home, giant = !C.daily && Giants.find(C), wide = m.wide || (giant && Math.abs(x - giant[1]) < 26 ? 20 : 0), vh = home ? 14.5 : wide || clamp(12.4 + Math.max(0, h - 4) * .75, 12.4, 19), s = H / vh, at = home ? .3 : m.k === 'hush' ? .52 : .47, foot = home ? .8 : wide ? .62 : S.rope >= 0 || S.swing ? .7 : air ? clamp(.72 - Math.max(0, h - 4) * .012, .62, .72) : .74;
+    const cx = x - W / s * at, cy = y - vh * foot, x0 = cx - 3, x1 = cx + W / s + 3, top = cy, bottom = cy + vh + 2, prog = clamp(cx / C.end, 0, 1), t = A.th(theme);
+    for (const u of [2, 0]) A.backdrop(g, theme, W, H, cx, prog, time - u, Math.pow(17 / vh, .3), Math.min(h, 9), () => F.curtains(g, W, H, time, cols, home ? .8 : 0));
+    if (sky) WX.far(g, W, H, { x: cx, y: cy + vh * .56, v: W / s }, s, time, S);
+    if (home) { const k = H / 390; F.arrive(.02, Math.max(2, S.lights), cols, false); g.save(); g.scale(k, k); F.fireworks(g, W / k, H / k * .92, .62, time, false); g.restore(); }
+    g.save(); g.scale(s, s); g.translate(-cx, -cy); if (!home) F.behind(g, S, x, y, cols); if (!C.daily) Giants.pass(g, S, C, t, time, false);
+    A.finish(g, C2, time, home ? S.lights : 0); A.ground(g, C2, S, x0, x1, time); if (sky) { WX.road(g, S, x0, x1, time); g.globalAlpha = 1; } F.crowd(g, x0, x1, time); F.road(g, S, time, cols); F.life(g, S, x0, x1, time, 0, cols); A.items(g, C2, S, x0, x1, time, true); g.globalAlpha = 1;
+    courier(g, S, { x, y, time, down, tilt, hist, trail, home, air }); if (sky) { WX.body(g, S, x, y, trail, time, cols); g.globalAlpha = 1; }
+    if (C.hush && !S.gentle && S.x > C.hush.from - 4 && !home) A.hush(g, S.hx, top - 2, bottom + 2, time);
+    if (!C.daily) Giants.pass(g, S, C, t, time, true); g.restore(); if (sky) { g.save(); WX.front(g, W, H, time); g.restore(); }
+    return S;
+  } finally { F.lite = lite; C.items.forEach((o, i) => ['hit', 'shot', 'from'].forEach((k, j) => { if (marks[i][j] === undefined) delete o[k]; else o[k] = marks[i][j]; })); C.pieces.forEach((p, i) => { if (woke[i] === undefined) delete p.woke; else p.woke = woke[i]; }); g.globalAlpha = 1; }
+}
+// The lantern the courier wears, wherever a carried light is drawn.
+const lamp = (g, x, y, time, part = 0) => TR ? TR.lamp(g, info.save.pod, x, y, .46, time, part) : A.pod(g, x, y, .46, time);
+function courier(g, S, o) {
+  const { x, y, time, hist, trail, home } = o, carry = S.carry, flip = carry && carry.flip, hung = S.rope >= 0, glide = o.air && o.down && S.vy > 0 && !S.ride && !hung && !S.swing && !carry || hung; let tilt = o.tilt;
+  const worn = info.save.trail, own = TR && worn && worn !== 'plain', lights = part => { if (!home) for (let i = Math.min(S.lights, 6) - 1; i >= 0; i--) { const q = hist[Math.min(hist.length - 1, 9 + i * 4)] || [x, y - 1]; lamp(g, q[0] - .9 - i * .2, q[1] + Math.sin(time * 4 + i) * .22 - .3, time, part); } };
+  if (own) { lights(1); TR.draw(g, worn, { hist, lv: Math.max(2, K.flowLevel(S.flow)), time, cols, x, y, lite: false, calm: false }); g.globalAlpha = 1; lights(2); } else lights(0);
+  if (carry && carry.hide) return; const lv = home || own ? 0 : K.flowLevel(S.flow); g.lineCap = 'round'; for (let i = 1; lv && i < Math.min(hist.length, 14 + lv * 10); i++) { g.globalAlpha = (1 - i / (14 + lv * 10)) * .22 * lv; g.strokeStyle = cols[i % 2 ? 0 : 1]; g.lineWidth = .9 * (1 - i / 50); g.beginPath(); g.moveTo(...hist[i - 1]); g.lineTo(...hist[i]); g.stroke(); } g.globalAlpha = 1;
+  if (hung || S.swing) { const p = hung ? null : C.items[S.swing.i], hx = p ? p.x : x - .2, hy = p ? p.y : K.surf(C.items[S.rope], x - .2); for (const [w, c] of [[.42, CREAM], [.24, cols[0]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y - 1.6); g.lineTo(hx, hy); g.stroke(); } if (hung) { halo(g, hx, hy, 1.6, LIGHT, .9); disc(g, hx, hy, .28, CREAM); } }
+  halo(g, x - .4, y - 1.6, 3.4, CREAM, .28); if (!glide || hung) A.ribbon(g, trail, cols); if (flip) tilt = 0; if (S.ride) tilt = .3; if (S.swing) tilt = S.swing.a - 1.57; if (S.dash > 0) tilt = .5;
+  g.save(); if (flip) { g.translate(0, 2 * (y - 1.25)); g.scale(1, -1); } A.courier(g, { x, y, phase: .55, air: (o.air || home) && !flip, vy: home ? -4 : S.vy, glide: glide && !hung, tilt, squash: 0, time, cols }); g.restore();
+}
+
+// Dropping in on the village, with the last few lights still in tow.
+function visitor(g) { const s = 41, path = i => [4.9 - i * .62, 10.3 - i * .28 + Math.sin(i * .5) * .3]; g.save(); g.scale(s, s); for (let i = 3; i > 0; i--) { const q = path(i * 1.75 + 1.2); lamp(g, q[0], q[1] - 1.1, i); } halo(g, 4.6, 8.6, 3.6, CREAM, .3); A.courier(g, { x: 4.9, y: 10.3, air: true, glide: true, vy: 2, tilt: .1, squash: 0, time: 3.1, cols }); g.restore(); }
+
+// ---- the card around it
+const text = (g, s, x, y, font, fill, o = {}) => { g.font = font; g.textAlign = o.align || 'left'; g.textBaseline = 'alphabetic'; if (o.line) { g.lineJoin = 'round'; g.lineWidth = o.line; g.strokeStyle = o.ink || INK; if (o.drop) g.strokeText(s, x, y + o.drop); g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); };
+const fit = (g, s, size, w, face, weight = 400) => { g.font = `${weight} ${size}px ${face}`; const q = g.measureText(s).width; return q > w ? Math.floor(size * w / q) : size; };
+function stamp(g, x, y, w, h, tilt, col, word, big, art) {
+  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); const a = -w / 2, b = -h / 2, r = 4.2, edge = () => { g.beginPath(); const run = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / (r * 2.9)), ux = (x1 - x0) / L, uy = (y1 - y0) / L, st = L / n, th = Math.atan2(uy, ux); g.lineTo(x0, y0); for (let i = 0; i < n; i++) { const c = (i + .5) * st; g.lineTo(x0 + ux * (c - r), y0 + uy * (c - r)); g.arc(x0 + ux * c, y0 + uy * c, r, th + Math.PI, th, true); } }; run(a, b, -a, b); run(-a, b, -a, -b); run(-a, -b, a, -b); run(a, -b, a, b); g.closePath(); };
+  g.save(); g.translate(3, 6); edge(); g.fillStyle = '#1c183655'; g.fill(); g.restore(); edge(); g.fillStyle = '#fffaf0'; g.fill(); g.beginPath(); g.rect(a + 10, b + 10, w - 20, h - 20); g.fillStyle = col; g.fill(); g.save(); g.clip(); halo(g, 0, b + h * .4, w * .62, '#ffffff', .38); g.save(); g.translate(0, b + h * .4); art(g); g.restore(); g.restore();
+  if (big) text(g, big, 0, -b - 36, `400 ${fit(g, big, 25, w - 26, BIG)}px ${BIG}`, CREAM, { align: 'center', line: 6 }); text(g, word, 0, -b - 17, `800 ${fit(g, word, 14.5, w - 26, SMALL, 800)}px ${SMALL}`, CREAM, { align: 'center' }); g.restore();
+}
+const star = (g, r, c, k = .46) => poly(g, Array.from({ length: 10 }, (_, i) => { const a = i * TAU / 10 - Math.PI / 2, q = i % 2 ? r * k : r; return [Math.cos(a) * q, Math.sin(a) * q]; }), c);
+const ICON = {
+  light: g => { g.scale(27, 27); A.pod(g, 0, .12, .82, .4); },
+  bright: g => { g.scale(20, 20); for (const [x, y, r] of [[-1.05, .5, .6], [1.05, .5, .6], [0, -.2, .82]]) A.pod(g, x, y, r, .4); },
+  express: g => { for (const s of [-1, 1]) for (let i = 0; i < 3; i++) leaf(g, s * 12, 4 - i * 6, 34 - i * 5, 6, (s > 0 ? -.35 : Math.PI + .35) - s * i * .26, CREAM); disc(g, 0, 0, 20, INK); disc(g, 0, 0, 16, CREAM); g.strokeStyle = INK; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -10); g.moveTo(0, 0); g.lineTo(7, 4); g.stroke(); },
+  clean: g => { star(g, 31, INK, .56); star(g, 24, '#fff6de', .54); star(g, 12, '#5ff0d8', .54); },
+  moon: g => { g.fillStyle = CREAM; g.beginPath(); g.arc(0, 0, 24, .6, TAU - .9); g.arc(11, -3, 19, TAU - 1.2, .95, true); g.fill(); g.save(); g.translate(16, -9); star(g, 7, LIGHT); g.restore(); },
+  vesper: g => { star(g, 30, INK, .5); star(g, 23, LIGHT, .48); },
+  tune: g => { g.fillStyle = CREAM; g.strokeStyle = CREAM; g.lineWidth = 5; g.beginPath(); g.moveTo(-9, 12); g.lineTo(-9, -20); g.lineTo(17, -25); g.lineTo(17, 7); g.stroke(); poly(g, [[-11, -20], [19, -26], [19, -17], [-11, -11]], CREAM); disc(g, -15, 13, 8, CREAM); disc(g, 11, 8, 8, CREAM); },
+  beat: g => { for (const r of [26, 17]) { g.strokeStyle = CREAM; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } disc(g, 0, 0, 8, LIGHT); }
+};
+function postmark(g, x, y, r, col, place, when) {
+  g.save(); g.translate(x, y); g.rotate(-.16); g.globalAlpha = .82; g.strokeStyle = g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = 3; for (const q of [r, r * .64]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; const ring = (s, mid, dir) => { g.font = `800 ${r * .22}px ${SMALL}`; const w = [...s].map(c => g.measureText(c).width + r * .045), L = w.reduce((a, b) => a + b, 0), R = r * .82; let a = mid - dir * L / R / 2; [...s].forEach((c, i) => { a += dir * w[i] / R / 2; g.save(); g.rotate(a); g.translate(0, dir > 0 ? -R : R); g.fillText(c, 0, 0); g.restore(); a += dir * w[i] / R / 2; }); }; ring('GLIDEWICK POST', 0, 1); ring(place.toUpperCase(), 0, -1);
+  g.font = `800 ${r * .27}px ${SMALL}`; g.fillText(when[0], 0, -r * .16); g.fillText(when[1], 0, r * .19); g.lineWidth = 3; for (let i = 0; i < 4; i++) { const Y = (i - 1.5) * r * .3; g.beginPath(); for (let k = 0; k <= 40; k++) g.lineTo(r * 1.12 + k * r * .036, Y + Math.sin(k * .62) * r * .06); g.stroke(); } g.restore();
+}
+const PW = 1600, PH = 900, B = 36, IW = PW - B * 2, IH = 690;
+let info = null, cols = ['#ff5a4f', '#ffb52e'];
+const course = () => C.name, night = () => C.theme >= 100 && C.theme < 200 || C.theme >= 11000, region = () => root.Courses.regions[info.zone];
+function lightsHome() { const R = region(), best = info.save.best; return root.Courses.list.slice(R.from, R.from + R.n).reduce((a, c) => a + (best[c.id] && best[c.id].lights || 0), 0); }
+// style: day, night or village.
+function paint(cv, m, style) {
+  cv.width = PW; cv.height = PH; const g = cv.getContext('2d'), dark = style === 'night', town = style === 'village', paper = dark ? '#17143a' : '#fff6de', ink = dark ? '#fff6de' : INK, r = info.r, R = region(), n = town ? lightsHome() : 0;
+  g.fillStyle = paper; g.fillRect(0, 0, PW, PH);
+  if (town) { g.save(); for (let i = -2; i < 48; i++) { g.fillStyle = i % 2 ? '#ff5a4f' : '#2b3a8c'; const x = i * 58; for (const [y, h] of [[0, 18], [PH - 18, 18]]) poly(g, [[x, y + h], [x + 30, y + h], [x + 44, y], [x + 14, y]]); if (i * 58 < PH) for (const X of [0, PW - 18]) poly(g, [[X, x + 14], [X, x + 44], [X + 18, x + 30], [X + 18, x]]); } g.restore(); }
+  g.save(); g.beginPath(); g.roundRect(B, B, IW, IH, 14); g.clip(); g.translate(B, B);
+  if (town) { A.REG[info.zone].village(g, IW, IH, IH * 1.1, 8.6, n, 0); visitor(g); } else scene(g, IW, IH, m, dark);
+  { const q = g.createLinearGradient(0, 0, 0, IH * .42); q.addColorStop(0, '#0b0a1c70'); q.addColorStop(1, '#0b0a1c00'); g.fillStyle = q; g.fillRect(0, 0, IW, IH * .42); } g.restore();
+  if (dark) { g.strokeStyle = LIGHT; g.lineWidth = 3; g.beginPath(); g.roundRect(B - 9, B - 9, IW + 18, IH + 18, 20); g.stroke(); } else { g.strokeStyle = '#1c183622'; g.lineWidth = 2; g.beginPath(); g.roundRect(B, B, IW, IH, 14); g.stroke(); }
+  // stamps, from the right-hand corner
+  const S = [], add = (icon, col, word, big) => S.push([icon, col, word, big]); if (town) add('light', '#e2553f', 'LIGHTS HOME', `${n}/36`); else { if (r.lights) add('light', '#e2553f', r.lights === 1 ? 'LIGHT HOME' : 'LIGHTS HOME', `${r.lights}/${info.cap}`);
+    if (r.song) { if (r.now[0]) add('tune', '#6a4bd0', 'THE TUNE', Math.floor(r.notes * 100) + '%'); if (r.now[1]) add('beat', '#1f8a80', 'ON THE BEAT', r.beats + ''); } else { if (r.lights >= 5) add('bright', '#c9671d', 'BRIGHT CARGO'); if (r.time <= C.swift && !C.night) add('express', '#2b6fd0', 'EXPRESS'); } if (r.clean) add('clean', '#1f8a80', 'CLEAN RUN'); if (C.night && r.lights >= 3) add('moon', '#3a3690', 'MOON MARK'); if (r.won) add('vesper', '#7a2fb0', 'BEAT VESPER'); }
+  const sw = 112, sh = 136; S.forEach((q, i) => stamp(g, PW - B - 22 - sw - i * (sw + 9), B + 22 + (i % 2) * 7, sw, sh, [.035, -.045, .03, -.03, .04][i % 5], q[1], q[2], q[3], ICON[q[0]]));
+  // the name, in the open sky
+  const room = PW - B * 2 - 80 - S.length * (sw + 9), name = town ? R.village : course(), size = fit(g, name, 104, room, BIG); text(g, 'Greetings from', B + 34, B + 62, `800 35px ${SMALL}`, CREAM, { line: 9 }); text(g, name, B + 30, B + 76 + size * .84, `400 ${size}px ${BIG}`, dark ? '#dfe9ff' : LIGHT, { line: 16, drop: 7 });
+  // the line underneath
+  const y0 = B + IH, d = new Date(), MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], line = town ? (n >= 36 ? 'Every light is home' : n ? `${n} ${n === 1 ? 'light is' : 'lights are'} home` : 'Waiting for its first light') : m.text, facts = town ? [R.name, 'as it stands today'] : [C.played ? 'A ride with the sky whales' : R.name, r.time.toFixed(1) + ' seconds', ...(C.night ? ['night run'] : C.daily ? ['daily course'] : C.secret ? ['secret road'] : [])];
+  text(g, line, B + 8, y0 + 70, `400 ${fit(g, line, 46, 760, BIG)}px ${BIG}`, ink); text(g, facts.join('  ·  '), B + 9, y0 + 112, `700 27px ${SMALL}`, dark ? '#c3c8f0' : '#4b4674');
+  postmark(g, 985, y0 + 70, 60, dark ? '#c3c8f0' : '#2b3a8c', R.village, [`${d.getDate()} ${MON[d.getMonth()]}`, d.getFullYear() + '']);
+  g.font = `400 52px ${BIG}`; g.save(); g.translate(PW - B - 46 - g.measureText('Glidewick').width, y0 + 66); g.scale(34, 34); A.pod(g, 0, 0, .86, .4, .15); g.restore(); text(g, 'Glidewick', PW - B - 8, y0 + 84, `400 52px ${BIG}`, dark ? LIGHT : '#e2453a', { align: 'right' }); text(g, 'Lights carried, roads unlikely', PW - B - 9, y0 + 116, `700 19px ${SMALL}`, dark ? '#c3c8f0' : '#4b4674', { align: 'right' });
+  g.setTransform(1, 0, 0, 1, 0, 0); return cv;
+}
+// Hand back the large sheets that a picture this size leaves behind.
+function tidy() { try { A.sky(C.theme, 2, 2); F.start(C, !!C.secret); F.dome(2, 2, 0); } catch (e) { } }
+
+// ---- the screen
+const CSS = `#pcbtn{position:fixed;left:calc(10px + var(--sl));top:calc(10px + var(--st));min-height:48px;padding:7px 14px 7px 9px;display:flex;align-items:center;gap:10px;background:#fff6de;box-shadow:0 4px 0 #1c183699;transform:rotate(-2deg);font-size:15px}#pcbtn i{width:44px;height:30px;border-radius:3px;border:3px solid #fff;outline:1px solid #1c183633;background:radial-gradient(circle at 74% 30%,#fff1c4 0 4px,transparent 5px),linear-gradient(#3a92f2,#ffb7a0 62%,#23a07c 63%);position:relative}#pcbtn i::after{content:"";position:absolute;right:-7px;top:-8px;width:10px;height:12px;background:#ff5a4f;border:2px solid #fff}#card:has(>#pcbtn.tuck){position:relative}#card>#pcbtn.tuck{position:absolute;left:auto;right:calc(12px + var(--sr));top:8px;width:58px;min-width:0;padding:0;justify-content:center;font-size:0;gap:0}#card:has(>#pcbtn.tuck)>h2,#card:has(>#pcbtn.tuck)>h2+p{padding-right:64px}
+#pcard{position:absolute;inset:0;z-index:4;background:#1c1836;color:#fff6de;display:grid;grid-template-columns:minmax(0,1fr) clamp(204px,29cqw,320px);gap:14px;align-items:center;padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl))}
+#pcard .pic{position:relative;justify-self:center;width:min(100%,calc((100cqh - 16px - var(--st) - var(--sb)) * 16 / 9));aspect-ratio:16/9;border-radius:6px;background:#2a2550;display:grid;place-items:center}#pcard .pic>*{grid-area:1/1}#pcard img,#pcard .pic canvas{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 6px 24px #0008;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto;pointer-events:auto}#pcard .pic p{margin:0;font-size:17px;z-index:1;background:#1c1836d9;padding:8px 16px;border-radius:12px}
+#pcard .side{display:flex;flex-direction:column;gap:clamp(5px,2cqh,14px)}#pcard .flip{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:4px;font-size:15px;line-height:1.15}#pcard .flip small{display:block;font-size:13px;font-weight:500;opacity:.8}#pcard .flip button{padding:0;min-height:44px;font-size:24px;background:#ffffff1f;color:#fff6de}#pcard .flip button:disabled{opacity:.35}
+#pcard .looks{display:flex;gap:6px}#pcard .looks button{flex:1;min-height:44px;padding:4px 2px;font-size:14.5px;background:#ffffff1f;color:#fff6de}#pcard .looks button[aria-pressed=true]{background:#fff6de;color:#1c1836}#pcard .send{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:50px;width:100%;border-radius:14px;font-size:22px}#pcard .send[aria-disabled=true]{opacity:.5}#pcard .hold{margin:0;text-wrap:balance;font-size:14px;line-height:1.25;font-weight:700;text-align:center;border-radius:10px;padding:3px 6px}#pcard .hold.look{background:#ffd84f;color:#1c1836}#pcard .shut{min-height:44px;background:#ffffff1f;color:#fff6de}@container stage (max-height:350px){#pcard .send{min-height:46px;font-size:20px}}`;
+const HOLD = 'Press and hold the picture to save it';
+let ui = null;
+function offer(o) {
+  if (!C || !n || !$('card')) return; info = o; cols = o.cols; if (!$('pcstyle')) { const s = document.createElement('style'); s.id = 'pcstyle'; s.textContent = CSS; document.head.append(s); }
+  const b = document.createElement('button'); b.id = 'pcbtn'; b.innerHTML = '<i></i>Postcard'; b.setAttribute('aria-label', 'Postcard'); b.onclick = () => { if (root.Sound) { Sound.wake(); Sound.play('tap'); } open(); }; $('card').prepend(b); tuck();
+}
+// On the smallest screens the news can fill the whole left side. Then the button is a small picture in the corner of the results.
+function tuck() {
+  const b = $('pcbtn'), p = $('pride'); if (!b) return; b.classList.remove('tuck'); if (p && !p.hidden && [...p.children].some(q => q.offsetHeight && p.offsetTop + q.offsetTop - (q.offsetParent === p ? 0 : p.offsetTop) < b.offsetTop + b.offsetHeight + 4)) b.classList.add('tuck');
+}
+addEventListener('resize', () => setTimeout(tuck, 60));
+function open() {
+  if (ui) return; let list; try { list = moments(); } catch (e) { list = [{ k: 'home', n, x: C.end, text: 'Home, safe and sound' }]; }
+  const looks = song() ? [['day', 'Dusk'], ['village', 'Village']] : [['day', 'Day'], ['night', 'Night'], ['village', 'Village']], el = document.createElement('section'); el.id = 'pcard'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Postcard');
+  el.innerHTML = `<div class="pic"><p>Painting your postcard…</p></div><div class="side"><div class="flip"><button data-d="-1" aria-label="Moment before">‹</button><span role="status"></span><button data-d="1" aria-label="Next moment">›</button></div><div class="looks">${looks.map(q => `<button data-look="${q[0]}">${q[1]}</button>`).join('')}</div><a class="go send" role="button" tabindex="0" aria-disabled="true">Save</a><p class="hold" role="status">${HOLD}</p><button class="shut">Back</button></div>`;
+  ui = { el, list, i: 0, look: night() ? 'night' : 'day', turn: 0, blob: null, file: null, url: '', noShare: false }; $('stage').append(el); const q = s => el.querySelector(s), u = ui;
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { u.i = clamp(u.i + +b.dataset.d, 0, list.length - 1); show(); }); el.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { u.look = b.dataset.look; show(); }); q('.shut').onclick = close; q('.send').onclick = send; q('.send').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter' && !q('.send').href) { e.preventDefault(); q('.send').click(); } };
+  // The game turns off the long press everywhere else. On the picture it is how you keep it.
+  el.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.stopPropagation(); }); addEventListener('keydown', esc); q('.shut').focus({ preventScroll: true }); show();
+}
+const esc = e => { if (e.key === 'Escape') close(); };
+const tell = (s, loud) => { const p = ui && ui.el.querySelector('.hold'); if (p) { p.textContent = s; p.classList.toggle('look', !!loud); } };
+const drop = u => { if (u.url) URL.revokeObjectURL(u.url); u.url = ''; u.blob = u.file = null; const i = u.el.querySelector('img'); if (i) { i.onerror = i.onload = null; i.removeAttribute('src'); i.remove(); } const c = u.el.querySelector('.pic canvas'); if (c) { c.width = c.height = 1; c.remove(); } };
+function close() { const u = ui; if (!u) return; ui = null; removeEventListener('keydown', esc); drop(u); u.el.remove(); tidy(); const b = $('pcbtn'); if (b) b.focus({ preventScroll: true }); }
+const fonts = () => { const f = document.fonts; if (!f || !f.load) return Promise.resolve(); return Promise.race([Promise.all(["400 40px 'Bowlby One'", '700 20px Figtree', '800 20px Figtree'].map(q => f.load(q).catch(() => { }))), new Promise(r => setTimeout(r, 2500))]); };
+const canShare = u => { try { return !u.noShare && !!u.file && !!navigator.share && !!navigator.canShare && navigator.canShare({ files: [u.file] }); } catch (e) { return false; } };
+function button(u) { const a = u.el.querySelector('.send'), sh = canShare(u); a.textContent = sh ? 'Share' : 'Save'; a.setAttribute('aria-disabled', !u.blob && !u.data); if (!sh && u.url) { a.href = u.url; a.download = u.name; a.target = '_blank'; a.rel = 'noopener'; } else for (const k of ['href', 'download', 'target']) a.removeAttribute(k); }
+async function show() {
+  const u = ui, turn = ++u.turn, m = u.list[u.i], q = s => u.el.querySelector(s), town = u.look === 'village', live = () => ui === u && u.turn === turn; drop(u); u.data = ''; button(u); tell(HOLD); let p = q('.pic p'); if (!p) { p = document.createElement('p'); q('.pic').append(p); } p.textContent = 'Painting your postcard…';
+  q('.flip span').innerHTML = town ? `${region().village}<small>as it is now</small>` : `${m.text}<small>${u.i + 1} of ${u.list.length}</small>`; const [a, b] = u.el.querySelectorAll('[data-d]'); a.disabled = town || !u.i; b.disabled = town || u.i === u.list.length - 1; u.el.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === u.look));
+  await fonts(); await new Promise(r => setTimeout(r, 40)); if (!live()) return; const cv = document.createElement('canvas');
+  try { paint(cv, m, u.look); } catch (e) { cv.width = cv.height = 1; u.error = e; p.textContent = 'This one would not come out. Try another view.'; tell('The other views may still work'); return; }
+  u.name = 'glidewick-' + (town ? region().village : C.name).toLowerCase().replace(/[^a-z]+/g, '-') + '.jpg'; const asCanvas = () => { if (!live()) return; const i = q('img'); if (i) i.remove(); p.remove(); q('.pic').append(cv); tell('Take a screenshot to keep this one', true); };
+  try { u.data = cv.toDataURL('image/jpeg', .93); } catch (e) { u.data = ''; }
+  const blob = await new Promise(r => { try { cv.toBlob(r, 'image/jpeg', .93); } catch (e) { r(null); } }); if (!live()) { cv.width = cv.height = 1; return; }
+  u.blob = blob; if (blob) { u.url = URL.createObjectURL(blob); try { u.file = new File([blob], u.name, { type: 'image/jpeg' }); } catch (e) { } } button(u); if (u.data.length < 100 && !u.url) return asCanvas();
+  // A data address is tried first, because phones can save one from anywhere. A page that refuses it gets the other kind.
+  const img = new Image(), tries = [u.data.length > 99 && u.data, u.url].filter(Boolean); img.alt = `Postcard from ${town ? region().village : C.name}. ${town ? '' : m.text}`; img.draggable = true; img.onload = () => { if (!live()) return; p.remove(); cv.width = cv.height = 1; }; img.onerror = () => { tries.shift(); if (tries.length) img.src = tries[0]; else asCanvas(); }; q('.pic').append(img); img.src = tries[0];
+}
+function send(e) {
+  const u = ui; if (!u) return; if (!u.blob) { e.preventDefault(); return tell(u.data ? HOLD : 'Nearly ready…', true); }
+  if (!canShare(u)) return void tell(`Look in your downloads. Not there? ${HOLD}`, true); // the link itself does the saving
+  e.preventDefault(); tell('Opening your phone’s sharing…'); const no = err => { if (ui !== u) return; if (err && err.name === 'AbortError') return tell(`Not sent. ${HOLD}`); u.noShare = true; button(u); tell(`Sharing is not allowed here. ${HOLD}`, true); };
+  try { const w = navigator.share({ files: [u.file], title: 'Glidewick', text: `Greetings from ${u.look === 'village' ? region().village : course()}` }); if (w && w.then) w.then(() => { if (ui === u) tell('On its way'); }, no); else no(); } catch (err) { no(err); }
+}
+root.Postcard = { start, thumb, offer, open, close, moments, paint, get end() { return endAt; }, get ui() { return ui; }, get notes() { return log.length; } };
+})(window);

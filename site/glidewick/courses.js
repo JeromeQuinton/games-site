@@ -134,7 +134,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   .gap(9, 0, [['ring', 3, 4.6, [21, -5, 11, 1]]]).ledge(5, -6, 26, 3, [['row', 5, 6], ['light', 15, 1.3], ['light', 22, 1.3]])
   .g(28, 2.4, 0, [['bell', 20, 3.4], ['row', 13, 3]]).say('Stay low under the bells', -12).g(14, 2, 0, [['bramble', 9], ['line', 5.7, .14], ['beacon', 1]]).g(16, 5, .3)
   .g(12, 1.2, 0, [['line', 10, .7]]).gap(10, 1).g(14, 2, 0, [['moth', 8, 1.2, 1], ['line', 4.3, .4]]).g(12, 0, 0, [['beacon', 4], ['row', 5, 3], ['line', 10, .8]])
-  .gap(11, 0, [['ring', 4, 5, [19, -6, 11, 0], 'wild']]).ledge(8, -7.5, 11, 0, [['row', 5, 3]]).ledge(23, -7.2, 9, 0, [['light', 5, 1.4]], { frail: .7 }).ledge(36, -6.5, 16, 3, [['light', 5, 1.4], ['light', 10, 1.4], ['card', 13, 5]])
+  .gap(11, 0, [['ring', 4, 5, [19, -6, 11, 0], 'wild']]).ledge(8, -7.5, 11, 0, [['row', 5, 3]]).ledge(23, -7.2, 9, 0, [['light', 5, 1.4]], { frail: .7 }).ledge(36, -6.5, 16, 3, [['light', 5, 1.4], ['bramble', 10.5], ['light', 10.5, 4.3], ['card', 13, 5], ['row', 7, 5, 3.4]])
   .g(25, 4, 0, [['bramble', 18], ['line', 14.8, .14]]).gap(6, 1).g(14, 3, .2).g(12, 1, 0, [['bell', 6, 3.3]])
   .g(16, 7, .5, [['beacon', 3]]).g(9, 1, -.5, [['free', 7, 1.4, 15]]).gap(17, 2, [['light', 9, 7]]).g(18, 5, 0, [['row', 4, 5]])
   .g(10, 0, 0, [['line', 8.3, .5]]).say('Three rings. Three taps.', -8)
@@ -164,7 +164,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   // Mossback: her back rises and dips with where you are, so every rider gets the same ride.
   .g(9, -1, 0).g(52, 0, 0, [['beacon', 2], ['row', 6, 6], ['light', 22, 1.4], ['moth', 32, 1.1, .3], ['line', 28.4, .4], ['row', 40, 5], ['bell', 47, 3.6]]).g(10, 1.4, .3, [['line', 8, 9]]);
   const ray = w.here(); w.gap(17, 1, [['draft', 5, 7, 20, 8]], { tag: 1 }).g(18, 4, 0, [['beacon', 6]])
-  .g(12, 0, 0, [['line', 10, .7]]).gap(10, 0, [['ring', 3.5, 5, [24, -7, 11, 0], 'wild']]).ledge(11, -8.3, 14, 0, [['light', 6, 1.4]]).ledge(28, -8, 8, 0, [['row', 2, 3]], { frail: .7 }).ledge(39, -7.6, 16, 3, [['light', 5, 1.4], ['light', 11, 1.4]])
+  .g(12, 0, 0, [['line', 10, .7]]).gap(10, 0, [['ring', 3.5, 5, [24, -7, 11, 0], 'wild']]).ledge(11, -8.3, 14, 0, [['light', 6, 1.4]]).ledge(28, -8, 8, 0, [['row', 2, 3]], { frail: .7 }).ledge(39, -7.6, 16, 3, [['light', 5, 1.4], ['bramble', 10.5], ['light', 10.5, 4.3], ['row', 7, 5, 3.4]])
   .g(16, 2, 0, [['bell', 6, 3.4], ['bramble', 12.5], ['line', 9.3, .14]]).gap(8, 0).g(14, 1, 0, [['flower', 9, 15], ['free', 8, .4, 11]]).g(18, 2, 0, [['bell', 10, 3.4], ['row', 12, 3]]).g(16, 4, .2, [['beacon', 3], ['bramble', 9, 1.6, 1.3, 1]])
   .g(12, 1, 0, [['line', 10, 9]]).shot(4, 46, { zoom: 9, up: 4 }).gap(44, -14, [['draft', 4, 7, 22, 8], ['draft', 18, 7, 26, 6], ['draft', 32, 8, 28, 4], ['card', 27, 13], ['light', 15.5, 6], ['burr', 28, 12.6, 1.2], ['burr', 34, 21.5, 1.2]])
   .g(16, 4, .3, [['beacon', 5]]).g(24, 13, .6, [['row', 2, 11]]).g(10, 1, -.6, [['free', 8, 9, 16]]).gap(30, 12, [['hoop', 13, 10]]).g(20, 5, 0, [['light', 11, 1.4]]).g(46, 0, 0); }],

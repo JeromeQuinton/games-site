@@ -1,4 +1,4 @@
-// Three more couriers to race. Each is a real run by an automatic player, kept as a list of presses and run again by the same rules, so a course change needs test/racers.js again.
+// Three more couriers to race, and the Hush itself. Each courier is a real run by an automatic player, kept as a list of presses and run again by the same rules, so a course change needs test/racers.js again.
 // Brisk races lamp to lamp and waits for you at each one. Mallow counts sparks. Wren counts perfects.
 (function (root) {
 const LIST = [
@@ -7,7 +7,9 @@ const LIST = [
   { id: 'mallow', name: 'Mallow', from: 6, cols: ['#5ff0d8', '#ff9ccb'], coat: ['#6a4bd0', '#9a7cff'], tag: '#b9a4ff', unit: 'sparks', how: 'She stops for everything that shines. It does not matter who gets there first.', goal: 'Arrive with more sparks.',
     go: ['No rush. Just get all of it.', 'Look at them all! Off we go.', 'Count yours. I am counting mine.'], win: ['Your pockets are actually glowing.', 'Oh, well picked! Every last one.', 'Share? No? Fair enough.'], lose: ['You left some by the edge, dear.', 'Follow the trail and it follows you.', 'I went back for one. Worth it.'] },
   { id: 'wren', name: 'Wren', from: 9, cols: ['#fff6de', '#18c4c0'], coat: ['#1f7f6a', '#3fcf96'], tag: '#9af0c8', unit: 'perfects', how: 'She hardly speaks and she never hurries. She does things at the last possible moment.', goal: 'Do more perfects.',
-    go: ['Later. Later. Now.', 'Wait for the edge.', 'Watch the edge, not me.'], win: ['Hm. Good.', 'I felt that one from here.', 'You waited. Most people cannot.'], lose: ['Too soon. You always have longer.', 'Let go just before the ground.', 'Again. Slower hands.'] }
+    go: ['Later. Later. Now.', 'Wait for the edge.', 'Watch the edge, not me.'], win: ['Hm. Good.', 'I felt that one from here.', 'You waited. Most people cannot.'], lose: ['Too soon. You always have longer.', 'Let go just before the ground.', 'Again. Slower hands.'] },
+  { id: 'hush', name: 'The Hush', from: 1, cols: ['#2a2142', '#8a7bb8'], coat: ['#2a2142', '#41345a'], tag: '#b9a4ff', unit: 'chases', how: 'It comes a little faster every time you get away. If it catches you, you still deliver.', goal: 'Stay ahead of it to the end.',
+    go: ['It is right behind you. Run!', 'Do not look back.', 'Something has gone very quiet.'], win: ['You got away. It will come faster next time.', 'Nothing behind you but the road.', 'Quiet again. The good kind.'], lose: ['It caught you, and the lights stayed lit.', 'Smooth landings keep you ahead.', 'So close. It will not mind another try.'] }
 ];
 // Made by test/racers.js. How long each press and each rest lasts, in steps, in base 36. slow is how much Brisk holds back there.
 const RUNS = {"light":{"slow":1.09,"brisk":"77 c4 1 8 3b 81 1 9 4s 6q 1 3m 1 9 o f1 1y","mallow":"6w cm i 32 1 b1 1 9 4y 6k 1 3n 1 9 v 8 6r 9b","wren":"6w cm i 32 1 b1 1 9 4y 6k 1 3n 1 9 v 8 6r 9b"},
@@ -43,23 +45,48 @@ function replay(C, text) {
   for (const d of unpack(text)) { if (n++ % 6 === 0) at.push([S.x, S.y, S.motes, S.sweet]); step(S, C, !!d); S.ev.length = 0; while (pass.length < posts.length && S.x >= posts[pass.length]) pass.push(S.t); if (S.mode === 'done') break; } at.push([S.x, S.y, S.motes, S.sweet]);
   while (pass.length < posts.length) pass.push(S.t); return { at, posts, pass, t: S.t, done: S.mode === 'done', falls: S.falls, motes: S.motes, sweet: S.sweet };
 }
-function start(id, C) { const run = root.Racers.RUNS[C.id] && root.Racers.RUNS[C.id][id]; if (!run) return null; return { id, r: find(id), run: replay(C, run), slow: root.Racers.RUNS[C.id].slow || 1.05, leg: 0, from: 0, me: 0, them: 0, over: false }; }
+function start(id, C, save) { if (id === 'hush') return chase(C, save && save.chase ? save.chase[0] : 0); const run = root.Racers.RUNS[C.id] && root.Racers.RUNS[C.id][id]; if (!run) return null; return { id, r: find(id), run: replay(C, run), slow: root.Racers.RUNS[C.id].slow || 1.05, leg: 0, from: 0, me: 0, them: 0, over: false }; }
+// Outrun the Hush. It keeps to the road Vesper took there, some way slower, so it fits every course. Being caught only ends the chase: the delivery goes on.
+// PACE: how much slower than Vesper, and how many seconds behind it starts. A win moves you one step up, or two if it never came near. Two losses in a row move you one step down.
+const PACE = [[1.14, 2.5], [1.08, 2], [1.04, 1.5], [1.015, 1.5], [1, 1.5]];
+// Some of Vesper's rides use tricks nobody should have to copy. Found by test/tuning-ease.js: make it again if rivals.js or a course changes.
+const EASE = { light: .98, dew: .99, fork: 1.08, moth: 1.04, bough: 1.01, fall: .98, line: 1.01, wind: .99, glass: 1, star: 1.15, serpent: 1.03, tower: 1.07, belt: 1.01, boom: 1.08, plate: 1.01, lode: 1.01, storm: 1.15, thrum: 1.15, shore: 1.01, chime: .99, drift: .98, pale: .99, deep: 1.01, hollow: 1 };
+function chase(C, step) {
+  const v = root.Rivals && root.Rivals[C.id]; if (!v) return null; const xs = [], ys = []; let far = -1e9; for (let i = 0; i < v.p.length; i += 2) { far = Math.max(far, v.p[i]); xs.push(far); ys.push(v.p[i + 1]); } const [k, head] = PACE[step];
+  return { id: 'hush', r: find('hush'), step, xs, ys, k: k * (EASE[C.id] || 1), head, hx: xs[0] - head * 11, hy: ys[0], gap: head, least: head, close: false, me: 0, them: 0, over: false, settled: false };
+}
+// Where it is after t seconds, and when it will reach x.
+const reach = (q, t) => { const f = (t - q.head) / q.k * 10, i = Math.floor(f), n = q.xs.length - 1; if (f <= 0) return [q.xs[0] + f * 1.1, q.ys[0]]; if (i >= n) return [q.xs[n] + (f - n) * 1.2, q.ys[n]]; return [q.xs[i] + (q.xs[i + 1] - q.xs[i]) * (f - i), q.ys[i] + (q.ys[i + 1] - q.ys[i]) * (f - i)]; };
+const when = (q, x) => { let a = 0, b = q.xs.length - 1; if (x >= q.xs[b]) return b / 10 * q.k + q.head; while (b - a > 1) { const m = a + b >> 1; if (q.xs[m] < x) a = m; else b = m; } const w = q.xs[b] - q.xs[a]; return (a + (w > 0 ? Math.max(0, Math.min(1, (x - q.xs[a]) / w)) : 0)) / 10 * q.k + q.head; };
+// 'close' when it is within a second of you, 'clear' when you have pulled two seconds away again, then 'away' or 'caught', once.
+function flee(q, S) {
+  if (q.over) return ''; [q.hx, q.hy] = reach(q, S.t); if (S.mode === 'done') { q.over = true; q.me = 1; return 'away'; } if (S.mode !== 'run') return '';
+  q.gap = Math.max(0, when(q, S.x) - S.t); if (S.swing || S.carry && S.carry.wait) return ''; if (q.hx > S.x - .6) { q.over = true; q.them = 1; q.gap = 0; return 'caught'; }
+  q.least = Math.min(q.least, q.gap); if (!q.close && q.gap < 1) { q.close = true; return 'close'; } if (q.close && q.gap > 2) { q.close = false; return 'clear'; } return '';
+}
+// Call once when the chase is over. Moves the saved pace and says how: 1 faster next time, -1 a little slower, 0 the same.
+function settle(q, save) {
+  if (!q || q.id !== 'hush' || !q.over || q.settled) return 0; q.settled = true; const [s, lost] = save.chase; if (q.me) { save.chase = [Math.min(PACE.length - 1, Math.max(s, q.step + (q.least > 1.5 ? 2 : 1))), 0]; return save.chase[0] > s ? 1 : 0; }
+  const down = lost > 0; save.chase = [down ? Math.max(0, s - 1) : s, down ? 0 : 1]; return down && s ? -1 : 0;
+}
 // Once a step, after the rules. Returns 'won' or 'lost' when a lamp is decided, 'ahead' or 'behind' when the lead changes hands.
 function watch(q, S) {
-  if (q.over) return ''; const { run } = q; if (q.id !== 'brisk') { const i = Math.min(run.at.length - 1, Math.floor(S.t * 10)), k = q.id === 'mallow' ? 2 : 3, was = q.me - q.them; q.me = S[k === 2 ? 'motes' : 'sweet']; q.them = S.mode === 'done' ? run.at[run.at.length - 1][k] : run.at[i][k]; if (S.mode === 'done') q.over = true; const now = q.me - q.them; return S.t > 6 && was <= 0 && now > 0 ? 'ahead' : S.t > 6 && was > 0 && now < 0 ? 'behind' : ''; }
+  if (q.id === 'hush') return flee(q, S); if (q.over) return ''; const { run } = q; if (q.id !== 'brisk') { const i = Math.min(run.at.length - 1, Math.floor(S.t * 10)), k = q.id === 'mallow' ? 2 : 3, was = q.me - q.them; q.me = S[k === 2 ? 'motes' : 'sweet']; q.them = S.mode === 'done' ? run.at[run.at.length - 1][k] : run.at[i][k]; if (S.mode === 'done') q.over = true; const now = q.me - q.them; return S.t > 6 && was <= 0 && now > 0 ? 'ahead' : S.t > 6 && was > 0 && now < 0 ? 'behind' : ''; }
   let out = ''; while (q.leg < run.posts.length && S.x >= run.posts[q.leg]) { const his = (run.pass[q.leg] - (q.leg ? run.pass[q.leg - 1] : 0)) * q.slow, mine = S.t - q.from; if (mine < his) { q.me++; out = 'won'; } else { q.them++; out = 'lost'; } q.from = S.t; q.leg++; } if (S.mode === 'done' || q.leg >= run.posts.length) q.over = true; return out;
 }
 // Where to draw them now: [x, y, moving up or down, still].
 function where(q, t) {
+  if (q.id === 'hush') return q.over ? null : [q.hx, q.hy, 0, false];
   const { run } = q, L = q.leg ? run.pass[q.leg - 1] : 0, end = run.pass[Math.min(q.leg, run.pass.length - 1)], T = q.id === 'brisk' ? Math.min(end, L + (t - q.from) / q.slow) : t, f = T * 10, i = Math.floor(f), a = run.at[i], b = run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], q.id === 'brisk' && T >= end];
 }
-const ok = q => q.over && q.me > q.them, face = q => `${q.me} : ${q.them}`, share = q => q.me + q.them ? q.me / (q.me + q.them) : .5;
+const ok = q => q.over && q.me > q.them, face = q => q.id === 'hush' ? q.them ? 'Caught' : q.me ? 'Away' : `${q.gap.toFixed(1)}s ahead` : `${q.me} : ${q.them}`, share = q => q.id === 'hush' ? Math.min(1, q.gap / 4) : q.me + q.them ? q.me / (q.me + q.them) : .5;
 // Small things that tell them apart at a glance, in the courier's own space.
 function extra(id, g) {
+  if (id === 'hush') return;
   const A = root.Art, INK = A.INK; g.lineCap = g.lineJoin = 'round';
   if (id === 'brisk') { A.leaf(g, -.3, -1.86, 1.15, .24, -2.5, INK); A.leaf(g, -.3, -1.86, 1.02, .17, -2.5, '#fff6de'); A.leaf(g, -.12, -1.9, .85, .2, -2.1, '#ffd84f'); }
   else if (id === 'mallow') { for (let n = 0; n < 5; n++) { const a = n / 5 * Math.PI * 2; A.disc(g, -.1 + Math.cos(a) * .24, -1.92 + Math.sin(a) * .24, .2, '#ff9ccb'); } A.disc(g, -.1, -1.92, .15, '#ffd84f'); A.disc(g, -.62, -.95, .38, INK); A.disc(g, -.62, -.95, .3, '#ffd84f'); A.disc(g, -.7, -1.02, .1, '#fff6de'); }
   else { g.fillStyle = INK; g.beginPath(); g.moveTo(.42, -1.62); g.lineTo(.98, -1.42); g.lineTo(.42, -1.34); g.fill(); g.fillStyle = '#ffb52e'; g.beginPath(); g.moveTo(.44, -1.56); g.lineTo(.84, -1.43); g.lineTo(.44, -1.39); g.fill(); for (const [r, c] of [[1.1, INK], [.98, '#18c4c0']]) { A.leaf(g, -.4, -.55, r, .3, 2.75, c); A.leaf(g, -.36, -.6, r * .9, .26, 3.1, c); } }
 }
-root.Racers = { LIST, RUNS, find, pick, pack, unpack, replay, start, watch, where, ok, face, share, extra };
+root.Racers = { LIST, RUNS, find, pick, pack, unpack, replay, start, watch, where, ok, face, share, extra, PACE, EASE, settle };
 })(typeof window === 'undefined' ? globalThis : window);
