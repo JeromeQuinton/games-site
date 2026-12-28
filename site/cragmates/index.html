@@ -83,7 +83,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 @media(prefers-reduced-motion:reduce){#quake.ready,#quake.rush,#purse.bump,#dock .point,#quake.point{animation:none}}
 #quake[data-power=flood].ready{background:#2f8fe8;color:#fff}#quake[data-power=flood] i{background:#2467b0}#quake[data-power=song].ready{background:#e8b13f;color:#3a1c00}#quake[data-power=song] i{background:#8f6a1f}
 #dock.many #powers #quake span{font-size:min(12px,2.7vw)}
-#mate #paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}#mate #paths button{background:var(--gold);color:var(--cardink);min-height:62px;padding:7px 8px 5px}#mate #paths button+button{background:#ff9fdf}#paths small{display:block;font-weight:600;font-size:14px;margin-top:3px}
+#mate #paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}#mate #paths button{background:var(--gold);color:var(--cardink);min-height:62px;padding:7px 8px 5px}#mate #paths button+button{background:#ff9fdf}#paths small,#crown small{display:block;font-weight:600;font-size:14px;margin-top:3px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.row button{background:#ffffff24;color:var(--ink);border:3px solid transparent;padding:7px 4px 5px;font-size:15px}.row button[aria-pressed=true]{border-color:var(--gold);background:#ffffff40}.row button:disabled{opacity:.7}
 .row small{display:block;font-weight:600;font-size:14px;line-height:1.15;margin-top:3px}.faces canvas{display:block;width:60px;height:60px;margin:0 auto 2px}.faces button[aria-pressed=false]:not(:disabled) canvas{opacity:.55}#card #tell{min-height:38px;margin:8px 0 0}
 #meet{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#meet li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:8px 12px 6px 8px}#meet canvas,#meet i{width:62px;height:62px;flex:none}#meet i{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f 35%,#ff6b4a 75%)}#meet b{display:block;font-weight:800;font-size:18px;color:#a3321a}#meet em{display:block;font-style:normal;font-weight:800;margin-top:4px}#meet div{display:flex;gap:7px;margin:5px 0 3px}#meet button{flex:1;min-height:44px;padding:4px 6px;font-size:16px;font-weight:800;border-radius:10px;background:#dcd3b8;color:var(--cardink)}#meet button[data-bring]{background:var(--hot);color:#fff}
@@ -113,7 +113,8 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 .calm #quake.ready,.calm #quake.rush,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready,.calm #quake.rush{box-shadow:0 0 0 3px #fff}
 #petrify{white-space:pre-line;line-height:1.1}#send{white-space:pre-line;line-height:1.05}#hud #send{font-size:14px;white-space:pre;height:44px;padding:0 6px;min-width:0}#hud #purse{flex:none}#kit #tell{position:sticky;top:0;z-index:2;margin:0 0 10px;padding:8px 12px 6px;border-radius:10px;background:#10292ff2;font-size:16px;line-height:1.25}#hud #send.skip{flex:0 1 auto;margin:0 auto;background:#10292fd9;color:var(--ink);font-size:13px;font-weight:600;opacity:.8}
 #hud #send.meek{background:#10292fd9;color:var(--ink)}#hud #send.duo{font-size:12px;letter-spacing:-.02em;line-height:1.15}#hud #send.duo::first-line{font-size:14px}
-#mate #paths button{display:flex;gap:4px;align-items:center;text-align:left;padding:5px 6px 4px 2px}#paths canvas{width:52px;height:58px;flex:none}#paths span{display:block}
+#mate #paths button{display:flex;gap:4px;align-items:center;text-align:left;padding:5px 6px 4px 2px}#paths canvas,#crown canvas{width:52px;height:58px;flex:none}#paths span,#crown span{display:block}
+#mate #crown{display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-height:62px;margin-bottom:7px;padding:5px 8px 4px 4px;color:var(--cardink);background:linear-gradient(#ffe48a,#ffc12e);box-shadow:inset 0 0 0 3px #a86a10}#mate #crown[hidden]{display:none}#crown span{font-size:17px}
 #extra button{margin-bottom:6px}
 #newrobes{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#newrobes[hidden]{display:none}#newrobes li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:8px 12px 6px 8px}#newrobes canvas{width:62px;height:62px;flex:none}#newrobes b{display:block;font-weight:800}
 #spend,#harder{margin-bottom:10px}#spend small{display:block;font-weight:600;font-size:15px;line-height:1.2;margin-top:2px}.look{outline:4px solid #ffd23f;outline-offset:2px}#tryon,#spend,#harder{width:100%;margin-top:4px;background:var(--gold)}#robes .who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:9px}#robes .who button{position:relative;padding:3px 0;min-height:52px;background:#ffffff24;border:3px solid transparent}#robes .who canvas{display:block;width:42px;height:42px;margin:auto}#robes .who [aria-pressed=true]{border-color:var(--gold);background:#ffffff40}#robes .dot::after{content:'';position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--hot)}
@@ -136,7 +137,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <p id="hint" class="off" role="status"></p>
 <div id="teach" role="status" hidden><p></p><b></b><button id="gotit" hidden></button></div>
 <div id="dock" hidden></div>
-<div id="mate" hidden><p id="about"></p><div id="paths" hidden><button data-path="0"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button><button data-path="1"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button></div><div><button id="up"></button><button id="petrify"></button><button id="left" hidden aria-label="Shove left">◀ Shove</button><button id="right" hidden aria-label="Shove right">Shove ▶</button><button id="carve" hidden></button><button id="shut">Close</button></div></div>
+<div id="mate" hidden><p id="about"></p><button id="crown" hidden><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button><div id="paths" hidden><button data-path="0"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button><button data-path="1"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button></div><div><button id="up"></button><button id="petrify"></button><button id="left" hidden aria-label="Shove left">◀ Shove</button><button id="right" hidden aria-label="Shove right">Shove ▶</button><button id="carve" hidden></button><button id="shut">Close</button></div></div>
 <div id="offer" role="dialog" aria-label="Choose a keepsake" hidden><h2>Pick a keepsake</h2><p>It stays with you for the rest of this run.</p><div id="cards"></div></div>
 <div id="panel"><div id="card">
 <h1 id="title">Cragmates Defence</h1>
@@ -194,6 +195,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="flair.js"></script>
 <script src="chain.js"></script>
 <script src="second.js"></script>
+<script src="champion.js"></script>
 <script src="spare.js"></script>
 <script src="coach.js"></script>
 <script src="tells.js"></script>
