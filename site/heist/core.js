@@ -1068,6 +1068,13 @@
   }
   function fill(bags, r, loc, next) { while (bags.filter(b => b.loc === loc && b.cpu).length < 4) bags.push(cpuBag(r, bags.filter(b => b.loc === loc), loc, next && next(loc, bags))); return bags; }
   // Returns the new list of bags and what happened, given how the run ended.
+  // The daily heist. The day number picks the building, the thief and the floors, so everybody gets the same without a server. Five buildings and six thieves: thirty days before a pair comes round again.
+  const dayOf = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), dailyOf = day => ({ day, loc: Object.keys(LOCATIONS)[day % 5], who: THIEVES[day % THIEVES.length].id, seed: 1 + Math.imul(day ^ 0x5bd1e995, 0x9e3779b1) % 1e9 + 1e9 });
+  const natural = v => Number.isFinite(v) && v > 0 ? Math.round(v) : 0, okMarks = m => Array.isArray(m) ? Array.from(m.slice(0, 10), x => x ? 1 : 0) : [];
+  const okRunDaily = d => d && natural(d.day) && THIEVES.some(t => t.id === d.who) ? { day: natural(d.day), who: d.who, marks: okMarks(d.marks) } : null;
+  function okDaily(d) { const o = d && typeof d === 'object' ? d : {}, D = dailyOf(natural(o.day)); return { day: natural(o.day), over: !!o.over, out: !!o.out, f: Math.min(T.top, natural(o.f)), total: natural(o.total), best: natural(o.best), n: natural(o.n), loc: D.loc, who: D.who, marks: okMarks(o.marks) }; }
+  // One square a floor: green when nobody saw you, yellow when somebody did, red where you were caught.
+  function dailyText(title, d, n = String) { const q = d.marks.map(m => m ? '🟩' : '🟨').join('') + (d.out ? '' : '🟥'), when = new Date(d.day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); return `${title}, ${when}\n${LOCATIONS[d.loc].name.replace('The ', '')}, as ${THIEVES.find(t => t.id === d.who).name}\n${q}\n${d.out ? `Out with ${n(d.total)}` : `Caught on floor ${d.f}${d.total ? ` with ${n(d.total)}` : ''}`}`; }
   function settle(run, how, all, r, thief = 'You', next = null) {
     const news = [], held = run.load.map(i => i.bag).filter(Boolean), coins = value(run.load.filter(i => i.kind === 'coins')), kept = how === 'caught' ? coins : 0, total = value(run.load) - kept, away = all.filter(b => b.loc !== run.loc);
     let bags = run.bags.filter(b => !held.includes(b)).map(b => ({ ...b }));
@@ -1085,6 +1092,6 @@
     return { bags: [...away, ...fill(bags, r, run.loc, next)], news, total, kept };
   }
   const own = n => n + (n.endsWith('s') ? '’' : '’s');
-  const api = { ease, STUNT, STUNTS, foamy, foes, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, FRAME, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
+  const api = { dayOf, dailyOf, okDaily, okRunDaily, dailyText, ease, STUNT, STUNTS, foamy, foes, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, FRAME, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
   if (typeof module !== 'undefined') module.exports = api; root.Core = api;
 })(globalThis);
