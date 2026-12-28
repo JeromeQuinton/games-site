@@ -155,7 +155,8 @@ function came(save, result) {
 // What has changed since the player last looked at the village. Worked out from the save, so nothing is lost if the game closes.
 const marks = save => D.MARKS.filter(m => (save.flags || {})[m.flag] === m.is);
 // Houses on the hill come from finished quests, and a lantern goes up for every three depths of the Deep Wood. There is always room for another.
-const homes = save => D.HOMES.filter(x => (save.flags || {})['quest-' + x.after]);
+// save.stays: a house that already stood when its story moved later. It is never taken away again.
+const homes = save => D.HOMES.filter(x => (save.flags || {})['quest-' + x.after] || x.id === save.stays).map(x => x.unit === 'faceless' && save.flags['quest-hundred-year-table'] ? { ...x, unit: 'passenger' } : x);
 const lanterns = save => Math.floor(((save.best || {}).deep || 0) / 3);
 // The evening still to be held: the newest guardian. Anyone who calmed several before evenings existed gets one, not five.
 function evening(save, p) { const v = own(save), due = D.CALMED.filter(c => calmed(save, p, c.id) && !(v.evenings || []).includes(c.id)); return due.length ? due[due.length - 1].id : ''; }
@@ -252,7 +253,7 @@ const calmed = (save, p, id) => (save.trophies || []).includes(id) || (id === 's
 function chats(save, p, here, set) {
   const l = own(save).life || { heard: [] }, t = (save.tales || [])[(save.tales || []).length - 1], out = [];
   const true_ = { quest: x => l.last === x || (l.recent || []).includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, set: () => !!set };
-  for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, x] = c.on.split(':'); if (k && !true_[k](x)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : .5) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
+  for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, both = ''] = c.on.split(':'), [x, need] = both.split('&'); if (k && !true_[k](x) || need && !true_.flag(need)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : .5) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
   return out.sort((a, b) => a.rank - b.rank);
 }
 const heard = (save, id) => { const l = own(save).life; if (l && !l.heard.includes(id)) l.heard.push(id); };

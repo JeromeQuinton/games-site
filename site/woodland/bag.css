@@ -92,3 +92,4 @@
 .bg-bag.low .heir .bg-say{display:none}
 .bg-fig{position:relative}.bg-scarf{position:absolute;left:-4px;top:0;z-index:1;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#0c2123cc;border:2px solid #ffffff3a!important}.bg-scarf.on{background:#33615a;box-shadow:0 0 0 3px var(--linen,#FFF3D7)}.bg-tile:disabled{opacity:.6}
 .bg-bag.low .bg-scarves .bg-tile{height:76px}
+.bg-chip .bg-why{font-size:15px;line-height:1.15}

@@ -30,7 +30,7 @@ Content.festival = {
   games: {
     skittles: { name: 'Rude Skittles', text: 'Shove the straw folk out of the ring.', start: 'They’ve been told to stand still. They’re made of straw.', good: 'Nicely shoved. One’s asked for its hat back.', best: 'Every last one! The scarecrow is taking notes.' },
     buns: { name: 'The Bun Fight', text: 'Dodge the buns, or send them back.', start: 'The neighbours have brought buns. They aren’t sharing them.', good: 'You smell delicious. That counts as a win.', best: 'They’ve run out of buns! The baker is so proud.' },
-    cheese: { name: 'The Big Cheese', text: 'Hit the cheese over the line before time runs out.', start: 'It’s taller than Brass. It’s had a long run-up.', good: 'Over the line! It’s only lost a little rind.', best: 'A record! They’ve found it two villages away.' }
+    cheese: { name: 'The Big Cheese', text: 'Hit the cheese over the line before time runs out.', start: 'It’s taller than the miller. It’s had a long run-up.', good: 'Over the line! It’s only lost a little rind.', best: 'A record! They’ve found it two villages away.' }
   }
 };
 })(typeof window === 'undefined' ? globalThis : window);

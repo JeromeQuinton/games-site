@@ -186,7 +186,7 @@ F({ id:'root', name:'The Wilder-Root', art:'root', hp:8500, dmg:46, speed:.01, s
       attacks:[{ do:'summon', range:16, foe:'blank', count:5, windup:1, rest:2, text:'Calls up everyone it has forgotten.' },
                { do:'ring', range:16, count:18, speed:4.2, windup:1, rest:1, dmg:.8, text:'Shakes the hall from end to end.' },
                { do:'sweep', range:14, length:8, turn:180, windup:.9, rest:1.1, text:'Drags the root across again.' }] },
-    { at:.35, say:[['sorrel','Hartsease. I’m from Hartsease. I’m sorry.','sad']],
+    { at:.35, say:[['sorrel','Hartsease. I’m sorry.','sad']],
       attacks:[{ do:'sweep', range:14, length:9, turn:360, windup:1.05, rest:1.3, text:'Turns the whole way round.' },
                { do:'slam', range:4, radius:3.6, windup:1, rest:1.2, dmg:1.3, push:2, leaves:'thorn', text:'Brings its whole weight down.' },
                { do:'ring', range:16, count:22, speed:4.6, windup:.95, rest:1.1, dmg:.8, text:'Shakes the hall from end to end.' }] }] });

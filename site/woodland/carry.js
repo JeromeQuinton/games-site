@@ -25,6 +25,8 @@ function check(s) {
   if ((s.ledger || []).concat(s.tales || []).some(l => !plain(l))) no('bad');
   // A trip or a Deep Wood run that makes no sense is left out, so “Carry on” always goes somewhere.
   const whole = v => Number.isInteger(v) && v >= 0, C = root.Content, L = root.Loot, q = s.quest, d = s.deep; if (q && !(plain(q) && whole(q.step) && (!C || Object.hasOwn(C.quests, q.id)))) s.quest = null; if (d && !(plain(d) && whole(d.depth) && d.depth > 0 && [d.start, d.seed, d.lands].every(v => v === undefined || Number.isFinite(v)) && (d.gifts === undefined || Array.isArray(d.gifts)) && (!d.big || C && Object.hasOwn(C.foes, d.big)))) s.deep = null;
+  // Vegetables nobody has heard of stay behind, so the larder and the garden always open.
+  const V = root.VillageData, v = s.village; if (V && v) { if (v.bag != null) v.bag = plain(v.bag) ? Object.fromEntries(Object.entries(v.bag).filter(([k, n]) => Object.hasOwn(V.ITEMS, k) && whole(n) && n > 0)) : {}; if (v.beds != null) v.beds = Array.isArray(v.beds) ? v.beds.map(b => plain(b) && V.SEEDS.some(q => q.id === b.seed) ? b : null) : []; }
   if (C && (s.heroes || []).concat(s.party || []).some(h => !C.heroes[h])) no('newer'); if (!L || !L.kit) return s;
   const gear = [...(s.bag || []), ...Object.values(s.worn || {}).flatMap(w => Object.values(w || {}))].filter(Boolean); if (gear.some(i => !plain(i))) no('bad'); if (gear.some(i => !L.base(i.base) || i.storied && !L.storied(i.storied)) || Object.keys(s.perks || {}).some(p => !L.perk(p))) no('newer');
   try { const t = JSON.parse(JSON.stringify(s)); L.ready(t); for (const h of t.heroes || []) { const k = L.kit(t, h); if (!(k.hp > 0) || !(k.power > 0)) no('bad'); } L.stock(t); } catch (e) { no(e.why || 'bad'); } return s;

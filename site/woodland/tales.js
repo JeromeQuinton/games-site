@@ -18,13 +18,13 @@ rescue: {
   'kit+nim': [ [['nim','I have written “saved by {by}”. It looks well on the page.','calm'],['kit','Underline it.','proud'],['nim','No.','calm']] ],
   'moss+purl': [ [['{by}','Tea?','calm'],['{who}','I was unconscious ten minutes ago.','worried'],['{by}','So, two sugars.','calm']] ],
   'brass+moss': [ [['brass','You’re very hard to pick up. You’re mostly puddle.','worried'],['moss','You used a bucket. That was kind.','happy']] ],
-  'moss+nim': [ [['moss','You sat with me till I got up.','happy'],['nim','I was taking the minutes. There were four. I didn’t care for them.','sad']] ],
+  'nim+moss': [ [['moss','You sat with me till I got up.','happy'],['nim','I was taking the minutes. There were four. I didn’t care for them.','sad']] ],
   'brass+purl': [ [['purl','You shouted at them until they went away.','surprised'],['brass','I shouted at you as well. You got up quicker.','proud']] ],
   'nim+purl': [ [['{who}','Were you frightened?','calm'],['{by}','Very. I did it anyway and was frightened afterwards.','proud']] ],
   'brass+nim': [ [['brass','I nearly stood on you.','worried'],['nim','“Nearly” is my favourite word in the whole report.','calm']] ],
   any: [ [['{who}','I owe you one.','happy'],['{by}','You owe me your pudding. We agreed. You were asleep.','happy']],
     [['{by}','Next time, fall over nearer to me.','calm'],['{who}','I’ll see what I can do.','happy']],
-    [['{who}','{area}. That was where you came and got me.','calm'],['{by}','You’d have done the same. Slower, probably.','happy']] ]
+    [['{who}','{area}. That was where you came and got me.','calm'],['{by}','You’d have done the same for me.','happy']] ]
 },
 
 yank: {
@@ -63,13 +63,13 @@ last: {
   moss: [ [['moss','I bonked {who} on the nose with a ladle, and that was that.','calm'],['moss','I did say sorry. I think it helped.','happy']] ],
   purl: [ [['purl','I hit {who} and it STOPPED. I thought I’d missed.','surprised'],['sorrel','You don’t miss, Purl. You just never look.','happy']] ],
   nim: [ [['nim','The final blow to {who} was a pebble. I have kept the pebble.','proud'],['kit','That’s a different pebble.','calm'],['nim','It is the pebble in spirit.','cross']] ],
-  brass: [ [['brass','{who} had something loose. I tapped it back in.','happy'],['purl','They heard that tap in Hartsease.','surprised']] ],
+  brass: [ [['brass','{who} had something loose. I tapped it back in.','happy'],['purl','They heard that tap three rivers away.','surprised']] ],
   any: [ [['{by}','{who} is all right now, I think.','calm'],['','Somewhere out in the wood, something very large is having a nap.','happy']] ]
 },
 
 secret: {
   sorrel: [ [['sorrel','Somebody hid that very carefully.','calm'],['kit','Not carefully enough!','happy'],['sorrel','I put the lid back on after.','calm']] ],
-  kit: [ [['kit','I could smell it. Buttons have a smell.','proud'],['nim','They do not.','calm'],['kit','That’s why you’ve only got four.','happy']] ],
+  kit: [ [['kit','I could smell it. Buttons have a smell.','proud'],['sorrel','They do not.','calm'],['kit','That’s why you’ve only got four.','happy']] ],
   moss: [ [['moss','I wasn’t looking for it. I was following a snail.','calm'],['kit','Does the snail want a job?','happy']] ],
   purl: [ [['purl','I found it by hiding in it.','worried'],['kit','That counts.','happy']] ],
   nim: [ [['nim','It isn’t on any map. I have added it, in very small writing.','proud'],['kit','How small?','calm'],['nim','You’ll never find it.','happy']] ],
@@ -128,7 +128,7 @@ Content.epilogue = {
     ['purl','It’s quiet. Is it too quiet? No. It’s just quiet.','happy'],
     ['nim','I walk the names as far as Reedwater. Somebody there walks them on. There’s a form.','proud'],
     ['alder','Everybody stayed. I didn’t do anything. I only asked.','surprised'],
-    ['sorrel','I walked to Hartsease and back. There was a light on. I hadn’t lit it.','happy']
+    ['sorrel','I’m walking to Hartsease next. I’d only like to check the doors.','happy']
   ],
   seasons: [
     ['brass','Handles on the doors. Handles on the roof. Handles on Kit.','proud'],
@@ -137,11 +137,12 @@ Content.epilogue = {
     ['ferrywoman','Letter for Alder, from the Applebys. “Sorry we’re late.” I’ve let them off the stamp.','calm'],
     ['purl','I’ve counted the goodbyes. There’s the same number of hellos.','happy'],
     ['nim','Two addresses. Two columns. I had to have a sit down.','proud'],
-    ['alder','They’re off on Thursday, and they’ll be back. I’ll light the lamp anyway. I like lighting it.','calm'],
+    ['alder','They were off all summer, and now they’re back. I lit the lamp anyway. I like lighting it.','calm'],
     ['sorrel','Hartsease is about halfway. So that’s where we’ll stop for tea.','happy']
   ]
 };
-void T;
+// These pairs' words only fit one way round. The other way takes the general ones.
+for (const k of ['kit+brass', 'moss+brass', 'purl+brass']) T.rescue[k] = T.rescue.any;
 })();
 (function () {
 'use strict';

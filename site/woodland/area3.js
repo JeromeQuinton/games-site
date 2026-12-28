@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 /* Areas are generated: edit open-areas/specs3.js, then run node build.js 3. */
-Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level:16,music:"orchard",hint:"Oil, then a spark. Be somewhere else in between.",goals:[{do:"use",at:"F",text:"Water the first sapling"},{do:"use",at:"G",text:"Water the second sapling"},{do:"reach",at:"M",text:"Find out what is making that noise"},{do:"beat",foe:"clinker",count:8,text:"Clear the street for the cottages"}],events:[{on:"start",then:[{do:"say",lines:[["","The cottage from the ferry queue is sitting by the road."],["brass","It’s put the kettle on for us.","surprised"]],if:{ferry:"share"}},{do:"say",lines:[["","Three carts of barley roll past. A cottage limps behind, on wet feet."],["moss","Nearly there. I’ve got you a towel.","calm"]],if:{ferry:"harvest"}},{do:"say",lines:[["kit","I did the doors last night. All in, all locked. I even checked yours.","proud"],["sorrel","I heard you. I slept.","happy"]],if:{rounds:"turns"}},{do:"say",lines:[["moss","Eleven miles, two flasks, no burglars.","proud"],["sorrel","Best round I’ve had.","happy"]],if:{rounds:"together"}}]},{on:"goal:3",then:[{do:"terrain",at:[[18,7],[19,7],[20,7],[21,7],[22,7],[18,8],[19,8],[20,8],[21,8],[22,8]],to:"."},{do:"say",lines:[["apprentice","They’re heading for the big kiln! If one gets in, the whole street goes up!","worried"]]}]},{on:"goal:2",then:[{do:"say",lines:[["kit","There’s ours! The one with the stitch. It’s OVERTAKING!","proud"]],if:{puffed:true}}]},{on:"start",if:{"quest-glass-moor":true},then:[{do:"terrain",at:[[19,71],[22,72],[18,73],[17,74],[19,74],[24,74],[23,75],[24,76],[20,77]],to:"\""},{do:"say",lines:[["purl","Flowers? HERE? Nobody breathe out.","surprised"]]}]},{on:"start",if:{"quest-by-appointment":true},then:[{do:"terrain",at:[[8,60],[11,61],[10,62],[12,62],[4,64],[14,64],[4,66],[14,66],[5,67],[10,67],[6,68],[11,68],[7,69],[9,69],[12,69],[8,70],[10,70]],to:"\""},{do:"terrain",at:[[5,64],[6,64],[7,64],[8,64],[9,64],[10,64],[11,64],[12,64],[13,64],[5,66],[6,66],[7,66],[8,66],[9,66],[10,66],[11,66],[12,66],[13,66]],to:"\""}]}]},
+Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level:16,music:"orchard",hint:"Oil, then a spark. Be somewhere else in between.",goals:[{do:"use",at:"F",text:"Water the first sapling"},{do:"use",at:"G",text:"Water the second sapling"},{do:"reach",at:"M",text:"Find out what is making that noise"},{do:"beat",foe:"clinker",count:8,text:"Clear the street for the cottages"}],events:[{on:"start",then:[{do:"say",lines:[["","The cottage from the ferry queue is sitting by the road."],["brass","It’s put the kettle on for us.","surprised"]],if:{ferry:"share","quest-ash-nursery":false}},{do:"say",lines:[["","Three carts of barley roll past. A cottage limps behind, on wet feet."],["moss","Nearly there. I’ve got you a towel.","calm"]],if:{ferry:"harvest","quest-ash-nursery":false}},{do:"say",lines:[["kit","I did the doors last night. All in, all locked. I even checked yours.","proud"],["sorrel","I heard you. I slept.","happy"]],if:{rounds:"turns"}},{do:"say",lines:[["moss","Eleven miles, two flasks, no burglars.","proud"],["sorrel","Best round I’ve had.","happy"]],if:{rounds:"together"}}]},{on:"goal:3",then:[{do:"terrain",at:[[18,7],[19,7],[20,7],[21,7],[22,7],[18,8],[19,8],[20,8],[21,8],[22,8]],to:"."},{do:"say",lines:[["apprentice","They’re heading for the big kiln! If one gets in, the whole street goes up!","worried"]]}]},{on:"goal:2",then:[{do:"say",lines:[["kit","There’s ours! The one with the stitch. It’s OVERTAKING!","proud"]],if:{puffed:true}}]},{on:"start",if:{"quest-glass-moor":true},then:[{do:"terrain",at:[[19,71],[22,72],[18,73],[17,74],[19,74],[24,74],[23,75],[24,76],[20,77]],to:"\""},{do:"say",lines:[["purl","Flowers? HERE? Nobody breathe out.","surprised"]]}]},{on:"start",if:{"quest-by-appointment":true},then:[{do:"terrain",at:[[8,60],[11,61],[10,62],[12,62],[4,64],[14,64],[4,66],[14,66],[5,67],[10,67],[6,68],[11,68],[7,69],[9,69],[12,69],[8,70],[10,70]],to:"\""},{do:"terrain",at:[[5,64],[6,64],[7,64],[8,64],[9,64],[10,64],[11,64],[12,64],[13,64],[5,66],[6,66],[7,66],[8,66],[9,66],[10,66],[11,66],[12,66],[13,66]],to:"\""}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -90,9 +90,9 @@ Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level
     "TTTTTTTTTTTTTTTTTTT....TTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT" ],
   marks:{
-    "0":{prop:"sign",name:"A crate slat",use:"Try it as a chair leg",needs:{chair:"looking"},then:[{do:"say",lines:[["brass","Too short.","calm"],["kit","What if you sat on it slowly?","happy"]]}]},
-    "1":{prop:"sign",name:"A very good fence post",use:"Try it as a chair leg",needs:{chair:"looking"},then:[{do:"say",lines:[["brass","Perfect. Right height. Lovely grain.","happy"],["purl","It’s holding up a fence.","worried"]]}]},
-    "2":{prop:"sapling",name:"A branch Left has dropped",use:"Pick it up",needs:{chair:"looking"},then:[{do:"scene",id:"one-leg-short"}]},
+    "0":{prop:"sign",name:"A crate slat",use:"Try it as a chair leg",needs:{chair:["looking","done","book"],"quest-one-leg-short":false},then:[{do:"flag",set:{"wait-w1":false}},{do:"say",lines:[["brass","Too short.","calm"],["kit","What if you sat on it slowly?","happy"]]}]},
+    "1":{prop:"sign",name:"A very good fence post",use:"Try it as a chair leg",needs:{chair:["looking","done","book"],"quest-one-leg-short":false},then:[{do:"flag",set:{"wait-w2":false}},{do:"say",lines:[["brass","Perfect. Right height. Lovely grain.","happy"],["purl","It’s holding up a fence.","worried"]]}]},
+    "2":{prop:"sapling",name:"A branch Left has dropped",use:"Pick it up",needs:{chair:["looking","done","book"],"quest-one-leg-short":false},after:{"wait-w1":false,"wait-w2":false},then:[{do:"scene",id:"one-leg-short"}]},
     "3":{prop:"sapling",name:"A third sapling",use:"Say hello",if:{"quest-glass-moor":true},then:[{do:"say",lines:[["","A label: “Middle. Planted by the Engine. It comes by at night, to breathe on it.”"],["moss","Left and Right must be furious.","happy"]]}]},
     "4":{prop:"sapling",name:"A fourth sapling",use:"Say hello",if:{"quest-glass-moor":true},then:[{do:"say",lines:[["","“Also Middle.”"]]}]},
     "5":{enter:2.5,if:{"quest-hundred-year-table":true,"quest-by-appointment":false},then:[{do:"say",lines:[["purl","Three people have BOOKED a sneeze. What if it goes well? They’ll want more.","worried"]]}]},
@@ -105,19 +105,19 @@ Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level
     "B":{lantern:"rows-lamp",name:"Rows lamp"},
     "C":{lantern:"kiln-lamp",name:"Little kiln lamp"},
     "D":{lantern:"street-lamp",name:"Street lamp"},
-    "E":{friend:"apprentice",name:"Apprentice",say:[["apprentice","You can’t stop here. The trees are on fire. Mostly on purpose.","worried"]]},
+    "E":{if:{"quest-ash-nursery":false},friend:"apprentice",name:"Apprentice",say:[["apprentice","You can’t stop here. The trees are on fire. Mostly on purpose.","worried"]]},
     "F":{prop:"sapling",name:"First sapling",use:"Water it",then:[{do:"say",lines:[["moss","There. Drink up.","calm"]]},{do:"spawn",pack:["clinker","clinker","clinker","finch","finch"],at:"F"}]},
-    "G":{prop:"sapling",name:"Second sapling",use:"Water it",then:[{do:"say",lines:[["apprentice","They’re both upright! They’re called Left and Right.","happy"],["moss","We’ll work on that.","calm"]]},{do:"spawn",pack:["clinker","clinker","clinker","clinker","finch"],at:"G"}]},
+    "G":{prop:"sapling",name:"Second sapling",use:"Water it",then:[{do:"say",lines:[["apprentice","They’re both upright! They’re called Left and Right.","happy"],["moss","We’ll work on that.","calm"]],if:{"quest-ash-nursery":false}},{do:"spawn",pack:["clinker","clinker","clinker","clinker","finch"],at:"G"}]},
     "H":{chest:"small"},
     "I":{chest:"small"},
     "J":{chest:"big"},
     "K":{seed:"pepper"},
     "L":{enter:2.5,then:[{do:"say",lines:[["purl","It’s oil again. Why is it always oil?","worried"]]}]},
-    "M":{enter:2.1,then:[{do:"say",lines:[["","A row of cottages jogs past, chimneys throwing sparks."],["kit","I love this place. It’s mostly running.","happy"]]},{do:"spawn",pack:["clinker","clinker","clinker","clinker","clinker","clinker","clinker"],at:"N"},{do:"spawn",pack:["finch","finch","finch","clinker","clinker"],at:"O"}]},
+    "M":{enter:2.1,then:[{do:"say",lines:[["","A row of cottages jogs past, chimneys throwing sparks."],["kit","I love this place. It’s mostly running.","happy"]],if:{"quest-ash-nursery":false}},{do:"spawn",pack:["clinker","clinker","clinker","clinker","clinker","clinker","clinker"],at:"N"},{do:"spawn",pack:["finch","finch","finch","clinker","clinker"],at:"O"}]},
     "N":{enter:0.2,then:[]},
     "O":{enter:0.2,then:[]},
     "P":{door:"glass-kiln",name:"After the cottages"},
-    "Q":{prop:"bell-rope",name:"A cottage with a stitch",use:"Tell it to breathe",solid:true,then:[{do:"terrain",at:[[7,32],[8,32],[9,32],[10,32],[11,32],[12,32],[13,32],[6,33],[7,33],[8,33],[9,33],[13,33]],to:"."},{do:"give",gift:{buttons:60}},{do:"flag",set:{puffed:true}},{do:"say",lines:[["brass","In through the letterbox. Out through the chimney. That’s it.","calm"],["","It gets its breath back, and trots off after the others."]]}]},
+    "Q":{if:{puffed:false},prop:"bell-rope",name:"A cottage with a stitch",use:"Tell it to breathe",solid:true,then:[{do:"terrain",at:[[7,32],[8,32],[9,32],[10,32],[11,32],[12,32],[13,32],[6,33],[7,33],[8,33],[9,33],[13,33]],to:"."},{do:"give",gift:{buttons:60}},{do:"flag",set:{puffed:true}},{do:"say",lines:[["brass","In through the letterbox. Out through the chimney. That’s it.","calm"],["","It gets its breath back, and trots off after the others."]]}]},
     "R":{secret:"apple-store",name:"The apple store",loot:"small",say:[["kit","Baked apples. Everything here’s a baked something.","happy"]]},
     "S":{secret:"seed-tin",name:"The seed tin",loot:"big",say:[["moss","“In case of fire, plant these.” Oh, that’s good. That’s very good.","proud"]]},
     "U":{secret:"potting-bench",name:"The potting bench",loot:"small",say:[["moss","Somebody’s left their gloves. Still warm. Everything’s still warm.","calm"]]},
@@ -153,7 +153,7 @@ Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level
     "[":{crate:"oil-barrel"},
     "]":{crate:"water-barrel"} } });
 
-Content.area({ ...{id:"glass-kiln",name:"The Glass Kiln",theme:"foundry",level:18,music:"orchard",hint:"Glass stops one hit, then breaks. Clinkers will happily break it for you.",goals:[{do:"use",at:"E",text:"Shut the first damper"},{do:"use",at:"F",text:"Shut the second damper"},{do:"use",at:"G",text:"Find out who is crying behind the glass"},{do:"use",at:"M",text:"Shut the kiln before the street arrives"},{do:"beat",foe:"clinker",count:5,text:"Hold the door"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","That street’s about to jog into a furnace. Somebody get there first.","calm"]]},{do:"say",lines:[["moss","Letter from Nettlecombe. My pond’s had a duck.","proud"]],if:{jar:"poured"}},{do:"say",lines:[["moss","Left the jar on the bar. It likes the singing.","happy"]],if:{jar:"shelf"}}]},{on:"goal:1",then:[{do:"terrain",at:[[16,30],[19,30],[20,30],[21,30],[22,30],[23,30],[16,31],[19,31],[20,31],[21,31],[22,31],[23,31]],to:"."},{do:"terrain",at:[[33,25],[34,25],[35,25],[34,26],[35,26],[36,26]],to:"."},{do:"terrain",at:[[5,25],[6,25],[7,25],[8,25],[5,26],[6,26],[7,26],[8,26]],to:"."},{do:"say",lines:[["purl","It’s cooling down. Listen. Is somebody crying?","worried"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[20,6],[21,6],[22,6],[23,6],[24,6]],to:"."},{do:"say",lines:[["nim","Moved that we do not do that again. Carried.","calm"]]}]},{on:"goal:3",then:[{do:"say",lines:[["apprentice","I’ll help! I’m very good at being in the way!","proud"]],if:{bubble:true}}]}]},
+Content.area({ ...{id:"glass-kiln",name:"The Glass Kiln",theme:"foundry",level:18,music:"orchard",hint:"Glass stops one hit, then breaks. Clinkers will happily break it for you.",goals:[{do:"use",at:"E",text:"Shut the first damper"},{do:"use",at:"F",text:"Shut the second damper"},{do:"use",at:"G",text:"Find out who is crying behind the glass"},{do:"use",at:"M",text:"Shut the kiln before the street arrives"},{do:"beat",foe:"clinker",count:5,text:"Hold the door"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","That street’s about to jog into a furnace. Somebody get there first.","calm"]],if:{"quest-glass-kiln":false}},{do:"say",lines:[["moss","Letter from Nettlecombe. My pond’s had a duck.","proud"]],if:{jar:"poured"}},{do:"say",lines:[["moss","Left the jar on the bar. It likes the singing.","happy"]],if:{jar:"shelf"}}]},{on:"goal:1",then:[{do:"terrain",at:[[16,30],[19,30],[20,30],[21,30],[22,30],[23,30],[16,31],[19,31],[20,31],[21,31],[22,31],[23,31]],to:"."},{do:"terrain",at:[[33,25],[34,25],[35,25],[34,26],[35,26],[36,26]],to:"."},{do:"terrain",at:[[5,25],[6,25],[7,25],[8,25],[5,26],[6,26],[7,26],[8,26]],to:"."},{do:"say",lines:[["purl","It’s cooling down. Listen. Is somebody crying?","worried"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[20,6],[21,6],[22,6],[23,6],[24,6]],to:"."},{do:"say",lines:[["nim","Moved that we do not do that again. Carried.","calm"]]}]},{on:"goal:3",then:[{do:"say",lines:[["apprentice","I’ll help! I’m very good at being in the way!","proud"]],if:{bubble:true}}]}]},
   map:[
     "##########################################",
     "##########################################",
@@ -257,10 +257,10 @@ Content.area({ ...{id:"glass-kiln",name:"The Glass Kiln",theme:"foundry",level:1
     "B":{lantern:"glass-hall",name:"Glass hall lamp"},
     "C":{lantern:"furnace-lamp",name:"Furnace lamp"},
     "D":{lantern:"star-lamp",name:"Star lamp"},
-    "E":{prop:"vent",name:"First damper",use:"Shut",solid:true,then:[{do:"say",lines:[["brass","Good kiln, this. My gran’s mark is on the bricks.","surprised"]]},{do:"spawn",pack:["moth","moth","moth","moth","moth","moth"],at:"E"}]},
+    "E":{prop:"vent",name:"First damper",use:"Shut",solid:true,then:[{do:"say",lines:[["brass","Good kiln, this. My gran’s mark is on the bricks.","surprised"]],if:{"quest-glass-kiln":false}},{do:"spawn",pack:["moth","moth","moth","moth","moth","moth"],at:"E"}]},
     "F":{prop:"vent",name:"Second damper",use:"Shut",solid:true,then:[{do:"spawn",pack:["clinker","clinker","clinker","finch","finch"],at:"F"}]},
-    "G":{prop:"book",name:"Somebody very small, with a book",use:"Say hello",then:[{do:"join",hero:"nim",at:"G"},{do:"say",lines:[["nim","Nim. Songs, records and corrections. You’re standing on item two.","calm"]]}]},
-    "H":{friend:"astronomer",name:"Astronomer",say:[["astronomer","I had a house on the moor. Now there’s only the moor.","sad"],["nim","I’ve got it written down. Blue door. Terrible gutters.","calm"]]},
+    "G":{prop:"book",name:"Somebody very small, with a book",use:"Say hello",then:[{do:"flag",set:{"met-nim":true}},{do:"join",hero:"nim",at:"G"},{do:"say",lines:[["nim","Nim. Songs, records and corrections. You’re standing on item two.","calm"]]}]},
+    "H":{friend:"astronomer",name:"Astronomer",say:[["astronomer","I had a house on the moor. Now there’s only the moor.","sad"]],then:[{do:"say",lines:[["nim","I’ve got it written down. Blue door. Terrible gutters.","calm"]],if:{"met-nim":true}}]},
     "I":{chest:"small"},
     "J":{chest:"small"},
     "K":{chest:"big"},
@@ -269,7 +269,7 @@ Content.area({ ...{id:"glass-kiln",name:"The Glass Kiln",theme:"foundry",level:1
     "N":{enter:0.2,then:[]},
     "O":{enter:0.2,then:[]},
     "P":{door:"glass-moor",name:"Out onto the moor"},
-    "Q":{friend:"apprentice",name:"Somebody in a glass bubble",say:[["apprentice","Don’t laugh. I sneezed while I was blowing it.","cross"],["purl","I would never laugh. I would never, ever laugh.","calm"]],then:[{do:"give",gift:{buttons:60}},{do:"flag",set:{bubble:true}}]},
+    "Q":{if:{bubble:false},friend:"apprentice",name:"Somebody in a glass bubble",say:[["apprentice","Don’t laugh. I sneezed while I was blowing it.","cross"],["purl","I would never laugh. I would never, ever laugh.","calm"]],then:[{do:"give",gift:{buttons:60}},{do:"flag",set:{bubble:true}}]},
     "R":{secret:"sample-shelf",name:"The sample shelf",loot:"small",say:[["brass","Every colour of glass. Hers is the green. She liked it wonky.","calm"]]},
     "S":{secret:"terrible-gutter",name:"A length of terrible gutter",loot:"small",say:[["kit","It’s been signed. Somebody was proud of this gutter.","surprised"]]},
     "U":{secret:"first-window",name:"The first window",loot:"big",say:[["purl","You can’t see through it at all. It’s lovely.","happy"]]},
@@ -293,7 +293,7 @@ Content.area({ ...{id:"glass-kiln",name:"The Glass Kiln",theme:"foundry",level:1
     "z":{crate:"crate"},
     "!":{crate:"oil-barrel"} } });
 
-Content.area({ ...{id:"glass-moor",name:"The Glass Moor",theme:"moor",level:19,music:"moor",hint:"You slide on ice. So does everybody else.",goals:[{do:"light",count:2,text:"Follow the wheel tracks"},{do:"use",at:"F",count:3,text:"Shut off the pipes it is dragging"},{do:"light",count:4,text:"Follow them to the edge of the moor"},{do:"beat",foe:"engine",count:1,text:"Turn the Engine off, gently"}],events:[{on:"start",then:[{do:"say",lines:[["","The engine that warmed the orchard has walked out here to find somebody to warm."]]}]},{on:"gone:engine",then:[{do:"give",gift:{trophy:"engine",page:"cobbleash-name",project:"kiln-hall"}}]},{on:"goal:0",then:[{do:"say",lines:[["kit","Saw Mr Plum on the road. Left a party early. He was GLOWING.","happy"]],if:{picnic:["three","rain"]}}]},{on:"gone:engine",then:[{do:"say",lines:[["passenger","I’m warm enough, love! You can stop now! Thank you!","happy"]],if:{bottles:true}}]},{on:"start",then:[{do:"terrain",at:[[9,44],[10,44],[11,44],[12,44],[13,44],[9,45],[10,45],[11,45],[12,45],[13,45]],to:",",if:{ferry:"harvest"}}]}]},
+Content.area({ ...{id:"glass-moor",name:"The Glass Moor",theme:"moor",level:19,music:"moor",hint:"You slide on ice. So does everybody else.",goals:[{do:"light",count:2,text:"Follow the wheel tracks"},{do:"use",at:"F",count:3,text:"Shut off the pipes it is dragging"},{do:"light",count:4,text:"Follow them to the edge of the moor"},{do:"beat",foe:"engine",count:1,text:"Turn the Engine off, gently"}],events:[{on:"start",if:{"quest-glass-moor":false},then:[{do:"say",lines:[["","The engine that warmed the orchard has walked out here to find somebody to warm."]]}]},{on:"gone:engine",then:[{do:"give",gift:{trophy:"engine",page:"cobbleash-name",project:"kiln-hall"}}]},{on:"goal:0",then:[{do:"say",lines:[["kit","Saw Mr Plum on the road. Left a party early. He was GLOWING.","happy"]],if:{picnic:["three","rain"]}}]},{on:"gone:engine",then:[{do:"say",lines:[["passenger","I’m warm enough, love! You can stop now! Thank you!","happy"]],if:{bottles:true}}]},{on:"start",then:[{do:"terrain",at:[[9,44],[10,44],[11,44],[12,44],[13,44],[9,45],[10,45],[11,45],[12,45],[13,45]],to:",",if:{ferry:"harvest"}}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -405,15 +405,15 @@ Content.area({ ...{id:"glass-moor",name:"The Glass Moor",theme:"moor",level:19,m
     "H":{chest:"small"},
     "I":{chest:"small"},
     "J":{chest:"big"},
-    "K":{enter:2,then:[{do:"say",lines:[["brass","It’s doing its job. It’s just lost the people.","sad"],["purl","Can I be behind something?","worried"]]}]},
+    "K":{enter:2,if:{"quest-glass-moor":false},then:[{do:"say",lines:[["brass","It’s doing its job. It’s just lost the people.","sad"],["purl","Can I be behind something?","worried"]]}]},
     "L":{prop:"vent",name:"First valve",use:"Turn",solid:true,then:[{do:"stun",foe:"engine",secs:4}]},
     "M":{prop:"vent",name:"Second valve",use:"Turn",solid:true,then:[{do:"stun",foe:"engine",secs:4}]},
-    "N":{guardian:"engine",name:"The Orchard Engine",arena:8,music:"engine",say:[["nim","Moved that we turn it off, gently.","calm"]],then:[{do:"terrain",at:[[21,8],[22,8],[23,8],[24,8],[20,9],[21,9],[22,9],[23,9]],to:"."},{do:"scene",id:"kiln-decision"}]},
+    "N":{if:{"quest-glass-moor":false},guardian:"engine",name:"The Orchard Engine",arena:8,music:"engine",say:[["nim","Moved that we turn it off, gently.","calm"]],then:[{do:"terrain",at:[[21,8],[22,8],[23,8],[24,8],[20,9],[21,9],[22,9],[23,9]],to:"."},{do:"scene",id:"kiln-decision"}]},
     "O":{door:"village",name:"Home, and a hot bath"},
-    "P":{prop:"sign",name:"Twenty paces off",use:"Let Purl sneeze",needs:{sneeze:"coming"},then:[{do:"wave",from:"P",dir:"N",length:7},{do:"say",lines:[["purl","Is everybody all right? Is everybody still THERE?","worried"],["kit","That was only a little one. Come in a bit.","happy"]]}]},
-    "Q":{prop:"sign",name:"Ten paces off",use:"Let Purl sneeze",needs:{sneeze:"coming"},then:[{do:"wave",from:"Q",dir:"N",length:7},{do:"say",lines:[["purl","You’re standing much too close.","worried"],["sorrel","Are we? We hadn’t noticed.","calm"]]}]},
-    "R":{prop:"sign",name:"No paces off at all",use:"Hold Purl’s hat",needs:{sneeze:"coming"},then:[{do:"wave",from:"R",dir:"N",length:7},{do:"scene",id:"nobody-moved"}]},
-    "S":{friend:"passenger",name:"Somebody in a deckchair",say:[["passenger","It keeps bringing me hot-water bottles. I’ve got forty-one.","worried"],["passenger","I’m warm enough. But it looks so pleased. I haven’t liked to say.","sad"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{bottles:true}}]},
+    "P":{prop:"sign",name:"Twenty paces off",use:"Let Purl sneeze",needs:{sneeze:["coming","closer","back"],"quest-stand-back":false},then:[{do:"flag",set:{"wait-z1":false}},{do:"wave",from:"P",dir:"N",length:7},{do:"say",lines:[["purl","Is everybody all right? Is everybody still THERE?","worried"],["kit","That was only a little one. Come in a bit.","happy"]]}]},
+    "Q":{prop:"sign",name:"Ten paces off",use:"Let Purl sneeze",needs:{sneeze:["coming","closer","back"],"quest-stand-back":false},then:[{do:"flag",set:{"wait-z2":false}},{do:"wave",from:"Q",dir:"N",length:7},{do:"say",lines:[["purl","You’re standing much too close.","worried"],["sorrel","Are we? We hadn’t noticed.","calm"]]}]},
+    "R":{prop:"sign",name:"No paces off at all",use:"Hold Purl’s hat",needs:{sneeze:["coming","closer","back"],"quest-stand-back":false},after:{"wait-z1":false,"wait-z2":false},then:[{do:"wave",from:"R",dir:"N",length:7},{do:"scene",id:"nobody-moved"}]},
+    "S":{if:{"quest-glass-moor":false},friend:"passenger",name:"Somebody in a deckchair",say:[["passenger","It keeps bringing me hot-water bottles. I’ve got forty-one.","worried"],["passenger","I’m warm enough. But it looks so pleased. I haven’t liked to say.","sad"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{bottles:true}}]},
     "U":{peddler:true,name:"Mr Oddment",say:[["","Ice! Get your ice here! No? Nobody ever wants the ice.","happy"]]},
     "V":{secret:"snow-globe",name:"A snow globe with a town in it",loot:"small",say:[["nim","Cobbleash. Shake it and it’s Saturday.","calm"]]},
     "X":{secret:"long-sledge",name:"The long sledge",loot:"big",say:[["kit","It’s got six seats. And a list of who sat where.","calm"]]},
@@ -456,8 +456,8 @@ Content.scene({ id:'stand-back', place:'inn', lines:[
   ['kit','By yourself?','surprised'],
   ['purl','That’s the whole point of a moor.','sad'] ],
   choice:{ ask:'What do you tell Purl?', options:[
-    { label:'“We’ll keep our distance.”', sub:'Twenty paces. To begin with.', set:{ sneeze:'coming' }, lines:[ ['purl','Twenty of MY paces. Not Kit’s.','calm'] ] },
-    { label:'“We’ll bring sandwiches.”', sub:'Nobody goes to a moor without sandwiches.', set:{ sneeze:'coming' }, lines:[ ['purl','They’ll be toast.','worried'], ['kit','Good. I like toast.','happy'] ] } ] } });
+    { label:'“We’ll keep our distance.”', sub:'Twenty paces. To begin with.', set:{ sneeze:'coming', 'wait-z1':true, 'wait-z2':true }, lines:[ ['purl','Twenty of MY paces. Not Kit’s.','calm'] ] },
+    { label:'“We’ll bring sandwiches.”', sub:'Nobody goes to a moor without sandwiches.', set:{ sneeze:'coming', 'wait-z1':true, 'wait-z2':true }, lines:[ ['purl','They’ll be toast.','worried'], ['kit','Good. I like toast.','happy'] ] } ] } });
 Content.scene({ id:'nobody-moved', place:'orchard', lines:[
   ['','The smoke clears. Everybody is exactly where they were, and slightly smaller at the eyebrows.'],
   ['purl','You didn’t move. Everybody always moves.','surprised'],
@@ -472,8 +472,8 @@ Content.scene({ id:'half-a-chair', place:'inn', lines:[
   ['kit','That was twenty years ago.','calm'],
   ['brass','I’ve been looking for the right bit of wood.','worried'] ],
   choice:{ ask:'What do you say to Brass?', options:[
-    { label:'“Let’s go and find it, then.”', sub:'The Ash Nursery has quite a lot of wood. Some of it isn’t on fire.', set:{ chair:'looking' }, lines:[ ['brass','I’m very fussy.','worried'], ['kit','I’m very quick.','happy'] ] },
-    { label:'“Can I sit on it?”', sub:'You can’t.', set:{ chair:'looking' }, lines:[ ['','There’s a crash.'], ['kit','We need another leg.','calm'], ['brass','Yes.','calm'] ] } ] } });
+    { label:'“Let’s go and find it, then.”', sub:'The Ash Nursery has quite a lot of wood. Some of it isn’t on fire.', set:{ chair:'looking', 'wait-w1':true, 'wait-w2':true }, lines:[ ['brass','I’m very fussy.','worried'], ['kit','I’m very quick.','happy'] ] },
+    { label:'“Can I sit on it?”', sub:'You can’t.', set:{ chair:'looking', 'wait-w1':true, 'wait-w2':true }, lines:[ ['','There’s a crash.'], ['kit','We need another leg.','calm'], ['brass','Yes.','calm'] ] } ] } });
 Content.scene({ id:'one-leg-short', place:'orchard', lines:[
   ['purl','That’s the one, isn’t it? That’s exactly right.','happy'],
   ['brass','It’s been exactly right four times before. I keep finding something wrong with it.','sad'],
@@ -484,7 +484,7 @@ Content.scene({ id:'one-leg-short', place:'orchard', lines:[
 Content.page({ id:'chair-plan', title:'Plan for a chair', text:'Drawn on the back of an envelope. It has four legs, a bear for scale, and an arrow pointing to the seat that says “room to grow”. In the corner: “No rush, love.”' });
 Content.scene({ id:'three-faces', place:'inn', lines:[
   ['nim','The guest book. Last entry. Shall I read it, or will you?','calm'],
-  ['sorrel','I helped Alder close the roads. I carried the lantern for him. One town didn’t get back in time.','sad'],
+  ['sorrel','I helped Alder close the roads. I carried the lantern. One town didn’t get back in time.','sad'],
   ['moss','Budge up.','calm'],
   ['','Nobody says anything else. Everybody budges up.'] ] });
 Content.scene({ id:'orchard-agreement', place:'orchard', lines:[

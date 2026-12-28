@@ -4,9 +4,9 @@
 'use strict';
 // harm: what the party loses when hit. hp: ordinary foes' health. big: extra for big ones, small bosses and guardians. hearts: what a heart mends. luck: how many finds. finds: how often a find is Rare or better.
 const KINDS = {
-  gentle: { name: 'Gentle', text: 'Hits hurt half as much, foes tire sooner and hearts mend more.', harm: .5, hp: .85, big: .85, hearts: 1.5, luck: 1, finds: 1 },
+  gentle: { name: 'Gentle', text: 'Hits hurt a third less, foes tire sooner and hearts mend more.', harm: .65, hp: .85, big: .85, hearts: 1.5, luck: 1, finds: 1 },
   steady: { name: 'Steady', text: 'The wood as it’s meant to be.', harm: 1, hp: 1, big: 1, hearts: 1, luck: 1, finds: 1 },
-  fierce: { name: 'Fierce', text: 'Hits hurt far more and big foes last longer. More finds, and better ones.', harm: 1.6, hp: 1, big: 1.35, hearts: 1, luck: 1.4, finds: 1.5 },
+  fierce: { name: 'Fierce', text: 'Hits hurt far more and big foes last a little longer. More finds, and better ones.', harm: 1.6, hp: 1, big: 1.2, hearts: 1, luck: 1.4, finds: 1.5 },
 };
 const IDS = Object.keys(KINDS), WORLD = ['harm', 'hp', 'big', 'hearts', 'luck', 'finds'];
 const of = save => { const k = save && save.settings && save.settings.foes; return IDS.includes(k) ? k : 'steady'; };

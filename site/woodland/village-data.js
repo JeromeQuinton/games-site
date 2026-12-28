@@ -14,7 +14,7 @@ const LOTS = [
   { id: 'board', name: 'Notice board', door: 'Several of these are urgent.', x: 0.675, y: 0.745, s: 64, sign: '' },
   { id: 'garden', name: 'Garden', door: 'Please ask before digging.', x: 0.11, y: 0.86, s: 98, sign: 'Needs a frog', soon: 'A garden, once somebody damp moves in.' },
   { id: 'pool', name: 'Mill pool', door: 'The fish have been told.', x: 0.845, y: 0.865, s: 98, sign: 'After outing two', soon: 'There’s a fishing pool under those reeds.' },
-  { id: 'mill', name: 'Bathhouse or school', door: '', x: 0.475, y: 0.9, s: 76, sign: 'Ask at the mill', soon: 'What stands here is up to you, at the mill.' },
+  { id: 'mill', name: 'Bathhouse or school', door: '', x: 0.475, y: 0.9, s: 76, sign: 'Ask at the mill', soon: 'This stays empty until you’ve been to the Millrace.' },
   { id: 'sanctuary', name: 'Sanctuary', door: 'No cages. Very few rules.', x: 0.1, y: 0.44, s: 76, sign: 'Needs a stag', soon: 'Somewhere safe, for creatures who’ll walk with you.' },
   { id: 'archive', name: 'Archive', door: 'Silence is optional. Accuracy isn’t.', x: 0.265, y: 0.44, s: 76, sign: 'Needs books', soon: 'Shelves, for every torn page you find.' },
   { id: 'market', name: 'Market', door: 'Today’s catch includes a wardrobe.', x: 0.865, y: 0.44, s: 76, sign: 'Needs a ferry', soon: 'A ferry market. Gear, swaps and a caravan.' },
@@ -49,8 +49,8 @@ const ERRANDS = [
   { id: 'pie-stall', who: 'baker', n: 4, dish: 'pie', pay: 120, ask: 'Teach me riverbank pie. Cook one at the inn first.', done: 'I’ll call it my grandmother’s recipe. She’ll be furious.' },
   { id: 'trout-post', who: 'owl', n: 5, need: { trout: 2, acorn: 1 }, pay: 120, ask: 'Two trout, one acorn. The acorn is for appearances.', done: 'A balanced diet. Mostly.' },
   { id: 'moon-lamp', who: 'worker', ch: 1, need: { moonbean: 2 }, pay: 120, ask: 'Moonbeans for the lane. We keep walking into the stag.', done: 'He has asked us to dim them.' },
-  { id: 'ferry-eel', who: 'ferryman', ch: 1, need: { eel: 2 }, pay: 120, ask: 'Two eels. They know what they did.', done: 'We talked it out. They’re crew now.' },
-  { id: 'hot-lunch', who: 'worker', ch: 2, dish: 'shout', pay: 160, ask: 'The kiln crew want a loud lunch. Any stew that shouts.', done: 'WE CAN STILL HEAR IT. THANK YOU.' }];
+  { id: 'ferry-eel', who: 'ferryman', ch: 2, need: { eel: 2 }, pay: 120, ask: 'Two eels. They know what they did.', done: 'We talked it out. They’re crew now.' },
+  { id: 'hot-lunch', who: 'worker', ch: 3, dish: 'shout', pay: 160, ask: 'The kiln crew want a loud lunch. Any stew that shouts.', done: 'WE CAN STILL HEAR IT. THANK YOU.' }];
 // Each building can be made better twice: buttons, and for the second step things from the garden, the pool and the road. Step two waits for step one.
 const UPGRADES = [
   { id: 'big-basket', name: 'Bigger basket', at: 'inn', step: 1, cost: 60, text: 'Bring home one more thing from every outing.', say: 'It takes two to carry. That’s the fun of it.' },
@@ -62,7 +62,7 @@ const UPGRADES = [
   { id: 'good-rod', name: 'A rod with string', at: 'pool', step: 1, cost: 60, text: 'Two more casts each time you come home.', say: 'The string was the missing part.' },
   { id: 'jetty', name: 'A small jetty', at: 'pool', step: 2, cost: 900, need: { acorn: 3, minnow: 2 }, text: 'Every fish you keep counts as two.', say: 'The boat came with it. Nobody asked.' },
   { id: 'tubs', name: { bathhouse: 'A bigger tub', school: 'A louder bell' }, at: 'mill', step: 1, cost: 450, text: { bathhouse: 'Another 5% health for everyone.', school: 'Even softer knocks for everyone.' }, say: 'Everybody heard about it. Quite loudly.' },
-  { id: 'awning', name: { bathhouse: 'Towels for everybody', school: 'A climbing frame' }, at: 'mill', step: 2, cost: 900, need: { mint: 3, honey: 2 }, text: 'Everyone’s feet are 3% faster.', say: 'Kit has been up it. Kit is still up it.' },
+  { id: 'awning', name: { bathhouse: 'Towels for everybody', school: 'A climbing frame' }, at: 'mill', step: 2, cost: 900, need: { mint: 3, honey: 2 }, text: 'Everyone’s feet are 3% faster.', say: 'Kit has tried it. Kit is still trying it.' },
   { id: 'nest-boxes', name: 'Nest boxes', at: 'sanctuary', step: 1, cost: 250, text: 'Whoever walks with you helps half as much again.', say: 'Let straight away. There’s a waiting list.' },
   { id: 'stepping-stones', name: 'A pond with stepping stones', at: 'sanctuary', step: 2, cost: 900, need: { mushroom: 3, minnow: 2 }, text: 'A visitor leaves you a minnow each homecoming.', say: 'We don’t know who. They have small feet.' },
   { id: 'reading-lamp', name: 'A reading lamp', at: 'archive', step: 1, cost: 900, text: 'Everyone learns 5% faster out there.', say: 'Nim has asked it to hum more quietly.' },
@@ -100,9 +100,9 @@ const PAINT = [
 const WARMTH = [
   { at: 3, id: 'bed2', short: '2nd garden bed', where: 'garden', name: 'A second garden bed', say: 'The stone hummed, and the ground softened.' },
   { at: 7, id: 'cast', short: '3rd cast', where: 'pool', name: 'A third cast at the pool', say: 'The water has warmed. The fish are chattier.' },
-  { at: 12, id: 'bed3', short: '3rd garden bed', where: 'garden', name: 'A third garden bed', say: 'Moss wept. Then named it.' },
+  { at: 12, id: 'bed3', short: 'new garden bed', where: 'garden', name: 'A third garden bed', say: 'Moss wept. Then named it.' },
   { at: 18, id: 'fireflies', short: 'Fireflies', name: 'Fireflies over the square', say: 'They followed the warmth home.' },
-  { at: 25, id: 'gold', short: 'A golden kettle', name: 'A golden kettle for the sign', say: 'Kit says it was like that when he found it.' },
+  { at: 25, id: 'gold', short: 'A golden kettle', name: 'A golden kettle for the sign', say: 'Kit says it was like that already.' },
   { at: 34, id: 'aurora', short: 'Northern lights', name: 'Lights over Kindlewick', say: 'The old keeper used to call this the good weather.' },
   { at: 48, id: 'stars', short: 'Falling stars', name: 'Falling stars', say: 'Everyone wishes for supper. Every time.' },
   { at: 64, id: 'rainbow', short: 'A rainbow', name: 'A rainbow that stays', say: 'It comes down behind the inn. We’ve checked.' }];
@@ -125,7 +125,7 @@ const ROUTES = [
 // Every choice on the road leaves something standing in the village. x, y are where it stands, line is what a tap says.
 const MARKS = [
   { flag: 'pouch', is: 'garden', id: 'bed', name: 'A bed for Nettlecombe', line: 'The label is in Moss’s best handwriting.', x: 0.025, y: 0.7 },
-  { flag: 'pouch', is: 'merchant', id: 'lantern', name: 'The caravan’s lantern', line: 'Returned, polished, and very slightly larger.', x: 0.965, y: 0.5 },
+  { flag: 'pouch', is: 'merchant', id: 'lantern', name: 'The caravan’s lantern', line: 'They left theirs, so we’d know they’re coming back.', x: 0.965, y: 0.5 },
   { flag: 'ferry', is: 'share', id: 'stall', name: 'A travelling stall', line: 'It was next to the inn yesterday.', x: 0.95, y: 0.68 },
   { flag: 'ferry', is: 'harvest', id: 'sacks', name: 'The seed exchange', line: 'Take one, leave one. Kit has been spoken to.', x: 0.95, y: 0.68 },
   { flag: 'kiln', is: 'workshop', id: 'pots', name: 'Pots on the kiln hall step', line: 'The wobbly one is Brass’s favourite.', x: 0.61, y: 0.43 },
@@ -145,12 +145,12 @@ const MARKS = [
   { flag: 'chair', is: 'done', id: 'gran', name: 'Gran’s chair', line: 'Four legs, and room to grow. The cat got there first.', x: 0.352, y: 0.6 },
   { flag: 'chair', is: 'book', id: 'gran-book', name: 'Gran’s chair, nearly', line: 'Three legs and a very dull book. Brass is still working on it.', x: 0.352, y: 0.6 },
   { flag: 'auction', is: 'story', id: 'guest-story', name: 'Somebody small', line: 'Asleep in the kettle cupboard. They’ve asked for the pudding story twice.', x: 0.735, y: 0.625 },
-  { flag: 'auction', is: 'coat', id: 'guest-coat', name: 'Somebody small', line: 'Asleep in the kettle cupboard. Kit has lent them his only coat.', x: 0.735, y: 0.625 }];
+  { flag: 'auction', is: 'coat', id: 'guest-coat', name: 'Somebody small', line: 'Asleep in the kettle cupboard, under Kit’s only coat.', x: 0.735, y: 0.625 }];
 // One blank line on the inn sign fills in for each finished chapter.
 const NAMES = ['Nettlecombe', 'Sallowmere', 'Cobbleash', 'Hartsease'];
 const TROPHY = { stag: 'Old Brambleback', starter: 'The Sourdough Starter', bell: 'The Bell Barge', engine: 'The Orchard Engine', root: 'The Wilder-Root' };
 const LINES = {
-  sorrel: ['I’m not napping. I’m guarding the bench.', 'Sandwich? It was meant for a mite.', 'That crest? Never seen it. Lovely weather.'],
+  sorrel: ['I’m not napping. I’m guarding the bench.', 'Sandwich? It was meant for a mite.'],
   kit: ['I’m returning this spoon. It’s better now.', 'Everything on this shelf is borrowed. Emotionally.', 'Doors like me. Locks don’t.'],
   moss: ['This puddle is Harriet. Be kind.', 'The carrots asked after you.', 'I had a dream the pond was a lake. It’s still blushing.'],
   purl: ['I am an arcanist. Magicians have rabbits.', 'Atch— no. No, it’s fine. Stand back.', 'The baker waved at me. I hid in a cupboard.'],
@@ -169,14 +169,14 @@ const TALKS = [
   talk('kit+moss', 'seeds', 2, [['moss', 'One of my seed packets is missing.', 'worried'], ['kit', 'Is it? This one was just lying in your bag.', 'surprised']], ['Kit gives it back', ['kit', 'I drew a carrot on it. So you’d know.', 'proud']], ['Kit plants it first', ['moss', 'It’s upside down. Best of three?', 'happy']]),
   talk('kit+purl', 'magician', 2, [['kit', 'Do the thing with the hat.', 'happy'], ['purl', 'I’m an arcanist. There is no hat.', 'cross']], ['Kit takes off the hat', ['purl', 'Thank you. It was a nice hat.', 'calm']], ['Kit does the trick', ['purl', 'That’s my handkerchief. That’s MY handkerchief!', 'surprised']]),
   talk('moss+purl', 'frozen', 2, [['purl', 'I froze Harriet. I’m so sorry.', 'sad'], ['moss', 'She always wanted to be a window.', 'calm']], ['Wait for the thaw together', ['purl', 'I’ll bring a blanket. For both of you.', 'happy']], ['Skating contest', ['moss', 'Frogs don’t skate. Watch me not skate.', 'proud']]),
-  talk('purl+sorrel', 'oven', 2, [['purl', 'The baker looked at me today.', 'worried'], ['sorrel', 'She looks at everyone. It’s how eyes work.', 'calm']], ['Sorrel walks her there', ['sorrel', 'I’ll carry the apology. You carry the buns.', 'happy']], ['Race you to the bakery', ['purl', 'I only run when I’m frightened. So, constantly.', 'happy']]),
+  talk('purl+sorrel', 'oven', 2, [['purl', 'The baker looked at me today.', 'worried'], ['sorrel', 'She looks at everyone. It’s how eyes work.', 'calm']], ['Sorrel walks Purl there', ['sorrel', 'I’ll go in first. You carry the buns.', 'happy']], ['Race you to the bakery', ['purl', 'I only run when I’m frightened. So, constantly.', 'happy']]),
   talk('brass+sorrel', 'dent', 1, [['brass', 'Your shield has a dent shaped like a road.', 'calm'], ['sorrel', 'It’s an old dent. Leave that one.', 'sad']], ['Brass leaves it', ['brass', 'I’ll polish round it.', 'calm']], ['Brass adds another', ['sorrel', 'Now it looks like a crossroads. Cheeky.', 'happy']]),
   talk('brass+kit', 'chair', 1, [['kit', 'I found a very small chair.', 'happy'], ['brass', 'That was inside a locked box, inside my hat.', 'surprised']], ['Kit returns it, mended', ['brass', 'It never had a cushion before.', 'happy']], ['Kit hides it again', ['brass', 'It’s in the kettle. It’s always the kettle.', 'proud']]),
   talk('brass+moss', 'rust', 1, [['moss', 'You oiled my watering can.', 'surprised'], ['brass', 'It was crying.', 'calm']], ['Moss waters his hat', ['brass', 'There’s a daisy in it. I’m keeping that.', 'happy']], ['Who can pour straightest?', ['moss', 'I’m a frog. I’ve trained for this.', 'proud']]),
   talk('brass+purl', 'glass', 1, [['purl', 'You broke my ice wall.', 'cross'], ['brass', 'It broke very nicely.', 'calm']], ['Build one together', ['purl', 'Taller. No, thinner. No, perfect.', 'happy']], ['Break another', ['brass', 'Shouting “ice” first would help.', 'happy']]),
   talk('kit+nim', 'lunch', 1, [['kit', 'I only keep things people have forgotten.', 'calm'], ['nim', 'Then why is my lunch in your pocket?', 'cross']], ['They share it', ['nim', 'Minuted: the raccoon halves fairly.', 'happy']], ['Kit runs', ['nim', 'I can fly, Kit. This is not a contest.', 'proud']]),
   talk('brass+nim', 'quiet', 1, [['nim', 'You mended the bell without ringing it.', 'surprised'], ['brass', 'It was late. People were asleep.', 'calm']], ['Sit quietly', ['nim', 'No minutes tonight.', 'happy']], ['Ring it once', ['brass', 'Sorry, everyone. Worth it.', 'happy']]),
-  talk('nim+sorrel', 'book', 1, [['nim', 'This entry is in your handwriting.', 'calm'], ['sorrel', 'Lots of foxes have handwriting.', 'worried']], ['Nim closes the book', ['nim', 'When you’re ready, then.', 'calm']], ['Nim reads on', ['sorrel', 'Fine. But I’m correcting the spelling.', 'cross']]),
+  talk('nim+sorrel', 'book', 1, [['nim', 'Here’s another entry in your handwriting.', 'calm'], ['sorrel', 'Lots of foxes have handwriting.', 'worried']], ['Nim closes the book', ['nim', 'When you’re ready, then.', 'calm']], ['Nim reads on', ['sorrel', 'Fine. But I’m correcting the spelling.', 'cross']]),
   talk('moss+nim', 'names', 1, [['nim', 'How many puddles, for the record?', 'calm'], ['moss', 'Forty-one. Forty, on hot days.', 'happy']], ['Write them all down', ['nim', 'Harriet. Beatrice. Gerald, deceased.', 'calm']], ['Nim names one', ['moss', '“Puddle Forty-Two”? We’ll work on it.', 'happy']]),
   talk('nim+purl', 'books', 1, [['nim', 'Every book about the Moor is upside down.', 'cross'], ['purl', 'It’s better if they can’t look out.', 'worried']], ['Leave them', ['nim', 'Then I’ll shelve them facing you. Safely.', 'calm']], ['Turn one over', ['purl', 'I’ll be under the table, monitoring.', 'worried']])];
 // What a supper does, in words.
@@ -185,15 +185,15 @@ const BOOST = { hp: 'is tougher', power: 'hits harder', haste: 'hits faster', sp
 const CHATS = [
   ['quest:seed-path', 'kit', 'I saved the fire. It’s in a spoon.', 'sorrel', 'That’s my shield, Kit.'], ['quest:seed-path', 'sorrel', 'One warm window. It’s a start.', 'kit', 'Can we get two?'],
   ['quest:flour-road', 'kit', 'I’ve never chased a bakery before.', 'sorrel', 'You said that like you’ve chased other things.'], ['quest:flour-road', 'moss', 'There’s flour in my ears.', 'kit', 'You haven’t got ears.'],
-  ['quest:millrace', 'miller', 'She stopped at the very edge.', 'baker', 'She only wanted to look.'], ['quest:millrace', 'baker', 'She’s home. Slightly damp.', 'moss', 'Good. Damp is good.'], ['quest:millrace', 'moss', 'The river was very polite about it.', 'sorrel', 'It ate my sandwich.'],
-  ['quest:nettlecombe', 'kit', 'That was your handwriting in the book.', 'sorrel', 'Lots of people have handwriting.'], ['quest:nettlecombe', 'purl', 'He bowed. At me!', 'moss', 'I think he was eating a thistle.'],
-  ['quest:cold-oven', 'purl', 'I said sorry to an oven.', 'baker', 'She says thank you.'], ['quest:counting', 'kit', 'I found what I’d left behind.', 'sorrel', 'So did we.'], ['quest:mite-rodeo', 'baker', 'Who left the store open?', 'kit', 'Nobody saw anything. I checked.'],
+  ['quest:millrace', 'miller', 'She stopped at the very edge.', 'baker', 'She only wanted to look.'], ['quest:millrace&mill=divert', 'baker', 'She’s home. Slightly damp.', 'moss', 'Good. Damp is good.'], ['quest:millrace&mill=divert', 'moss', 'The river was very polite about it.', 'sorrel', 'It ate my sandwich.'],
+  ['quest:nettlecombe', 'purl', 'He bowed. At me!', 'moss', 'I think he was eating a thistle.'],
+  ['quest:cold-oven&oven=sorry', 'purl', 'I said sorry to an oven.', 'baker', 'She says thank you.'], ['quest:counting', 'kit', 'I found what I’d left behind.', 'sorrel', 'So did we.'], ['quest:mite-rodeo', 'baker', 'Who left the store open?', 'kit', 'Nobody saw anything. I checked.'],
   ['quest:ferry-queue', 'moss', 'That cottage had waited since Tuesday.', 'sorrel', 'It never pushed in once.'], ['quest:eel-locks', 'purl', 'I didn’t touch the river. Much.', 'moss', 'It’s still fizzing.'], ['quest:bell-barge', 'brass', 'It only wanted answering.', 'purl', 'I answered it. With my whole head.'],
-  ['quest:missing-conductor', 'kit', 'Everything I borrow comes back better.', 'purl', 'It came back glowing.'], ['quest:marsh-garden', 'moss', 'Doreen’s settling in.', 'brass', 'She’s in my toolbox.'], ['quest:reedwater-agreement', 'moss', 'They signed it. It’s nearly dry.', 'sorrel', 'That’s as dry as it gets, up there.'],
+  ['quest:missing-conductor', 'kit', 'Everything I borrow comes back better.', 'purl', 'It came back glowing.'], ['quest:marsh-garden&marsh=inn', 'moss', 'Doreen’s settling in.', 'brass', 'She’s in my toolbox.'], ['quest:reedwater-agreement', 'moss', 'They signed it. It’s nearly dry.', 'sorrel', 'That’s as dry as it gets, up there.'],
   ['quest:ash-nursery', 'moss', 'Left and Right are doing well.', 'brass', 'Which one’s which?'], ['quest:glass-kiln', 'brass', 'You can’t reason with a street.', 'kit', 'You can trip it, though.'], ['quest:glass-moor', 'brass', 'It only wanted to keep somebody warm.', 'moss', 'It can have a go at my feet.'],
   ['quest:skylight', 'purl', 'My window’s still there.', 'brass', 'Yes. I walked into it.'], ['quest:old-guild', 'brass', 'Gran never paid her subs.', 'nim', 'I’ve seen the file. It’s magnificent.'], ['quest:orchard-agreement', 'nim', 'It’s in writing now.', 'moss', 'I drew a leaf on it.'],
-  ['quest:root-archive', 'nim', 'Everything down there was filed. Wrongly.', 'kit', 'You looked so happy.'], ['quest:high-street', 'sorrel', 'All those signs with nothing on them.', 'purl', 'We could think of some names.'], ['quest:hundred-year-table', 'sorrel', 'We left one chair empty.', 'kit', 'I got it a spoon.'], ['quest:quiet-street', 'nim', 'Two lamps out. Two lamps lit.', 'sorrel', 'You ticked it twice.'],
-  ['tale:rescue', '{who}', 'Thanks for back there.', '{by}', 'You’d have done the same. Slower.'], ['tale:flung', '{by}', 'I didn’t see you standing there.', '{who}', 'I’ve still got a foe-shaped bruise.'], ['tale:yank', '{who}', 'You pulled me out by my collar.', '{by}', 'You’re welcome to it back.'],
+  ['quest:root-archive', 'nim', 'Everything down there was filed. Wrongly.', 'kit', 'You looked so happy.'], ['quest:high-street', 'sorrel', 'All those signs had nothing on them.', 'purl', 'We could think of some names.'], ['quest:hundred-year-table', 'sorrel', 'We left one chair empty.', 'kit', 'I got it a spoon.'], ['quest:quiet-street', 'nim', 'Two lamps out. Two lamps lit.', 'sorrel', 'You ticked it twice.'],
+  ['tale:rescue', '{who}', 'Thanks for back there.', '{by}', 'You’d have done the same. Slower.'], ['tale:flung', '{by}', 'I didn’t see you standing there.', '{who}', 'I’ve still got a foe-shaped bruise.'], ['tale:yank', '{who}', 'You pulled one right into me.', '{by}', 'You’re welcome to it back.'],
   ['tale:combo', '{by}', 'We’re getting good at that.', '{who}', 'Shall we name it?'], ['tale:duo', '{by}', 'Did you see us?', '{who}', 'I was us.'], ['tale:narrow', '{by}', 'I was fine the whole time.', '{any}', 'You were the only one standing.'], ['tale:secret', '{by}', 'I found a place nobody knows about.', '{any}', 'You’ve told everyone.'], ['tale:last', '{by}', 'I had it all under control.', '{any}', 'Your hat was on fire.'],
   ['calm:stag', 'moss', 'He’s asleep on the mint again.', 'sorrel', 'You go and tell him, then.'], ['calm:starter', 'baker', 'I sing to the Starter at night.', 'kit', 'It sings back. We’ve all heard.'], ['calm:bell', 'purl', 'The bell hums when it’s happy.', 'moss', 'I thought that was you.'], ['calm:engine', 'brass', 'It’s warmed everybody’s socks.', 'kit', 'I wasn’t wearing mine.'], ['calm:root', 'moss', 'The Root’s been told a joke.', 'nim', 'It’ll laugh in the spring.'],
   ['deep', 'kit', 'It goes further down than that.', 'sorrel', 'It can stay there until after lunch.'], ['deep', 'nim', 'I’m drawing a map of the Deep Wood.', 'kit', 'It’s different every time.'], ['deep', 'moss', 'The trees down there don’t know me.', 'brass', 'Give them a week.'],
@@ -212,18 +212,18 @@ const CHATS = [
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },
-  { id: 'merchant', after: 'nettlecombe', unit: 'spirit', name: 'The lost merchant', line: 'The caravan’s parked outside. He checks it’s still there.', x: .347, y: .335, wall: '#E7D3F0', roof: '#7B5EA7' },
-  { id: 'cottage', after: 'ferry-queue', unit: 'worker', name: 'The cottage from the queue', line: 'It waited its turn. This was its turn.', x: .61, y: .335, wall: '#FFF3D7', roof: '#C9583F' },
+  { id: 'merchant', after: 'nettlecombe', unit: 'spirit', name: 'The lost merchant', line: 'He found the caravan. He still checks it’s there.', x: .347, y: .335, wall: '#E7D3F0', roof: '#7B5EA7' },
+  { id: 'cottage', after: 'ferry-queue', unit: 'worker', name: 'A cottage from the queue', line: 'It waited its turn. This was its turn.', x: .61, y: .335, wall: '#FFF3D7', roof: '#C9583F' },
   { id: 'night', after: 'eel-locks', unit: 'worker', name: 'The night shift', line: 'Curtains shut. He’s asleep, at last. Shh.', x: .775, y: .335, wall: '#A9C3D6', roof: '#33506B' },
   { id: 'mrs-tuft', after: 'bell-barge', unit: 'passenger', name: 'Mrs Tuft', line: 'Next door to Mr Tuft. There’s a gate in the hedge.', x: .213, y: .272, wall: '#F3D9C0', roof: '#5FA35B' },
   { id: 'apprentice', after: 'ash-nursery', unit: 'apprentice', name: 'The kiln apprentice', line: 'One bucket of water by every door. Two by the bed.', x: .955, y: .335, wall: '#F0C9A0', roof: '#8A4B2F' },
-  { id: 'astronomer', after: 'glass-kiln', unit: 'astronomer', name: 'The astronomer', line: 'Blue door. Terrible gutters. Exactly how Nim wrote it down.', x: .638, y: .272, wall: '#D9DDF5', roof: '#3F4E8C', door: '#5C8FE0' },
+  { id: 'astronomer', after: 'hundred-year-table', unit: 'astronomer', name: 'The astronomer', line: 'Blue door. Terrible gutters. Exactly how Nim wrote it down.', x: .638, y: .272, wall: '#D9DDF5', roof: '#3F4E8C', door: '#5C8FE0' },
   { id: 'deckchair', after: 'glass-moor', unit: 'passenger', name: 'Somebody with a deckchair', line: 'Forty-one hot-water bottles. All of them in use.', x: .75, y: .272, wall: '#F7C6B6', roof: '#B5485A' },
   { id: 'baker', after: 'high-street', unit: 'faceless', name: 'The baker from below', line: 'They hand you a bun. There’s a bun this time.', x: .93, y: .272, wall: '#E6D2A4', roof: '#6E5A8C' },
   { id: 'plum', after: 'long-picnic', unit: 'passenger', name: 'Mr Plum', line: 'Home by nine. He’s asked everybody round next week.', x: .368, y: .272, wall: '#E3C6E0', roof: '#7A3F6B' }];
 // The evening after each guardian is calmed. Lines are said by whoever is there.
 const EVENINGS = {
-  stag: { name: 'Old Brambleback stays for supper', lines: [['sorrel', 'To everybody who walked home.'], ['moss', 'He’s eating the tablecloth.'], ['kit', 'Let him. I’ve had the napkins.']] },
+  stag: { name: 'Old Brambleback stays for supper', lines: [['sorrel', 'To everybody who walked home.'], ['purl', 'He’s eating the tablecloth.'], ['kit', 'Let him. I’ve had the napkins.']] },
   starter: { name: 'The bakery is home', lines: [['baker', 'Bread’s on the house. The house is over there.'], ['kit', 'It’s waving.'], ['sorrel', 'Wave back. It’s only polite.']] },
   bell: { name: 'The bell keeps quiet', lines: [['purl', 'I’ve brought it a cushion.'], ['kit', 'Can it hear us?'], ['moss', 'It’s humming. That’s a yes.']] },
   engine: { name: 'Hot-water bottles for everybody', lines: [['brass', 'It’s warmed all the plates.'], ['kit', 'And my hat. And my chair.'], ['sorrel', 'Leave it. It’s having a lovely time.']] },

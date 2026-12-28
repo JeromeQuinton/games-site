@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 /* Areas are generated: edit open-areas/specs2.js, then run node build.js 2. */
-Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",level:11,music:"reedwater",hint:"Wet things take sparks badly. That includes you.",goals:[{do:"use",at:"F",text:"See who is mending that cart"},{do:"light",count:3,text:"Follow the boardwalk to the halfway lamp"},{do:"use",at:"G",count:3,text:"Rescue the ferrywoman’s lunch"},{do:"use",at:"P",text:"Ring for the ferry"},{do:"beat",foe:"eel",count:9,text:"See off the queue-jumpers"}],events:[{on:"start",then:[{do:"say",lines:[["kit","A cart just went by, full of people in towels.","surprised"],["moss","They’re going to our bathhouse. We’ve got regulars.","proud"]],if:{mill:"divert"}},{do:"say",lines:[["","A whole village marches past in single file, holding a cat."],["sorrel","That’s my school. They’re evacuating a picnic.","proud"]],if:{mill:"evacuate"}}]},{on:"goal:2",then:[{do:"say",lines:[["ferrywoman","Three of walnuts. Well, it’s a start.","happy"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[17,7],[18,7],[19,7],[20,7],[21,7],[17,8],[18,8],[19,8],[20,8],[21,8]],to:"."},{do:"say",lines:[["ferrywoman","Somebody’s shut the locks under the river. It wasn’t me.","worried"]]}]}]},
+Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",level:11,music:"reedwater",hint:"Wet things take sparks badly. That includes you.",goals:[{do:"use",at:"F",text:"See who is mending that cart"},{do:"light",count:3,text:"Follow the boardwalk to the halfway lamp"},{do:"use",at:"G",count:3,text:"Rescue the ferrywoman’s lunch"},{do:"use",at:"P",text:"Ring for the ferry"},{do:"beat",foe:"eel",count:9,text:"See off the queue-jumpers"}],events:[{on:"start",if:{rung:true},then:[{do:"terrain",at:[[32,18],[33,18],[34,18],[35,18]],to:"."}]},{on:"start",if:{"quest-ferry-queue":false},then:[{do:"say",lines:[["kit","A cart just went by, full of people in towels.","surprised"],["moss","They’re going to our bathhouse. We’ve got regulars.","proud"]],if:{mill:"divert"}},{do:"say",lines:[["","A whole village marches past in single file, holding a cat."],["sorrel","That’s my school. They’re evacuating a picnic.","proud"]],if:{mill:"evacuate"}}]},{on:"goal:2",then:[{do:"say",lines:[["ferrywoman","Three of walnuts. Well, it’s a start.","happy"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[17,7],[18,7],[19,7],[20,7],[21,7],[17,8],[18,8],[19,8],[20,8],[21,8]],to:"."},{do:"say",lines:[["ferrywoman","Somebody’s shut the locks under the river. It wasn’t me.","worried"]]}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -94,10 +94,10 @@ Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",lev
     "1":{note:"signpost",say:[["","“Queue here.” Every other sign says it too. Some of them have joined.","calm"]]},
     "2":{note:"letter",say:[["","“Rang the bell till dark. No boat. Will ring again tomorrow.” Signed, the bell-ringer. There are a lot of these.","sad"]]},
     "3":{note:"chair",say:[["","A velvet chair with a brass plate: “Reserved, always, for me.”","proud"]]},
-    "4":{prop:"bell-rope",name:"First cottage in the queue",use:"Check the door",needs:{rounds:"going"},then:[{do:"say",lines:[["","Locked. “We’re FINE,” says the letterbox.","cross"],["sorrel","Good. That’s one.","calm"]]}]},
-    "5":{prop:"bell-rope",name:"The boardwalk hut",use:"Check the door",needs:{rounds:"going"},then:[{do:"say",lines:[["sorrel","Locked. Kit, that lock’s on the wrong side.","calm"],["kit","I was checking it as well. From the inside.","happy"]]}]},
-    "6":{prop:"bell-rope",name:"The toll cabin",use:"Check the door",needs:{rounds:"going"},then:[{do:"say",lines:[["kit","Nobody’s lived there for years.","calm"],["sorrel","Then nobody else is going to check it.","sad"]]}]},
-    "7":{prop:"lantern",name:"A lantern you didn’t light",use:"Look closer",needs:{rounds:"going"},then:[{do:"scene",id:"last-round"}]},
+    "4":{prop:"bell-rope",name:"First cottage in the queue",use:"Check the door",needs:{rounds:["going","turns","together"],"quest-last-round":false},then:[{do:"flag",set:{"wait-d1":false}},{do:"say",lines:[["","Locked. “We’re FINE,” says the letterbox.","cross"],["sorrel","Good. That’s one.","calm"]]}]},
+    "5":{prop:"bell-rope",name:"The boardwalk hut",use:"Check the door",needs:{rounds:["going","turns","together"],"quest-last-round":false},then:[{do:"flag",set:{"wait-d2":false}},{do:"say",lines:[["sorrel","Locked. Kit, that lock’s on the wrong side.","calm"],["kit","I was checking it as well. From the inside.","happy"]]}]},
+    "6":{prop:"bell-rope",name:"The toll cabin",use:"Check the door",needs:{rounds:["going","turns","together"],"quest-last-round":false},then:[{do:"flag",set:{"wait-d3":false}},{do:"say",lines:[["kit","Nobody’s lived there for years.","calm"],["sorrel","Then nobody else is going to check it.","sad"]]}]},
+    "7":{prop:"lantern",name:"A lantern you didn’t light",use:"Look closer",needs:{rounds:["going","turns","together"],"quest-last-round":false},after:{"wait-d1":false,"wait-d2":false,"wait-d3":false},then:[{do:"scene",id:"last-round"}]},
     "8":{note:"letter",say:[["","“Spring. The Applebys must be running late. Lamps all lit.” Signed, the lamplighter.","worried"]]},
     "9":{prop:"bell-rope",name:"A second bell, for newcomers",use:"Ring",if:{"quest-bell-barge":true},then:[{do:"say",lines:[["","The Barge Bell answers from up the river. Then there’s a boat. It’s a bit eager."],["purl","I only wanted to see if it worked.","surprised"]]}]},
     "@":{start:true},
@@ -105,22 +105,22 @@ Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",lev
     "B":{lantern:"walk-lamp",name:"Boardwalk lamp"},
     "C":{lantern:"halfway-lamp",name:"Halfway lamp"},
     "D":{lantern:"quay-lamp",name:"Quay lamp"},
-    "E":{friend:"ferrywoman",name:"Ferrywoman",say:[["ferrywoman","Back of the queue, please. Behind the cottage.","calm"],["kit","The cottage is queuing?","surprised"]]},
-    "F":{prop:"cart",name:"Mended cart",use:"Say hello",then:[{do:"join",hero:"brass",at:"F"},{do:"say",lines:[["brass","Nobody asked me to mend it. Pass the small hammer. No, that’s a chair.","calm"]]}]},
-    "G":{prop:"crumb",name:"Floating jar",use:"Rescue",then:[{do:"say",lines:[["kit","Pickled walnuts.","happy"]]}]},
+    "E":{friend:"ferrywoman",name:"Ferrywoman",if:{"quest-ferry-queue":false},say:[["ferrywoman","Back of the queue, please. Behind the cottage.","calm"],["kit","The cottage is queuing?","surprised"]]},
+    "F":{prop:"cart",name:"Mended cart",use:"Say hello",if:{"quest-ferry-queue":false},then:[{do:"join",hero:"brass",at:"F"},{do:"say",lines:[["brass","Nobody asked me to mend it. Pass the small hammer. No, that’s a chair.","calm"]]}]},
+    "G":{prop:"crumb",name:"Floating jar",use:"Rescue",if:{"quest-ferry-queue":false},then:[{do:"say",lines:[["kit","Pickled walnuts.","happy"]]}]},
     "H":{chest:"small"},
     "I":{chest:"small"},
     "J":{chest:"big"},
     "K":{seed:"moonbean"},
-    "L":{prop:"sign",name:"A very small sign",use:"Read",then:[{do:"say",lines:[["moss","This bit of marsh is called Doreen. I’ve just decided.","happy"]]}]},
+    "L":{if:{"quest-ferry-queue":false},prop:"sign",name:"A very small sign",use:"Read",then:[{do:"say",lines:[["moss","This bit of marsh is called Doreen. I’ve just decided.","happy"]]}]},
     "M":{enter:2.5,then:[{do:"say",lines:[["purl","All that water, and me full of sparks. Everybody stand somewhere dry.","worried"]]}]},
     "N":{enter:0.2,then:[]},
     "O":{enter:0.2,then:[]},
     "P":{prop:"bell-rope",name:"Ferry bell",use:"Call the ferry",solid:true,then:[{do:"say",lines:[["ferrywoman","Here come the queue-jumpers!","cross"]]},{do:"spawn",pack:["eel","eel","eel","eel","eel","eel","eel"],at:"N"},{do:"spawn",pack:["eel","eel","eel","eel","porter"],at:"O"}],on:"="},
     "Q":{door:"eel-locks",name:"On to the locks"},
-    "R":{prop:"bell-rope",name:"Sleeping cottage, with a doorbell",use:"Ring politely",solid:true,then:[{do:"terrain",at:[[32,18],[33,18],[34,18],[35,18]],to:"."},{do:"flag",set:{rung:true}},{do:"give",gift:{buttons:50}},{do:"say",lines:[["","A window opens. “Is it our turn?”","surprised"],["kit","Not yet. Could you all shuffle along a bit?","calm"]]}]},
-    "S":{enter:3,then:[{do:"say",lines:[["kit","That cottage has nodded off across the path. It’s snoring out of the chimney.","surprised"]]}]},
-    "U":{friend:"passenger",name:"Mr Tuft",then:[{do:"say",lines:[["passenger","Not a hedge for miles. I feel marvellous. What’s that behind me?","happy"],["kit","Reeds.","calm"]],if:{tuft:true}},{do:"say",lines:[["passenger","I’m eleventh. I was tenth, but I let a shed go first.","proud"]],if:{tuft:false}}]},
+    "R":{if:{rung:false},prop:"bell-rope",name:"Sleeping cottage, with a doorbell",use:"Ring politely",solid:true,then:[{do:"terrain",at:[[32,18],[33,18],[34,18],[35,18]],to:"."},{do:"flag",set:{rung:true}},{do:"give",gift:{buttons:50}},{do:"say",lines:[["","A window opens. “Is it our turn?”","surprised"],["kit","Not yet. Could you all shuffle along a bit?","calm"]]}]},
+    "S":{enter:3,if:{rung:false},then:[{do:"say",lines:[["kit","That cottage has nodded off across the path. It’s snoring out of the chimney.","surprised"]]}]},
+    "U":{if:{"quest-ferry-queue":false},friend:"passenger",name:"Mr Tuft",then:[{do:"say",lines:[["passenger","Not a hedge for miles. I feel marvellous. What’s that behind me?","happy"],["kit","Reeds.","calm"]],if:{tuft:true}},{do:"say",lines:[["passenger","I’m eleventh. I was tenth, but I let a shed go first.","proud"]],if:{tuft:false}}]},
     "V":{secret:"lost-luggage",name:"Lost luggage",loot:"small",say:[["kit","Every bag has a label. They all say “Not mine”.","surprised"]]},
     "X":{secret:"low-tide",name:"The low tide cupboard",loot:"small",say:[["moss","Somebody’s been saving a bit of sea. It’s kept very well.","happy"]]},
     "Y":{secret:"pickle-vault",name:"The pickle vault",loot:"big",say:[["purl","That one winked at me.","worried"]]},
@@ -155,7 +155,7 @@ Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",lev
     "{":{crate:"crate"},
     "}":{crate:"pot"} } });
 
-Content.area({ ...{id:"eel-locks",name:"The Eel Locks",theme:"foundry",level:13,music:"reedwater",hint:"Each lock lets the river in. Decide who ought to be stood in it.",goals:[{do:"use",at:"E",text:"Open the reed lock"},{do:"use",at:"F",text:"Open the heron lock"},{do:"use",at:"I",text:"Kick the great pump"},{do:"beat",foe:"eel",count:7,text:"Clear the pump room"}],events:[{on:"start",then:[{do:"say",lines:[["","The waterwheels still turn. Every name has been washed off the shift board."]]}]},{on:"goal:1",then:[{do:"terrain",at:[[17,22],[18,22],[19,22],[20,22],[21,22],[22,22],[23,22],[24,22],[19,23],[20,23],[21,23],[22,23],[23,23],[19,24],[20,24],[21,24],[22,24],[23,24]],to:"."},{do:"say",lines:[["kit","Something big just unlocked. I didn’t even touch it.","surprised"]]}]},{on:"goal:3",then:[{do:"terrain",at:[[19,8],[20,8],[21,8],[22,8],[23,8],[20,9],[21,9],[22,9],[23,9]],to:"."},{do:"say",lines:[["","One name floats back onto the board. It is Brass’s grandmother’s."],["brass","She never said. She just used to hum at work.","sad"]]},{do:"say",lines:[["worker","Hum? We could hear her in Sallowmere.","happy"]],if:{"night-shift":true}}]}]},
+Content.area({ ...{id:"eel-locks",name:"The Eel Locks",theme:"foundry",level:13,music:"reedwater",hint:"Each lock lets the river in. Decide who ought to be stood in it.",goals:[{do:"use",at:"E",text:"Open the reed lock"},{do:"use",at:"F",text:"Open the heron lock"},{do:"use",at:"I",text:"Kick the great pump"},{do:"beat",foe:"eel",count:7,text:"Clear the pump room"}],events:[{on:"start",if:{"night-shift":true},then:[{do:"terrain",at:[[6,28],[7,28],[8,28],[9,28]],to:"."}]},{on:"start",if:{"quest-eel-locks":false},then:[{do:"say",lines:[["","The waterwheels still turn. Every name has been washed off the shift board."]]}]},{on:"goal:1",then:[{do:"terrain",at:[[17,22],[18,22],[19,22],[20,22],[21,22],[22,22],[23,22],[24,22],[19,23],[20,23],[21,23],[22,23],[23,23],[19,24],[20,24],[21,24],[22,24],[23,24]],to:"."},{do:"say",lines:[["kit","Something big just unlocked. I didn’t even touch it.","surprised"]]}]},{on:"goal:3",then:[{do:"terrain",at:[[19,8],[20,8],[21,8],[22,8],[23,8],[20,9],[21,9],[22,9],[23,9]],to:"."},{do:"say",lines:[["","One name floats back onto the board. It is Brass’s grandmother’s."],["brass","She never said. She just used to hum at work.","sad"]]},{do:"say",lines:[["worker","Hum? We could hear her in Sallowmere.","happy"]],if:{"night-shift":true}}]}]},
   map:[
     "##########################################",
     "##########################################",
@@ -258,7 +258,7 @@ Content.area({ ...{id:"eel-locks",name:"The Eel Locks",theme:"foundry",level:13,
     "A":{lantern:"stair-lamp",name:"Stair lamp"},
     "B":{lantern:"gallery-lamp",name:"Gallery lamp"},
     "C":{lantern:"sump-lamp",name:"Sump lamp"},
-    "D":{prop:"name-stone",name:"A statue with familiar ears",use:"Look",then:[{do:"say",lines:[["brass","That’s me.","surprised"],["kit","It’s a hundred years old. It’s got your ears, though.","surprised"]]}]},
+    "D":{prop:"name-stone",name:"A statue with familiar ears",use:"Look",then:[{do:"say",lines:[["brass","That’s me.","surprised"],["kit","It’s a hundred years old. It’s got your ears, though.","surprised"]],if:{"quest-eel-locks":false}},{do:"say",lines:[["kit","It’s still got your ears.","calm"]],if:{"quest-eel-locks":true}}]},
     "E":{prop:"lever",name:"Reed lock",use:"Pull",solid:true,then:[{do:"wave",from:"E",dir:"E",length:9},{do:"terrain",at:"G",to:"~"},{do:"spawn",pack:["eel","eel","eel","eel","eel","eel"],at:"G"}]},
     "F":{prop:"lever",name:"Heron lock",use:"Pull",solid:true,then:[{do:"wave",from:"F",dir:"W",length:9},{do:"terrain",at:"H",to:"~"},{do:"spawn",pack:["eel","eel","eel","eel","eel","eel"],at:"H"}]},
     "G":{enter:0.2,then:[]},
@@ -270,9 +270,9 @@ Content.area({ ...{id:"eel-locks",name:"The Eel Locks",theme:"foundry",level:13,
     "M":{chest:"small"},
     "N":{chest:"big"},
     "O":{door:"bell-barge",name:"On to the river"},
-    "P":{enter:3,then:[{do:"say",lines:[["","Somebody is knocking on the other side of the grating. Quite patiently.","surprised"]]}]},
-    "Q":{prop:"vent",name:"Drain valve",use:"Turn it",solid:true,then:[{do:"terrain",at:[[6,28],[7,28],[8,28],[9,28]],to:"."},{do:"terrain",at:[[8,37],[9,37],[10,37],[8,36],[9,36],[10,36],[8,38],[9,38]],to:"."},{do:"say",lines:[["worker","Is it five o’clock?","surprised"],["brass","It’s five o’clock.","calm"]]}]},
-    "R":{friend:"worker",name:"Night shift",say:[["worker","Then I’m off. Here, have the wages tin. I’ve only myself to pay.","happy"],["brass","You’ve been down here a hundred years.","sad"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{"night-shift":true}}]},
+    "P":{enter:3,if:{"night-shift":false},then:[{do:"say",lines:[["","Somebody is knocking on the other side of the grating. Quite patiently.","surprised"]]}]},
+    "Q":{if:{"night-shift":false},prop:"vent",name:"Drain valve",use:"Turn it",solid:true,then:[{do:"terrain",at:[[6,28],[7,28],[8,28],[9,28]],to:"."},{do:"terrain",at:[[8,37],[9,37],[10,37],[8,36],[9,36],[10,36],[8,38],[9,38]],to:"."},{do:"say",lines:[["worker","Is it five o’clock?","surprised"],["brass","It’s five o’clock.","calm"]]}]},
+    "R":{if:{"night-shift":false},friend:"worker",name:"Night shift",say:[["worker","Then I’m off. Here, have the wages tin. I’ve only myself to pay.","happy"],["brass","You’ve been down here a hundred years.","sad"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{"night-shift":true}}]},
     "S":{secret:"tea-break",name:"The tea-break room",loot:"small",say:[["moss","The kettle’s still warm. I don’t know how. I’m not going to ask it.","surprised"]]},
     "U":{secret:"foremans-shelf",name:"The foreman’s shelf",loot:"small",say:[["brass","Every spanner in its place. There’s a gap my size.","sad"]]},
     "V":{secret:"quiet-valve",name:"The quiet valve",loot:"big",say:[["purl","It’s so quiet in here I can hear my own hat.","calm"]]},
@@ -436,7 +436,7 @@ Content.area({ ...{id:"bell-barge",name:"The Bell Barge",theme:"reedwater",level
     "w":{crate:"water-barrel"},
     "y":{crate:"pot"} } });
 
-Content.area({ ...{id:"long-picnic",name:"The Long Picnic",theme:"canopy",level:15,music:"canopy",hint:"Everybody is being very polite. Be careful, it’s catching.",goals:[{do:"reach",at:"D",text:"Ask why nobody has gone home"},{do:"reach",at:"E",text:"Ask the apprentice to leave first"},{do:"reach",at:"F",text:"Ask the night shift to leave first"},{do:"reach",at:"G",text:"Find whoever is bringing the cake"},{do:"use",at:"H",text:"Ring the going-home bell"}],events:[{on:"start",then:[{do:"say",lines:[["","A picnic, under the trees. The sandwiches have been here long enough to attract an army."],["moss","Nobody eat the egg ones.","worried"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[19,5],[20,5],[21,5],[22,5],[23,5],[19,6],[20,6],[21,6],[22,6],[23,6]],to:"."}]}]},
+Content.area({ ...{id:"long-picnic",name:"The Long Picnic",theme:"canopy",level:15,music:"canopy",hint:"Everybody is being very polite. Be careful, it’s catching.",goals:[{do:"reach",at:"D",text:"Ask why nobody has gone home"},{do:"reach",at:"E",text:"Ask the apprentice to leave first"},{do:"reach",at:"F",text:"Ask the night shift to leave first"},{do:"reach",at:"G",text:"Find whoever is bringing the cake"},{do:"use",at:"H",text:"Ring the going-home bell"}],events:[{on:"start",then:[{do:"say",lines:[["","A picnic, under the trees. The sandwiches have been here long enough to attract an army."],["moss","Nobody eat the egg ones.","worried"]]}]},{on:"goal:3",then:[{do:"terrain",at:[[19,20],[20,20],[21,20],[22,20],[23,20],[19,21],[20,21],[21,21],[22,21],[23,21]],to:"."}]},{on:"goal:4",then:[{do:"terrain",at:[[19,5],[20,5],[21,5],[22,5],[23,5],[19,6],[20,6],[21,6],[22,6],[23,6]],to:"."}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -567,11 +567,12 @@ Content.scene({ id:'rounds', place:'inn', lines:[
   ['sorrel','Doors. I just check the doors. Then I can sleep.','calm'],
   ['kit','Which doors?','calm'] ],
   choice:{ ask:'How far does Sorrel go to check a door?', options:[
-    { label:'“All of them.”', sub:'As far as the ferry, some nights.', set:{ rounds:'going' }, lines:[ ['kit','That’s nine miles.','surprised'], ['sorrel','Eleven. I go round the pond.','calm'] ] },
-    { label:'“Go back to bed, Kit.”', sub:'Kit will not go back to bed.', set:{ rounds:'going' }, lines:[ ['kit','I’m already wearing your other coat.','happy'] ] } ] } });
+    { label:'“All of them.”', sub:'As far as the ferry, some nights.', set:{ rounds:'going', 'wait-d1':true, 'wait-d2':true, 'wait-d3':true }, lines:[ ['kit','That’s nine miles.','surprised'], ['sorrel','Eleven. I go round the pond.','calm'] ] },
+    { label:'“Go back to bed, Kit.”', sub:'Kit will not go back to bed.', set:{ rounds:'going', 'wait-d1':true, 'wait-d2':true, 'wait-d3':true }, lines:[ ['kit','I’m already wearing your other coat.','happy'] ] } ] } });
 Content.scene({ id:'last-round', place:'ferry', lines:[
   ['','A lantern, freshly lit. The label says “For the fox who checks.”'],
-  ['sorrel','I always think there’s one I missed. One door. I don’t know whose.','sad'],
+  ['sorrel','I always think there’s one I missed. One door. I don’t know whose.','sad',{'quest-glass-moor':false}],
+  ['sorrel','I always think there’s one I missed.','sad',{'quest-glass-moor':true,'quest-somebodys-home':false}],
   ['ferrywoman','We hear you go by, pet. We sleep better for it. Who checks yours?','calm'] ],
   choice:{ ask:'Who does the last round from now on?', options:[
     { label:'Everybody takes a turn', sub:'There will be a list on the inn door.', set:{ rounds:'turns' }, lines:[ ['kit','I’ll do Tuesdays. I’m out anyway.','proud'], ['','Sorrel has learnt Drop In. It’s for getting to a door quickly, over the top of everybody.'] ] },
@@ -581,8 +582,8 @@ Content.scene({ id:'jar', place:'inn', lines:[
   ['moss','It’s my pond. The one I’m from. This is what was left.','calm'],
   ['moss','I thought I’d find it somewhere to live. I’ve been thinking it for nine years.','worried'] ],
   choice:{ ask:'Where do you start looking?', options:[
-    { label:'Nettlecombe', sub:'It has a brook, some puddles and very few opinions.', set:{ jar:'carrying' }, lines:[ ['moss','I’ll carry it. It gets seasick.','calm'] ] },
-    { label:'Wherever the jar likes', sub:'The jar likes Nettlecombe.', set:{ jar:'carrying' }, lines:[ ['moss','It’s sloshing towards Nettlecombe. You can’t argue with a slosh.','happy'] ] } ] } });
+    { label:'Nettlecombe', sub:'It has a brook, some puddles and very few opinions.', set:{ jar:'carrying', 'wait-j1':true, 'wait-j2':true }, lines:[ ['moss','I’ll carry it. It gets seasick.','calm'] ] },
+    { label:'Wherever the jar likes', sub:'The jar likes Nettlecombe.', set:{ jar:'carrying', 'wait-j1':true, 'wait-j2':true }, lines:[ ['moss','It’s sloshing towards Nettlecombe. You can’t argue with a slosh.','happy'] ] } ] } });
 Content.scene({ id:'jar-of-pond', place:'canopy', lines:[
   ['moss','I’ve got to tell you something. It went down a bit each summer. I’ve been topping it up. From the tap.','sad'],
   ['sorrel','How much of it is still pond?','calm'],

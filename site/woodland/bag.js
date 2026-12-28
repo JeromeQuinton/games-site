@@ -28,9 +28,12 @@ const setLine = (save, hero, it, uids) => { const s = it.set && setWith(save, he
 // What gets better and what gets worse. The strip shows the biggest few; the bag shows them all, with numbers.
 const PART = { damage: 'damage', hp: 'health', armour: 'toughness', speed: 'walking', crit: 'big hits', cool: 'skill speed', water: 'water', spark: 'sparks', frost: 'ice', fire: 'fire', push: 'shoves', magnet: 'loot reach' };
 const change = (up, text) => h('span', { cls: up ? 'up' : 'down' }, h('i', { 'aria-label': up ? 'Better:' : 'Worse:' }, up ? '▲' : '▼'), text);
-function compare(c, full, set) {
-  const say = x => (full ? Math.abs(x.n) + (x.part ? '% ' : ' ') : '') + PART[x.id], lost = c.lost.map(id => change(false, L.KNACKS[id].name)), down = [...lost, ...c.down.map(x => change(false, say(x)))], up = c.up.map(x => change(true, say(x)));
-  return h('span', { cls: 'bg-vs' }, full ? [up, down].flat() : [set ? [] : up.slice(0, down.length || c.fresh.length ? 1 : 2), down.slice(0, 1), set ? [] : c.fresh.slice(0, 1).map(id => h('span', { cls: 'new' }, h('i', { 'aria-label': 'New:' }, '✦'), L.KNACKS[id].name))].flat());
+function compare(c, full, set, bad) {
+  // Less health or damage is always said, however many other things change.
+  const must = c.down.filter(x => x.id === 'damage' || x.id === 'hp'), rest = c.down.filter(x => !must.includes(x));
+  const say = x => (full ? Math.abs(x.n) + (x.part ? '% ' : ' ') : '') + PART[x.id], lost = c.lost.map(id => change(false, L.KNACKS[id].name)), down = [...lost, ...c.down.map(x => change(false, say(x)))], good = x => x.id === 'damage' || x.id === 'hp', up = [...c.up.filter(good), ...c.up.filter(x => !good(x))].map(x => change(true, say(x)));
+  const few = [...lost.slice(0, 1), ...must.map(x => change(false, say(x)))]; if (!few.length && rest.length) few.push(change(false, say(rest[0]))); if (bad) return few.length ? h('span', { cls: 'bg-vs' }, few) : '';
+  return h('span', { cls: 'bg-vs' }, full ? [up, down].flat() : [set ? [] : up.slice(0, few.length > 1 || c.fresh.length && !few.length ? 1 : 2), few, set ? [] : c.fresh.slice(0, 1).map(id => h('span', { cls: 'new' }, h('i', { 'aria-label': 'New:' }, '✦'), L.KNACKS[id].name))].flat());
 }
 // The one thing that changes most, in plain words.
 function why(save, hero, it, uids) {
@@ -39,17 +42,19 @@ function why(save, hero, it, uids) {
   const up = [['hits harder', b.power / a.power], ['hits faster', b.haste / a.haste], ['much tougher', b.hp / a.hp * (1 - a.armour) / (1 - b.armour)], ['runs faster', b.speed / a.speed], ['more big hits', (1 + b.crit) / (1 + a.crit)], ['stronger water', b.water / a.water], ['stronger sparks', b.spark / a.spark], ['stronger ice', b.frost / a.frost], ['stronger fire', b.fire / a.fire], ['skills come sooner', a.cool / b.cool]].sort((x, y) => y[1] - x[1]); return NAME[hero] + ' ' + (/^(more|stronger|skills)/.test(up[0][0]) ? 'gets ' + up[0][0].replace('skills come sooner', 'skills sooner') : up[0][0].replace('much tougher', 'gets tougher'));
 }
 const likes = (save, hero, it, id) => { const s = L.kit(save, hero, { [it.slot]: it }).suits.find(x => x.id === id); return s && s.fit >= 1.3 ? h('em', { cls: 'bg-suits' }, 'Suits ' + NAME[hero]) : ''; };
-const gained = n => h('b', { cls: 'bg-up' + (n < 0 ? ' down' : '') }, (n < 0 ? '▼' : '▲') + Math.abs(n));
+const gained = n => !n ? h('b', { cls: 'bg-up' }, 'Same') : h('b', { cls: 'bg-up' + (n < 0 ? ' down' : '') }, (n < 0 ? '▼' : '▲') + Math.abs(n));
 
 // ---- offers. One chip at a time, above the thumb buttons. Play never stops.
-let chip = null, queue = [], timer = 0;
+let chip = null, queue = [], timer = 0, held = false;
 function dropChip() { clearTimeout(timer); if (chip) { chip.node.remove(); chip = null; } }
-function nextChip() { while (!chip && queue.length) { const o = queue.shift(); if (L.find(o.G.save, o.it.uid) && L.outfit(o.G.save, o.hero, o.it).gain > 0) showChip(o); } }
+// While a scene, a card or the bag covers the road, an offer goes back in the queue and starts again afterwards.
+function hold(on) { if (on && chip) { const { el, G, it, hero, on: worn, node } = chip; if (!node.classList.contains('done')) queue.unshift({ el, G, it, hero, on: worn }); dropChip(); } held = on; if (!on) nextChip(); }
+function nextChip() { while (!held && !chip && queue.length) { const o = queue.shift(); if (L.find(o.G.save, o.it.uid) && L.outfit(o.G.save, o.hero, o.it).gain > 0) showChip(o); } }
 function showChip(o) {
   const { el, G, it, hero } = o, first = (L.ready(G.save).wore || 0) < 3, stay = first ? 9000 : 5000, fit = L.outfit(G.save, hero, it), diff = L.changes(G.save, hero, it, fit.uids), told = (!it.set && diff.fresh.length && L.KNACKS[diff.fresh[0]].text) || it.say, wearIt = e => { e.stopPropagation(); if (node.classList.contains('done')) return; if (!L.wearAll(G.save, hero, L.outfit(G.save, hero, it).uids)) { dropChip(); nextChip(); return; } play('loot' + it.rarity); L.ready(G.save).wore = (L.ready(G.save).wore || 0) + 1; if (G.commit) G.commit(); if (o.on) o.on(hero, it); node.classList.add('done'); node.replaceChildren(face(hero, 44), h('span', { cls: 'bg-txt' }, h('b', {}, done3() ? it.set && L.setOf(it.set).name + ' complete!' : 'Wearing it!'), h('small', {}, done3() ? L.KNACKS[L.setOf(it.set).full].text : told || it.name))); clearTimeout(timer); timer = setTimeout(() => { dropChip(); nextChip(); }, done3() ? 3200 : told ? 1900 : 800); }, done3 = () => it.set && (L.sets(L.worn(G.save, hero)).find(s => s.id === it.set) || {}).n === 3;
   // Only the button takes a tap. A thumb landing anywhere else on the strip starts a walk as usual.
   const go = button('bg-wear', wearIt, { 'aria-label': `Wear ${it.name} on ${NAME[hero]}` }, face(hero, 34), fit.uids.length > 1 ? ['', '', 'Wear both', 'Wear all'][fit.uids.length] : 'Wear it'); for (const n of ['pointerdown', 'touchstart']) go.addEventListener(n, e => e.stopPropagation(), { passive: true });
-  const node = h('div', { cls: 'bg-chip r' + it.rarity, role: 'status', css: `--tone:${tone(it)};--stay:${stay}ms` }, icon(it, 48), h('span', { cls: 'bg-txt' }, h('b', {}, it.name), setLine(G.save, hero, it, fit.uids), it.set || first ? h('small', {}, why(G.save, hero, it, fit.uids)) : '', first && !it.set ? '' : compare(diff, false, !!it.set)), go, h('i', { cls: 'bg-time' }));
+  const node = h('div', { cls: 'bg-chip r' + it.rarity, role: 'status', css: `--tone:${tone(it)};--stay:${stay}ms` }, icon(it, 48), h('span', { cls: 'bg-txt' }, h('b', {}, it.name), setLine(G.save, hero, it, fit.uids), it.set || first ? h('small', { cls: 'bg-why' }, why(G.save, hero, it, fit.uids)) : '', compare(diff, false, !!it.set, first && !it.set)), go, h('i', { cls: 'bg-time' }));
   el.append(node); chip = { ...o, node }; timer = setTimeout(() => { dropChip(); nextChip(); }, stay);
 }
 // on(hero, item) is called once it is worn, so the figure on screen can change.
@@ -57,7 +62,7 @@ function offer(el, G, it, hero, on) {
   hero = hero || L.best(G.save, it).hero; const same = x => x.hero === hero && x.it.slot === it.slot, better = x => L.outfit(G.save, hero, it).gain > L.outfit(G.save, hero, x.it).gain, o = { el, G, it, hero, on };
   if (chip && !chip.node.isConnected) dropChip();
   if (chip && same(chip) && !chip.node.classList.contains('done')) { if (better(chip)) { dropChip(); showChip(o); } return; }
-  const i = queue.findIndex(same); if (i >= 0) { if (better(queue[i])) queue[i] = o; } else { queue.push(o); queue = queue.slice(-3); } nextChip();
+  const i = queue.findIndex(same); if (i >= 0) { if (better(queue[i])) queue[i] = o; } else { queue.push(o); queue = queue.slice(-6); } nextChip();
 }
 
 // ---- level-up cards
@@ -120,7 +125,7 @@ function openBag(el, G, o = {}) {
   const cards = () => { const k = L.kit(save, hero), P = Object.values(root.Content.perks), got = P.filter(p => !p.hero && L.rankOf(save, p.id)), owed = L.ready(save).owed;
     return [h('div', { cls: 'bg-list tall' }, own(P), skills(k, P), got.map(p => h('div', { cls: 'bg-card still', css: `--tone:${KIND[p.kind]}` }, cardPic(p), h('span', { cls: 'bg-txt' }, h('em', {}, 'Everyone · level ' + L.rankOf(save, p.id)), h('b', {}, p.name), h('small', {}, p.text))))),
       o.home && !owed && !again && Object.keys(save.perks).length ? h('div', { cls: 'bg-acts' }, button('bg-btn', () => { play('tap'); again = true; draw(); }, {}, 'Swap my cards')) : '',
-      h('div', { cls: 'bg-acts foot' }, owed ? button('bg-btn gold', () => level(box, G, () => { if (o.change) o.change(hero); draw(); }, hero, owed === 1 ? 'One card' : owed + ' cards'), {}, 'Pick a card' + (owed > 1 ? ' (' + owed + ')' : '')) : o.home && again && Object.keys(save.perks).length ? button('bg-btn', () => { L.unlearn(save); again = false; play('page'); saveIt(); }, {}, 'Yes, hand them all back') : h('p', { cls: 'bg-next' }, save.level >= L.MAX ? 'Every level reached' : `Level ${save.level + 1}: ${Math.floor(save.xp / L.need(save.level) * 100)}%`, h('i', {}, h('b', { css: `width:${save.level >= L.MAX ? 100 : save.xp / L.need(save.level) * 100}%` }))))]; };
+      h('div', { cls: 'bg-acts foot' }, owed ? button('bg-btn gold', () => level(box, G, () => { if (o.change) o.change(hero); draw(); }, hero, owed === 1 ? 'One card' : owed + ' cards'), {}, 'Pick a card' + (owed > 1 ? ' (' + owed + ')' : '')) : o.home && again && Object.keys(save.perks).length ? [button('bg-btn', () => { play('tap'); again = false; draw(); }, {}, 'Keep them'), button('bg-btn gold', () => { L.unlearn(save); again = false; play('page'); saveIt(); }, {}, 'Pick again, free')] : h('p', { cls: 'bg-next' }, save.level >= L.MAX ? 'Every level reached' : `Level ${save.level + 1}: ${Math.floor(save.xp / L.need(save.level) * 100)}%`, h('i', {}, h('b', { css: `width:${save.level >= L.MAX ? 100 : save.xp / L.need(save.level) * 100}%` }))))]; };
   // Scarves are for looks. Each dare done opens the next.
   const scarfTab = () => { const open = L.scarves(save), now = L.scarfOf(save, hero), wear = id => () => { if (L.tie(save, hero, id)) { play('equip'); saveIt(); } };
     return [h('p', { cls: 'bg-for bg-two' }, 'A scarf for ' + NAME[hero]), h('div', { cls: 'bg-list' }, h('div', { cls: 'bg-grid bg-scarves' }, button('bg-tile' + (now ? '' : ' on'), wear(''), { 'aria-pressed': !now, 'aria-label': 'No scarf' }, h('i', { cls: 'bg-hole' }), h('span', { cls: 'bg-tag' }, 'None')), L.SCARVES.map((s, i) => button('bg-tile' + (now === s.id ? ' on' : ''), wear(s.id), { disabled: i >= open.length, css: `--tone:${s.colour}`, 'aria-pressed': now === s.id, 'aria-label': s.name + (i >= open.length ? ', not won yet' : '') }, pic(48, (g, z) => scarf(g, i >= open.length ? { id: '', colour: '#2b4648' } : s, z)), h('span', { cls: 'bg-tag' }, i >= open.length ? '?' : s.name.replace(' scarf', '')))))), open.length < L.SCARVES.length ? h('p', { cls: 'bg-hint' }, 'Win the next one with a dare.') : '']; };
@@ -139,5 +144,5 @@ function openBag(el, G, o = {}) {
   el.append(box); draw(); return box;
 }
 function close() { if (view) { view.box.remove(); view = null; } }
-root.Bag = Object.assign(root.Bag || {}, { offer, level, pedlar, open: openBag, close, clear: () => { queue = []; dropChip(); }, icon, scarf, get isOpen() { return !!view; } });
+root.Bag = Object.assign(root.Bag || {}, { offer, hold, level, pedlar, open: openBag, close, clear: () => { queue = []; dropChip(); }, icon, scarf, get isOpen() { return !!view; } });
 })(window);

@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 /* Areas are generated: edit open-areas/specs4.js, then run node build.js 4. */
-Content.area({ ...{id:"root-archive",name:"The Root Archive",theme:"underbough",level:21,music:"underbough",hint:"Clerks fill the floor with roots. Deal with them first.",goals:[{do:"use",at:"E",text:"Rescue the first guest book"},{do:"use",at:"F",text:"Rescue the second guest book"},{do:"use",at:"G",text:"Rescue the third guest book"},{do:"beat",foe:"blank",count:7,text:"Close the office"}],events:[{on:"start",then:[{do:"say",lines:[["nim","Shelves. Oh, look at the shelves.","happy"]]},{do:"say",lines:[["purl","Everybody’s walking right next to me. I haven’t counted once.","happy"]],if:{sneeze:"closer"}},{do:"say",lines:[["kit","Ah. Ah. AH.","worried"],["purl","You’re doing it wrong. It starts in the ears.","proud"]],if:{sneeze:"back"}}]},{on:"goal:3",then:[{do:"terrain",at:[[19,8],[20,8],[21,8],[22,8],[23,8],[19,9],[20,9],[21,9],[22,9],[23,9]],to:"."}]},{on:"goal:0",then:[{do:"say",lines:[["brass","I miss my chair. It’s got four legs, you know.","proud"]],if:{chair:"done"}},{do:"say",lines:[["nim","I miss that dull book. It’s doing so well as a leg.","happy"]],if:{chair:"book"}}]},{on:"goal:2",then:[{do:"say",lines:[["faceless","Four million and two! You’re next! Go ON!","happy"]],if:{"next-please":true}}]}]},
+Content.area({ ...{id:"root-archive",name:"The Root Archive",theme:"underbough",level:21,music:"underbough",hint:"Clerks fill the floor with roots. Deal with them first.",goals:[{do:"use",at:"E",text:"Rescue the first guest book"},{do:"use",at:"F",text:"Rescue the second guest book"},{do:"use",at:"G",text:"Rescue the third guest book"},{do:"beat",foe:"blank",count:7,text:"Close the office"}],events:[{on:"start",then:[{do:"say",lines:[["nim","Shelves. Oh, look at the shelves.","happy"]],if:{"quest-root-archive":false}},{do:"say",lines:[["purl","Everybody’s walking right next to me. I haven’t counted once.","happy"]],if:{sneeze:"closer"}},{do:"say",lines:[["kit","Ah. Ah. AH.","worried"],["purl","You’re doing it wrong. It starts in the ears.","proud"]],if:{sneeze:"back"}}]},{on:"goal:3",then:[{do:"terrain",at:[[19,8],[20,8],[21,8],[22,8],[23,8],[19,9],[20,9],[21,9],[22,9],[23,9]],to:"."}]},{on:"goal:0",then:[{do:"say",lines:[["brass","I miss my chair. It’s got four legs, you know.","proud"]],if:{chair:"done"}},{do:"say",lines:[["nim","I miss that dull book. It’s doing so well as a leg.","happy"]],if:{chair:"book"}}]},{on:"goal:2",then:[{do:"say",lines:[["faceless","Four million and two! You’re next! Go ON!","happy"]],if:{"next-please":true}}]}]},
   map:[
     "##########################################",
     "##########################################",
@@ -90,7 +90,7 @@ Content.area({ ...{id:"root-archive",name:"The Root Archive",theme:"underbough",
     "#####################...##################",
     "##########################################" ],
   marks:{
-    "0":{prop:"book",name:"Minutes, volume one",use:"Check the names",needs:{minutes:"checking"},then:[{do:"scene",id:"errors-omissions"}]},
+    "0":{prop:"book",name:"Minutes, volume one",use:"Check the names",needs:{minutes:["checking","ink","signed"],"quest-errors-omissions":false},after:{"wait-m1":false,"wait-m2":false},then:[{do:"scene",id:"errors-omissions"}]},
     "1":{prop:"bell-rope",name:"The running cottage",use:"Say well done",if:{puffed:true},then:[{do:"give",gift:{buttons:80}},{do:"say",lines:[["","It’s wearing a rosette. First house ever to run down a hole.","proud"],["nim","I’ve had to start a new page for this.","surprised"]]}]},
     "2":{prop:"bell-rope",name:"A cottage, lying down",use:"Tell it to breathe",if:{puffed:false},then:[{do:"flag",set:{puffed:true}},{do:"give",gift:{buttons:40}},{do:"say",lines:[["","“Are there more stairs?”","worried"],["brass","No more stairs. In through the letterbox. There.","calm"]]}]},
     "3":{house:"cottage",if:{puffed:true},walk:0.0001},
@@ -105,9 +105,9 @@ Content.area({ ...{id:"root-archive",name:"The Root Archive",theme:"underbough",
     "B":{lantern:"hall-lamp",name:"Long hall lamp"},
     "C":{lantern:"stack-lamp",name:"Stacks lamp"},
     "D":{lantern:"reading-lamp",name:"Reading room lamp"},
-    "E":{prop:"book",name:"Guest book of Nettlecombe",use:"Rescue",then:[{do:"say",lines:[["nim","They’re filing the names away. They’re filing them wrong.","cross"]]},{do:"spawn",pack:["clerk","blank","blank","blank"],at:"E"}]},
-    "F":{prop:"book",name:"Guest book of Sallowmere",use:"Rescue",then:[{do:"spawn",pack:["clerk","clerk","blank","blank","blank"],at:"F"}]},
-    "G":{prop:"book",name:"Guest book of Cobbleash",use:"Rescue",then:[{do:"say",lines:[["nim","They stop in the same winter. All of them.","sad"],["sorrel","That was the winter we shut the roads.","sad"]]},{do:"spawn",pack:["clerk","clerk","blank","blank","blank","blank"],at:"H"},{do:"spawn",pack:["clerk","blank","blank","blank","blank"],at:"I"}]},
+    "E":{if:{"quest-root-archive":false},prop:"book",name:"Guest book of Nettlecombe",use:"Rescue",then:[{do:"say",lines:[["nim","They’re filing the names away. They’re filing them wrong.","cross"]]},{do:"spawn",pack:["clerk","blank","blank","blank"],at:"E"}]},
+    "F":{if:{"quest-root-archive":false},prop:"book",name:"Guest book of Sallowmere",use:"Rescue",then:[{do:"spawn",pack:["clerk","clerk","blank","blank","blank"],at:"F"}]},
+    "G":{if:{"quest-root-archive":false},prop:"book",name:"Guest book of Cobbleash",use:"Rescue",then:[{do:"say",lines:[["nim","They stop in the same winter. All of them.","sad"],["sorrel","That was the winter we shut the roads.","sad"]]},{do:"spawn",pack:["clerk","clerk","blank","blank","blank","blank"],at:"H"},{do:"spawn",pack:["clerk","blank","blank","blank","blank"],at:"I"}]},
     "H":{enter:0.2,then:[]},
     "I":{enter:0.2,then:[]},
     "J":{chest:"small"},
@@ -123,8 +123,8 @@ Content.area({ ...{id:"root-archive",name:"The Root Archive",theme:"underbough",
     "U":{note:"signpost",say:[["","“Quiet please.” Somebody has filed a complaint about the tone.","calm"]]},
     "V":{note:"letter",say:[["","“Form for lost persons. Name of person lost. If name also lost, use other form.”","sad"]]},
     "X":{note:"photograph",say:[["","The office party. They’ve labelled the balloons.","happy"]]},
-    "Y":{prop:"book",name:"Minutes, volume nine",use:"Check the names",needs:{minutes:"checking"},then:[{do:"say",lines:[["nim","“Present: the baker, a stag, and one towel.” Correct.","calm"],["kit","You were there. You were standing on the towel.","surprised"]]}]},
-    "Z":{prop:"book",name:"Minutes, volume fourteen",use:"Check the names",needs:{minutes:"checking"},then:[{do:"say",lines:[["nim","“Present: Kit, twice.” Correct.","calm"],["kit","I came back for my hat. You let me in!","happy"]]}]},
+    "Y":{prop:"book",name:"Minutes, volume nine",use:"Check the names",needs:{minutes:["checking","ink","signed"],"quest-errors-omissions":false},then:[{do:"flag",set:{"wait-m1":false}},{do:"say",lines:[["nim","“Present: the baker, a stag, and one towel.” Correct.","calm"],["kit","You were there. You were standing on the towel.","surprised"]]}]},
+    "Z":{prop:"book",name:"Minutes, volume fourteen",use:"Check the names",needs:{minutes:["checking","ink","signed"],"quest-errors-omissions":false},then:[{do:"flag",set:{"wait-m2":false}},{do:"say",lines:[["nim","“Present: Kit, twice.” Correct.","calm"],["kit","I came back for my hat. You let me in!","happy"]]}]},
     "a":{prop:"book",name:"Shelf L"},
     "e":{prop:"book",name:"Shelf M"},
     "h":{prop:"book",name:"Shelf M, continued"},
@@ -255,11 +255,11 @@ Content.area({ ...{id:"high-street",name:"The Buried High Street",theme:"underbo
     "B":{lantern:"square-lamp-4",name:"Market lamp"},
     "C":{lantern:"mid-lamp",name:"Halfway lamp"},
     "D":{lantern:"top-lamp",name:"End of the street"},
-    "E":{friend:"faceless",name:"Somebody small",say:[["moss","Hello. Are you lost, or just forgotten?","calm"]]},
+    "E":{if:{"quest-high-street":false},friend:"faceless",name:"Somebody small",say:[["moss","Hello. Are you lost, or just forgotten?","calm"]]},
     "F":{enter:2,then:[]},
     "G":{prop:"sign",name:"Locksmith",use:"Try your key",then:[{do:"say",lines:[["kit","That key of mine. It’s got the same daisy on it.","surprised"]]}]},
-    "H":{prop:"lantern",name:"Dead street lamp",use:"Light",then:[{do:"say",lines:[["","A window opens. Somebody says good evening."]]}]},
-    "I":{prop:"lantern",name:"Dead street lamp",use:"Light",then:[{do:"say",lines:[["","A door opens. Somebody puts out a milk bottle."]]}]},
+    "H":{needs:{"quest-high-street":true,"quest-quiet-street":false},prop:"lantern",name:"Dead street lamp",use:"Light",then:[{do:"say",lines:[["","A window opens. Somebody says good evening."]]}]},
+    "I":{needs:{"quest-high-street":true,"quest-quiet-street":false},prop:"lantern",name:"Dead street lamp",use:"Light",then:[{do:"say",lines:[["","A door opens. Somebody puts out a milk bottle."]]}]},
     "J":{chest:"small"},
     "K":{chest:"small"},
     "L":{chest:"big"},
@@ -269,7 +269,7 @@ Content.area({ ...{id:"high-street",name:"The Buried High Street",theme:"underbo
     "P":{enter:0.2,then:[]},
     "Q":{enter:0.2,then:[]},
     "R":{door:"hundred-year-table",name:"To the table"},
-    "S":{friend:"faceless",name:"A baker, serving nobody",say:[["","They hand you a bun. There isn’t a bun. They wait."],["kit","Mm. Best one yet.","happy"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{bun:true}}]},
+    "S":{if:{"quest-high-street":false},friend:"faceless",name:"A baker, serving nobody",say:[["","They hand you a bun. There isn’t a bun. They wait."],["kit","Mm. Best one yet.","happy"]],then:[{do:"give",gift:{buttons:80}},{do:"flag",set:{bun:true}}]},
     "U":{secret:"toy-shop",name:"The toy shop",loot:"small",say:[["purl","There’s a little wooden me. It’s got the ears wrong. I love it.","happy"]]},
     "V":{secret:"number-nine",name:"Number nine",loot:"big",say:[["sorrel","Mind the third stair. It creaks.","calm"],["kit","How do you know that?","surprised"]]},
     "X":{secret:"coal-hole",name:"The coal hole",loot:"small",say:[["brass","Good coal. Nobody move. This is VERY good coal.","proud"]]},
@@ -282,7 +282,7 @@ Content.area({ ...{id:"high-street",name:"The Buried High Street",theme:"underbo
     "k":{prop:"bell-rope",name:"A door with a hat behind it",use:"Deliver it",if:{"quest-hundred-year-table":true,"quest-second-post":false},then:[{do:"say",lines:[["","“Come to tea on Thursday.” It doesn’t say which Thursday."],["passenger","It’s Thursday TODAY! Where’s my good hat?","surprised"]]},{do:"spawn",pack:["looking-glass","looking-glass","looking-glass","blank","blank","blank"],at:"k"},{do:"say",lines:[["nim","“Return to sender.” They throw everything back. Try them from behind.","worried"]]}]},
     "l":{prop:"letter",name:"A letter box, for the whole street",use:"Post something",if:{"quest-second-post":true},then:[{do:"say",lines:[["","“Collected daily. Delivered within the century.”"],["nim","That’s only if it’s icy.","calm"]]}]},
     "n":{note:"signpost",say:[["","“Back gardens. Mind the washing.” Something round here is still dripping.","surprised"]]},
-    "q":{friend:"faceless",name:"Somebody blank, in a sheet",say:[["faceless","I’m not haunting it. I’m bringing it in.","worried"]]},
+    "q":{if:{"quest-hundred-year-table":false},friend:"faceless",name:"Somebody blank, in a sheet",say:[["faceless","I’m not haunting it. I’m bringing it in.","worried"]]},
     "t":{prop:"chime",name:"One end of the line"},
     "u":{prop:"chime",name:"The other end of the line"},
     "v":{prop:"cart",name:"The washing, a hundred years old",use:"Feel the socks",solid:true,then:[{do:"say",lines:[["","Still damp. Something has been eating the jumpers."],["","Something is STILL eating the jumpers.","worried"]]},{do:"spawn",pack:["moth","moth","moth","moth","moth","moth","twins","twins"],at:"v"}]},
@@ -449,7 +449,7 @@ Content.area({ ...{id:"hundred-year-table",name:"The Hundred-Year Table",theme:"
     "$":{crate:"water-barrel"},
     "%":{crate:"barrel"} } });
 
-Content.area({ ...{id:"night-auction",name:"The Night Auction",theme:"underbough",level:22,music:"underbough",hint:"Don’t scratch your nose. That’s a bid.",goals:[{do:"use",at:"D",text:"Buy back the kettle"},{do:"use",at:"E",text:"Buy back the doorbell"},{do:"use",at:"F",text:"See what else is for sale"},{do:"use",at:"G",text:"Put your paw up for Lot 23"},{do:"beat",foe:"blank",count:4,text:"See off the other bidders"}],events:[{on:"start",then:[{do:"say",lines:[["kit","Nobody move. If you move, you’ve bought something.","worried"],["purl","I’ve bought a wardrobe.","worried"]]}]},{on:"goal:4",then:[{do:"terrain",at:[[19,5],[20,5],[21,5],[22,5],[23,5],[19,6],[20,6],[21,6],[22,6],[23,6]],to:"."}]}]},
+Content.area({ ...{id:"night-auction",name:"The Night Auction",theme:"underbough",level:22,music:"underbough",hint:"Don’t scratch your nose. That’s a bid.",goals:[{do:"use",at:"D",text:"Buy back the kettle"},{do:"use",at:"E",text:"Buy back the doorbell"},{do:"use",at:"F",text:"See what else is for sale"},{do:"use",at:"G",text:"Put your paw up for Lot 23"},{do:"beat",foe:"blank",count:4,text:"See off the other bidders"}],events:[{on:"start",then:[{do:"say",lines:[["kit","Nobody move. If you move, you’ve bought something.","worried"],["purl","I’ve bought a wardrobe.","worried"]]}]},{on:"goal:2",then:[{do:"terrain",at:[[19,20],[20,20],[21,20],[22,20],[23,20],[19,21],[20,21],[21,21],[22,21],[23,21]],to:"."}]},{on:"goal:4",then:[{do:"terrain",at:[[19,5],[20,5],[21,5],[22,5],[23,5],[19,6],[20,6],[21,6],[22,6],[23,6]],to:"."}]}]},
   map:[
     "##########################################",
     "##########################################",
@@ -697,12 +697,12 @@ Content.scene({ id:'meet-alder', place:'underbough', lines:[
     { label:'“We will carry your names.”', sub:'The part about remembering. Nim will paint it over the inn door.', set:{ promise:'names' }, lines:[ ['nim','Clearly, please, everyone. It’s been waiting a long time.','calm'] ] },
     { label:'“You will know the way home.”', sub:'The part about coming back. Nim will paint it over the inn door.', set:{ promise:'home' }, lines:[ ['nim','I’ll go slowly. Some of it is smudged.','calm'] ] } ] } });
 Content.scene({ id:'errata', place:'inn', lines:[
-  ['nim','I have found an error. In my own minutes. Eleven years ago.','worried'],
+  ['nim','I have found an error. In my own minutes.','worried'],
   ['kit','A spelling?','calm'],
   ['nim','Somebody was there, and I left them out. I don’t know how many times.','sad'] ],
   choice:{ ask:'What does Nim need?', options:[
-    { label:'“We’ll check every volume.”', sub:'They are in the Root Archive. There are quite a few.', set:{ minutes:'checking' }, lines:[ ['nim','Alphabetically?','happy'], ['sorrel','However you like.','calm'] ] },
-    { label:'“Who did you leave out?”', sub:'Nim would rather not say yet.', set:{ minutes:'checking' }, lines:[ ['nim','I’d like to be certain first. I’m nearly always certain.','worried'] ] } ] } });
+    { label:'“We’ll check every volume.”', sub:'They are in the Root Archive. There are quite a few.', set:{ minutes:'checking', 'wait-m1':true, 'wait-m2':true }, lines:[ ['nim','Alphabetically?','happy'], ['sorrel','However you like.','calm'] ] },
+    { label:'“Who did you leave out?”', sub:'Nim would rather not say yet.', set:{ minutes:'checking', 'wait-m1':true, 'wait-m2':true }, lines:[ ['nim','I’d like to be certain first. I’m nearly always certain.','worried'] ] } ] } });
 Content.scene({ id:'errors-omissions', place:'underbough', lines:[
   ['nim','“Present: everybody.” Then a list. Then a full stop.','calm'],
   ['moss','You’re not on it, Nim. You’re not on any of them.','sad'],
@@ -750,7 +750,7 @@ Content.scene({ id:'hearing', place:'underbough', lines:[
   choice:{ ask:'What becomes of Kindlewick?', options:[
     { label:'Let the village walk', sub:'The houses take the old roads and carry the names with them.', set:{ home:'travel' }, lines:[ ['alder','Then I had better let go of the rope.','sad'] ] },
     { label:'Stay, by choice this time', sub:'The houses put down roots. The villagers walk the names instead.', set:{ home:'anchor' }, lines:[ ['alder','You asked them. I never thought of asking them.','sad'] ] },
-    { label:'Two homes, turn and turn about', sub:'Summer on the road, winter by the fire.', set:{ home:'seasons' }, lines:[ ['nim','Moved, seconded and carried. I’ve been waiting all year for this.','happy'], ['alder','Goodbye, and then hello again. I hadn’t thought of doing both.','surprised'], ['nim','Reedwater has already signed. It’s only slightly damp.','proud',{'signed-reedwater':true}], ['nim','So has Cinder Orchard. I initialled it.','proud',{'signed-orchard':true}] ] } ] } });
+    { label:'Two homes, turn and turn about', sub:'Summer on the road, winter by the fire.', set:{ home:'seasons' }, lines:[ ['nim','Moved, seconded and carried. I’ve been waiting all year for this.','happy'], ['alder','Goodbye, and then hello again. I hadn’t thought of doing both.','surprised'], ['nim','Reedwater has already signed. It’s only slightly damp.','proud',{'signed-reedwater':true}], ['nim','Cinder Orchard has signed. I initialled it.','proud',{'signed-orchard':true}] ] } ] } });
 Content.scene({ id:'ending-travel', place:'road', lines:[["","In spring the bakery gets up first. Then the forge, then the school, then everybody."],["kit","Who’s got the kettle?","worried"],["","The Crooked Kettle is already half a mile ahead, whistling."],["","The halfway lamp is lit. Reedwater said it would be.","happy",{"signed-reedwater":true}]] });
 Content.scene({ id:'ending-anchor', place:'village', lines:[["","The houses settle and go still. In spring the villagers set out instead, with the names in their pockets."],["purl","What if we forget one?","worried"],["nim","I’ve made copies.","calm"],["","They go by way of Cinder Orchard, to be impressed. It’s in writing.","happy",{"signed-orchard":true}]] });
 Content.scene({ id:'ending-seasons', place:'road', lines:[["","They go with the first swallow and come home with the first frost. The orchard keeps a light on."],["brass","I’ve put handles on everything.","calm"]] });

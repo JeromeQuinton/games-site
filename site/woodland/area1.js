@@ -136,10 +136,10 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     "n":{note:"photograph",say:[["","A photograph: six people on a plank. The seventh is a thumb.","calm"]]},
     "q":{note:"chair",say:[["","One chair, facing the wall. A sign: “Tom is thinking about what he did.”","calm"]]},
     "t":{note:"letter",say:[["","“Dear Nettlecombe, still can’t find you. Will try the other way.”","sad"]]},
-    "u":{prop:"name-stone",name:"The counting stone",use:"Count to ten",needs:{hide:"looking"},then:[{do:"say",lines:[["kit","Gran counted here, with her eyes shut. She said she never peeked.","calm"],["kit","I remember the counting. I can’t remember her voice.","sad"]]}]},
-    "v":{prop:"letter",name:"A note in old pencil",use:"Read it",needs:{hide:"looking"},then:[{do:"say",lines:[["","It says “Cold.”","calm"],["kit","That’s Gran’s writing. That wasn’t here when I was small!","surprised"]]}]},
-    "w":{prop:"letter",name:"Another note",use:"Read it",needs:{hide:"looking"},then:[{do:"say",lines:[["","It says “Warmer.”","calm"],["kit","She never found me here. I was ever so proud.","worried"]]}],on:"="},
-    "y":{prop:"letter",name:"The last note",use:"Read it",needs:{hide:"looking"},then:[{do:"scene",id:"found-you"}]},
+    "u":{prop:"name-stone",name:"The counting stone",use:"Count to ten",needs:{hide:["looking","found"],"quest-counting":false},then:[{do:"flag",set:{"wait-h1":false}},{do:"say",lines:[["kit","Gran counted here, with her eyes shut. She said she never peeked.","calm"],["kit","I remember the counting. I can’t remember her voice.","sad"]]}]},
+    "v":{prop:"letter",name:"A note in old pencil",use:"Read it",needs:{hide:["looking","found"],"quest-counting":false},then:[{do:"flag",set:{"wait-h2":false}},{do:"say",lines:[["","It says “Cold.”","calm"],["kit","That’s Gran’s writing. That wasn’t here when I was small!","surprised"]]}]},
+    "w":{prop:"letter",name:"Another note",use:"Read it",needs:{hide:["looking","found"],"quest-counting":false},then:[{do:"flag",set:{"wait-h3":false}},{do:"say",lines:[["","It says “Warmer.”","calm"],["kit","She never found me here. I was ever so proud.","worried"]]}],on:"="},
+    "y":{prop:"letter",name:"The last note",use:"Read it",needs:{hide:["looking","found"],"quest-counting":false},after:{"wait-h1":false,"wait-h2":false,"wait-h3":false},then:[{do:"scene",id:"found-you"}]},
     "z":{note:"signpost",if:{"quest-seed-path":true},say:[["","The third arm is back on the signpost. “Nettlecombe.” Somebody has polished it, with a tongue.","happy"]]},
     "!":{note:"chair",say:[["","A chair, out by itself, with a card on it. “Tea this way. Wipe your feet.”","calm"]]},
     "$":{prop:"table"},
@@ -153,7 +153,7 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     ">":{crate:"crate"},
     "?":{crate:"water-barrel"} } });
 
-Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",level:4,music:"butterbank",hint:"Mites run in straight lines. Step aside and let them meet each other.",goals:[{do:"light",count:2,text:"Follow the flour"},{do:"use",at:"P",count:4,text:"Rescue the dropped buns"},{do:"light",count:3,text:"Keep up with the bakery"},{do:"reach",at:"U",text:"Catch the bakery at the mill"}],events:[{on:"start",if:{"quest-flour-road":false},then:[{do:"say",lines:[["kit","Hot crumbs. Big feet. It went that way.","calm"]]}]},{on:"lit:square-lamp",if:{"quest-flour-road":false},then:[{do:"say",lines:[["sorrel","It’s got a lot faster since it left home.","worried"]]}]},{on:"start",if:{"quest-hundred-year-table":true,"quest-putting-back":false,"quest-flour-road":true},then:[{do:"say",lines:[["kit","I was unpacking, and some of it isn’t mine. We’ll put it back and walk off.","worried"],["kit","Whistle, if anybody looks.","calm"]]}]}]},
+Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",level:4,music:"butterbank",hint:"Mites run in straight lines. Step aside and let them meet each other.",goals:[{do:"light",count:2,text:"Follow the flour"},{do:"use",at:"P",count:4,text:"Rescue the dropped buns"},{do:"light",count:3,text:"Keep up with the bakery"},{do:"reach",at:"U",text:"Follow the bakery to the mill"}],events:[{on:"start",if:{"quest-flour-road":false},then:[{do:"say",lines:[["kit","Hot crumbs. Big feet. It went that way.","calm"]]}]},{on:"lit:square-lamp",if:{"quest-flour-road":false},then:[{do:"say",lines:[["sorrel","It’s got a lot faster since it left home.","worried"]]}]},{on:"start",if:{"quest-hundred-year-table":true,"quest-putting-back":false,"quest-flour-road":true},then:[{do:"say",lines:[["kit","I was unpacking, and some of it isn’t mine. We’ll put it back and walk off.","worried"],["kit","Whistle, if anybody looks.","calm"]]}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -267,7 +267,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "L":{crate:"oil-barrel"},
     "M":{crate:"oil-barrel"},
     "N":{crate:"water-barrel"},
-    "O":{friend:"owlet",name:"Singed owlet",if:{warm:null},say:[["","A young owl, with a singed wing."]],then:[{do:"scene",id:"last-warm-spark"}]},
+    "O":{friend:"owlet",name:"Singed owlet",if:{warm:null},then:[{do:"scene",id:"last-warm-spark"}]},
     "P":{prop:"crumb",name:"Dropped bun",use:"Rescue",if:{"quest-flour-road":false},then:[{do:"give",gift:{buttons:5}}]},
     "Q":{enter:2.5,if:{"quest-flour-road":false},then:[{do:"say",lines:[["purl","There were sixty buns in there.","worried"],["sorrel","And a baker, Purl.","calm"]]}]},
     "R":{enter:2.5,then:[{do:"say",lines:[["purl","That’s oil. I’m going to try very hard not to sneeze.","worried"]]}]},
@@ -312,7 +312,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "Á":{crate:"barrel"},
     "Â":{crate:"pot"} } });
 
-Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river"},{do:"reach",at:"N",text:"Turn the river, or ring everybody out"},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","It goes over the weir in about four minutes.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
+Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river"},{do:"reach",at:"N",text:"Turn the river or ring the bell, then go in"},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","It goes over the weir in about four minutes.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -544,9 +544,9 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
   marks:{
     "0":{note:"signpost",say:[["","“No running.” Under it, in small writing: “Except from the prefect.”","calm"]]},
     "1":{note:"chair",say:[["","A very small chair, put out in the rain so somebody could watch for the others.","sad"]]},
-    "2":{prop:"letter",name:"A quiet corner with a puddle in it",use:"Try the jar here",needs:{jar:"carrying"},then:[{do:"say",lines:[["moss","Too thin. Hello. Sorry. Not you.","calm"],["sorrel","It’s a puddle, Moss.","calm"]]}]},
-    "3":{prop:"letter",name:"The brook",use:"Try the jar here",needs:{jar:"carrying"},then:[{do:"say",lines:[["moss","Lovely. But it’s always going somewhere. Mine never went anywhere.","calm"],["kit","You did, though.","calm"]]}]},
-    "4":{prop:"letter",name:"A dip in the ground, about the right size",use:"Sit down here",needs:{jar:"carrying"},then:[{do:"scene",id:"jar-of-pond"}]},
+    "2":{prop:"letter",name:"A quiet corner with a puddle in it",use:"Try the jar here",needs:{jar:["carrying","poured","shelf"],"quest-jar-of-pond":false},then:[{do:"flag",set:{"wait-j1":false}},{do:"say",lines:[["moss","Too thin. Hello. Sorry. Not you.","calm"],["sorrel","It’s a puddle, Moss.","calm"]]}]},
+    "3":{prop:"letter",name:"The brook",use:"Try the jar here",needs:{jar:["carrying","poured","shelf"],"quest-jar-of-pond":false},then:[{do:"flag",set:{"wait-j2":false}},{do:"say",lines:[["moss","Lovely. But it’s always going somewhere. Mine never went anywhere.","calm"],["kit","You did, though.","calm"]]}]},
+    "4":{prop:"letter",name:"A dip in the ground, about the right size",use:"Sit down here",needs:{jar:["carrying","poured","shelf"],"quest-jar-of-pond":false},after:{"wait-j1":false,"wait-j2":false},then:[{do:"scene",id:"jar-of-pond"}]},
     "5":{note:"letter",say:[["","“The Applebys’ house walked off today. Back by spring, they said. Lamps all lit.” Signed, the lamplighter.","calm"]]},
     "6":{note:"letter",say:[["","“Present: nineteen, and a stag.” Signed, the teacher. She’s ruled the lines for tomorrow.","sad"]]},
     "7":{note:"signpost",say:[["","“There is nothing behind the hedge. Signed, the prefects.”","cross"],["kit","Then who keeps walking to it?","happy"]]},
@@ -606,8 +606,8 @@ Content.scene({ id:'counting', place:'inn', lines:[
   ['sorrel','What was it?','calm'],
   ['kit','I’ll know when I see it. Probably.','calm'] ],
   choice:{ ask:'What do you say to Kit?', options:[
-    { label:'“Lead the way.”', sub:'Kit goes first and talks the whole time.', set:{ hide:'looking' }, lines:[ ['kit','Right. First you have to shut your eyes. No, not while walking.','happy'] ] },
-    { label:'“What’s it really about?”', sub:'Kit nearly says.', set:{ hide:'looking' }, lines:[ ['kit','Hide and seek. I won. I’ll tell you when we get there.','sad'] ] } ] } });
+    { label:'“Lead the way.”', sub:'Kit goes first and talks the whole time.', set:{ hide:'looking', 'wait-h1':true, 'wait-h2':true, 'wait-h3':true }, lines:[ ['kit','Right. First you have to shut your eyes. No, not while walking.','happy'] ] },
+    { label:'“What’s it really about?”', sub:'Kit nearly says.', set:{ hide:'looking', 'wait-h1':true, 'wait-h2':true, 'wait-h3':true }, lines:[ ['kit','Hide and seek. I won. I’ll tell you when we get there.','sad'] ] } ] } });
 Content.scene({ id:'found-you', place:'canopy', lines:[
   ['','“Found you. Every time. I just liked hearing you giggle.”','happy'],
   ['kit','She let me win.','surprised'],
@@ -625,6 +625,7 @@ Content.scene({ id:'first-campfire', place:'camp', lines:[
   ['baker','Could somebody STOP it, please? I’ve got a tray in!','worried'],
   ['purl','Oh. There it is.','calm'] ] });
 Content.scene({ id:'last-warm-spark', place:'canopy', lines:[
+  ['','A young owl, with a singed wing.'],
   ['kit','One warm spark left in the lantern. And the forge at home has been cold for years.','worried'] ],
   choice:{ ask:'Who gets the last warm spark?', options:[
     { label:'Warm the owl', sub:'An owl perch at the inn tonight. The forge gets its spark after the next outing.', set:{ warm:'owl' }, lines:[ ['','The owl decides that you will do.'] ] },

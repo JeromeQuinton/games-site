@@ -51,7 +51,7 @@ Content.road = {
     roll: [
       [['mouse', 'Runaway pies! Hit the cart! Not the pies!']],
       [['mouse', 'No brakes! I was told there’d be brakes!']],
-      [['mouse', 'It’s me again! It’s the same cart!'], ['kit', 'Follow that gravy!']]
+      [['mouse', 'It’s always my cart! Why is it always MY cart?'], ['kit', 'Follow that gravy!']]
     ],
     stopped: [
       [['mouse', 'Stopped! Have a pie. Have the wheel. I don’t want it.']],
@@ -118,7 +118,7 @@ Content.road = {
     ],
     paid: [
       [['toller', 'Lovely. Mind how you go. Mind me, mainly.']],
-      [['toller', 'Thank you. You’re the first. Don’t tell security.']],
+      [['toller', 'Thank you. You’re the first today. Don’t tell security.']],
       [['toller', 'Ooh, a shiny one. Would you like a receipt? It’s a leaf.']]
     ],
     refused: [
@@ -136,7 +136,7 @@ Content.road = {
     dare: [
       [['racer', 'Bet you can’t beat me to the lantern.']],
       [['racer', 'I’m the fastest snail on this road. Ask the other one.']],
-      [['racer', 'Rematch. I’ve been training. I’ve had a leaf.']]
+      [['racer', 'Race you. I’ve been training. I’ve had a leaf.']]
     ],
     go: [
       [['racer', 'I’ll have a small head start. I set off on Monday.']],
