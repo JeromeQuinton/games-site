@@ -32,7 +32,7 @@
   // Held up. Everything but the eyes is painted once for each thief, bag, amount of wear and size.
   const kept = new Map(), HW = 50, UP = 100, DN = 14, TILT = [0, 0.05, -0.08, 0.13, -0.17], MID = -38, GLOVE = { velvet: '#4b2a6b', biscuit: '#c98a4a', nan: '#d9587f', pocket: '#d0682c', flourish: '#fffdf6' };
   function still(who, w, looks, s) {
-    const id = [who, w, looks, s].join(); let c = kept.get(id); if (c) return c; const make = () => { const q = document.createElement('canvas'); q.width = Math.ceil(HW * 2 * s); q.height = Math.ceil((UP + DN) * s); return q; }, raw = make(), k = raw.getContext('2d'); c = make();
+    const id = [who, w, looks, s, root.Outfits ? root.Outfits.worn[who] || '' : ''].join(); let c = kept.get(id); if (c) return c; const make = () => { const q = document.createElement('canvas'); q.width = Math.ceil(HW * 2 * s); q.height = Math.ceil((UP + DN) * s); return q; }, raw = make(), k = raw.getContext('2d'); c = make();
     k.setTransform(s, 0, 0, s, HW * s, UP * s); S.thief(k, who, { face: 'down', m: 0, t: 0.4, w }); k.translate(0, MID); k.rotate(TILT[looks]); picture(k, true, looks);
     for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) { oval(k, x * 18.6, 3 + i * 4.2, 4.6, 2.7, INK); oval(k, x * 18.6, 3 + i * 4.2, 3.7, 1.9, GLOVE[who] || '#3d2d46'); oval(k, x * 18.6 - 1.2, 2.4 + i * 4.2, 1.4, 0.7, '#ffffff66'); } }
     if (D.on) D.ink(c, raw, 1.05, '#ffe9b8', s); else c = raw; kept.set(id, c); if (kept.size > 14) kept.delete(kept.keys().next().value); return c;

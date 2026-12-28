@@ -12,9 +12,11 @@ const Voices = root.Voices || { needs: () => [], say: x => x, cue: () => null, n
 const SHOUT = Object.fromEntries(Object.values(Voices.OWNERS).flat().map(o => [o, 1]));
 const SNORE = { mummy: .8, rex: .62, bear: .66, duck: 1.5, singer: 1.45, ballerina: 1.5, jack: 1.3, walrus: .68, knight: .8 };
 
+const OWN = {}, joined = []; // buildings that came in a file of their own: see join, at the end
+
 // ---- dogs, by building: a terrier, a big museum hound, a wind-up tin dog, a sea dog and a poodle.
 const DOG = { hotel: [330, 1.15], museum: [190, .85], factory: [520, 1.3], ship: [230, .95], theatre: [560, 1.45] };
-const BARK = p => () => { const [f, z] = DOG[p] || DOG.hotel; return made(p === 'theatre' ? .3 : .26, .8, x => {
+const BARK = p => () => { if (OWN[p] && OWN[p].bark) return OWN[p].bark(); const [f, z] = DOG[p] || DOG.hotel; return made(p === 'theatre' ? .3 : .26, .8, x => {
   for (const t of p === 'theatre' ? [0, .15] : [0]) say(x, t, .15, [[0, f * .8], [.3, f * 1.35], [1, f * .6]], [[0, 'r'], [.3, 'a'], [1, 'o']], 7, { rough: .3, breath: .45, size: z });
   if (p === 'factory') { struck(x, .004, 1150, TIN, .5, .4); struck(x, .13, 1500, TIN, .25, .3); } }); };
 
@@ -130,7 +132,7 @@ const GAIT = { magpie: [1.12, 1], velvet: [.9, .65], pocket: [1.22, .9], dapper:
 const BAND = { magpie: 'glock', velvet: 'vibes', pocket: 'toy', dapper: 'mute', biscuit: 'xylo', nan: 'celesta', flourish: 'accordion' }, LOWER = { mute: -12 };
 const AWAY = { magpie: 'wings', velvet: 'zip', pocket: 'wheels', dapper: 'brolly', biscuit: 'wheels', nan: 'engine', flourish: 'cards' };
 
-const alarm = (S, o) => { const p = S.place; if (p === 'museum') buf(S, 'whistle', o, .34, { wet: .4 }); else if (p === 'factory') buf(S, 'rattle', o, .42); else if (p === 'ship') buf(S, 'bosun', o, .34, { wet: .3 }); else if (p === 'theatre') buf(S, 'shh', o, .5); else buf(S, 'deskbell', o, .34, { wet: .3 }); };
+const alarm = (S, o) => { const p = S.place; if (OWN[p] && OWN[p].alarm) OWN[p].alarm(S, o); else if (p === 'museum') buf(S, 'whistle', o, .34, { wet: .4 }); else if (p === 'factory') buf(S, 'rattle', o, .42); else if (p === 'ship') buf(S, 'bosun', o, .34, { wet: .3 }); else if (p === 'theatre') buf(S, 'shh', o, .5); else buf(S, 'deskbell', o, .34, { wet: .3 }); };
 const hurt = (S, o) => { S.duck(.5, .5); buf(S, 'thump', o, .6); S.hit('snare', 0, .25); };
 
 const tuned = (S, key, home, m, at, vol, wet = .3) => S.buf(key, N[key], at, vol, { wet, rate: 2 ** ((m - home) / 12) }); // a noise made at note `home`, played at note m
@@ -233,7 +235,7 @@ const FX = {
   panel: S => { buf(S, 'switch', {}, .4); buf(S, 'down', {}, .22, { at: .05 }); line(S, 'vibes', [S.scale(7), S.scale(5), S.scale(3), S.scale(5)], .1, .4, .26, {}, { at: .14, wet: .35 }); },
   // --- dogs
   sniff: (S, o) => S.place === 'factory' ? buf(S, 'tinwind', o, .2 * (o.near ?? 1)) : many(S, 'sniff', 3, o, .48 * (o.near ?? 1), { rate: (DOG[S.place] || [330])[0] > 400 ? 1.25 : 1 }),
-  growl: (S, o) => { if (S.place === 'factory') buf(S, 'tinwind', o, .3, { rate: .7 }); else buf(S, 'growl', o, .55, { rate: { museum: .85, theatre: 1.6, hotel: 1.2 }[S.place] || 1 }); },
+  growl: (S, o) => { if (S.place === 'factory') buf(S, 'tinwind', o, .3, { rate: .7 }); else buf(S, 'growl', o, .55, { rate: { museum: .85, theatre: 1.6, hotel: 1.2 }[S.place] || (OWN[S.place] && OWN[S.place].growl) || 1 }); },
   bark: (S, o) => S.buf('bark-' + S.place, BARK(S.place), 0, .46 * (o.near ?? 1), { wet: .2, rate: 1 + turn('bark', 3) * .06 }),
   // --- owners and rivals
   snore: (S, o) => buf(S, 'snore', o, .4 * (o.near ?? 1), { rate: SNORE[o.who] || 1 }),
@@ -316,7 +318,7 @@ const FX = {
   signal: S => { S.duck(.6, 1.3); const c = S.chord; for (const [t, m, l] of [[0, c[0], .12], [.16, c[0], .12], [.32, c[2], .4], [.8, c[0], .12], [.96, c[2], .5]]) { S.note('brass', m + 12, t, l, .3, { wet: .35 }); S.note('mute', m + 12, t, l, .16, { wet: .4 }); } }, // calling for a way out
   arrived: (S, o) => { buf(S, AWAY[o.who] || 'whoosh', {}, .42); FX.go(S); },
   go: S => { S.duck(.4, .8); const c = S.chord; S.note('brass', c[0] + 12, .12, .09, .32, { wet: .25 }); S.note('brass', c[1] + 12, .24, .09, .32, { wet: .25 }); c.forEach(m => S.note('brass', m + 12, .38, .5, .22, { wet: .35 })); S.hit('crash', .38, .3); S.hit('kick', .38, .5); },
-  getaway: (S, o) => { const w = AWAY[o.who] || 'whoosh', p = o.place || S.place; Voices.sing(S, { who: o.who, mood: 'away', after: .7, vol: .95 }); buf(S, w, {}, .4, { wet: .3 }); buf(S, w, {}, .28, { at: 1.1, wet: .4, rate: 1.06 }); if (o.who === 'nan') { S.note('toy', S.scale(6), .5, .1, .3); S.note('toy', S.scale(6), .66, .25, .3); } if (p === 'ship') for (const k of [0, 2]) S.note('brass', S.scale(k) - 12, 1.6, .8, .16, { wet: .5 }); else if (p === 'theatre') buf(S, 'claps', {}, .3, { at: 1.3, wet: .5 }); else if (p === 'factory') buf(S, 'chugs', {}, .25, { at: 1.5, wet: .4 }); else if (p === 'museum') S.hit('bell', 1.5, .2, { rate: .5, wet: .6 }); else buf(S, 'deskbell', {}, .16, { at: 1.5, wet: .6 }); }
+  getaway: (S, o) => { const w = AWAY[o.who] || 'whoosh', p = o.place || S.place; Voices.sing(S, { who: o.who, mood: 'away', after: .7, vol: .95 }); buf(S, w, {}, .4, { wet: .3 }); buf(S, w, {}, .28, { at: 1.1, wet: .4, rate: 1.06 }); if (o.who === 'nan') { S.note('toy', S.scale(6), .5, .1, .3); S.note('toy', S.scale(6), .66, .25, .3); } if (OWN[p] && OWN[p].away) OWN[p].away(S, o); if (p === 'ship') for (const k of [0, 2]) S.note('brass', S.scale(k) - 12, 1.6, .8, .16, { wet: .5 }); else if (p === 'theatre') buf(S, 'claps', {}, .3, { at: 1.3, wet: .5 }); else if (p === 'factory') buf(S, 'chugs', {}, .25, { at: 1.5, wet: .4 }); else if (p === 'museum') S.hit('bell', 1.5, .2, { rate: .5, wet: .6 }); else buf(S, 'deskbell', {}, .16, { at: 1.5, wet: .6 }); }
 };
 
 // ---- what the building itself sounds like. Loops: the last quarter second fades into the first.
@@ -348,7 +350,8 @@ const num = v => typeof v === 'number' && isFinite(v);
 let streak = 0, lastFloor = null, lastTake = -9, thumped = null, thumpAt = -9;
 // The name and options for one game event, or null for silence.
 function sound(e, run, thief) {
-  const at = [e, e.g, e.o, e.item, e.c, e.to, run].find(p => p && num(p.x)), o = { who: thief, ...(at ? { x: at.x } : {}) }, by = e.g || e.o, kind = by ? by.ghost ? 'ghost' : by.dog ? 'dog' : by.id || by.type || '' : '', t = e.type;
+  const at = [e, e.g, e.o, e.item, e.c, e.to, run].find(p => p && num(p.x)), o = { who: thief, ...(at ? { x: at.x } : {}) }, by = e.g || e.o, kind = by ? by.ghost ? 'ghost' : by.dog ? 'dog' : by.id || by.type || '' : '', t = e.type, own = run && OWN[run.loc] && OWN[run.loc].events || {};
+  if (Object.hasOwn(own, t)) { const w = own[t], got = typeof w === 'function' ? w(e, run, { ...o, who: by ? kind : thief }) : w; if (got !== undefined) return got === null ? null : typeof got === 'string' ? [got, { ...o, who: by ? kind : thief }] : got; }
   if (t === 'take') { const F = run.floor, l = e.item || {}; streak = F === lastFloor && F.t - lastTake < 4 ? streak + 1 : 0; lastFloor = F; lastTake = F.t; return [l.kind === 'bag' ? 'bag' : l.treasure || l.prize || l.big ? 'treasure' : 'grab', { ...o, n: streak, kind: l.kind }]; }
   if (t === 'thump') { const F = run.floor; if (!F || thumped === F && F.t - thumpAt < 12) return null; thumped = F; thumpAt = F.t; } // barrels rock against the rail all night: one knock now and then is plenty
   if (LIFTED.has(t)) return [t, { ...o, k: e.k, n: e.n, v2: e.v, bell: !!e.bell, again: !!e.again }];
@@ -370,14 +373,16 @@ const SPOKEN = new Set(['shout', 'scream']); // nothing but a voice
 function event(Music, e, run, thief) { try { const s = sound(e, run, thief); if (!s) return; const v = Voices.cue(s[0], s[1], e, run, thief); if (!SPOKEN.has(s[0])) Music.play(s[0], v && v.big ? { ...s[1], v: .8 } : s[1]); if (v) Music.play('voice', v); if (HIT[e.type] || e.type === 'smoke' && e.lost) Music.play('lost', { at: .3 }); } catch { /* a missing sound must never stop the game */ } }
 
 // ---- who is near: guards' boots, dogs, snores, and how close trouble is
-const seen = new WeakMap(), owned = new Set(Object.values(Voices.OWNERS).flat()); let near = 0, sent = 0, hum = '', chat = 6, doze = 0;
+const seen = new WeakMap(), owned = new Set(Object.values(Voices.OWNERS).flat()); let now = {}, near = 0, sent = 0, hum = '', chat = 6, doze = 0;
 const danger = (Music, v) => { near = v < .004 ? 0 : v; if (Math.abs(near - sent) > .015 || (!near && sent)) { sent = near; Music.near(near); } };
 function follow(Music, run, mode, thief, dt) {
+  now = { run, mode };
   Voices.pass(dt);
   const F = run && run.floor, on = !!F && (mode === 'play' || mode === 'out'), room = !F || mode === 'end' ? 0 : on ? F.lift ? 1.7 : { dark: .35, hush: .3 }[F.rule] || 1 : .4, as = F && F.lift && mode !== 'stairs' && mode !== 'end' ? ROOMS[F.lift] ? F.lift : 'odd' : '', key = room + as + (run && run.loc || ''); if (key !== hum) { hum = key; Music.room(room, as); }
   if (!on || !num(run.x) || !num(run.y)) { law = ''; danger(Music, 0); return; }
   if (mode === 'play') night(Music, run, F, dt);
-  let most = 0; chat -= dt; doze -= dt;
+  let most = 0; const own = OWN[run.loc]; if (own && own.follow) { const k = own.follow(Music, run, mode, thief, dt); if (num(k)) most = clamp(k, 0, 1); }
+  chat -= dt; doze -= dt;
   for (const g of [...(F.guards || []), F.owner, ...(F.mob || [])]) {
     if (!g || !num(g.x) || !num(g.y)) continue; let m = seen.get(g); if (!m) seen.set(g, m = { x: g.x, y: g.y, far: 0, mode: g.mode, say: .6 + (hash(g.x + ',' + g.y) % 20) / 10 });
     const d = Math.hypot(g.x - run.x, g.y - run.y), close = clamp((190 - d) / 165, 0, 1), chase = g.mode === 'chase', awake = g.mode !== 'sleep' && !(g.dizzy > 0), at = { x: Math.round(g.x), who: g.ghost ? 'ghost' : g.id || g.type || '' };
@@ -427,6 +432,20 @@ function night(Music, run, F, dt) {
   if (!BITS[law] || run.hunted || (bit -= dt) > 0) return; if (F.tune && (F.t % 8 < .4 || F.t % 8 > 3.4)) return; nth++; bit = nth < 2 ? 6 : 13 + hash(nth + law) % 7; Music.play('night-bit', { rule: law, x: hash(law + nth) % 2 ? 40 : 320, v2: nth < 3 ? .26 : .18 });
 }
 
-root.Effects = { needs, FX, ROOMS, follow, event, sound, SHOUT, N };
+// ---- a building in a file of its own. sound-<id>.js calls Effects.join(function (K) { ...; return B; }) and is loaded after music.js.
+// The function is also sent to the helper thread as text, so it may use nothing from outside but K, which holds everything these files make sounds with.
+//   B = { id, song, hall: [seconds, brightness], songs: { [id]: song }, halls: { [id]: [..] }, tune(run, mode): which of them to play, or nothing for the building's own,
+//     floor: [carpets, hard floor], soles: { [name]: i => x => ... }, dog: [pitch, size] or bark: () => samples, growl: rate, alarm(S, o), away(S, o), room: () => samples,
+//     noises: { [name]: () => samples }, early: [names of noises to make ahead, the alarm's first], fx: { [name]: (S, o) => ... }, snore: { [owner]: rate }, voices: see voices.js,
+//     events: { [event type]: name of an effect, or null for silence, or (e, run, o) => name, [name, options], null, or undefined for the usual }, spoken: [effects that are only a voice],
+//     follow(Music, run, mode, thief, dt): every frame of play, for what has no event; may return how near trouble is, 0 to 1 }
+function join(F) {
+  const B = F({ ...root.Band, Band: root.Band, Voices, N, FX, ROOMS, SOLE, GLINT, made, turn, turns, buf, many, line, tuned, sole, foot, hurt, loop, breeze, say, num, near: v => clamp((190 - v) / 165, 0, 1) }), p = B.id; if (!p || OWN[p]) return; OWN[p] = B; joined.push(F.toString());
+  Object.assign(N, B.noises); Object.assign(SOLE, B.soles); Object.assign(FX, B.fx); Object.assign(SNORE, B.snore); if (B.room) ROOMS[p] = B.room; FLOOR[p] = B.floor || FLOOR.hotel; DOG[p] = B.dog || DOG.hotel; HERE[p] = B.early && B.early.length ? B.early : ['deskbell']; for (const s of B.spoken || []) SPOKEN.add(s);
+  if (Voices.join) { Voices.join(p, B.voices); for (const o of Voices.OWNERS[p] || []) { SHOUT[o] = 1; owned.add(o); } } if (root.Music && root.Music.join) root.Music.join(B);
+}
+const tune = p => { const B = OWN[p], id = B && B.tune && now.run && now.run.loc === p ? B.tune(now.run, now.mode) : ''; return id || p; }; // a building may change its tune
+
+root.Effects = { join, joined, tune, needs, FX, ROOMS, follow, event, sound, SHOUT, N };
 };
 makeEffects(globalThis); Effects.source = makeEffects.toString();

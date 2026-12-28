@@ -3,6 +3,17 @@
   const C = root.Core || (typeof require === 'function' ? require('./core.js') : null), NEAR = 170;
   const near = (run, o, r = NEAR) => { const x = o.x - run.x, y = o.y - run.y; return x * x + y * y < r * r; }, level = (run, y, r = 110) => Math.abs(run.y - y) < r;
 
+  // ---- a building in files of its own brings its pages in its hideout, a table for this file and home.js. One of these, both read by join() below:
+  // in its rules, join(K) returns { ..., hideout: { journal: K => [entries], called, first } }; or, anywhere before game.js, (window.Hideouts = window.Hideouts || []).push({ id: its building, ...the same }).
+  // An entry is like those in LIST. For its own guard, dog, owners, visitor and stunt, group, at, from, see and was may be left out: usual() knows them. from may be a floor number.
+  // called: 'at the zoo', if 'in the' and its short name is wrong. first: { camera: 6 }: the first floor of something found in any building, if it isn't the usual one. 0: never there.
+  const SET = {}, LATE = { dozy: 2, chief: 5, camera: 4 }, IN = { factory: 'in the factory', ship: 'on the liner' }, refused = [], joined = new Set();
+  const usual = (id, loc) => {
+    const o = C.OWNERS[loc].findIndex(o => o[0] === id), known = (group, from, see, was) => ({ group, from, see, ...(was ? { was } : {}) }); if (o >= 0) return known('owners', o < 2 ? 1 : 3, owner(id), ['$' + C.OWNERS[loc][o][1]]);
+    if (id === `guard-${loc}`) return known('guards', 1, guard(loc), ['@' + loc]); if (id === `dog-${loc}`) return known('guards', 3, dog(loc)); if (id === C.FOLK[loc]) return known('folk', 3, folk(id));
+    return id === C.STUNTS[loc] ? known('live', 2, stunt(id, (r, S) => Number.isFinite(S.x) ? near(r, S) : level(r, S.y))) : {};
+  };
+
   // ---- how each kind of thing is met. (run, floor) => true when it is close enough to see or be bothered by. These only look.
   const guard = loc => (r, F) => r.loc === loc && F.guards.some(g => !g.dog && !g.hand && !g.type && !g.jewels && near(r, g)), dog = loc => (r, F) => r.loc === loc && F.guards.some(g => g.dog && near(r, g)), sort = type => (r, F) => F.guards.some(g => g.type === type && near(r, g));
   const owner = id => (r, F) => !!(F.owner && F.owner.id === id && near(r, F.owner)) || F.mob.some(o => o.id === id && near(r, o)), folk = id => (r, F) => !!F.folk && F.folk.id === id && F.folk.mode !== 'gone' && near(r, F.folk);
@@ -24,8 +35,8 @@
     { id: 'guard-factory', group: 'guards', at: 'factory', from: 'floor 1 and up', name: 'Toy soldier', line: 'Winds himself up every morning. Then everyone else.', know: 'Run the way a belt’s arrows point when you’re chased: you go faster, the guards don’t. Against the arrows you’re slower.', see: guard('factory'), was: ['@factory'] },
     { id: 'guard-ship', group: 'guards', at: 'ship', from: 'floor 1 and up', name: 'Night sailor', line: 'Joined the navy to see the world. Sees corridors.', know: 'Lead a chaser past a rolling barrel: it flattens guards for two seconds.', see: guard('ship'), was: ['@ship'] },
     { id: 'guard-theatre', group: 'guards', at: 'theatre', from: 'floor 1 and up', name: 'Usher', line: 'You are not in your seat. You have never had a seat.', know: 'Keep still when the music stops: ushers on their rounds stop too, to listen.', see: guard('theatre'), was: ['@theatre'] },
-    { id: 'dozy', group: 'guards', at: 'any', from: 'floor 2 and up, or 6 in the factory and on the liner', name: 'Dozing guard', line: 'Resting his eyes since 1987.', know: 'Tiptoe in and pick the pocket: it pays half as much again as a waking guard’s. Your noise ring wakes them.', see: sort('dozy'), was: ['dozy'] },
-    { id: 'chief', group: 'guards', at: 'any', from: 'floor 5 and up, or 6 in the factory and on the liner', name: 'Head guard', line: 'Got the job by having the biggest moustache.', know: 'Run, don’t throw: loot bounces off, but the head guard is about a sixth slower than the rest.', see: sort('chief'), was: ['chief'] },
+    { id: 'dozy', group: 'guards', at: 'any', from: 'floor 2 and up', name: 'Dozing guard', line: 'Resting his eyes since 1987.', know: 'Tiptoe in and pick the pocket: it pays half as much again as a waking guard’s. Your noise ring wakes them.', see: sort('dozy'), was: ['dozy'] },
+    { id: 'chief', group: 'guards', at: 'any', from: 'floor 5 and up', name: 'Head guard', line: 'Got the job by having the biggest moustache.', know: 'Run, don’t throw: loot bounces off, but the head guard is about a sixth slower than the rest.', see: sort('chief'), was: ['chief'] },
     { id: 'jewels', group: 'guards', at: 'any', from: 'when it’s on alert', name: 'Jewel carrier', line: 'Moving the jewels somewhere safer. Bless.', know: 'Pick this guard’s pocket or knock them dizzy, and out drops a case. It’s worth more than most things on the floor.', see: (r, F) => F.guards.some(g => g.jewels && near(r, g)), was: ['jewels', '$case'] },
     { id: 'dog-hotel', group: 'guards', at: 'hotel', from: 'floor 3 and up', name: 'Hotel poodle', line: 'Has its own room. And yours.', know: 'Take small steps: it can’t see you at all, but it hears twice as well as a guard.', see: dog('hotel') },
     { id: 'dog-museum', group: 'guards', at: 'museum', from: 'floor 3 and up', name: 'Museum hound', line: 'Has been told about the dinosaur bones. Many times.', know: 'Don’t bother posing or joining the tour: no dog falls for a disguise.', see: dog('museum') },
@@ -63,7 +74,7 @@
     { id: 'roll', group: 'traps', at: 'ship', from: 'floor 1 and up', name: 'Rolling deck', line: 'It isn’t you. It’s the sea. It might also be you.', know: 'Run while the floor leans: the waves hide up to half your noise. It leans every four seconds.', see: (r, F) => r.loc === 'ship' && Math.abs(C.leanAt(F)) > 0.6, was: ['roll'] },
     { id: 'barrel', group: 'traps', at: 'ship', from: 'floor 2 and up', name: 'Loose barrel', line: 'Was tied down by somebody called Kevin.', know: 'Get out of its corridor: it knocks you flat for half a second, but costs you no loot.', see: (r, F) => F.barrels.some(b => near(r, b)), was: ['barrel'] },
     { id: 'silence', group: 'traps', at: 'theatre', from: 'floor 1 and up', name: 'Awkward silence', line: 'Somebody always coughs. Don’t be somebody.', know: 'Stop when the tune stops: for two seconds your steps are nearly four times as loud as in the music.', see: (r, F) => C.hushed(F), was: ['tune', '#t3'] },
-    { id: 'camera', group: 'traps', at: 'any', from: 'floor 4 and up, or 6 in the factory and on the liner', name: 'Camera', line: 'Your best side is the outside.', know: 'Cross behind the beam: half a second in it calls the nearest two guards.', see: (r, F) => F.cams.some(c => near(r, c)), was: ['camera'] },
+    { id: 'camera', group: 'traps', at: 'any', from: 'floor 4 and up', name: 'Camera', line: 'Your best side is the outside.', know: 'Cross behind the beam: half a second in it calls the nearest two guards.', see: (r, F) => F.cams.some(c => near(r, c)), was: ['camera'] },
     { id: 'dark', group: 'traps', at: 'any', from: 'floor 3 and up', name: 'Pitch dark', line: 'Nobody fed the meter.', know: 'Search the furniture anyway: loot on a dark floor is worth half as much again.', see: (r, F) => F.kind === 'dark' },
     { id: 'lanes', group: 'traps', at: 'hotel', from: 'floors 4 and 8', name: 'Carnival lights', line: 'Fun for all the family. Your family isn’t here.', know: 'Cross a lane while it’s dark: it flickers for most of a second before it lights up.', see: (r, F) => !!F.lanes && !F.laser && level(r, F.lanes.y + F.lanes.h * F.lanes.n / 2, 170), was: ['carnival', '$horse', '#h5'] },
     { id: 'laser', group: 'traps', at: 'hotel', from: 'floors 4 and 8', name: 'Laser', line: 'Somebody loves that horse even more than you do.', know: 'Run for the stairs once you lift the horse: every touch stuns you and costs you something from the bag.', see: (r, F) => !!F.laser && F.laser.on && level(r, F.laser.y, 170), was: ['$horse', '#h5'] },
@@ -107,6 +118,31 @@
     odd('lift-6', 'contest', 'Lookalike contest', 'Ten people came as you. You came fourth.', 'Walk close beside a lookalike and no guard can tell which one is you. Run, and they can.')
   ];
   const INDEX = new Map(LIST.map(e => [e.id, e])), byId = id => INDEX.get(id), known = a => [...new Set(a)].filter(id => typeof id === 'string' && INDEX.has(id)), NONE = [];
+  // Pages of a building that isn't here today. They stay in the save, before the rest, and nothing counts or shows them until it is back.
+  const away = a => [...new Set(a)].filter(id => typeof id === 'string' && /^[a-z][a-z0-9-]{1,31}$/i.test(id) && !INDEX.has(id)).slice(0, 200);
+
+  // The first floor of something that can be in any building. A dozing guard, a head guard and a camera each take the place of a second guard, so they wait for a floor with two.
+  const ANY = LIST.filter(e => e.at === 'any' && /^floor \d+ and up$/.test(e.from)).map(e => [e, parseInt(e.from.slice(6))]), first = (id, loc) => {
+    const own = ((SET[loc] || {}).first || {})[id]; if (Number.isInteger(own)) return own; let f = (ANY.find(([e]) => e.id === id) || [])[1]; if (LATE[id]) while (f < C.T.top && C.guardsOn(loc, f) < 2) f++; return f;
+  };
+  const and = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0], called = loc => (SET[loc] || {}).called || IN[loc] || `in the ${((C.PLUG || {})[loc] || {}).at || C.LOCATIONS[loc].name.replace('The ', '')}`.toLowerCase();
+  function word() { for (const [e, f] of ANY) { const at = new Map(); for (const l in C.LOCATIONS) { const n = first(e.id, l); if (n !== f) at.set(n, [...(at.get(n) || []), called(l)]); } e.from = `floor ${f} and up` + [...at].sort((a, b) => (a[0] || 99) - (b[0] || 99)).map(([n, l]) => n ? `, or ${n} ${and(l)}` : `, but never ${and(l)}`).join(''); } }
+  // Takes in every building that has registered since the last time. The first to use an id keeps it. Whatever can't be used is left out and named in refused, and the game goes on.
+  function join() {
+    const text = v => typeof v === 'string' && v !== '', all = [...Object.entries(C.PLUG || {}).map(([id, p]) => [id, { journal: p.journal, ...p.hideout }, p]), ...(root.Hideouts || []).map(h => [h && h.id, h || {}, h])]; let more = false;
+    for (const [loc, h, key] of all) {
+      if (joined.has(key)) continue; joined.add(key); if (!text(loc) || !Object.hasOwn(C.LOCATIONS, loc)) { refused.push(`${loc}: no such building`); continue; }
+      const had = SET[loc] || {}; SET[loc] = { called: had.called || (text(h.called) ? h.called : ''), first: { ...h.first, ...had.first } }; let list = h.journal;
+      try { if (typeof list === 'function') list = list({ C, near, level, guard, dog, sort, owner, folk, boss, stunt }); } catch (x) { refused.push(`${loc}: ${x.message}`); list = []; }
+      for (const e0 of Array.isArray(list) ? list : []) {
+        const e = e0 && text(e0.id) ? { at: loc, ...usual(e0.id, loc), ...e0 } : {}, see = e.see; if (Number.isInteger(e.from)) e.from = `floor ${e.from}${e.from < C.T.top ? ' and up' : ''}`;
+        const why = !text(e.id) ? 'no id' : INDEX.has(e.id) ? 'id already taken' : !/^[a-z][a-z0-9-]{1,31}$/i.test(e.id) ? 'id: letters, numbers and - only' : ['name', 'line', 'know', 'from'].find(k => !text(e[k])) || (!GROUPS.some(g => g[0] === e.group) ? 'group' : e.at !== 'any' && !Object.hasOwn(C.LOCATIONS, e.at) ? 'at' : typeof see !== 'function' ? 'see' : ''); if (why) { refused.push(`${loc}, ${e.id}: ${why}`); continue; }
+        e.see = (r, F) => { try { return !!see(r, F); } catch { return false; } }; if (!Array.isArray(e.was)) delete e.was; e.own = loc; LIST.push(e); INDEX.set(e.id, e); more = true;
+      }
+    }
+    if (more) { const row = e => GROUPS.findIndex(g => g[0] === e.group); LIST.sort((a, b) => row(a) - row(b)); } word();
+  }
+  join();
 
   // What has been met just now. known: ids already in the journal, which are not looked at again. Reads the run and changes nothing.
   function meet(run, known = NONE) {
@@ -123,7 +159,7 @@
     return LIST.filter(e => e.was && e.was.some(sure)).map(e => e.id);
   }
   // jot: two numbers. How many at the end of met have not been looked at in the journal yet, and how many of those no end of a run has named yet.
-  const load = old => { const o = old && typeof old === 'object' ? old : {}, raw = 'met' in o ? Array.isArray(o.met) ? o.met : [] : null, met = raw ? known(raw) : proof(o), J = Array.isArray(o.jot) ? o.jot : [], tail = n => { const last = new Set(raw && n >= 1 ? raw.slice(-Math.floor(n)) : []); let k = 0; while (k < met.length && last.has(met[met.length - 1 - k])) k++; return k; }, a = tail(J[0]); return { met, jot: [a, Math.min(a, tail(J[1]))] }; };
+  const load = old => { const o = old && typeof old === 'object' ? old : {}, raw = 'met' in o ? Array.isArray(o.met) ? o.met : [] : null, met = raw ? known(raw) : proof(o), J = Array.isArray(o.jot) ? o.jot : [], tail = n => { const last = new Set(raw && n >= 1 ? raw.slice(-Math.floor(n)) : []); let k = 0; while (k < met.length && last.has(met[met.length - 1 - k])) k++; return k; }, a = tail(J[0]); return { met: raw ? [...away(raw), ...met] : met, jot: [a, Math.min(a, tail(J[1]))] }; };
   const last = (save, i) => save.jot[i] ? save.met.slice(-save.jot[i]) : NONE;
   const note = (save, ids) => { for (const id of ids) { save.met.push(id); save.jot[0]++; save.jot[1]++; } }, fresh = save => last(save, 0), unsaid = save => last(save, 1), looked = save => { save.jot = [0, 0]; }, told = save => { save.jot[1] = 0; };
 
@@ -132,5 +168,5 @@
   const said = ids => { const names = ids.map(byId).filter(Boolean).map(e => `the ${e.name[0].toLowerCase()}${e.name.slice(1)}`), show = names.slice(0, names.length === 4 ? 4 : 3), rest = names.length - show.length; if (rest) show.push(`${rest} more`); return show.length > 1 ? `${show.slice(0, -1).join(', ')} and ${show.at(-1)}` : show[0] || ''; };
   // Groups left out of the journal for now. The odd rooms wait until five runs are done, when the lift starts to turn up, or until one has been met in a daily heist.
   const hides = save => save.runs >= 5 || count(save.met, 'odd') ? NONE : ['odd'];
-  const api = { NEAR, GROUPS, LIST, byId, meet, load, note, fresh, unsaid, looked, told, where, count, total, said, hides }; if (typeof module !== 'undefined') module.exports = api; root.Journal = api;
+  const api = { join, refused, first, NEAR, GROUPS, LIST, byId, meet, load, note, fresh, unsaid, looked, told, where, count, total, said, hides }; if (typeof module !== 'undefined') module.exports = api; root.Journal = api;
 })(globalThis);

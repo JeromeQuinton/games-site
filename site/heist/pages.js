@@ -89,6 +89,8 @@
   });
   // The three things that turn up in lost bags.
   for (const k of ['toy', 'paper', 'fish']) PIC[`gift-${k}`] = g => { g.translate(0, -28); g.scale(1.25, 1.25); root.Gifts.thing(g, k, 'magpie', 0.9); };
+  // A new building's guard, dog and visitor, unless it has brought pictures of its own. (Every owner in core.js has one already.)
+  for (const id in C.PLUG || {}) for (const [k, draw] of [[`guard-${id}`, () => guard(id)], [`dog-${id}`, () => dog(id)], [C.FOLK[id], () => folk(id, { id: C.FOLK[id], n: 1, mode: 'walk', dir: DOWN }, 180, 1.12)]]) if (!PIC[k]) PIC[k] = draw();
   // How much smaller to draw the tall ones, so hats, feathers and flames stay inside the frame. [size, step to the side]
   const FIT = { 'guard-factory': [0.84], 'guard-theatre': [0.84], dozy: [0.78], jewels: [0.82], 'dog-hotel': [0.97], 'dog-theatre': [0.76], singer: [0.88], mummy: [0.98], knight: [0.95], bear: [0.96], duck: [0.94], captain: [0.89, -4], pirate: [0.97], ballerina: [0.92], magician: [0.84], king: [0.92], walker: [0.72], wrapper: [0.84], tour: [0.76, -13], conga: [0.69, -7], rival: [0.81, 5], tiles: [0.9], spots: [0.8], belts: [0.8], roll: [0.84], silence: [0.77], pose: [0.93], feast: [0.89], curtain: [0.82], bath: [0.8, 6], balloon: [0.82], armour: [0.92], train: [0.82], waves: [0.86], barrel: [1.12] };
   // Plain shapes that need a hint of what is on them before they are met.
@@ -164,5 +166,5 @@
     d.addEventListener('keydown', e => { const all = [back, done, next], i = all.indexOf(document.activeElement); if (e.key === 'Escape') shut(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Tab') all[(i + (e.shiftKey ? 2 : 1) + 3) % 3].focus(); else return; e.preventDefault(); e.stopPropagation(); });
     row.append(back, done, next); leaf.append(pic, h, line, know, where); const box2 = el('div', 'jbook'); box2.append(leaf, row); d.append(box2); host.append(d); page = { d, from, big }; set(); done.focus({ preventScroll: true });
   }
-  root.Pages = { show, shut, tabs, PIC, FIT, play, paint, get size() { return S; }, set size(v) { if (v > 0) S = v; } };
+  root.Pages = { show, shut, tabs, HINT, PIC, FIT, play, paint, get size() { return S; }, set size(v) { if (v > 0) S = v; } };
 })(globalThis);

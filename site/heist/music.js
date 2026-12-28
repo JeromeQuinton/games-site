@@ -85,7 +85,7 @@
     onmessage = e => { if (Array.isArray(e.data)) jobs.unshift(...e.data.map(id => [id, () => make(id)])); else jobs.push(...Effects.needs(e.data.p, e.data.thief).map(([k, f]) => ['fx ' + k, () => ({ x: f() })])); if (!busy) { busy = true; next.port2.postMessage(0); } }; };
   function ask(ids, again) {
     ids = ids.filter(id => !store[id] && (again || !asked[id]) && (/[: ]/.test(id) || KIT[id])); if (!ids.length) return; for (const id of ids) asked[id] = 1;
-    if (helper === undefined) { helper = null; try { const src = `(${Band.source})(self);${root.Voices ? `(${Voices.source})(self);` : ''}(${Effects.source})(self);const{INST,KIT,hz,dice}=Band,HALLS=${JSON.stringify(HALLS)},echo=${echo},make=${make};(${work})()`, w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); w.onmessage = e => { if (!store[e.data.id]) keep(e.data.id, e.data.r); }; w.onerror = () => { helper = null; for (const k in warmed) delete warmed[k]; for (const id in asked) if (!store[id] && !line.includes(id)) line[/^(hall|room) /.test(id) ? 'unshift' : 'push'](id); }; helper = w; } catch { helper = null; } }
+    if (helper === undefined) { helper = null; try { const src = `(${Band.source})(self);${root.Voices ? `(${Voices.source})(self);` : ''}(${Effects.source})(self);${(Effects.joined || []).map(f => `Effects.join(${f});`).join('')}const{INST,KIT,hz,dice}=Band,HALLS=${JSON.stringify(HALLS)},echo=${echo},make=${make};(${work})()`, w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); w.onmessage = e => { if (!store[e.data.id]) keep(e.data.id, e.data.r); }; w.onerror = () => { helper = null; for (const k in warmed) delete warmed[k]; for (const id in asked) if (!store[id] && !line.includes(id)) line[/^(hall|room) /.test(id) ? 'unshift' : 'push'](id); }; helper = w; } catch { helper = null; } }
     if (helper) helper.postMessage(ids); else line.unshift(...ids); // the newest wish first
   }
   // The effects this building and thief will need, made ahead of time. Without a helper they are made one at a time between beats.
@@ -125,7 +125,7 @@
 
     /* ---------- one step of the band ---------- */
     function kit(S, step, bar, t, hot) {
-      const three = step % 3 === 0, back = step === 3 || step === 9, way = S.band.drums, w = level >= 2 ? 1.25 : 1;
+      const three = step % 3 === 0, back = step === 3 || step === 9, way = S.band.drums, w = level >= 2 ? 1.25 : 1; if (typeof way === 'function') return way({ drum, step, bar, t, hot, w, level, stage });
       if (hot) { if (three) drum('kick', t, .42); if (back) drum('snare', t, .3, .15); if (three || step % 3 === 2) drum('ride', t, three ? .15 : .1, .3); if (way === 'bones' && step % 2 === 0) drum(step % 4 ? 'block' : 'block2', t, .1, -.4, 1.3); if (way === 'clockwork' && !three) drum('block2', t, .1, -.4, 1.4); if (way === 'tap' && step % 3 !== 1) drum('shoe', t, back ? .2 : .11, -.3); if (way === 'rumba' && [0, 5, 9].includes(step)) drum('block2', t, .15, -.4); return; }
       if (level >= 2 && (step === 0 || step === 6)) drum('kick', t, .3);
       if (way === 'brush') { if (three && !back) drum('sweep', t, .1 * w, .2); if (back) drum('brush', t, .22 * w, .2); if (step % 3 === 2 && (level >= 2 || step === 11)) drum('ride', t, .06, .3); }
@@ -136,7 +136,7 @@
     }
     function chords(S, step, bar, t, d, c, hot, v) {
       const B = S.band, low = c.slice(1).map(k => fold(S.key + lift + rise() + k, 55, 71)).sort((a, b) => a - b), way = B.way, chop = (len, vol) => low.forEach((m, i) => mus(B.comp, m, t + i * .006, len, vol, -.25));
-      if (step === 0) chord = low;
+      if (step === 0) chord = low; if (typeof way === 'function') return way({ chop, mus, low, step, bar, t, d, hot, v, stage, comp: B.comp });
       if (hot) { if (step === 0 || step === 5 || (bar % 2 && step === 8)) low.forEach((m, i) => mus(B.stab, m, t, d * (step ? 1.3 : 2.4), [0, .08, .1, .105, .11][stage], (i - 1) * .3)); if ((step === 3 || step === 9) && stage > 1) chop(d * 1.6, .13); return; }
       if (way === 'charleston') { if (step === 0) chop(d * 3, .1 * v); if (step === 5) chop(d * 1.4, .085 * v); }
       if (way === 'stride' && (step === 3 || step === 9)) chop(d * 1.7, .12 * v);
@@ -172,7 +172,7 @@
       }
       const m = num((part(S, L, 'hot') || part(S, L, 'tune'))[bar][step]); if (m !== null) { const note = fold(K + 12 + m, 64, 88); mus(B.lead, note, t, d * 2.3, { xylo: .32, accordion: .19, clarinet: .2, mute: .22 }[B.lead] || .2, .12); if (stage > 1) mus(B.second, B.second === 'glock' ? note : (rubs(note) ? under(note) : note) - (note > 76 ? 12 : 0), t, d * 2, .1, -.3); if (full) mus(B.section, under(note), t, d * 1.8, .14 * (B.lean || 1), .45); }
       if (bar === 3 && step > 7) drum('snare', t, .1 + (step - 8) * .05, .15); if (step === 0 && whole % (full ? 4 : 8) === 0) drum('crash', t, .2, -.3);
-      if (step % 6 === 0) mus('timp', fold(K - 12 + (step ? 7 : 0), 38, 50), t, .5, name === 'museum' ? .1 : .2);
+      if (step % 6 === 0) mus('timp', fold(K - 12 + (step ? 7 : 0), 38, 50), t, .5, S.timp || (name === 'museum' ? .1 : .2));
       if (level >= 4) { if (step % 2 === 0) mus('xylo', chord[(step / 2) % chord.length] + 24, t, d * 1.5, .13, .4); if (step === 0 || step === 6) mus('strings', chord[chord.length - 1] + 12, t, d * 5.6, .14, .3, { att: .05 }); }
     }
     function change(to, S) { // the band turns on a beat
@@ -231,11 +231,13 @@
     SONGS, get context() { return ac; }, get made() { return { ready: Object.keys(store).length, waiting: line.length, helper: !!helper }; },
     wake() { try { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; ac = new A(); { const c = ac; c.addEventListener('statechange', () => { if (c === ac && c.state === 'interrupted') cut = true; }); } live = player(ac, false); ask([`hall ${shown()} ${ac.sampleRate}`]); askBand('hotel'); live.set(place, want); live.near(close); live.climb(stair); live.room(hum, humAs); clock = -1; moved = performance.now(); beat(); } slept = false; if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); } catch { ac = live = null; } },
     sleep() { slept = true; if (ac && ac.suspend) ac.suspend().catch(() => {}); },
-    set(p, v) { if (SONGS[p]) place = p; want = v; if (live) live.set(place, want); }, get level() { return want; },
+    set(p, v) { if (Effects.tune) p = Effects.tune(p); if (SONGS[p]) place = p; want = v; if (live) live.set(place, want); }, get level() { return want; },
     near(v) { close = v; tell('near', v); }, hush(v, left) { if (live) live.hush(v, left); }, play(name, o) { tell('play', name, o); }, room(v, as) { hum = v; humAs = as; tell('room', v, as); },
     // How high you are: 1 for floors 1 to 3, 2 for 4 to 6, 3 for 7 to 9, 4 for the top. Away from a building it rests at 2.
     climb(v) { if (v === stair) return; stair = v; tell('climb', v); },
     drop() { if (live) live.drop(); },
+    // A building in a file of its own brings its tunes and the ring of its rooms: see Effects.join.
+    join(B) { if (B.song) SONGS[B.id] = B.song; HALLS[B.id] = B.hall || HALLS.hotel; for (const k in B.songs || {}) { SONGS[k] = { odd: true, ...B.songs[k] }; HALLS[k] = B.halls && B.halls[k] || HALLS[B.id]; } },
     warm(p) { coming = p; }, // the lift is here: get its room ready while the player decides
     follow(run, mode, thief, dt) { const f = run && run.f || 0; root.Music.climb(!f ? 2 : f > 9 ? 4 : f > 6 ? 3 : f > 3 ? 2 : 1); if (run !== inside) { inside = run; if (run) rest = performance.now() + 1000; } if (ready()) { warm(run ? run.loc : place, thief); if (coming && SONGS[coming]) { askBand(coming); warm(coming, ''); } coming = ''; } else early(thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
     toggle(v) { on = v; if (live) live.out.gain.value = v ? .85 : 0; },

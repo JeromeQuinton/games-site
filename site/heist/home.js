@@ -25,16 +25,24 @@
       notes: ['Much obliged for the bag. I only shut my eyes for a minute. That was on Tuesday.', 'In my day we broke out of buildings. Or was it in? Thank you, either way.', 'Sixty-one years, and nobody ever brought my bag back before. Something in my eye. Wool, I expect.', 'I’m retiring. Have my ship in a bottle. Stealing the ship was easy. The bottle was the hard part.'],
       more: 'Retirement lasted until Thursday. Much obliged.' }
   ], byName = n => PALS.find(p => p.name === n), byId = id => PALS.find(p => p.id === id);
+  // A building in files of its own brings, in the same hideout as its journal pages (see journal.js): how: { vicar: its excuse there, 25 letters at most, ... }, more: { vicar: thanks for a bag from there, once the present has been given }, shelf: [more loot for the glass cabinet].
+  // join: how and more into PALS. What is there already stays. shelf: every new building's treasures and prizes, from core.js, and then its shelf.
+  const PLUG = C.PLUG || {}, houses = () => [...Object.keys(PLUG).map(id => ({ ...PLUG[id].hideout, id })), ...(root.Hideouts || []).filter(h => h && typeof h.id === 'string' && Object.hasOwn(C.LOCATIONS, h.id))];
+  function join() { for (const h of houses()) for (const p of PALS) for (const [k, most] of [['how', 25], ['more', 90]]) { const v = (h[k] || {})[p.id], to = k === 'how' ? p.how : p.there = p.there || {}; if (typeof v === 'string' && v && v.length <= most && !to[h.id]) to[h.id] = v; } }
+  const shelf = () => [...new Set(houses().flatMap(h => [...(PLUG[h.id] ? [...C.OWNERS[h.id].map(o => o[1]), C.LOCATIONS[h.id].prize, (C.LOCATIONS[h.id].top || {}).prize] : []), ...(Array.isArray(h.shelf) ? h.shelf : [])]))].filter(k => typeof k === 'string' && k);
+  // What an old save has of loot this version doesn't know: a building that isn't here today. It is kept, and nothing shows it.
+  const others = T => Object.keys(T && typeof T === 'object' && !Array.isArray(T) ? T : {}).filter(k => /^[a-z][a-z0-9]{1,23}$/i.test(k) && num(T[k])).slice(0, 200);
+  join();
   // A bag belongs to the last computer-made thief who lost it, even if the player has lost it since.
   const ownerOf = b => { const c = b && b.chain.filter(c => c.cpu).at(-1); return c && byName(c.name) || null; };
   // Who lost the next new bag in this building? At most two of them in one building, and never the one just helped. Null: somebody ordinary.
   function next(loc, bags, r, last) {
     const here = bags.filter(b => b.loc === loc).map(ownerOf).filter(Boolean), list = PALS.filter(p => p.id !== last && !here.includes(p)); if (here.length > 1 || !list.length) return null;
-    const p = list[Math.floor(r() * list.length)]; return { name: p.name, how: p.how[loc] };
+    const p = list[Math.floor(r() * list.length)]; return { name: p.name, how: p.how[loc] || C.ending(r, loc) };
   }
   // Bags carried out: one letter for each owner. Changes the count and returns the letters.
   function thank(pals, bags) {
-    const who = [...new Set(bags.map(ownerOf).filter(Boolean))]; return who.map(p => { const k = pals[p.id] = (pals[p.id] || 0) + 1; pals.last = p.id; return { id: p.id, name: p.name, n: k, text: k > FULL ? p.more : p.notes[k - 1], gift: k === FULL ? p.thing : null }; });
+    const who = [...new Set(bags.map(ownerOf).filter(Boolean))]; return who.map(p => { const k = pals[p.id] = (pals[p.id] || 0) + 1; pals.last = p.id; return { id: p.id, name: p.name, n: k, text: k > FULL ? (p.there || {})[(bags.find(b => ownerOf(b) === p) || {}).loc] || p.more : p.notes[k - 1], gift: k === FULL ? p.thing : null }; });
   }
   const gifts = pals => PALS.filter(p => pals[p.id] >= FULL).map(p => p.gift);
 
@@ -59,8 +67,8 @@
   function load(old) {
     const pals = {}, oops = {}, P = old && typeof old.pals === 'object' && old.pals || {}, O = old && typeof old.oops === 'object' && old.oops || {};
     for (const p of PALS) if (num(P[p.id])) pals[p.id] = Math.floor(P[p.id]) || 1; if (byId(P.last)) pals.last = P.last;
-    for (const o of OOPS) { const e = O[o.id]; if (e && num(e.n) && num(e.f) && C.LOCATIONS[e.loc] && C.THIEVES.some(t => t.id === e.who) && (o.low ? e.n <= o.from : e.n >= o.from)) oops[o.id] = { n: e.n, who: e.who, loc: e.loc, f: e.f }; }
+    for (const o of OOPS) { const e = O[o.id]; if (e && num(e.n) && num(e.f) && typeof e.loc === 'string' && /^[a-z]{2,16}$/.test(e.loc) && C.THIEVES.some(t => t.id === e.who) && (o.low ? e.n <= o.from : e.n >= o.from)) oops[o.id] = { n: e.n, who: e.who, loc: e.loc, f: e.f }; }
     return { pals, oops };
   }
-  const api = { FULL, PALS, OOPS, byName, byId, ownerOf, next, thank, gifts, hang, load }; if (typeof module !== 'undefined') module.exports = api; root.Home = api;
+  const api = { join, shelf, others, FULL, PALS, OOPS, byName, byId, ownerOf, next, thank, gifts, hang, load }; if (typeof module !== 'undefined') module.exports = api; root.Home = api;
 })(globalThis);

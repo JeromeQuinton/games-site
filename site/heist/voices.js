@@ -104,18 +104,20 @@ const CAST = {
   understudy: { f: 200, z: .92, q: .16, v: 'oa', c: 'r', wob: .028, wr: 5.8, roll: .4, hello: ['ho0*.8 ra5>7*1.4 ao9>2*2.8!', 'a7>9*2! ra4*.8 ro0>-5*2.2', 'uo-2>4*1.4 ra7*.8 a12>5*2.6!'], out: ['ha4>0*1 ho-1>-6*2.4', 'o7>2*1.6 hU0>-5*1.8'] },
   rival: { f: 250, z: 1.34, q: .088, v: 'ei', c: 'ny', breath: .1, hello: ['ni0*.8 ne3*.8 nU-1>6*1.7', 'hi2*.8 _*.3 ne5>1*1.8'], out: ['ni7*.7 hi9*.7 hi7*.7 hi9*.7 he4*1.2', 'ne0>9*1.6 hi11*.6 hi9*.7'], hit: ['ne12>-1*2.2! nU-3*.9', 'i11*.6! ni8*.6 eU5>-4*2'] }
 };
-for (const p of ['hotel', 'museum', 'factory', 'ship', 'theatre']) { const c = CAST[p], base = { f: c.f, z: c.z, q: c.q, v: c.v, c: c.c, rough: c.rough, wob: c.wob, span: c.span, roll: c.roll }; CAST[p + '-chief'] = { ...base, f: c.f * (p === 'theatre' ? .6 : .7), z: c.z * .86, q: c.q * 1.12, rough: (c.rough || 0) + .1, roll: .55, ...CHIEF }; CAST[p + '-dozy'] = { ...base, f: c.f * .88, q: .16, breath: .16, ...DOZY }; }
+const ranks = p => { const c = CAST[p], base = { f: c.f, z: c.z, q: c.q, v: c.v, c: c.c, rough: c.rough, wob: c.wob, span: c.span, roll: c.roll }; CAST[p + '-chief'] = { ...base, f: c.f * (p === 'theatre' ? .6 : .7), z: c.z * .86, q: c.q * 1.12, rough: (c.rough || 0) + .1, roll: .55, ...CHIEF }; CAST[p + '-dozy'] = { ...base, f: c.f * .88, q: .16, breath: .16, ...DOZY }; }; // a building's head guard and its dozy one, made from the usual one
+for (const p of ['hotel', 'museum', 'factory', 'ship', 'theatre']) ranks(p);
 const OWNERS = { hotel: ['chef', 'singer', 'butler', 'king'], museum: ['mummy', 'rex', 'knight'], factory: ['bear', 'jack', 'duck'], ship: ['captain', 'pirate', 'walrus'], theatre: ['panto', 'ballerina', 'magician'] }, FOLK = { hotel: 'walker', museum: 'tour', factory: 'wrapper', ship: 'conga', theatre: 'understudy' }, THIEVES = ['magpie', 'velvet', 'pocket', 'dapper', 'biscuit', 'nan', 'flourish'], owned = new Set(Object.values(OWNERS).flat());
 for (const o of owned) CAST[o].hit = HURT;
 
 // ---- lines: who, what about, and which of their versions.
+const OWN = {}; // buildings that came in a file of their own
 const plans = {}, count = (who, mood) => CAST[who][mood].length;
 const plan = (who, mood, i) => { const k = `v-${who}-${mood}-${i}`; if (!plans[k]) { const seed = hash(k) % 99991, line = read(CAST[who][mood][i], CAST[who], seed); plans[k] = { key: k, len: line.len, make: () => { const c = CAST[who], x = pad(line.len + .03 + (c.with ? .15 : 0)); for (const [j, s] of (c.crew || [0]).entries()) phrase(x, j ? { ...c, f: c.f * (1 + j * .004), z: c.z * [1, 1.12, .9][j] } : c, j ? read(CAST[who][mood][i], c, seed + j) : line, seed + j, s, j ? .7 : 1); if (c.with) { let m = 0; for (const s of x) m = Math.max(m, Math.abs(s)); const y = pad(x.length / SR); c.with(y); for (let n = 0; n < x.length; n++) x[n] += (y[n] || 0) * m * 3; } return even(x); } }; } return plans[k]; };
 // Stand-ins: a dozy guard who is awake is a plain guard slowed down, and a head guard mutters about everything.
-const part = (who, mood) => { const [p, kind] = who.split('-'); if (CAST[who] && CAST[who][mood]) return [who, mood, 1]; if (kind === 'chief') return [who, 'mutter', 1]; if (kind === 'dozy' && CAST[p][mood]) return [p, mood, .88]; return null; };
+const part = (who, mood) => { const [p, kind] = who.split('-'); if (CAST[who] && CAST[who][mood]) return [who, mood, 1]; if (kind === 'chief' && CAST[who] && CAST[who].mutter) return [who, 'mutter', 1]; if (kind === 'dozy' && CAST[p] && CAST[p][mood]) return [p, mood, .88]; return null; };
 function needs(p, thief) { // soonest first, and never more than sixty
   const list = [], add = (who, ...moods) => { for (const m of moods) if (CAST[who] && CAST[who][m]) for (let i = 0; i < count(who, m); i++) { const q = plan(who, m, i); list.push([q.key, q.make]); } }; if (!OWNERS[p]) return list;
-  add(thief, 'good'); add(p, 'hear', 'spot'); add(thief, 'hurt', 'prize', 'away'); add(p, 'lose', 'hit', 'mutter'); add(thief, 'power', 'reveal'); for (const o of OWNERS[p]) if (o !== 'king') add(o, 'wake'); add(FOLK[p], 'hello', 'scream', 'sleep', 'out'); add(p + '-chief', 'spot', 'hear', 'hit', 'mutter'); add(p, 'admire'); add(p + '-dozy', 'woke'); add('rival', 'hello', 'out', 'hit'); return list.slice(0, 60);
+  add(thief, 'good'); add(p, 'hear', 'spot'); add(thief, 'hurt', 'prize', 'away'); add(p, 'lose', 'hit', 'mutter'); add(thief, 'power', 'reveal'); for (const o of OWNERS[p]) if (o !== 'king') add(o, 'wake'); add(FOLK[p], 'hello', 'scream', 'sleep', 'out'); if (OWN[p]) for (const [who, ...moods] of OWN[p].lines || []) add(who, ...moods); add(p + '-chief', 'spot', 'hear', 'hit', 'mutter'); add(p, 'admire'); add(p + '-dozy', 'woke'); add('rival', 'hello', 'out', 'hit'); return list.slice(0, 60);
 }
 
 // ---- manners. One voice at a time; the small stuff waits for a quiet moment and stays quiet. mood: [how much it matters, seconds before the same again, loudness, how long it will wait its turn]
@@ -137,6 +139,7 @@ const LOUD = .8, POWER = new Set(['glide', 'fade', 'light', 'bow', 'zoom', 'tea'
 // Who has something to say about this? name is the effect the event plays.
 function cue(name, o, e, run, thief) {
   if (!run || !OWNERS[run.loc]) return null; if (CAST[thief]) me = thief; const by = e.g || e.o, x = o.x, dog = by && by.dog, boss = by && owned.has(by.id) ? by.id : '', g = boss || run.loc + (by && (by.type === 'chief' || by.type === 'dozy') ? '-' + by.type : '');
+  const own = OWN[run.loc] && OWN[run.loc].cue && OWN[run.loc].cue(name, { ask, me, x, by, who: g, boss, o, e, run }); if (own !== undefined) return own;
   if (name === 'grab') { held = held > 0 ? held - 1 : rand() < .5 ? 0 : 1; if (held) return null; const a = ask(me, 'good', { x, after: .1 }); held = a ? 2 : 0; return a; }
   if (name === 'bag' && bags++ % 2) return null; if (name === 'treasure' || name === 'bag') return ask(me, 'prize', { x, after: .1 }); if (name === 'escape') return ask(me, 'away', { after: .15 }); if (name === 'caught') return ask(me, 'hurt', { after: .05 }, 'caught');
   if (name === 'swapped') return ask(me, 'reveal', { x, after: .1 });
@@ -150,6 +153,11 @@ function cue(name, o, e, run, thief) {
 }
 // A guard near you: giving up the search, or just passing the time.
 const near = (what, g, run, at, close) => ask(run.loc + (g.type === 'chief' || g.type === 'dozy' ? '-' + g.type : ''), what, { x: at, near: .55 + .45 * close });
-root.Voices = { needs, say, cue, near, ask, sing, pass, reset, plan, part, count, CAST, OWNERS, FOLK, THIEVES, RULE, get me() { return me; } };
+// A new building's people: { cast: { [who]: voice }, owners: [ids], folk: id, rules: { [mood]: [...] }, lines: [[who, ...moods]] to make ahead, cue(name, { ask, me, x, by, who, boss, o, e, run }) }. The cast holds the building's own id: its guards.
+function join(id, v = {}) {
+  Object.assign(CAST, v.cast); if (!CAST[id]) return; CAST[id] = { ...GUARD, ...CAST[id] }; const given = { ...CAST }; ranks(id); for (const r of ['-chief', '-dozy']) if (given[id + r]) Object.assign(CAST[id + r], given[id + r]);
+  OWNERS[id] = v.owners || []; for (const o of OWNERS[id]) { owned.add(o); CAST[o].hit = CAST[o].hit || HURT; } FOLK[id] = v.folk; Object.assign(RULE, v.rules); OWN[id] = v;
+}
+root.Voices = { join, GUARD, HURT, needs, say, cue, near, ask, sing, pass, reset, plan, part, count, CAST, OWNERS, FOLK, THIEVES, RULE, get me() { return me; } };
 };
 makeVoices(globalThis); Voices.source = makeVoices.toString();

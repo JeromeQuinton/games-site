@@ -59,18 +59,21 @@
 
   // Held up. How high the plate rests, and whose hands are under it.
   const REST = { magpie: 73, velvet: 78, pocket: 66, dapper: 81, biscuit: 59, nan: 75 }, SLEEVE = { magpie: ['#1f4a68', '#f0b48c'], velvet: ['#6d2a92', '#fffaf0'], pocket: ['#3f6fc4', '#f0b48c'], dapper: ['#8f1f38', '#5d4a72'], biscuit: ['#23406e', '#fff3dc'], nan: ['#8a62b8', '#f0b48c'] };
+  // The same in each outfit: sleeve, hand, and a height where a hat is too hard to squash. Kept by outfit.
+  const SKIN = '#f0b48c', WORN = { seagull: ['#a4b4c8', SKIN], flamingo: ['#ff86a8', SKIN], goose: ['#ffc93a', SKIN], pyjamas: ['#b98be8', '#fff6e6'], filmstar: ['#f0d9ac', '#5a2348'], opera: ['#fff8f2', '#fff8f2'], dino: ['#7cc72e', SKIN], bee: ['#3a2632', SKIN], astronaut: ['#eef2f8', SKIN, 79], holiday: ['#35c8c1', '#f3c59c'], jester: ['#e8386f', '#fffaf0'], pirate: ['#e2472f', SKIN], hotdog: ['#d99a4e', '#fff3dc'], sheep: ['#f4efe6', '#5f4d5c'], scuba: ['#f0c3a4', SKIN], rock: ['#5a5270', SKIN], super: ['#e8434a', SKIN] };
+  const wear = who => { const O = root.Outfits, k = O && O.worn[who]; return k && O.LOOKS[k] && O.LOOKS[k].who === who && WORN[k] ? k : ''; }, sleeve = who => WORN[wear(who)] || SLEEVE[who], rest = who => sleeve(who)[2] || REST[who];
   function arms(g, who) {
-    const up = REST[who], [a, b] = SLEEVE[who], w = 13, low = -up * 0.42;
+    const up = rest(who), [a, b] = sleeve(who), w = 13, low = -up * 0.42;
     for (const k of [-1, 1]) { stroke(g, `M${k * 7} ${low} C${k * 19} ${low - 3} ${k * 19} ${-up + 16} ${k * w} ${-up + 4}`, a, 4.6); oval(g, k * w, -up + 4.6, 2.8, 2.2, b); }
   }
   const mitts = (g, b, w) => { for (const k of [-1, 1]) for (const y of [0, 2.3]) { oval(g, k * (w + 0.6 - y * 0.3), 1.2 + y, 3, 1.6, b); oval(g, k * (w + 0.6 - y * 0.3) - 0.8, 0.8 + y, 1.1, 0.5, '#ffffff66'); } };
   // Draw this just before the thief, so the raised arms pass behind the face. o.who, as for carried.
-  function reach(g, o, scale = 2) { const who = o.who, up = REST[who]; if (up) g.drawImage(pic('arms' + who, size(scale), -24, -up - 2, 48, up, q => arms(q, who)), -24, -up - 2, 48, up); }
+  function reach(g, o, scale = 2) { const who = o.who, up = REST[who] && rest(who); if (up) g.drawImage(pic('arms' + who + wear(who), size(scale), -24, -up - 2, 48, up, q => arms(q, who)), -24, -up - 2, 48, up); }
   // o: tiers left, wob 0 to 1, lean -1 to 1, t the time, still: no movement. who sets the height and the hands; without it the plate clears every hat.
   function carried(g, o, scale = 2) {
-    const n = count(o.tiers), wob = Math.max(0, Math.min(1, o.wob || 0)), t = o.t || 0, s = size(scale), who = REST[o.who] ? o.who : '', up = REST[who] || 81, l = Math.max(-1, Math.min(1, o.lean || 0));
+    const n = count(o.tiers), wob = Math.max(0, Math.min(1, o.wob || 0)), t = o.t || 0, s = size(scale), who = REST[o.who] ? o.who : '', up = who ? rest(who) : 81, l = Math.max(-1, Math.min(1, o.lean || 0));
     const big = wob > 0.7, much = l / (Math.abs(l) + 0.3) * 1.3, shake = o.still ? 0 : Math.sin(t * 31) * wob * wob * 0.16 + Math.sin(t * 7) * 0.04, k = much * (0.08 + 0.92 * wob) + shake;
-    g.save(); g.translate(0, -up); g.scale(0.9, 0.9); g.rotate(k * 0.05); stamp(g, 'plate', s); if (who) g.drawImage(pic('mitts' + who, s, -20, -4, 40, 12, q => mitts(q, SLEEVE[who][1], 14.4)), -20, -4, 40, 12);
+    g.save(); g.translate(0, -up); g.scale(0.9, 0.9); g.rotate(k * 0.05); stamp(g, 'plate', s); if (who) g.drawImage(pic('mitts' + who + wear(who), s, -20, -4, 40, 12, q => mitts(q, sleeve(who)[1], 14.4)), -20, -4, 40, 12);
     SETS[n].forEach((name, i) => { if (i) { g.translate(k * (i === 2 ? 3.1 : 2.4), -HIGH[i - 1]); g.rotate(k * (i === 2 ? 0.24 : 0.13)); } else g.rotate(k * (n === 1 ? 0.16 : 0.03)); stamp(g, name, s); });
     if (big) { const h = -HIGH[n - 1] * 0.6, w = WIDE[n - 1] + 2.8, j = o.still ? 0 : Math.sin(t * 40) * 0.6; g.lineCap = 'round'; for (const [c, z] of [[INK, 3.4], ['#fff6da', 1.6]]) { g.strokeStyle = c; g.lineWidth = z; g.beginPath(); for (const q of [-1, 1]) for (const e of [0, 1]) { const x = q * (w + e * 2.8 + j), y = 5.2 - e * 1.8; g.moveTo(x, h - y); g.quadraticCurveTo(x + q * 1.8, h, x, h + y); } g.stroke(); } }
     g.restore();

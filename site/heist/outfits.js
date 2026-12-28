@@ -30,7 +30,7 @@
     { id: 'holiday', who: 'dapper', name: 'On Holiday', goal: 'Rob three floors of the Grand Hotel', won: r => at(r, 'hotel', 3), note: 'Socks and sandals. The real crime.' },
     { id: 'jester', who: 'dapper', name: 'Court Jester', goal: 'Fool or flatten people five times in one run', won: r => r.stats.fooled + r.stats.posed + r.stats.swept >= 5, note: 'The bells are not ideal for burglary.' },
     { id: 'pirate', who: 'dapper', name: 'Pirate', goal: 'Steal the ghost pirate’s goblet, no guard chasing you', won: r => has(r, 'goblet') && !r.stats.chased, note: 'The parrot is wooden. So is the acting.' },
-    { id: 'hotdog', who: 'biscuit', name: 'Hot Dog', goal: 'Bring home something to eat', won: r => has(r, 'cheese', 'honey', 'jelly'), note: 'Has been trying to eat it all evening.' },
+    { id: 'hotdog', who: 'biscuit', name: 'Hot Dog', goal: 'Bring home something to eat', won: r => has(r, 'cheese', 'honey', 'jelly', 'sandwich'), note: 'Has been trying to eat it all evening.' },
     { id: 'sheep', who: 'biscuit', name: 'Sheep', goal: 'Rob four floors without waking anybody', won: r => floors(r) >= 4 && !r.stats.woken, note: 'Baa. Sorry. Woof.' },
     { id: 'constable', who: 'biscuit', name: 'Constable Biscuit', goal: 'Be chased four times and still get out', won: r => r.stats.chased >= 4, note: 'Investigating himself. No leads. Hates leads.' },
     { id: 'rock', who: 'nan', name: 'Rock and Roll Nan', goal: 'Wake two people up and still get out', won: r => r.stats.woken >= 2, note: 'Turn it down? She can’t hear you, dear.' },
@@ -50,10 +50,11 @@
   let home = false;
   const dressed = (id, o) => { const k = o.wear === undefined ? home ? '' : worn[id] : o.wear, L = LOOKS[k]; if (L && L.who === id) return o.wear === k ? o : { ...o, wear: k }; if (o.wear === undefined) return o; const q = { ...o }; delete q.wear; return q; };
   function dress(Sprites, Deco) { const thief = Sprites.thief, stand = Deco.stand; Sprites.thief = (g, id, o) => thief(g, id, dressed(id, o)); Deco.stand = (g, key, o) => stand(g, key, dressed(o.who, o));
-    const F = root.Framed, H = root.Den; // the portrait's pictures of a thief are kept by size, so each outfit asks for a size of its own
-    if (F) { const held = F.held; F.held = (g, who, o, scale = 2) => held(g, who, o, scale + 0.05 * (1 + of(who).findIndex(l => l.id === worn[who]))); }
+    const H = root.Den;
     // In the parlour they're off duty: sitting and lying bodies are drawn there in their own clothes, so everybody wears theirs.
     if (H) { const parlour = H.parlour; H.parlour = (...q) => { home = true; try { parlour(...q); } finally { home = false; } }; }
   }
-  const api = { LOOKS, add, on, dress, worn, WARDROBE, byId, of, earn, load, put }; if (typeof module !== 'undefined') module.exports = api; root.Outfits = api;
+  // What an outfit makes of one of a thief's own colours, for the wings and sleeves that are drawn outside the body.
+  const tint = (who, c, plain = c) => { const L = LOOKS[worn[who]], k = L && L.who === who && L.dye && L.dye[c]; return k && k !== 'none' ? k : plain; };
+  const api = { LOOKS, add, on, dress, tint, worn, WARDROBE, byId, of, earn, load, put }; if (typeof module !== 'undefined') module.exports = api; root.Outfits = api;
 })(globalThis);
