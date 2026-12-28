@@ -9,22 +9,23 @@ const ICON = {
   tick(x) { x.beginPath(); x.moveTo(-6, 0); x.lineTo(-2, 5); x.lineTo(6, -5); x.stroke(); } };
 function disc(x, X, Y, fill, line, icon) { x.save(); x.translate(X, Y); x.fillStyle = fill; x.strokeStyle = line; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 13, 0, 7); x.fill(); x.stroke(); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 2.6; x.lineCap = x.lineJoin = 'round'; ICON[icon](x); x.restore(); }
 // "u" runs from 1, just announced, to 0, landing now. The ring drains with it. Brackets close in once the boss has settled on it, except on a calm screen.
+// Brumble's frost is blue, with no brackets: it covers a row, and no single mate can dodge it.
 function target(x, X, Y, u, icon, calm) {
-  const R = 30; x.save(); x.translate(X, Y); x.lineCap = 'round';
-  x.strokeStyle = DARK; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); x.strokeStyle = '#ffd5de'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke();
+  const R = 30, frost = icon === 'Y', RED = frost ? '#29a9e0' : '#ff3f6e', DARK = frost ? '#0c2c44' : '#3a0c1c'; x.save(); x.translate(X, Y); x.lineCap = 'round';
+  x.strokeStyle = DARK; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); x.strokeStyle = frost ? '#d8f6ff' : '#ffd5de'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke();
   x.strokeStyle = RED; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.001, u)); x.stroke();
-  if (!calm) { const d = R + 5 + u * 20; for (const [c, w] of [[DARK, 7], ['#fff', 3.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; x.moveTo(Math.cos(a - .22) * d, Math.sin(a - .22) * d); x.arc(0, 0, d, a - .22, a + .22); } x.stroke(); } }
+  if (!calm && !frost) { const d = R + 5 + u * 20; for (const [c, w] of [[DARK, 7], ['#fff', 3.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; x.moveTo(Math.cos(a - .22) * d, Math.sin(a - .22) * d); x.arc(0, 0, d, a - .22, a + .22); } x.stroke(); } }
   x.restore(); disc(x, X + 23, Y - 23, RED, DARK, icon);
 }
 const each = (g, R, f) => { if (!g.over) for (const k of g.critters) { const at = R.foretell(g, k); if (at != null) f(k, Math.min(1, Math.max(0, k.gaze / R.TELL[k.type])), R.CRITTERS[k.type], at); } };
 // Behind the mates: Brumble's row, with the colour draining away towards the moment it lands.
-function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const also = R.second(g, k); for (const row of also == null ? [at] : [at, also]) { const y = -(row + 1) * o.H; x.fillStyle = '#6fe3ff4d'; x.fillRect(8, y, 384, o.H); x.fillStyle = '#6fe3ff59'; x.fillRect(8, y, 384 * u, o.H); x.strokeStyle = RED; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(10, y + 2, 380, o.H - 4); x.setLineDash([]); } }); }
+function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const also = R.second(g, k); for (const row of also == null ? [at] : [at, also]) { const y = -(row + 1) * o.H; x.fillStyle = '#6fe3ff4d'; x.fillRect(8, y, 384, o.H); x.fillStyle = '#6fe3ff59'; x.fillRect(8, y, 384 * u, o.H); x.strokeStyle = '#29a9e0'; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(10, y + 2, 380, o.H - 4); x.setLineDash([]); } }); }
 // Three chevrons showing where the boss itself is about to go: "a" is the angle, "n" how far it starts from the boss.
 function going(x, X, Y, a, n, now, calm) { x.save(); x.translate(X, Y); x.rotate(a); x.lineCap = x.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const d = n + i * 15 + (calm ? 0 : (now / 40) % 15); for (const [c, w] of [[DARK, 9], ['#ffd23f', 4.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(d - 8, -13); x.lineTo(d, 0); x.lineTo(d - 8, 13); x.stroke(); } } x.restore(); }
 // In front of everything on the tower.
 function over(x, g, R, o) {
   each(g, R, (k, u, K, at) => {
-    const X0 = o.px(k.x), Y0 = o.py(k.y), wide = k.second ? 21 : 15; if (k.second && K.boil && !R.plugOf(g, at)) going(x, X0, Y0 - 60, -Math.PI / 2, 22, o.now, o.calm); if (k.second && K.weave) { const d = R.swing(g, k); if (d) going(x, X0, Y0, d > 0 ? 0 : Math.PI, 50, o.now, o.calm); }
+    const X0 = o.px(k.x) + o.apart(k), Y0 = o.py(k.y), wide = k.second ? 21 : 15; if (k.second && K.boil && !R.plugOf(g, at)) going(x, X0, Y0 - 60, -Math.PI / 2, 22, o.now, o.calm); if (k.second && K.weave) { const d = R.swing(g, k); if (d) going(x, X0, Y0, d > 0 ? 0 : Math.PI, 50, o.now, o.calm); }
     if (K.weave) return target(x, o.px(at.c), -at.r * o.H, u, 'W', o.calm);
     const all = R.marked(g, k); if (all.length > 1 && k.type === 'B') all.sort((a, b) => a.q.c - b.q.c); for (const { q, safe } of all) { const X = o.px(q.c), Y = -o.feet(q.r) - 25 - (q.stone ? 39 : 0);
       if (safe) { disc(x, X + 23, Y - 23, SAFE, DEEP, 'tick'); continue; }

@@ -64,7 +64,8 @@ function see(e, save) {
   const k = Object.keys(TRY).find(k => TRY[k].sees === e.t); return k && save.hints['try' + k] === 2 && !save.hints['did' + k] ? { id: 'did' + k, text: TRY[k].then } : null;
 }
 // The card and ledge to point at, for the page to draw.
-const tip = pick => now && now.open ? { text: pick === now.k ? 'Tap the glowing ledge, or any other.' : TRY[now.k].say, card: pick === now.k ? undefined : now.k, cell: pick === now.k ? now.cell : null } : null;
+const sayOf = (g, k) => k === 5 && g && !R.STAGES[g.stage].wind ? 'Try Cinder! It burns critters close by.' : TRY[k].say;   // warmth only matters where gusts freeze mates
+const tip = (pick, g) => now && now.open ? { text: pick === now.k ? 'Tap the glowing ledge, or any other.' : sayOf(g, now.k), card: pick === now.k ? undefined : now.k, cell: pick === now.k ? now.cell : null } : null;
 const later = (at, o) => { due.push({ at, ...o }); };
 // Call when a note closes, so that the next one doesn't follow straight on.
 const breathe = () => { rest = 10; };
