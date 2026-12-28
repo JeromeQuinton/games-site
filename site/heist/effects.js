@@ -6,55 +6,9 @@ const { SR, TAU, clamp, dice, hash, pad, level, ends, tone, air, struck, bubble,
 const made = (len, peak, f) => { const x = pad(len); f(x); return level(ends(x, .001, .015), peak); };
 const turns = {}, turn = (k, n) => turns[k] = ((turns[k] ?? -1) + 1) % n; // the next of n variants
 
-// ---- voices. A buzz pushed through the shape of a mouth: v is a list of [when 0..1, vowel], f of [when, pitch].
-const MOUTH = { a: [740, 1150, 2500, 1], e: [530, 1840, 2500, .9], i: [310, 2200, 2950, .7], o: [560, 880, 2400, 1], u: [340, 850, 2250, .8], uh: [630, 1190, 2400, .9], m: [260, 1050, 2200, .35], r: [480, 1100, 1550, .8] };
-const along = (list, u) => { let i = 0; while (i < list.length - 2 && u > list[i + 1][0]) i++; const a = list[i], b = list[Math.min(i + 1, list.length - 1)]; return [a[1], b[1], b === a ? 0 : clamp((u - a[0]) / (b[0] - a[0] || 1), 0, 1)]; };
-function say(x, t, len, f, v, vol, o = {}) {
-  const s = Math.floor(t * SR), n = Math.min(Math.floor(len * SR), x.length - s), st = [0, 0, 0, 0, 0, 0], r = dice(o.seed || 5), size = o.size || 1, co = []; let p = 0, last = 0, amp = 0;
-  for (let i = 0; i < n; i++) {
-    const u = i / n;
-    if (i % 32 === 0) { const [a, b, k] = along(v, u), A = MOUTH[a], B = MOUTH[b], q = k * k * (3 - 2 * k); amp = A[3] + (B[3] - A[3]) * q; for (let j = 0; j < 3; j++) { const w = (A[j] + (B[j] - A[j]) * q) * size, rr = Math.exp(-Math.PI * [90, 120, 190][j] / SR); co[j] = [2 * rr * Math.cos(TAU * Math.min(w, 6000) / SR), rr * rr, (1 - rr) * [1, .75, .45][j]]; } }
-    const [a, b, k] = along(f, u), hz = a * (b / a) ** k * (1 + (o.wob || 0) * Math.sin(TAU * (o.wr || 6) * i / SR) + (o.rough || 0) * (r() - .5)); p = (p + hz / SR) % 1;
-    const saw = (p < .4 ? Math.sin(Math.PI * p / .4) ** 2 : 0), src = (saw - last) * 9 + (r() * 2 - 1) * (o.breath || .03); last = saw; let y = 0;
-    for (let j = 0; j < 3; j++) { const c = co[j], z = src * c[2] + c[0] * st[j * 2] - c[1] * st[j * 2 + 1]; st[j * 2 + 1] = st[j * 2]; st[j * 2] = z; y += z; }
-    x[s + i] += y * amp * vol * Math.min(1, i / (SR * (o.att || .015))) * Math.min(1, (n - i) / (SR * .04)) * (o.trem ? .55 + .45 * Math.sin(TAU * o.trem * i / SR) : 1);
-  }
-  return x;
-}
-const voice = (len, f, v, o = {}) => () => made(len + .02, .8, x => { say(x, 0, len, f, v, 6, o); });
-// Each building's guards have their own pitch, so you learn who is coming.
-const GUARD = { hotel: 128, museum: 104, factory: 158, ship: 112, theatre: 172 };
-const GRUNT = {
-  huh: (f, z) => voice(.26, [[0, f], [.4, f * .95], [1, f * 1.7]], [[0, 'uh'], [.6, 'uh'], [1, 'a']], { breath: .12, size: z }),
-  hm: (f, z) => voice(.42, [[0, f * 1.1], [.5, f * 1.25], [1, f * .85]], [[0, 'm'], [1, 'm']], { size: z }),
-  oi: (f, z) => voice(.3, [[0, f * 1.5], [.4, f * 2], [1, f * 1.5]], [[0, 'o'], [.45, 'o'], [.8, 'i'], [1, 'i']], { rough: .05, size: z }),
-  oh: (f, z) => voice(.34, [[0, f * 1.6], [.3, f * 1.5], [1, f * .8]], [[0, 'o'], [.7, 'uh'], [1, 'u']], { size: z }), // hit by something
-  ah: (f, z) => voice(.5, [[0, f], [.4, f * 1.35], [1, f]], [[0, 'uh'], [.3, 'a'], [1, 'a']], { size: z, breath: .08 }), // admiring a statue
-  mutter: (f, z) => voice(.55, [[0, f], [.2, f * 1.1], [.5, f * .9], [.7, f], [1, f * .75]], [[0, 'm'], [.2, 'uh'], [.35, 'm'], [.5, 'r'], [.7, 'm'], [.8, 'uh'], [1, 'm']], { size: z })
-};
-const gruntId = (what, p, g) => `g-${what}-${p}-${g}`, gruntOf = (what, p, g) => GRUNT[what]((GUARD[p] || 128) * (g === 'chief' ? .74 : g === 'dozy' ? .88 : 1), g === 'chief' ? .9 : p === 'factory' ? 1.12 : 1);
-const grunt = (S, what, o, vol) => { const g = o.who === 'chief' || o.who === 'dozy' ? o.who : ''; S.buf(gruntId(what, S.place, g), gruntOf(what, S.place, g), o.after || 0, vol, { wet: .25, rate: 1 + (turn('g' + what, 3) - 1) * .05 }); };
-
-// ---- owners: what they shout when they wake.
-const SHOUT = {
-  chef: voice(.5, [[0, 260], [.4, 420], [1, 300]], [[0, 'm'], [.15, 'a'], [.45, 'i'], [.6, 'i'], [1, 'i']], { rough: .05 }),
-  singer: voice(.95, [[0, 620], [.3, 880], [1, 880]], [[0, 'i'], [.3, 'a'], [1, 'a']], { wob: .02, wr: 6.2, breath: .02 }),
-  butler: voice(.4, [[0, 150], [.4, 130], [.5, 190], [1, 170]], [[0, 'uh'], [.4, 'uh'], [.5, 'e'], [1, 'm']], { breath: .1 }),
-  mummy: voice(.95, [[0, 90], [.4, 120], [1, 78]], [[0, 'm'], [.3, 'r'], [.6, 'uh'], [1, 'o']], { rough: .12, breath: .2 }),
-  rex: voice(.85, [[0, 210], [.3, 330], [1, 120]], [[0, 'r'], [.25, 'a'], [.7, 'a'], [1, 'o']], { rough: .5, breath: .5, size: .85, trem: 27 }),
-  knight: () => made(.6, .8, x => { for (const [t, f] of [[0, 610], [.09, 480], [.2, 690], [.27, 420]]) struck(x, t, f, IRON, 1, .7); say(x, .05, .4, [[0, 130], [1, 95]], [[0, 'o'], [1, 'o']], 4, { size: .7 }); }),
-  king: voice(.55, [[0, 210], [.45, 330], [1, 240]], [[0, 'm'], [.2, 'i'], [.4, 'r'], [.6, 'a'], [1, 'u']], { rough: .04 }),
-  bear: voice(.6, [[0, 120], [.5, 165], [1, 100]], [[0, 'm'], [.3, 'o'], [.6, 'uh'], [1, 'o']], { rough: .25, breath: .2, size: .85 }),
-  jack: () => made(.7, .8, x => { tone(x, 0, .65, 330, 700, .8, { shape: 1, wob: .28, wr: 15, curve: 2.4 }); struck(x, 0, 900, TIN, .5, .5); }),
-  duck: () => made(.55, .8, x => { for (const t of [0, .24]) say(x, t, .22, [[0, 420], [.3, 560], [1, 360]], [[0, 'e'], [.5, 'a'], [1, 'a']], 7, { rough: .15, size: 1.25 }); }),
-  captain: voice(.6, [[0, 170], [.3, 270], [1, 180]], [[0, 'm'], [.15, 'i'], [.45, 'u'], [.7, 'i'], [1, 'i']], { rough: .1 }),
-  pirate: voice(1.1, [[0, 330], [.5, 560], [1, 380]], [[0, 'u'], [.5, 'o'], [1, 'u']], { wob: .03, wr: 5, breath: .25 }),
-  walrus: () => made(.6, .8, x => { for (const t of [0, .28]) say(x, t, .24, [[0, 190], [.3, 250], [1, 150]], [[0, 'a'], [.6, 'a'], [1, 'r']], 7, { rough: .4, breath: .4, size: .85 }); }),
-  panto: voice(.95, [[0, 640], [.2, 780], [1, 330]], [[0, 'e'], [.4, 'e'], [1, 'uh']], { trem: 13, breath: .15 }),
-  ballerina: voice(.55, [[0, 420], [.3, 640], [1, 480]], [[0, 'm'], [.2, 'o'], [.5, 'i'], [.8, 'u'], [1, 'u']], {}),
-  magician: voice(.6, [[0, 190], [.3, 240], [.6, 220], [1, 380]], [[0, 'a'], [.25, 'r'], [.4, 'a'], [.6, 'a'], [.8, 'o'], [1, 'o']], {}),
-  lady: voice(.8, [[0, 700], [.25, 1040], [1, 860]], [[0, 'e'], [.2, 'a'], [1, 'a']], { rough: .06, wob: .02, breath: .1 })
-};
+// ---- voices live in voices.js. Without it everything here still plays, just without the babble.
+const Voices = root.Voices || { needs: () => [], say: x => x, cue: () => null, near: () => null, sing: () => {}, pass: () => {}, OWNERS: {}, me: '' }, { say } = Voices;
+const SHOUT = Object.fromEntries(Object.values(Voices.OWNERS).flat().map(o => [o, 1]));
 const SNORE = { mummy: .8, rex: .62, bear: .66, duck: 1.5, singer: 1.45, ballerina: 1.5, jack: 1.3, walrus: .68, knight: .8 };
 
 // ---- dogs, by building: a terrier, a big museum hound, a wind-up tin dog, a sea dog and a poodle.
@@ -113,6 +67,10 @@ const N = {
   jingle: () => made(.4, .6, x => { for (let i = 0; i < 6; i++) struck(x, i * .045, 2500 + (i * 731) % 1500, [[1, 1, .12], [1.7, .4, .07]], .6); }),
   chugs: () => made(.55, .7, x => { for (const t of [0, .14, .28, .42]) air(x, t, .11, 900, 500, .9, { q: .7, curve: 4 }); }),
   pop: () => made(.07, .7, x => bubble(x, 0, 620, 1, .055)),
+  // the wedding cake: plates chattering, a tier sliding off, a tier landing on somebody
+  plates: () => made(.32, .6, x => { for (let i = 0; i < 8; i++) struck(x, i * .034 + (i * i % 3) * .004, i % 2 ? 1840 : 2130, [[1, 1, .045], [2.4, .4, .03]], .45 + i * .05, .4); tone(x, .07, .22, 760, 1420, .42, { shape: 1, att: .05, wob: .03, wr: 31, curve: 1.4 }); }),
+  tierfall: () => made(.85, .75, x => { tone(x, 0, .4, 1500, 420, .55, { shape: 1, att: .02, wob: .02, wr: 13, curve: .9 }); tone(x, .4, .12, 300, 110, .8, { shape: 1, curve: 4 }); air(x, .4, .2, 1300, 560, 1.2, { q: 1.1, curve: 3 }); for (let i = 0; i < 5; i++) bubble(x, .47 + i * .055, 360 + i * 65, .5 - i * .07, .05); }),
+  creampie: () => made(.55, .75, x => { air(x, 0, .18, 1500, 620, 1.2, { q: 1.1, curve: 3 }); tone(x, 0, .1, 340, 130, .7, { shape: 1, curve: 4 }); for (let i = 0; i < 4; i++) bubble(x, .06 + i * .05, 400 + i * 75, .45 - i * .08, .05); struck(x, .05, 2350, [[1, 1, .22], [2.62, .4, .1], [4.2, .15, .05]], .6, .3); }),
   // the live surprises
   door: () => made(1.45, .7, x => { const r = dice(61); for (let i = 0; i < 17; i++) { const t = i * .08 + r() * .018, v = .35 + i * .035; struck(x, t, i % 2 ? 560 : 470, WOOD, v, .6); if (i % 3 === 0) struck(x, t + .02, 1350, TIN, v * .4, .3); } for (let i = 0; i < 8; i++) bubble(x, .25 + i * .15, 420 + (i * 131) % 380, .16 + i * .03, .07); }),
   gush: () => made(1.4, .75, x => { air(x, 0, 1.38, 1700, 750, 1, { att: .05, q: .5, curve: 1.9 }); for (let i = 0; i < 12; i++) bubble(x, .1 + i * .09, 400 + (i * 173) % 520, .4 - i * .02, .06); }),
@@ -161,7 +119,7 @@ const FX = {
   arrive: (S, o) => { const c = S.chord; if (o.mood > 1) for (let i = 0; i < 4; i++) S.note('brass', c[i % 2 ? 1 : 0] + 12, .15 + i * .15, .13, .2, { wet: .2 }); else for (const t of [.15, .37]) { S.hit('block', t, .34, { rate: .8 }); S.note('piano', c[0], t, .16, .3); } },
   stairs: (S, o) => { const f = Math.min(9, o.f || 1) - 1; for (let i = 0; i < 5; i++) { S.note('vibes', S.scale(f + i), i * .085, .35, .26 + i * .02, { wet: .3 }); if (i < 4) S.hit('shoe', i * .085, .1, { rate: .8 + i * .06 }); } },
   escape: (S, o) => { S.duck(.35, .8); const f = Math.min(9, o.f || 1) - 1; for (let i = 0; i < 6; i++) S.note('brass', S.scale(f + i) - 12, i * .06, i < 5 ? .1 : .5, .2 + i * .035, { wet: .3 }); line(S, 'glock', [S.scale(f + 5), S.scale(f + 7), S.scale(f + 10)], .06, .5, .2, {}, { at: .3 }); S.hit('crash', .3, .22, { wet: .3 }); },
-  win: (S, o) => { S.duck(.75, 2); const c = S.chord, r = [c[0], c[1], c[2], c[0] + 12]; r.forEach((m, i) => { S.note('brass', m, [0, .13, .26, .5][i], i < 3 ? .11 : .85, .34, { wet: .35 }); S.note('mute', m + 12, [0, .13, .26, .5][i], i < 3 ? .11 : .9, .2, { wet: .35 }); }); for (let i = 0; i < 7; i++) S.hit('snare', .5 - (7 - i) * .035, .05 + i * .012); for (const m of c) S.note('piano', m, .5, 1.2, .16, { wet: .3 }); S.hit('crash', .5, .3, { wet: .3 }); line(S, 'glock', [5, 7, 9, 10, 12, 14, 15].map(i => S.scale(i)), .06, .5, .16, {}, { at: .62 }); if (o.top) { line(S, 'brass', [c[1], c[2], c[0] + 12, c[1] + 12], .16, .15, .3, {}, { at: 1.35 }); c.forEach(m => S.note('brass', m + 12, 2.02, 1, .2, { wet: .4 })); S.note('timp', c[0] - 12, 2.02, .9, .4); S.hit('crash', 2.02, .3); } },
+  win: (S, o) => { S.duck(.75, 2); Voices.sing(S, { who: Voices.me, mood: 'prize', after: 1.35, vol: .8 }); const c = S.chord, r = [c[0], c[1], c[2], c[0] + 12]; r.forEach((m, i) => { S.note('brass', m, [0, .13, .26, .5][i], i < 3 ? .11 : .85, .34, { wet: .35 }); S.note('mute', m + 12, [0, .13, .26, .5][i], i < 3 ? .11 : .9, .2, { wet: .35 }); }); for (let i = 0; i < 7; i++) S.hit('snare', .5 - (7 - i) * .035, .05 + i * .012); for (const m of c) S.note('piano', m, .5, 1.2, .16, { wet: .3 }); S.hit('crash', .5, .3, { wet: .3 }); line(S, 'glock', [5, 7, 9, 10, 12, 14, 15].map(i => S.scale(i)), .06, .5, .16, {}, { at: .62 }); if (o.top) { line(S, 'brass', [c[1], c[2], c[0] + 12, c[1] + 12], .16, .15, .3, {}, { at: 1.35 }); c.forEach(m => S.note('brass', m + 12, 2.02, 1, .2, { wet: .4 })); S.note('timp', c[0] - 12, 2.02, .9, .4); S.hit('crash', 2.02, .3); } },
   caught: S => { S.duck(.85, 2.2); buf(S, 'thump', {}, .5); buf(S, 'clank', {}, .28, { at: .06, wet: .4 }); const k = S.key; [[k + 7, .2], [k + 6, .55], [k + 5, .9]].forEach(([m, t]) => { S.note('mute', m, t, .3, .32, { wet: .3, slide: -.6 }); S.note('brass', m - 12, t, .3, .13, { wet: .3 }); }); S.note('mute', k + 4, 1.25, .95, .34, { wet: .35, slide: -2.4 }); S.note('brass', k - 8, 1.25, .9, .13, { wet: .35, slide: -2.4 }); },
   // --- the thief
   step: (S, o) => { const [rate, soft] = GAIT[o.who] || [1, 1], ground = (FLOOR[S.place] || FLOOR.hotel)[o.hard ? 1 : 0], i = turn('step', 3), v = .28 * soft * (o.soft ?? 1), k = 1 - Math.min(.28, (o.heavy || 0) * .01); sole(S, ground, i, 0, v, rate * k); if (o.who === 'biscuit') sole(S, ground, (i + 1) % 3, .07, v * .7, 1.45); if (o.who === 'dapper' && i === 0) S.hit('shoe', .02, .035); if (o.who === 'nan' && i === 1) S.hit('block', .09, .04, { rate: 1.3 }); if ((o.heavy || 0) > 14 && i !== 2) S.buf('coin' + i, N.coin(i), .03, .035, { rate: .8 }); },
@@ -179,7 +137,7 @@ const FX = {
   fade: S => { S.duck(.45, 1); buf(S, 'fall', {}, .3, { wet: .5 }); S.note('ghost', S.scale(5), 0, .9, .19, { slide: -12, wet: .5 }); S.note('vibes', S.scale(3), .05, .8, .22, { wet: .6 }); S.note('vibes', S.scale(3) + 6, .12, .8, .13, { wet: .6 }); },
   light: S => { S.duck(.3, .7); buf(S, 'boing', {}, .32); [0, 1, 2, 4, 5].forEach((k, i) => S.note('toy', S.scale(k + 2), .04 + i * .06, .25, .28, { wet: .25 })); },
   bow: S => { S.duck(.4, 1); const c = S.chord; S.note('mute', c[0] + 12, 0, .1, .3, { wet: .3 }); S.note('mute', c[2] + 12, .12, .1, .3, { wet: .3 }); c.forEach(m => S.note('brass', m + 12, .25, .5, .17, { wet: .35 })); buf(S, 'claps', {}, .4, { at: .2, wet: .4 }); },
-  zoom: S => { S.duck(.3, .8); for (let i = 0; i < 7; i++) S.hit(i % 2 ? 'block' : 'block2', i * .05, .22, { rate: 1 + i * .06 }); buf(S, 'whoosh', {}, .4, { at: .2, rate: .9 }); S.buf('bark-hotel', BARK('hotel'), .3, .34, { wet: .2, rate: 1.15 }); S.note('xylo', S.scale(4), .3, .2, .3, { slide: 7 }); },
+  zoom: S => { S.duck(.3, .8); for (let i = 0; i < 7; i++) S.hit(i % 2 ? 'block' : 'block2', i * .05, .22, { rate: 1 + i * .06 }); buf(S, 'whoosh', {}, .4, { at: .2, rate: .9 }); S.note('xylo', S.scale(4), .3, .2, .3, { slide: 7 }); },
   tea: S => { S.duck(.3, 1.1); buf(S, 'kettle', {}, .32, { wet: .25 }); line(S, 'celesta', [S.scale(5), S.scale(4), S.scale(2), S.scale(3)], .13, .4, .28, {}, { wet: .35 }); },
   'move-end': S => { S.note('vibes', S.scale(4), 0, .2, .2, { wet: .3 }); S.note('vibes', S.scale(2), .11, .4, .18, { wet: .3 }); },
   pose: S => { S.hit('block2', 0, .22); S.hit('tri', .05, .22, { wet: .4 }); S.note('celesta', S.scale(7), .05, .5, .22, { wet: .4 }); },
@@ -192,22 +150,24 @@ const FX = {
   smoke: (S, o) => { S.duck(.6, 1); buf(S, 'puff', o, .65, { wet: .3 }); S.hit('crash', 0, .16); S.note('ghost', S.scale(2), .1, .7, .2, { slide: 8, wet: .5 }); },
   lost: S => line(S, 'mute', [S.scale(2), S.scale(1), S.scale(0)], .14, .16, .18, {}, { at: .12 }), // something fell out of the bag
   // --- guards
-  huh: (S, o) => grunt(S, o.who === 'ghost' ? 'ah' : 'huh', o, .34), hm: (S, o) => grunt(S, 'hm', o, .3), mutter: (S, o) => grunt(S, 'mutter', o, .36), oh: (S, o) => grunt(S, 'oh', o, .4),
-  spotted: (S, o) => { S.duck(.35, .6); alarm(S, o); grunt(S, 'oi', { ...o, after: .06 }, .5); },
+  voice: (S, o) => Voices.sing(S, o),
+  huh: S => S.note('clarinet', S.scale(2), 0, .16, .13, { slide: 4 }), hm: S => S.note('clarinet', S.scale(1), 0, .2, .11, { slide: 3 }), // always heard, whether or not the guard has something to say
+  spotted: (S, o) => { S.duck(.35, .6); alarm(S, o); },
   'dog-spots': (S, o) => { S.duck(.3, .5); FX.bark(S, o); S.note('brass', S.chord[1] + 12, 0, .2, .2, { slide: 1 }); },
   'guard-step': (S, o) => { const g = (FLOOR[S.place] || FLOOR.hotel)[o.hard ? 1 : 0], i = turn('guard', 3); sole(S, g, i, 0, .5 * (o.near ?? 1), o.who === 'chief' ? .7 : .84); if (o.who === 'chief') buf(S, 'jingle', o, .05 * (o.near ?? 1), { at: .03, rate: .7 }); },
-  bonk: (S, o) => { S.duck(.3, .4); buf(S, 'bonk', o, .55, { wet: .15 }); FX.oh(S, { ...o, after: .05 }); [7, 9, 6, 8].forEach((k, i) => S.note('celesta', S.scale(k), .3 + i * .11, .2, .12, { wet: .3 })); },
-  slip: (S, o) => { S.note('clarinet', S.scale(7), 0, .22, .3, { slide: -14 }); buf(S, 'bonk', o, .5, { at: .2 }); FX.oh(S, { ...o, after: .22 }); },
+  bonk: (S, o) => { S.duck(.3, .4); buf(S, 'bonk', o, .55, { wet: .15 }); [7, 9, 6, 8].forEach((k, i) => S.note('celesta', S.scale(k), .3 + i * .11, .2, .12, { wet: .3 })); },
+  slip: (S, o) => { S.note('clarinet', S.scale(7), 0, .22, .3, { slide: -14 }); buf(S, 'bonk', o, .5, { at: .2 }); },
   // the portrait: up, down, sore arms, a guard peering at it, and the frame giving out
   raise: (S, o) => { S.buf('cloth0', N.cloth(0), 0, .3); S.note('mute', S.scale(4), .03, .16, .2, { slide: 3, wet: .2 }); }, lower: (S, o) => { S.buf('cloth1', N.cloth(1), 0, .24); S.note('mute', S.scale(4), 0, .14, .13, { slide: -4 }); },
-  ache: S => S.note('clarinet', S.scale(1), 0, .22, .2, { slide: -3 }), inspect: (S, o) => { grunt(S, 'hm', o, .42); S.note('celesta', S.scale(8), .4, .2, .16, { wet: .3 }); S.note('celesta', S.scale(5), .54, .3, .16, { wet: .3 }); },
+  ache: S => S.note('clarinet', S.scale(1), 0, .22, .2, { slide: -3 }), inspect: S => { S.note('celesta', S.scale(8), .4, .2, .16, { wet: .3 }); S.note('celesta', S.scale(5), .54, .3, .16, { wet: .3 }); },
   worn: (S, o) => { S.duck(.3, .5); buf(S, 'paper', o, .45, { rate: .8 }); buf(S, 'clank', o, .35, { at: .12 }); S.note('clarinet', S.scale(5), .05, .45, .24, { slide: -12 }); },
-  jelly: (S, o) => { buf(S, 'boing', o, .5); FX.oh(S, { ...o, after: .1 }); },
+  wobble: (S, o) => buf(S, 'plates', o, .28, { rate: .96 + .04 * turn('wobble', 3) }), topple: (S, o) => buf(S, 'tierfall', o, .5), cakehit: (S, o) => buf(S, 'creampie', o, .5),
+  jelly: (S, o) => { buf(S, 'boing', o, .5); },
   trapdoor: (S, o) => { buf(S, 'switch', o, .4); buf(S, 'fall', o, .45, { at: .05 }); S.note('clarinet', S.scale(7), .05, .45, .24, { slide: -19 }); buf(S, 'thump', o, .35, { at: .5 }); },
-  bowled: (S, o) => { for (let i = 0; i < 6; i++) S.hit(i % 2 ? 'block' : 'block2', [0, .02, .06, .09, .15, .22][i], .4 - i * .04, { rate: .8 + (i * 5 % 4) * .12 }); FX.oh(S, { ...o, after: .06 }); },
-  shrug: (S, o) => { if (o.who === 'ghost') { buf(S, 'fall', o, .3, { wet: .5 }); S.note('ghost', S.scale(4), 0, .4, .2, { slide: 4, wet: .5 }); } else { buf(S, 'bonk', o, .35, { rate: .8 }); grunt(S, 'hm', { ...o, after: .08 }, .42); } },
-  admire: (S, o) => grunt(S, 'ah', o, .36), woke: (S, o) => { grunt(S, 'huh', { ...o, who: 'dozy' }, .4); S.note('clarinet', S.scale(2), .16, .2, .14, { slide: 4 }); },
-  jewels: (S, o) => { many(S, 'coin', 3, o, .3); line(S, 'celesta', [5, 6, 7, 9, 10, 12].map(k => S.scale(k)), .045, .3, .15, o, { wet: .35 }); grunt(S, 'oh', { ...o, after: .12 }, .36); },
+  bowled: (S, o) => { for (let i = 0; i < 6; i++) S.hit(i % 2 ? 'block' : 'block2', [0, .02, .06, .09, .15, .22][i], .4 - i * .04, { rate: .8 + (i * 5 % 4) * .12 }); },
+  shrug: (S, o) => { if (o.who === 'ghost') { buf(S, 'fall', o, .3, { wet: .5 }); S.note('ghost', S.scale(4), 0, .4, .2, { slide: 4, wet: .5 }); } else { buf(S, 'bonk', o, .35, { rate: .8 }); } },
+  admire: S => { S.note('celesta', S.scale(4), 0, .2, .16, { wet: .3 }); S.note('celesta', S.scale(6), .1, .35, .16, { wet: .3 }); }, woke: S => S.note('clarinet', S.scale(2), .1, .2, .16, { slide: 4 }),
+  jewels: (S, o) => { many(S, 'coin', 3, o, .3); line(S, 'celesta', [5, 6, 7, 9, 10, 12].map(k => S.scale(k)), .045, .3, .15, o, { wet: .35 }); },
   camera: S => { for (const t of [0, .17]) { S.hit('block2', t, .25, { rate: 1.5 }); S.note('toy', S.scale(9), t, .12, .3, { wet: .2 }); } buf(S, 'switch', {}, .25, { at: .34, rate: 1.4 }); },
   lit: S => { buf(S, 'switch', {}, .42); S.note('brass', S.chord[1] + 12, .04, .25, .18, { slide: -1, wet: .2 }); },
   wary: S => { S.note('strings', S.chord[0], 0, .8, .22, { wet: .3 }); S.note('strings', S.chord[0] + 1, .1, .7, .13, { wet: .3 }); S.hit('block', 0, .2, { rate: .8 }); },
@@ -220,10 +180,10 @@ const FX = {
   bark: (S, o) => S.buf('bark-' + S.place, BARK(S.place), 0, .46 * (o.near ?? 1), { wet: .2, rate: 1 + turn('bark', 3) * .06 }),
   // --- owners and rivals
   snore: (S, o) => buf(S, 'snore', o, .4 * (o.near ?? 1), { rate: SNORE[o.who] || 1 }),
-  wake: (S, o) => { S.duck(.5, .9); S.note('mute', S.scale(-1), 0, .42, .3, { slide: 12, wet: .25 }); S.note('brass', S.chord[1] + 12, .32, .35, .24, { wet: .3 }); S.note('brass', S.chord[0] + 13, .32, .35, .15, { wet: .3 }); S.hit('crash', .32, .2); if (SHOUT[o.who]) FX.shout(S, { ...o, after: .12 }); },
-  shout: (S, o) => { if (SHOUT[o.who]) S.buf('say-' + o.who, SHOUT[o.who], o.after || 0, .48 * (o.near ?? 1), { wet: .3, rate: 1 + (turn('say', 3) - 1) * .04 }); },
+  wake: (S, o) => { S.duck(.5, .9); S.note('mute', S.scale(-1), 0, .42, .3, { slide: 12, wet: .25 }); S.note('brass', S.chord[1] + 12, .32, .35, .24, { wet: .3 }); S.note('brass', S.chord[0] + 13, .32, .35, .15, { wet: .3 }); S.hit('crash', .32, .2); },
+  shout: (S, o) => Voices.sing(S, { who: o.who, mood: 'wake', vol: .85 }),
   settle: (S, o) => { S.note('clarinet', S.scale(3), 0, .3, .24, { slide: -3, wet: .25 }); buf(S, 'snore', o, .3, { at: .3, rate: SNORE[o.who] || 1 }); },
-  scream: (S, o) => { S.duck(.5, .8); S.buf('say-lady', SHOUT.lady, 0, .55, { wet: .4 }); },
+  scream: S => { S.duck(.5, .8); Voices.sing(S, { who: 'walker', mood: 'scream', vol: 1, wet: .35 }); },
   pinch: (S, o) => { S.note('celesta', S.scale(7), 0, .15, .28, { wet: .3 }); S.note('celesta', S.scale(9), .08, .4, .28, { wet: .3 }); buf(S, 'snore', o, .14, { at: .2, rate: 1.4 }); },
   rival: (S, o) => { [[0, 2], [.12, 4], [.24, 3]].forEach(([t, k]) => S.note('oboe', S.scale(k), t, .12, .26, { wet: .2 })); },
   'rival-take': (S, o) => { S.note('oboe', S.scale(5), 0, .16, .2, { slide: -3 }); many(S, 'coin', 3, o, .16); },
@@ -282,7 +242,7 @@ const FX = {
   signal: S => { S.duck(.6, 1.3); const c = S.chord; for (const [t, m, l] of [[0, c[0], .12], [.16, c[0], .12], [.32, c[2], .4], [.8, c[0], .12], [.96, c[2], .5]]) { S.note('brass', m + 12, t, l, .3, { wet: .35 }); S.note('mute', m + 12, t, l, .16, { wet: .4 }); } }, // calling for a way out
   arrived: (S, o) => { buf(S, AWAY[o.who] || 'whoosh', {}, .42); FX.go(S); },
   go: S => { S.duck(.4, .8); const c = S.chord; S.note('brass', c[0] + 12, .12, .09, .32, { wet: .25 }); S.note('brass', c[1] + 12, .24, .09, .32, { wet: .25 }); c.forEach(m => S.note('brass', m + 12, .38, .5, .22, { wet: .35 })); S.hit('crash', .38, .3); S.hit('kick', .38, .5); },
-  getaway: (S, o) => { const w = AWAY[o.who] || 'whoosh', p = o.place || S.place; buf(S, w, {}, .4, { wet: .3 }); buf(S, w, {}, .28, { at: 1.1, wet: .4, rate: 1.06 }); if (o.who === 'nan') { S.note('toy', S.scale(6), .5, .1, .3); S.note('toy', S.scale(6), .66, .25, .3); } if (o.who === 'biscuit') S.buf('bark-hotel', BARK('hotel'), .5, .34, { wet: .3, rate: 1.15 }); if (p === 'ship') for (const k of [0, 2]) S.note('brass', S.scale(k) - 12, 1.6, .8, .16, { wet: .5 }); else if (p === 'theatre') buf(S, 'claps', {}, .3, { at: 1.3, wet: .5 }); else if (p === 'factory') buf(S, 'chugs', {}, .25, { at: 1.5, wet: .4 }); else if (p === 'museum') S.hit('bell', 1.5, .2, { rate: .5, wet: .6 }); else buf(S, 'deskbell', {}, .16, { at: 1.5, wet: .6 }); }
+  getaway: (S, o) => { const w = AWAY[o.who] || 'whoosh', p = o.place || S.place; Voices.sing(S, { who: o.who, mood: 'away', after: .7, vol: .95 }); buf(S, w, {}, .4, { wet: .3 }); buf(S, w, {}, .28, { at: 1.1, wet: .4, rate: 1.06 }); if (o.who === 'nan') { S.note('toy', S.scale(6), .5, .1, .3); S.note('toy', S.scale(6), .66, .25, .3); } if (p === 'ship') for (const k of [0, 2]) S.note('brass', S.scale(k) - 12, 1.6, .8, .16, { wet: .5 }); else if (p === 'theatre') buf(S, 'claps', {}, .3, { at: 1.3, wet: .5 }); else if (p === 'factory') buf(S, 'chugs', {}, .25, { at: 1.5, wet: .4 }); else if (p === 'museum') S.hit('bell', 1.5, .2, { rate: .5, wet: .6 }); else buf(S, 'deskbell', {}, .16, { at: 1.5, wet: .6 }); }
 };
 
 // ---- what the building itself sounds like. Loops: the last quarter second fades into the first.
@@ -299,7 +259,7 @@ const ROOMS = {
 // ---- turning events into sounds
 const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled', scooped: 'scooped', clonked: 'clonked', bopped: 'bopped', squashed: 'squashed', hooked: 'hooked' };
 const STUNT = new Set('rattling burst tipout through skid teeter clatter pump squeak letgo boing limp fuse boom plonk cane swish offstage'.split(' '));
-const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn'.split(' '));
+const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn wobble topple cakehit'.split(' '));
 const RENAME = { powerEnd: 'move-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights' };
 const num = v => typeof v === 'number' && isFinite(v);
 let streak = 0, lastFloor = null, lastTake = -9;
@@ -319,15 +279,17 @@ function sound(e, run, thief) {
   if (SAME.has(t)) return [t, { ...o, who: by ? kind : thief, ...(e.why ? { why: e.why } : {}), ...(e.hunted ? { hunted: true } : {}) }];
   return null;
 }
-function event(Music, e, run, thief) { try { const s = sound(e, run, thief); if (!s) return; Music.play(s[0], s[1]); if (HIT[e.type] || e.type === 'smoke' && e.lost) Music.play('lost', { at: .3 }); } catch { /* a missing sound must never stop the game */ } }
+const SPOKEN = new Set(['shout', 'scream']); // nothing but a voice
+function event(Music, e, run, thief) { try { const s = sound(e, run, thief); if (!s) return; const v = Voices.cue(s[0], s[1], e, run, thief); if (!SPOKEN.has(s[0])) Music.play(s[0], v && v.big ? { ...s[1], v: .8 } : s[1]); if (v) Music.play('voice', v); if (HIT[e.type] || e.type === 'smoke' && e.lost) Music.play('lost', { at: .3 }); } catch { /* a missing sound must never stop the game */ } }
 
 // ---- who is near: guards' boots, dogs, snores, and how close trouble is
-const seen = new WeakMap(); let near = 0, sent = 0, hum = '', rest = 0;
+const seen = new WeakMap(), owned = new Set(Object.values(Voices.OWNERS).flat()); let near = 0, sent = 0, hum = '', chat = 6;
 const danger = (Music, v) => { near = v < .004 ? 0 : v; if (Math.abs(near - sent) > .015 || (!near && sent)) { sent = near; Music.near(near); } };
 function follow(Music, run, mode, thief, dt) {
+  Voices.pass(dt);
   const F = run && run.floor, on = !!F && (mode === 'play' || mode === 'out'), room = !F || mode === 'end' ? 0 : on ? 1 : .4, key = room + (run && run.loc || ''); if (key !== hum) { hum = key; Music.room(room); }
   if (!on || !num(run.x) || !num(run.y)) { danger(Music, 0); return; }
-  let most = 0; rest = Math.max(0, rest - dt);
+  let most = 0; chat -= dt;
   for (const g of [...(F.guards || []), F.owner, ...(F.mob || [])]) {
     if (!g || !num(g.x) || !num(g.y)) continue; let m = seen.get(g); if (!m) seen.set(g, m = { x: g.x, y: g.y, far: 0, mode: g.mode, say: .6 + (hash(g.x + ',' + g.y) % 20) / 10 });
     const d = Math.hypot(g.x - run.x, g.y - run.y), close = clamp((190 - d) / 165, 0, 1), chase = g.mode === 'chase', awake = g.mode !== 'sleep' && !(g.dizzy > 0), at = { x: Math.round(g.x), who: g.ghost ? 'ghost' : g.id || g.type || '' };
@@ -336,19 +298,19 @@ function follow(Music, run, mode, thief, dt) {
     const gap = chase ? 34 : 25; if (m.far > gap) { m.far %= gap; if (awake && !g.ghost && !g.dog && close > .12 && g.id !== 'ballerina') Music.play('guard-step', { ...at, near: +(close * (chase ? 1.15 : .8)).toFixed(2) }); }
     if (g.dog) { if (chase && was !== 'chase') m.say = .75; if (awake && m.say <= 0 && (chase || close > .1)) { Music.play(chase ? 'bark' : 'sniff', { ...at, near: +(.35 + close * .65).toFixed(2) }); m.say = chase ? .8 + g.x % 3 * .15 : 2.4 + g.x % 5 * .3; } }
     else if (g.mode === 'sleep') { if (m.say <= 0) { if (d < 230) Music.play('snore', { ...at, near: +clamp(1.15 - d / 230, .1, 1).toFixed(2) }); m.say = 3.3 + g.x % 7 * .1; } }
-    else if (!g.thing && was === 'look' && g.mode === 'patrol' && close > .1 && rest <= 0) { Music.play('mutter', at); rest = 2; }
+    else if (!g.thing && was === 'look' && g.mode === 'patrol' && close > .1) { const v = Voices.near('lose', g, run, at.x, close); if (v) Music.play('voice', v); }
+    else if (!g.thing && !g.ghost && awake && g.mode === 'patrol' && !owned.has(g.id) && chat <= 0 && close > .35) { const v = Voices.near('mutter', g, run, at.x, close); if (v) Music.play('voice', v); chat = 9 + g.x % 5; } // passing the time
   }
   danger(Music, near + (most - near) * Math.min(1, dt * (most > near ? 9 : 2.5)));
 }
 // What a building will need, soonest first, as [key, maker]: working these out ahead of time stops a phone stumbling when one is first heard.
-const OWN = { hotel: ['chef', 'singer', 'butler', 'king'], museum: ['mummy', 'rex', 'knight'], factory: ['bear', 'jack', 'duck'], ship: ['captain', 'pirate', 'walrus'], theatre: ['panto', 'ballerina', 'magician'] };
 const HERE = { hotel: ['deskbell', 'glass', 'hum', 'zap', 'door', 'gush', 'splash', 'plaster', 'skid'], museum: ['whistle', 'bones', 'armour0', 'armour1', 'armour2', 'lid', 'teeter'], factory: ['rattle', 'tinwind', 'gears', 'chugs', 'pump', 'raspberry', 'rubber', 'squeak', 'pop'], ship: ['bosun', 'wave', 'creak', 'splash', 'deep', 'fizz', 'cannon', 'boing'], theatre: ['shh', 'claps', 'boo'] };
 function needs(p, thief) {
-  if (!OWN[p]) return []; const list = [], add = (...ks) => { for (const k of ks) { const i = k.slice(-1); list.push([k, i >= '0' && i <= '9' ? N[k.slice(0, -1)](+i) : N[k]]); } }, three = k => { for (let i = 0; i < 3; i++) list.push([k + i, N[k](i)]); };
+  if (!HERE[p]) return []; const list = [], add = (...ks) => { for (const k of ks) { const i = k.slice(-1); list.push([k, i >= '0' && i <= '9' ? N[k.slice(0, -1)](+i) : N[k]]); } }, three = k => { for (let i = 0; i < 3; i++) list.push([k + i, N[k](i)]); };
   for (const g of FLOOR[p]) for (let i = 0; i < 3; i++) list.push([`foot-${g}${i}`, foot(g, i)]);
-  three('cloth'); three('coin'); add('glass', 'thump', 'whoosh', 'switch', HERE[p][0], 'bonk'); for (const w of ['huh', 'oi', 'hm', 'oh', 'mutter', 'ah']) list.push([gruntId(w, p, ''), gruntOf(w, p, '')]);
-  add('snore'); for (const o of OWN[p]) list.push(['say-' + o, SHOUT[o]]); list.push(['bark-' + p, BARK(p)]); add('growl'); three('sniff'); for (const w of ['huh', 'oi', 'hm', 'oh']) list.push([gruntId(w, p, 'chief'), gruntOf(w, p, 'chief')]);
-  add(...HERE[p].slice(1), 'crash', 'clank', 'jingle', 'fall', 'click', AWAY[thief] || 'wings', 'puff', 'paper', 'safe'); return list.filter(([k], i) => list.findIndex(q => q[0] === k) === i);
+  three('cloth'); three('coin'); add('glass', 'thump', 'whoosh', 'switch', HERE[p][0], 'bonk'); const said = Voices.needs(p, thief); list.push(...said.slice(0, 26));
+  add('snore'); list.push(['bark-' + p, BARK(p)]); add('growl'); three('sniff'); list.push(...said.slice(26));
+  add(...HERE[p].slice(1), 'crash', 'clank', 'jingle', 'fall', 'click', AWAY[thief] || 'wings', 'puff', 'paper', 'safe', 'plates', 'tierfall', 'creampie'); return list.filter(([k], i) => list.findIndex(q => q[0] === k) === i);
 }
 root.Effects = { needs, FX, ROOMS, follow, event, sound, SHOUT, N };
 };

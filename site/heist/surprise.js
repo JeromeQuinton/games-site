@@ -116,7 +116,7 @@
     const S = run.floor.stunt;
     if (S.id === 'bath') {
       add(S.y - 8, () => door(g, S, t)); if (S.mode === 'gone') add(S.y - 8, () => hole(g, S));
-      if (S.mode === 'go') { add(S.y - 0.5, () => { g.save(); g.translate(S.x - S.way * (S.got ? 14 : 0), S.y + 6 - abs(sin(t * 15)) * 3); g.scale(S.way * 0.94, 0.94); g.rotate(sin(t * 15) * 0.05); const w = floor(t * 9) % 2; put(g, 'sx-guest' + w, 0, 0, -44, -96, 92, 100, q => guest(q, w ? 1 : -0.6), 1); g.restore(); });
+      if (S.mode === 'go') { add(S.y - 0.5, () => { g.save(); g.translate(S.x - S.way * (S.got ? 14 : 0), S.y + 6 - abs(sin(t * 15)) * 3); g.scale(S.way * 0.94, 0.94); g.rotate(sin(t * 15) * 0.05); const w = floor(t * 9) % 2; put(g, 'sx-guest' + w, 0, 0, -44, -96, 108, 100, q => guest(q, w ? 1 : -0.6), 1); g.restore(); });
         add(S.y + 1, () => { shade(g, S.x, S.y + 8, 40, 8); g.save(); g.translate(S.x, S.y + 8 - abs(sin(t * 15)) * 3); g.scale(S.way, 1); g.rotate(sin(t * 15) * 0.05); put(g, 'sx-tub', 0, 0, -50, -48, 100, 58, q => { for (let i = 0; i < 8; i++) bubble(q, -31 + i * 9, -35 - hash(i + 4) * 5, 5.4 + hash(i) * 3); tub(q); }, 1.1); for (let i = 0; i < 7; i++) { const u = (t * 3 + i / 7) % 1; g.globalAlpha = 1 - u; bubble(g, 40 + u * 16 - i, -4 - sin(u * PI) * (12 + i * 4), 5 - u * 2); g.globalAlpha = 1; } g.restore(); }); }
     }
     if (S.id === 'armour') row(g, add, run, S, t); if (S.id === 'balloon') toy(g, add, S, t, still); if (S.id === 'cannon') gun(g, add, run, S, t); if (S.id === 'hook') cane(g, add, S, t);

@@ -292,6 +292,6 @@
     D.look(true);
   }
   // Loot: the same shapes, with an ink line and a warm shine under them.
-  function loot2(g, l, t, draw) { if (l.kind === 'bag') return draw(g, l, t); const lift = l.on ? 13 : 0; g.save(); g.translate(l.x, l.y - lift + Math.sin(t * 3 + l.x) * 1.3); put(g, 'loot-' + l.kind + (l.bag ? 'b' : ''), 0, 0, -34, -62, 68, 84, k => draw(k, { ...l, x: 0, y: -Math.sin(0) * 1.3, on: false }, 0), 0.95, k => shine(k, 0, 0, 24, '255,214,120', 0.4)); g.restore(); }
+  function loot2(g, l, t, draw) { if (l.kind === 'bag') return draw(g, l, t); const lift = l.on ? 13 : 0; g.save(); g.translate(l.x, l.y - lift + Math.sin(t * 3 + l.x) * 1.3); put(g, 'loot-' + l.kind + (l.bag ? 'b' : '') + (l.tiers || ''), 0, 0, -34, -62, 68, 84, k => draw(k, { ...l, x: 0, y: -Math.sin(0) * 1.3, on: false }, 0), 0.95, k => shine(k, 0, 0, 24, '255,214,120', 0.4)); g.restore(); }
   root.Deco = { title, lobby, logo, heistman, cook, part, stroke, grad, gold, glow, grain, fan, path, dress, stairs, loot2, PLACE, painted, finish, box, oval, look, eye, ink, put, prepare, ahead };
 })(globalThis);

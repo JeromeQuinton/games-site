@@ -2,7 +2,7 @@
 // and view of the city. Painted once per floor into the kept picture, so it costs nothing while playing. No rules here.
 ((root) => {
   const D = root.Deco, { part, stroke, grad, gold, glow, fan, box, oval, path } = D, W = 360, H = 560, INK = '#1c1019', TAU = Math.PI * 2, BAYS = [22, 128, 232, 338], LAMPS = [75, 180, 285];
-  const stageOf = F => F.kind === 'show' || F.kind === 'top' || F.f >= 10 ? 0 : F.f < 4 ? 1 : F.f < 7 ? 2 : 3;
+  const stageOf = F => F.way ? (F.way === 'quiet' ? 1 : 3) : F.kind === 'show' || F.kind === 'top' || F.f >= 10 ? 0 : F.f < 4 ? 1 : F.f < 7 ? 2 : 3;
   const free = (F, x, half = 9) => Math.abs(x - F.stairs.x) > 27 + half, ring = (g, x, y, r, c, w = 1.2) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); };
   const dia = (g, x, y, r, c, w, k = 1) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * k, y); g.lineTo(x, y + r); g.lineTo(x - r * k, y); g.closePath(); if (w) { g.strokeStyle = c; g.lineWidth = w; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
   const star = (g, x, y, r, c, n = 4, k = 0.32, turn = 0) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = turn - Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * k : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); };

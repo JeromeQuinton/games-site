@@ -166,9 +166,12 @@
     pocket: { at: [78, 144, 62, 90], draw(g) { g.translate(110, 227); g.rotate(-0.13); g.scale(1.1, 1.1); as(g, 'pocket', 0.8); } }
   }, velvetLook = 2.2;
 
+  // The vanishing cabinet and its thief are drawn in cabinet.js.
+  const cab = root.Cabinet && root.Cabinet({ P, L, LL, soft, ball, box, oval, grad, gold, eye: D.eye, as, S }); if (cab) { Object.assign(T, cab.T); Object.assign(WHO, cab.WHO); }
+
   // Where to tap each thief.
   const SPOTS = { magpie: { x: 64, y: 300, w: 62, h: 106 }, velvet: { x: 246, y: 200, w: 130, h: 104 }, pocket: { x: 78, y: 150, w: 62, h: 80 }, dapper: { x: 312, y: 112, w: 68, h: 74 }, biscuit: { x: 128, y: 338, w: 98, h: 70 }, nan: { x: 12, y: 206, w: 64, h: 92 } };
-  const HOME = { magpie: 'gramophone', velvet: 'chaise', pocket: 'palm', dapper: 'bar', biscuit: 'basket', nan: 'armchair' };
+  const HOME = { magpie: 'gramophone', velvet: 'chaise', pocket: 'palm', dapper: 'bar', biscuit: 'basket', nan: 'armchair' }; if (cab) { SPOTS[cab.id] = cab.SPOT; HOME[cab.id] = 'cabinet'; }
 
   // ---- keeping pictures
   let kept = new Map(), size = 0; const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
@@ -206,8 +209,9 @@
     if (has('tank')) { add('tank'); live([14, 150, 72, 40], (g, t) => swim(g, t, s)); add('glass'); }
     if (has('palm')) { if (here('pocket')) body('pocket', 0.8, (g, v) => turn(g, 112, 228, v * 0.075, 1, 1, v * 3, Math.max(0, v) * 1.5)); add('palm'); }
     if (has('armchair')) { add('armchair'); if (here('nan')) { body('nan', 1.4, (g, v) => turn(g, 54, 300, v * 0.012, 1, 1 + v * 0.006)); body('knit', 8, (g, v) => turn(g, 54, 284, v * 0.07, 1, 1, 0, Math.abs(v) * 0.8)); } } else add('crate');
+    if (cab && has('cabinet')) cab.furnish(add, (at, move) => live(at, (g, t) => move(g, t, (id, at, draw) => hold(id, () => flat(paint(at, s, draw))), put)), body, turn, here(cab.id));
     if (has('chaise')) { add('chaise'); if (here('velvet')) { body('velvet', 1.5, (g, v) => turn(g, 330, 300, v * 0.008, 1, 1 + v * 0.01)); body('coupe', 1.5, (g, v) => turn(g, 317, 257, v * 0.12)); } } else add('bed');
-    if (has('basket')) { add('basket'); if (here('biscuit')) body('biscuit', 1.9, (g, v) => turn(g, 180, 386, 0, 1 + v * 0.008, 1 + v * 0.045)); add('basketFront'); if (here('biscuit')) { body('snout', 1.9, (g, v) => turn(g, 158, 384, v * 0.012, 1, 1, 0, -v * 0.7)); live([160, 300, 50, 44], (g, t) => { g.textAlign = 'center'; g.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const u = (t * 0.24 + i / 3) % 1; g.globalAlpha = Math.min(1, u * 5, (1 - u) * 2.4); g.font = `900 ${8 + u * 7}px Alegreya,Georgia,serif`; g.strokeStyle = INK; g.lineWidth = 2.6; const x = 176 + u * 18 + Math.sin(u * 7) * 3, y = 346 - u * 32; g.strokeText('z', x, y); g.fillStyle = '#ffe9b8'; g.fillText('z', x, y); } g.globalAlpha = 1; }); } } else if (!mat) add('papers');
+    if (has('basket')) { add('basket'); if (here('biscuit')) body('biscuit', 1.9, (g, v) => turn(g, 180, 386, 0, 1 + v * 0.008, 1 + v * 0.045)); add('basketFront'); if (here('biscuit')) { body('snout', 1.9, (g, v) => turn(g, 158, 384, v * 0.012, 1, 1, 0, -v * 0.7)); live([160, 300, 50, 44], (g, t) => { g.textAlign = 'center'; g.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const u = (t * 0.24 + i / 3) % 1; g.globalAlpha = Math.min(1, u * 5, (1 - u) * 2.4); g.font = `900 ${8 + u * 7}px Alegreya,Georgia,serif`; g.strokeStyle = INK; g.lineWidth = 2.6; const x = (cab && has('cabinet') ? 167 - u * 3 : 176 + u * 18) + Math.sin(u * 7) * 3, y = 346 - u * 32; g.strokeText('z', x, y); g.fillStyle = '#ffe9b8'; g.fillText('z', x, y); } g.globalAlpha = 1; }); } } else if (!mat) add('papers');
     if (has('gramophone')) { add('gramophone'); if (here('magpie')) body('magpie', 4.2, (g, v) => { const b = Math.abs(v); turn(g, 98, 402, v * 0.05, 1 + (1 - b) * 0.02, 0.97 + b * 0.04, 0, -b * 2.4); }); live([40, 224, 100, 92], (g, t) => notes(g, t, s)); }
     if (has('bath')) { add('bath'); live([250, 300, 130, 50], (g, t) => { [[272, 338], [318, 322], [343, 309], [366, 336], [296, 328], [330, 340]].forEach(([x, y], i) => { const u = Math.sin(t * 2.1 + i * 1.9); if (u > 0.5) spark(g, x, y, (u - 0.5) * 13); }); }); } else { add('bucket'); live([300, 20, 20, 352], (g, t) => { const u = t % 2.4 / 2.4; if (u < 0.32) { const v = u / 0.32; oval(g, 310, 12 + v * v * 357, 1.4, 2.4, '#a9d6dc'); } else if (u < 0.5) { const v = (u - 0.32) / 0.18; g.globalAlpha = 1 - v; g.strokeStyle = '#d6f4f4'; g.lineWidth = 1; g.beginPath(); g.ellipse(310, 370.6, 3 + v * 9, 0.8 + v * 2, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; } }); }
     if (light === 'chandelier') { live([130, 30, 140, 80], (g, t) => { [[136, 50], [168, 57], [200, 58], [233, 57], [264, 50], [176, 72], [222, 72], [200, 97]].forEach(([x, y], i) => { const u = Math.sin(t * 1.7 + i * 2.3); if (u > 0.55) spark(g, x, y, (u - 0.55) * 14); }); }); }
@@ -218,7 +222,7 @@
     // Gather: a still thing joins the background unless something that moves is behind it.
     const base = [], rest = []; for (const o of list) if (o.draw && !rest.some(r => hit(r.at, o.at))) base.push(o); else rest.push(o);
     const back = sheet(400 * s, 420 * s), k = back.getContext('2d'); k.setTransform(s, 0, 0, s, 0, 0); for (const o of base) { k.save(); o.draw(k); k.restore(); } wash(k);
-    for (const o of rest) if (o.draw) o.pic = flat(paint(o.at, s, o.draw, false, shade)); if (has('fire')) { const c = flat(paint([112, 158, 176, 96], s, g => shine(g, 200, 212, 86, '255,130,50', 1, 0.6))); glows.push((g, t) => { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + Math.sin(t * 8) * 0.04 + Math.sin(t * 13.3) * 0.03; lay(g, c); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }); } return { back: press(back), rest, glows };
+    for (const o of rest) if (o.draw) o.pic = flat(paint(o.at, s, o.draw, false, shade)); if (has('fire')) { const c = flat(paint([112, 158, 176, 107], s, g => shine(g, 200, 212, 86, '255,130,50', 1, 0.6))); glows.push((g, t) => { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + Math.sin(t * 8) * 0.04 + Math.sin(t * 13.3) * 0.03; lay(g, c); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }); } return { back: press(back), rest, glows };
   }
 
   let now = null, tag = '';
@@ -234,6 +238,7 @@
     if (PAPER[id]) swatch(g, () => { const [k, x, y] = { fans: [0.62, 111, 85], stars: [0.5, 73, 66], palms: [0.5, 200, 58] }[id]; g.scale(k, k); g.translate(-x, -y); PAPER[id](g); });
     else if (id === 'sunburst') { g.scale(0.212, 0.212); g.rotate(0.13); RUG.sunburst(g); }
     else if (id === 'redcarpet') { P(g, 'M-9 -20 H9 L20 20 H-20Z', grad(g, 0, -20, 0, 20, '#8d1c33', '#c22f47'), [['M-8 -20 L-17.4 20 M8 -20 L17.4 20', '#e3b768', 2.6], ['M-5.6 -20 L-13 20 M5.6 -20 L13 20', '#5d1022', 1.2]], 1.8); for (const [y, k] of [[-7, 0.6], [15, 1]]) { g.save(); g.translate(0, y); g.scale(k, k * 0.8); fan(g, 0, 0, 15, '#f0c766', 1.9, 5); g.restore(); } }
+    else if (id === 'cabinet' && cab) { const [x, y, w, h] = cab.view, k = 44 / Math.max(w, h); fat = 1.9; g.scale(k, k); g.translate(-x - w / 2, -y - h / 2); cab.icon(g); fat = 1; }
     else if (T[id]) { const more = { fire: ['grate'], tank: ['glass'], basket: ['basketFront'] }[id] || [], V = { window: [8, 26, 116, 106], fire: [142, 122, 116, 104], lamp: [240, 98, 60, 136], chandelier: [126, 0, 148, 114], palm: [76, 90, 104, 144], basket: [126, 344, 104, 64], armchair: [4, 200, 100, 116], gramophone: [0, 292, 72, 116], bar: [284, 128, 118, 122], chaise: [240, 242, 156, 92], tank: [6, 140, 88, 92], bath: [230, 300, 170, 108] }[id], k = 44 / Math.max(V[2], V[3]); fat = id === 'chandelier' ? 1 : Math.min(2, 0.64 / k); g.scale(k, k); g.translate(-V[0] - V[2] / 2, -V[1] - V[3] / 2); T[id].draw(g); if (id === 'fire') flames(g, 0.9); if (id === 'tank') FISH.forEach((_, i) => { g.save(); g.translate(34 + i * 15, 160 + i * 9); g.scale(i === 1 ? -1.3 : 1.3, 1.3); fishy(i)(g); g.restore(); }); for (const m of more) T[m].draw(g); fat = 1; }
     else if (GIFT[id]) GIFT[id](g); g.restore();
   }

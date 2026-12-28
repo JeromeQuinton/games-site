@@ -146,11 +146,10 @@
     else if (loc === 'hotel') { box(g, -7, -50.5, 14, 8.5, 2.5, u.coat); box(g, -7.4, -44.5, 14.8, 2.6, 1.2, u.trim); oval(g, 0, -51, 1.8, 1.4, u.trim); } else { shape(g, u.coat, [[-11.5, -45], [-8, -52, 0, -51], [8, -52, 11.5, -45], [9, -41.5], [-9, -41.5]]); box(g, -9, -44, 18, 3, 1, u.dark); if (face !== 'up') { shape(g, INK, face === 'side' ? [[0, -42], [13, -41], [9, -39.5], [0, -40]] : [[-9, -41.5], [9, -41.5], [6, -38.8, 0, -38.6], [-6, -38.8, -9, -41.5]]); oval(g, face === 'side' ? 5 : 0, -46.5, 2, 2, u.trim); } }
     g.restore();
   }
-  // Marks added over a guard: closed eyes for a dozing one, a moustache and medals for the head guard.
+  // Medals for the head guard.
   function rank(g, o) {
     const { face, flip } = facing(o.dir), x = face === 'side' ? 5.5 : 0; if (face === 'up') return; g.save(); if (flip) g.scale(-1, 1);
-    if (o.type === 'chief') { g.scale(1.24, 1.18); for (const k of [-1, 1]) shape(g, '#3a2118', [[x, -34], [x + k * 5, -36, x + k * 11, -31], [x + k * 6, -29.5, x, -31.5]]); for (const [i, c] of [[0, '#ffd23f'], [1, '#e8edf5'], [2, '#ffd23f']]) oval(g, x - 7 + i * 3.6, -22, 1.9, 1.9, c); }
-    if (o.asleep) { g.translate(0, 5); g.rotate(0.1); g.scale(1.04, 0.86); for (const k of face === 'side' ? [2, 6.5] : [-3.7, 3.7]) { oval(g, k, -36, 2.6, 2.6, '#e2b08a'); line(g, INK, 1.4, [[k - 2, -36], [k, -34.6, k + 2, -36]]); } }
+    if (o.type === 'chief') { g.scale(1.24, 1.18); for (const [i, c] of [[0, '#ffd23f'], [1, '#e8edf5'], [2, '#ffd23f']]) oval(g, x - 7 + i * 3.6, -22, 1.9, 1.9, c); }
     g.restore();
   }
   // Hotel: a clipped poodle. Museum: a long-eared bloodhound.
