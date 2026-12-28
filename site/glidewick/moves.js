@@ -24,7 +24,7 @@ function watch(S, C) {
     const k = e === 'hook' ? C.items[a].t === 'post' ? 'post' : 'line' : NAME[e]; if (!k) continue;
     if (AIR.has(k)) { air.add(k); if (air.size >= 3) win('cloud'); if (['cannon', 'bolt', 'magnet'].filter(q => air.has(q)).length > 1) win('chase'); }
     if (k === 'post') { posts.add(a); if (posts.size > 1) win('star'); } if (k === 'bloom' || k === 'moth') { if (++bounces > 2) win('song'); }
-    if (k === 'skim') needle = t; if (k === 'clean') { if (t - needle < 2.5) { needle = -9; won.push('needle'); } if (bounces && glid) won.push('silk'); }
+    if (k === 'skim' && !S.ev.some(q => q[0] === 'passed')) needle = t; if (k === 'clean') { if (t - needle < 2.5) { needle = -9; won.push('needle'); } if (bounces && glid) won.push('silk'); }
     if (k === 'perfect') { golds = golds.filter(q => t - q < 9); if (golds.length && t - golds[golds.length - 1] > 4.5) golds = []; golds.push(t); if (golds.length > 2) { golds = []; won.push('gold'); } }
     note(k);
   }

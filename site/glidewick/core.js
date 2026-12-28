@@ -48,7 +48,7 @@ function atEdge(S, C) {
   return S.coy > S.G.coyote - SWEET.late && !S.launched;
 }
 function hurt(S, what) {
-  if (S.inv > 0) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5); S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); S.ev.push(['hit', what, had]);
+  if (S.inv > 0 || S.pow && root.Core.spared(S, what)) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5); S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); S.ev.push(['hit', what, had]);
 }
 function fling(S, tx, ty, ex, ey, T) { S.ride = { t: 0, T, x0: S.x, y0: S.y, vx: S.vx, vy: S.vy, tx, ty, ex, ey }; S.on = S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.jumped = false; S.launched = true; S.hop = false; }
 // The third fall in a row is caught by the wind, and the next try starts where it sets you down, so nobody is sent back over a gap they have been carried across.
@@ -60,7 +60,7 @@ function fall(S, C, why) {
 function mainY(C, x) { const m = C.main; let i = clamp((x - C.x0) / 2 | 0, 0, m.length - 1); return m[i]; }
 
 function step(S, C, down) {
-  const G = S.G, press = down && !S.down; if (S.down && !down) { S.upT = S.t; S.soft = S.on < 0 && S.heldT > .22; } S.heldT = down ? S.heldT + DT : 0; S.down = down; S.t += DT;
+  const G = S.G, press = down && !S.down; if (S.down && !down) { S.upT = S.t; S.soft = S.on < 0 && S.heldT > .22; } S.heldT = down ? S.heldT + DT : 0; S.down = down; S.t += DT; if (C.tick) C.tick(S, C);
   if (S.mode === 'done') return;
   if (S.mode === 'back') {
     S.timer -= DT;

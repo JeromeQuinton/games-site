@@ -154,6 +154,7 @@ function items(g, C, S, vx0, vx1, time, seen) {
   }
 }
 function one(g, C, S, o, time, seen, t, got, own) {
+  if (o.thrown && root.GiantChase.hidden(S, o)) return;
   for (let turn = 0; turn < 1; turn++) {
     // Falling and tumbling thorns arrive as you do, whatever your speed, and always end up in the same place.
     if (o.t === 'bramble' && o.k) { if (got && S.x < o.x) { continue; } const far = Math.max(0, o.x - S.x); g.save(); if (o.k === 1) { const u = Math.min(1, Math.max(0, (far - 3.5) / 8)); g.translate(0, -u * u * 13); if (u > 0) { g.globalAlpha = .35; g.fillStyle = INK; g.beginPath(); g.ellipse(o.x, o.y + u * u * 13, 1.5 - u, .22, 0, 0, TAU); g.fill(); g.globalAlpha = 1; } } else { const X = o.x + far * .6, i = X / 2, m = C.main, a = m[i | 0] || o.y, y = a + ((m[(i | 0) + 1] || a) - a) * (i % 1); g.translate(X, y - .7); g.rotate(-far * .9); g.translate(-o.x, .7 - o.y); } }

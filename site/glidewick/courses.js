@@ -204,5 +204,5 @@ const dark = {}; function night(i) {
 }
 // Wicks: three special flames a course, then a trickier three. Places are found and proved by test/wicks.js. set 0 or 1, n 0 to 2.
 function wicks(table) { for (const C of list) { const t = table[C.id]; if (!t || C.items.some(o => o.t === 'wick')) continue; t.forEach((q, i) => C.items.push({ t: 'wick', set: i / 3 | 0, n: i % 3, x: q[0], y: q[1], id: C.items.length })); index(C); } }
-root.Courses = { play, played, PLAYED, BPM, wicks, secret, daily, TWIST, list, night, regions, add, Course };
+root.Courses = { index, play, played, PLAYED, BPM, wicks, secret, daily, TWIST, list, night, regions, add, Course };
 })(globalThis);

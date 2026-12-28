@@ -35,7 +35,7 @@ function moments() {
     if (ok && S.carry && HELD[S.carry.t] && !S.carry.hide) { swing++; if (swing === 26) add('held', k, S.x, HELD[S.carry.t][1], HELD[S.carry.t][0]); } else swing = 0;
     if (ok && C.hush && !S.gentle && S.x > C.hush.from + 12 && S.x < C.hush.to - 4 && !S.inv && S.x - S.hx < close) { close = S.x - S.hx; if (close < 6.4) add('hush', k, S.x, 13 - Math.max(0, close - 2) * .8, 'One step ahead of the Hush'); }
     for (const q of big) if (!q.done && ok && S.x >= q[0]) { q.done = 1; add('big' + q[0], k, S.x, q[1], q[2], { wide: q[3] }); }
-    for (const e of S.ev) if (e[0] === 'card') add('card', k - 5, S.x, 8, 'A letter, found'); else if (e[0] === 'level' && e[1] === 3) add('fire', k + 20, S.x, 6, 'Flying along');
+    for (const e of S.ev) if (e[0] === 'card') add('card', k - 5, S.x, 8, 'A letter, found'); else if (e[0] === 'thiefcaught') add('thief', k - 12, S.x - 2, 14.5, 'The thief, nearly caught'); else if (e[0] === 'level' && e[1] === 3) add('fire', k + 20, S.x, 6, 'Flying along');
   });
   if (M) M.start(); all.sort((a, b) => b.score - a.score); const best = []; for (const q of all) if (best.length < 2 && best.every(o => Math.abs(o.x - q.x) > 24)) best.push(q);
   if (!best.length) { const half = again(n, (s, d, k) => { if (!best.length && s.mode === 'run' && s.on >= 0 && s.x > C.end * .55) best.push({ k: 'run', n: k, x: s.x, score: 1, text: 'On the road' }); }); void half; }
@@ -68,7 +68,7 @@ function still(g, W, H, m, theme, sky) {
     if (sky) WX.far(g, W, H, { x: cx, y: cy + vh * .56, v: W / s }, s, time, S);
     if (home) { const k = H / 390; F.arrive(.02, Math.max(2, S.lights), cols, false); g.save(); g.scale(k, k); F.fireworks(g, W / k, H / k * .92, .62, time, false); g.restore(); }
     g.save(); g.scale(s, s); g.translate(-cx, -cy); if (!home) F.behind(g, S, x, y, cols); if (!C.daily) Giants.pass(g, S, C, t, time, false);
-    A.finish(g, C2, time, home ? S.lights : 0); A.ground(g, C2, S, x0, x1, time); if (sky) { WX.road(g, S, x0, x1, time); g.globalAlpha = 1; } F.crowd(g, x0, x1, time); F.road(g, S, time, cols); F.life(g, S, x0, x1, time, 0, cols); A.items(g, C2, S, x0, x1, time, true); g.globalAlpha = 1;
+    A.finish(g, C2, time, home ? S.lights : 0); A.ground(g, C2, S, x0, x1, time); if (sky) { WX.road(g, S, x0, x1, time); g.globalAlpha = 1; } F.crowd(g, x0, x1, time); F.road(g, S, time, cols); F.life(g, S, x0, x1, time, 0, cols); A.items(g, C2, S, x0, x1, time, true); g.globalAlpha = 1; if (root.Rush && !home) { Rush.draw(g, S, C, x0, x1, time, q => mainY(C, q)); Rush.aura(g, S, x, y, time); g.globalAlpha = 1; }
     courier(g, S, { x, y, time, down, tilt, hist, trail, home, air }); if (sky) { WX.body(g, S, x, y, trail, time, cols); g.globalAlpha = 1; }
     if (C.hush && !S.gentle && S.x > C.hush.from - 4 && !home) A.hush(g, S.hx, top - 2, bottom + 2, time);
     if (!C.daily) Giants.pass(g, S, C, t, time, true); g.restore(); if (sky) { g.save(); WX.front(g, W, H, time); g.restore(); }
