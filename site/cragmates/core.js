@@ -123,7 +123,7 @@ function bugStep(g) {
   if (g.bugAt && g.time >= g.bugAt) { g.bugAt = 0; g.bug = { x0: 1 + g.rand() * 2, x: 2, y: -.6, left: fever || BUG.taps, t: 0, hit: 9 }; say(g, 'bug', {}); }
   const b = g.bug; if (!b) return; b.t += DT; b.hit += DT; b.y += (b.hit < .25 ? .1 : .85) * DT; b.x = b.x0 + Math.sin(b.t * 2.1) * .9; if (b.y > ROWS) { g.bug = null; say(g, 'bugaway', { x: b.x }); }
 }
-function tapBug(g, x, y) { const b = g.bug; if (!b || g.over || g.hold || Math.hypot(b.x - x, b.y - y) > .85) return false; b.hit = 0; b.left--; if (b.left > 0) say(g, 'bugtap', { x: b.x, y: b.y, left: b.left }); else { g.bug = null; g.tally.bugs++; earn(g, BUG.pay); say(g, 'bugout', { x: b.x, y: b.y, pay: BUG.pay }); } return true; }
+function tapBug(g, x, y) { const b = g.bug; if (!b || g.over || g.hold || Math.hypot(b.x - x, b.y - y) > .85) return false; const drip = plan(g).drip || 0; b.hit = 0; b.left--; if (b.left > 0) { if (drip) earn(g, drip); say(g, 'bugtap', { x: b.x, y: b.y, left: b.left, pay: drip }); } else { g.bug = null; g.tally.bugs++; earn(g, BUG.pay); say(g, 'bugout', { x: b.x, y: b.y, pay: BUG.pay }); } return true; }
 
 const DARES = [{ id: 'one', name: 'Last lantern', tell: 'Start with one' }, { id: 'eat', name: 'Stone eaters', tell: 'Nibs smash stone' }, { id: 'fast', name: 'Quick climb', tell: '20% faster' }, { id: 'nopip', name: 'No Pips', tell: 'Earn it all' }, { id: 'bare', name: 'Bare hands', tell: 'No workshop help' }], DARE_PAY = 4;
 // A score run: the same team, power, upgrades, waves and columns for everybody, whatever they have earned. Only play changes the score.
