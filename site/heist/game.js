@@ -253,7 +253,7 @@
   // Every building can be robbed once before you own its keys.
   function begin() {
     if (!save.keys.includes(save.loc)) { const id = save.loc, more = C.KEYS[id] - save.cash; if (save.tried.includes(id)) { save.loc = 'hotel'; keep(); return street(`You’ve had your free go at ${L[id].name.replace('The', 'the')}. ${more > 0 ? `Steal ${n(more)} more to buy the keys.` : 'Tap its name to buy the keys.'}`); } save.tried.push(id); keep(); }
-    wake(); run = C.newRun(save.loc, 1 + Math.floor(Math.random() * 1e9), save.bags, save.tools.includes('pockets') ? ['pockets', ...save.kit] : save.kit, !save.seen.includes('start'), perk()); away = null; play(); smash();
+    wake(); run = C.newRun(save.loc, 1 + Math.floor(Math.random() * 1e9), save.bags, save.tools.includes('pockets') ? ['pockets', ...save.kit] : save.kit, !save.seen.includes('start'), perk()); run.green = save.runs < 3; away = null; play(); smash();
   }
   // Every run starts by dropping in through the skylight.
   function smash() { if (mode === 'lesson') return; fall = 1; Music.play('breakin'); for (let i = 0; i < 14; i++) spark(run.x, run.y - 30, ['#dff6ff', '#9fdcf2', '#ffffff'][i % 3], 150, 0.7); }
@@ -431,7 +431,7 @@
       else if (e.type === 'shout') { fx.push({ x: e.o.x, y: e.o.y - 20, r: 90, t: 0, life: 0.5 }); }
       else if (e.type === 'open') { if (learning() && !run.floor.alarm) hint('The stairs are open. Leave now, or take more?', 3); }
       else if (e.type === 'calm') { pop(e.o.x, e.o.y - 60, 'Aah… zzz', '#fff'); }
-      else if (e.type === 'bonk') { freeze = 0.12; shake = 0.2; buzz(35); star(e.x, e.y - 66, 46); shout(e.x, e.y - 60, e.trap ? 'Going down!' : e.jelly ? 'Boing!' : e.banana ? 'Whoops!' : e.bowl ? 'Bowled over!' : 'Bonk!', '#ffd95e', 32); burst(e.x, e.y - 30, 12); }
+      else if (e.type === 'bonk') { freeze = 0.12; shake = 0.2; buzz(35); star(e.x, e.y - 66, 46); shout(e.x, e.y - 60, e.trap ? 'Going down!' : e.jelly ? 'Boing!' : e.banana ? 'Whoops!' : e.stunt ? { bath: 'Man overboard!', slip: 'Whoops!', armour: 'Clonk!', trip: 'Whoops!', balloon: 'Boing!', cannon: 'Wah!', hook: 'Get off!' }[e.stunt] : e.bowl ? 'Bowled over!' : 'Bonk!', '#ffd95e', 32); burst(e.x, e.y - 30, 12); }
       else if (e.type === 'ready') { buzz([15, 25, 15]); burst(run.x, run.y - 20, 12); hud(); if (!save.seen.includes('move')) due = due || (trouble() < 3 ? 'move' : null); else hint(`${C.MOVES[run.perk.move].name} is ready!`, 2.5); }
       else if (e.type === 'power') { freeze = 0.1; shake = 0.25; buzz([20, 20, 50]); shout(run.x, run.y - 58, `${C.MOVES[e.id].name}!`, RIM[save.thief], 38); party(run.x, run.y - 14, 18); fx.push({ x: run.x, y: run.y - 10, r: e.id === 'tea' ? 230 : e.id === 'bow' ? 190 : 80, t: 0, life: 0.6 }); }
       else if (e.type === 'powerEnd') { burst(run.x, run.y - 14, 8); }
@@ -463,7 +463,26 @@
       else if (e.type === 'barrel') { star(run.x, run.y - 66, 36); freeze = 0.1; shake = 0.35; buzz([50, 30, 50]); shout(run.x, run.y - 50, 'Oof!', '#ffd95e', 30); burst(run.x, run.y - 10, 12); }
       else if (e.type === 'slam') { shake = 0.4; burst(e.x, e.y, 14); }
       else if (e.type === 'charge') { shake = 0.2; }
-      else if (['grabbed', 'trampled', 'washed', 'slapped', 'fell', 'heckled'].includes(e.type)) { star(run.x, run.y - 68, 38, '#ffd9d2'); freeze = 0.14; shake = 0.5; buzz([60, 40, 90]); shout(run.x, run.y - 50, { grabbed: 'Dropped!', washed: 'Splash!', slapped: 'Slap!', fell: 'Aaaah!', heckled: 'Boo! Hiss!' }[e.type] || 'Oof!', '#ff8a9d', 34); burst(run.x, run.y - 14, 16); hint('You dropped something. Go back for it, or run?', 4); }
+      else if (['grabbed', 'trampled', 'washed', 'slapped', 'fell', 'heckled', 'scooped', 'clonked', 'bopped', 'squashed', 'hooked'].includes(e.type)) { star(run.x, run.y - 68, 38, '#ffd9d2'); freeze = 0.14; shake = 0.5; buzz([60, 40, 90]); shout(run.x, run.y - 50, { grabbed: 'Dropped!', washed: 'Splash!', slapped: 'Slap!', fell: 'Aaaah!', heckled: 'Boo! Hiss!', scooped: 'All aboard!', clonked: 'Clonk!', bopped: 'Boing!', squashed: 'Oof!', hooked: 'Get off!' }[e.type] || 'Oof!', '#ff8a9d', 34); burst(run.x, run.y - 14, 16); hint('You dropped something. Go back for it, or run?', 4); }
+      // The live surprises: a warning you can see, hear and feel, then the thing itself.
+      else if (e.type === 'rattling') { buzz([20, 120, 20, 120, 30, 90, 40]); }
+      else if (e.type === 'burst') { freeze = 0.06; shake = 0.4; buzz([40, 20, 60]); shout(e.x < 180 ? 80 : 280, e.y - 78, 'Coming through!', '#fff', 28); for (let i = 0; i < 16; i++) spark(e.x, e.y - 14, i % 2 ? '#ffffff' : '#bfe6f5', 210, 0.8, 5); }
+      else if (e.type === 'tipout') { shout(e.x, e.y - 60, 'Mind the step!', '#fff', 26); for (let i = 0; i < 12; i++) spark(e.x, e.y - 10, '#eafcff', 170, 0.7, 5); }
+      else if (e.type === 'through') { shake = 0.4; burst(e.x < 180 ? 14 : 346, e.y - 24, 18); }
+      else if (e.type === 'skid') { buzz(10); }
+      else if (e.type === 'teeter') { buzz([12, 40, 12, 40, 12]); shout(e.x, e.y - 74, 'Uh-oh…', '#fff', 26); }
+      else if (e.type === 'clatter') { shake = Math.max(shake, e.last ? 0.4 : 0.14); buzz(e.last ? 50 : 10); burst(e.x, e.y, e.last ? 14 : 5); }
+      else if (e.type === 'pump') { if (e.k > 0.6) buzz(8); }
+      else if (e.type === 'squeak') { buzz([10, 40, 10, 40, 10, 40, 20]); }
+      else if (e.type === 'letgo') { shake = 0.2; buzz(50); shout(e.x, e.y - 74, 'Pffffrrt!', '#ff9c84', 34); }
+      else if (e.type === 'boing') { burst(e.x, e.y - 14, 5); }
+      else if (e.type === 'limp') { pop(e.x, e.y - 26, 'pfft', '#ff9c84'); }
+      else if (e.type === 'fuse') { buzz([15, 60, 15, 60, 20, 50, 30]); }
+      else if (e.type === 'boom') { freeze = 0.08; shake = 0.55; buzz([70, 30, 90]); fx.push({ x: e.x, y: e.y - 14, r: 130, t: 0, life: 0.5 }); shout(e.x, e.y - 60, 'BOOM!', '#ffd95e', 48); for (let i = 0; i < 9; i++) fx.push({ dot: true, x: e.x + Math.cos(e.dir) * 30, y: e.y - 14 + Math.sin(e.dir) * 30, vx: Math.cos(e.dir + (i - 4) * 0.22) * (40 + i * 9), vy: Math.sin(e.dir + (i - 4) * 0.22) * (40 + i * 9) - 14, g: 0, c: i % 3 ? '#d9cfc4' : '#ffb13d', soft: true, r: 9, t: 0, life: 0.7 }); }
+      else if (e.type === 'plonk') { shake = Math.max(shake, 0.3); fx.push({ x: e.x, y: e.y, r: 60, t: 0, life: 0.4 }); burst(e.x, e.y - 8, 14); if (e.me) { shout(e.x, e.y - 60, 'Ta-da!', '#ffd95e', 34); buzz(40); } }
+      else if (e.type === 'cane') { buzz([15, 70, 15]); shout(e.x < 180 ? 60 : 300, e.y - 64, 'Boo!', '#fff', 26); }
+      else if (e.type === 'swish') { }
+      else if (e.type === 'offstage') { burst(e.x, e.y - 12, 12); }
       else if (e.type === 'smash') { star(e.x, e.y - 36, 48); shake = 0.5; burst(e.x, e.y, 26); shout(e.x, e.y - 30, 'Crash!', '#fff', 30); }
       else if (e.type === 'thud') { shake = Math.max(shake, 0.25); }
       else if (e.type === 'armed') { freeze = 0.18; shake = 0.3; buzz([40, 30, 60]); setTimeout(() => { if (mode === 'play') shout(180, 250, 'RUN!', '#ffd95e', 64); }, 300); hint('The lights are out and a laser is coming up behind you!', 4); }
@@ -524,7 +543,7 @@
     else if (away) { away.t += calm.matches && away.t > 2.6 ? 0 : dt; g.setTransform(1, 0, 0, 1, 0, 0); const w = Math.min(cv.width, 520 * view.d); g.fillStyle = '#1d1426'; g.fillRect(0, 0, cv.width, cv.height); g.save(); g.translate((cv.width - w) / 2, 0); g.beginPath(); g.rect(0, 0, w, cv.height); g.clip(); Scenery.getaway(g, w, cv.height, away.loc, save.thief, away.t, away.w); g.restore(); }
     else if (run) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = Scenery.PLACES[run.loc].page; g.fillRect(0, 0, cv.width, cv.height);
-      const k = calm.matches || !save.shake ? 0 : shake * 14 * view.d, J = run.leap; run.look = { h: J ? Math.sin(J.t * Math.PI) * 26 : C.doing(run, 'glide') ? 34 * Math.min(1, run.power.left * 5, (run.power.secs - run.power.left) * 7) : fall * fall * 190, sq: thud, lean: J ? (Math.cos(run.dir) >= 0 ? 1 : -1) * (J.t - 0.5) * 0.7 : 0 }; lean(calm.matches ? 0 : C.leanAt(run.floor)); Scenery.floor(g, run, fx, { ...view, tilted: true, still: calm.matches, heat, zoom: calm.matches ? 0 : heat, now: t, x: view.x + Math.sin(now / 17) * k, y: view.y + Math.cos(now / 13) * k }, save.thief);
+      const k = calm.matches || !save.shake ? 0 : shake * 14 * view.d, J = run.leap; run.look = { mid: J && J.high ? 24 : 0, h: J ? Math.sin(J.t * Math.PI) * (J.high || 26) : C.doing(run, 'glide') ? 34 * Math.min(1, run.power.left * 5, (run.power.secs - run.power.left) * 7) : fall * fall * 190, sq: thud, lean: J ? (Math.cos(run.dir) >= 0 ? 1 : -1) * (J.high && !calm.matches ? J.t * 12.57 : (J.t - 0.5) * 0.7) : 0 }; lean(calm.matches ? 0 : C.leanAt(run.floor)); Scenery.floor(g, run, fx, { ...view, tilted: true, still: calm.matches, heat, zoom: calm.matches ? 0 : heat, now: t, x: view.x + Math.sin(now / 17) * k, y: view.y + Math.cos(now / 13) * k }, save.thief);
       if (wipe > 0 && !calm.matches) { const x = view.x + run.x * view.s, y = view.y + run.y * view.s, r = (1 - wipe) ** 2 * Math.hypot(cv.width, cv.height); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1d1426'; g.beginPath(); g.rect(0, 0, cv.width, cv.height); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7, true); g.fill('evenodd'); }
       if (stick && mode === 'play') { const d = view.d; g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 0.45; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(stick.x0, stick.y0, 46, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(stick.x0 + stick.x * 46, stick.y0 + stick.y * 46, 17, 0, 7); g.fill(); g.globalAlpha = 1; }
     }
@@ -535,7 +554,7 @@
   if (s && L[s.loc] && num(s.seed) && num(s.f) && Array.isArray(s.load) && s.load.every(i => i && Number.isFinite(i.w) && i.w >= -3 && num(i.v) && typeof i.kind === 'string')) {
     const bagIds = Array.isArray(old.bags) ? old.bags.map(b => b && b.id) : [], valid = Array.isArray(old.bags) ? old.bags.map(okBag) : [];
     save.loc = s.loc; const find = id => { const b = valid[bagIds.indexOf(id)]; return id && b && save.bags.find(x => x.loc === b.loc && x.floor === b.floor && x.value === b.value && x.name === b.name); };
-    run = C.newRun(s.loc, s.seed, save.bags, Array.isArray(s.kit) ? ['pockets', ...s.kit.filter(k => C.TOOLS[k])] : [], false, perk()); run.nerve = Math.max(run.nerve, Math.min(1, num(s.nerve))); run.from = num(s.from) || 1; run.smoked = !!s.smoked; run.alert = Math.min(2, Math.round(num(s.alert))); run.load = s.load.map(i => { const b = find(i.bag); return { kind: i.kind, w: i.w, v: i.v, used: true, ...(i.prize ? { prize: true } : {}), ...(i.treasure ? { treasure: true, away: true } : {}), ...(b ? { bag: b } : {}) }; }).filter(i => i.kind !== 'bag' || i.bag); C.enter(run, Math.min(C.T.top - 1, s.f)); run.time = num(s.time); if (s.stats) for (const k in run.stats) run.stats[k] = num(s.stats[k]); if (s.trick) C.give(run, s.trick); run.unseen = !!s.unseen; document.documentElement.dataset.place = s.loc; stairs();
+    run = C.newRun(s.loc, s.seed, save.bags, Array.isArray(s.kit) ? ['pockets', ...s.kit.filter(k => C.TOOLS[k])] : [], false, perk()); run.green = save.runs < 3; run.nerve = Math.max(run.nerve, Math.min(1, num(s.nerve))); run.from = num(s.from) || 1; run.smoked = !!s.smoked; run.alert = Math.min(2, Math.round(num(s.alert))); run.load = s.load.map(i => { const b = find(i.bag); return { kind: i.kind, w: i.w, v: i.v, used: true, ...(i.prize ? { prize: true } : {}), ...(i.treasure ? { treasure: true, away: true } : {}), ...(b ? { bag: b } : {}) }; }).filter(i => i.kind !== 'bag' || i.bag); C.enter(run, Math.min(C.T.top - 1, s.f)); run.time = num(s.time); if (s.stats) for (const k in run.stats) run.stats[k] = num(s.stats[k]); if (s.trick) C.give(run, s.trick); run.unseen = !!s.unseen; document.documentElement.dataset.place = s.loc; stairs();
   }
   // The title picture.
   const art = $('pic'), front = on => { $('front').hidden = !on; };

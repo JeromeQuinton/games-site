@@ -113,6 +113,20 @@ const N = {
   jingle: () => made(.4, .6, x => { for (let i = 0; i < 6; i++) struck(x, i * .045, 2500 + (i * 731) % 1500, [[1, 1, .12], [1.7, .4, .07]], .6); }),
   chugs: () => made(.55, .7, x => { for (const t of [0, .14, .28, .42]) air(x, t, .11, 900, 500, .9, { q: .7, curve: 4 }); }),
   pop: () => made(.07, .7, x => bubble(x, 0, 620, 1, .055)),
+  // the live surprises
+  door: () => made(1.45, .7, x => { const r = dice(61); for (let i = 0; i < 17; i++) { const t = i * .08 + r() * .018, v = .35 + i * .035; struck(x, t, i % 2 ? 560 : 470, WOOD, v, .6); if (i % 3 === 0) struck(x, t + .02, 1350, TIN, v * .4, .3); } for (let i = 0; i < 8; i++) bubble(x, .25 + i * .15, 420 + (i * 131) % 380, .16 + i * .03, .07); }),
+  gush: () => made(1.4, .75, x => { air(x, 0, 1.38, 1700, 750, 1, { att: .05, q: .5, curve: 1.9 }); for (let i = 0; i < 12; i++) bubble(x, .1 + i * .09, 400 + (i * 173) % 520, .4 - i * .02, .06); }),
+  plaster: () => made(.8, .8, x => { tone(x, 0, .2, 380, 130, .8, { shape: 1 }); air(x, 0, .22, 1400, 600, 1, { q: .7 }); const r = dice(62); for (let i = 0; i < 12; i++) struck(x, .08 + r() * .6, 520 + r() * 700, WOOD, .5 - i * .03, .5); }),
+  skid: () => made(.3, .6, x => { tone(x, 0, .28, 640, 1250, .8, { att: .02, wob: .03, wr: 38, curve: 1.8 }); air(x, 0, .2, 1500, 2400, .2); }),
+  teeter: () => made(.5, .6, x => { for (let i = 0; i < 6; i++) struck(x, i * .075, i % 2 ? 900 : 1010, IRON, .35 + i * .05, .3); }),
+  armour: i => () => made(.6, .8, x => { const f = [470, 560, 520][i]; struck(x, 0, f, IRON, 1, 1); struck(x, .025, f * 1.9, TIN, .7, .6); struck(x, .11 + i * .02, f * 1.4, IRON, .4, .4); tone(x, 0, .1, 330, 160, .5); }),
+  lid: () => made(1.1, .6, x => { for (let i = 0, t = 0; i < 14; i++) { struck(x, t, i % 2 ? 1450 : 1320, TIN, .8 - i * .05, .3); t += .15 * .84 ** i; } }), // a helmet left spinning on the floor
+  pump: () => made(.26, .6, x => { air(x, 0, .17, 900, 2100, .9, { att: .05, q: 1.4, curve: 1.6 }); struck(x, .18, 620, WOOD, .5, .4); }),
+  squeak: () => made(.8, .55, x => { for (let i = 0; i < 6; i++) tone(x, i * .125, .1, 900 + i * 95, 1180 + i * 120, .7, { shape: 1, att: .012, wob: .05, wr: 45, curve: 1.6 }); }),
+  raspberry: () => made(1.4, .7, x => { for (const [f, v] of [[232, 1], [241, .6]]) tone(x, 0, 1.38, f, f * .8, v, { shape: 2, att: .02, wob: .16, wr: 23, curve: .6 }); air(x, 0, 1.38, 1700, 1200, .5, { att: .03, q: .8, curve: .7 }); }),
+  rubber: () => made(.28, .7, x => { tone(x, 0, .26, 300, 620, 1, { shape: 1, wob: .1, wr: 26, curve: 3.5 }); struck(x, 0, 700, WOOD, .3, .4); }),
+  fizz: () => made(.95, .65, x => { const r = dice(63); air(x, 0, .93, 3200, 4600, .7, { att: .08, q: .7, curve: .4 }); for (let i = 0; i < 22; i++) air(x, r() * .9, .012, 2200 + r() * 1800, 2000, .7 * r(), { seed: i + 2 }); }),
+  cannon: () => made(1.1, .85, x => { tone(x, 0, .5, 300, 55, 1, { shape: 1, curve: 4, glide: .5 }); air(x, 0, .5, 1500, 350, 1.3, { q: .6, curve: 4 }); air(x, .1, .95, 700, 380, .5, { att: .06, q: .6, curve: 2.5, seed: 5 }); }),
   crackle: () => made(.2, .6, x => { struck(x, 0, 2700, [[1, 1, .1], [1.6, .5, .06]], 1, .6); struck(x, .06, 3300, [[1, .6, .08]], 1, .4); })
 };
 const buf = (S, key, o = {}, vol = .4, more = {}) => S.buf(key, N[key], more.at || 0, vol, { wet: more.wet ?? .12, rate: more.rate || 1 });
@@ -243,6 +257,23 @@ const FX = {
   charge: S => { buf(S, 'bones', {}, .35, { rate: 1.3 }); S.note('brass', S.chord[0] - 12, 0, .5, .28, { slide: 7 }); }, clang: (S, o) => { S.duck(.35, .5); buf(S, 'clank', o, .5, { rate: 1.4, wet: .4 }); }, thud: S => { buf(S, 'thump', {}, .8, { rate: .8 }); buf(S, 'bones', {}, .22); S.note('timp', S.chord[0] - 12, 0, .3, .25); },
   slapped: S => { hurt(S, {}); buf(S, 'splat', {}, .5); }, grabbed: S => { buf(S, 'clank', {}, .4, { rate: 1.5 }); S.note('clarinet', S.scale(1), .05, .4, .24, { slide: 9 }); }, fell: S => { S.duck(.4, .8); S.note('clarinet', S.scale(8), 0, .6, .21, { slide: -22 }); buf(S, 'fall', {}, .35); buf(S, 'thump', {}, .5, { at: .58 }); },
   blink: (S, o) => { S.note('ghost', S.scale(3), 0, .3, .24, { slide: 12, wet: .5 }); buf(S, 'puff', o, .32, { rate: 1.5 }); S.hit('tri', .22, .16, { wet: .4 }); },
+  // --- the live surprises: each warning lasts as long as the picture's
+  rattling: (S, o) => { buf(S, 'door', o, .65); S.note('timp', S.chord[0] - 12, 1.2, .5, .22); },
+  burst: (S, o) => { S.duck(.35, .8); buf(S, 'crash', o, .35); buf(S, 'gush', o, .36); line(S, 'clarinet', [0, 2, 3, 5].map(k => S.scale(k)), .09, .16, .13); },
+  tipout: (S, o) => { buf(S, 'splash', o, .42); S.note('clarinet', S.scale(5), 0, .3, .18, { slide: -10 }); }, through: (S, o) => { S.duck(.4, .6); buf(S, 'plaster', o, .55, { wet: .3 }); }, skid: (S, o) => buf(S, 'skid', o, .24, { rate: .94 + turn('skid', 3) * .06 }),
+  teeter: (S, o) => { buf(S, 'teeter', o, .4, { wet: .3 }); S.note('oboe', S.scale(4), .05, .4, .13, { slide: 1 }); },
+  clatter: (S, o) => { const k = o.k || 0; many(S, 'armour', 3, o, .58 + (o.last ? .14 : 0), { wet: .35, rate: 1 + k * .035 }); S.note('xylo', S.scale(k), 0, .3, .22, { wet: .3 }); if (o.last) { S.duck(.4, .7); S.note('timp', S.chord[0] - 12, 0, .8, .45); S.hit('crash', .02, .22); buf(S, 'lid', o, .3, { at: .4, wet: .35 }); } }, // each suit a step higher, then a helmet spins to a stop
+  pump: (S, o) => buf(S, 'pump', o, .6 + .2 * clamp(o.k || 0, 0, 1), { rate: .85 + .55 * clamp(o.k || 0, 0, 1) }), squeak: (S, o) => buf(S, 'squeak', o, .3),
+  letgo: (S, o) => { S.duck(.35, 1); buf(S, 'pop', o, .3); buf(S, 'raspberry', o, .42, { rate: 1.15 }); buf(S, 'raspberry', {}, .22, { at: 1.2, rate: 1.28 }); buf(S, 'raspberry', {}, .13, { at: 2.28, rate: 1.05 }); },
+  boing: (S, o) => buf(S, 'rubber', o, .55, { rate: [1, 1.12, .9][turn('rubber', 3)] }), limp: (S, o) => { buf(S, 'raspberry', o, .22, { rate: .72 }); S.note('clarinet', S.scale(2), .3, .7, .12, { slide: -9 }); },
+  fuse: (S, o) => { buf(S, 'fizz', o, .3); for (let i = 0; i < 4; i++) S.hit('block', i * .22, .1 + i * .05, { rate: 1 + i * .1 }); },
+  boom: (S, o) => { S.duck(.6, .9); buf(S, 'cannon', o, .75, { wet: .3 }); S.note('timp', S.chord[0] - 12, 0, .9, .45); S.note('clarinet', S.scale(0), .08, .55, .2, { slide: 19 }); }, // up and over
+  plonk: (S, o) => { buf(S, 'thump', o, .8); buf(S, 'boing', o, .32, { at: .04, rate: .9 }); if (o.me) S.chord.forEach(m => S.note('brass', m + 12, .1, .3, .13, { wet: .3 })); },
+  cane: S => { S.note('mute', S.scale(3), 0, .3, .24, { slide: -1, wet: .3 }); S.note('mute', S.scale(3) - 1, .34, .75, .26, { slide: -3, wet: .3 }); }, // the audience has seen enough
+  swish: (S, o) => { buf(S, 'whoosh', o, .42); S.note('ghost', S.scale(2), 0, .22, .16, { slide: 10 }); },
+  offstage: (S, o) => { line(S, 'xylo', [7, 5, 4, 2, 0].map(k => S.scale(k)), .07, .25, .28); buf(S, 'claps', o, .3, { at: .2 }); },
+  scooped: (S, o) => { buf(S, 'splash', o, .32); line(S, 'clarinet', [0, 2, 4, 5].map(k => S.scale(k)), .07, .15, .13); }, clonked: (S, o) => { hurt(S, {}); many(S, 'armour', 3, o, .4); }, bopped: (S, o) => { hurt(S, {}); buf(S, 'rubber', o, .4, { rate: .8 }); },
+  squashed: (S, o) => { hurt(S, {}); buf(S, 'boing', o, .3, { rate: .7 }); }, hooked: (S, o) => { hurt(S, {}); S.note('clarinet', S.scale(3), .05, .35, .2, { slide: 12 }); },
   // --- the way out
   signal: S => { S.duck(.6, 1.3); const c = S.chord; for (const [t, m, l] of [[0, c[0], .12], [.16, c[0], .12], [.32, c[2], .4], [.8, c[0], .12], [.96, c[2], .5]]) { S.note('brass', m + 12, t, l, .3, { wet: .35 }); S.note('mute', m + 12, t, l, .16, { wet: .4 }); } }, // calling for a way out
   arrived: (S, o) => { buf(S, AWAY[o.who] || 'whoosh', {}, .42); FX.go(S); },
@@ -262,7 +293,8 @@ const ROOMS = {
 };
 
 // ---- turning events into sounds
-const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled' };
+const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled', scooped: 'scooped', clonked: 'clonked', bopped: 'bopped', squashed: 'squashed', hooked: 'hooked' };
+const STUNT = new Set('rattling burst tipout through skid teeter clatter pump squeak letgo boing limp fuse boom plonk cane swish offstage'.split(' '));
 const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent'.split(' '));
 const RENAME = { powerEnd: 'move-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights' };
 const num = v => typeof v === 'number' && isFinite(v);
@@ -278,6 +310,7 @@ function sound(e, run, thief) {
   if (t === 'power') return [e.id, o]; if (t === 'trick') return [e.id === 'wrap' ? 'wrap' : 'double', o];
   if (t === 'pressure') return [e.stage === 1 ? 'wary' : 'search', o]; if (t === 'trap') return ['trapbeat', { k: e.k }]; if (t === 'smash') return [e.china ? 'china' : 'crash', o];
   if (t === 'boss') return [{ bones: 'bones', kraken: 'kraken', show: 'show' }[e.o && e.o.id] || 'claw', o]; if (t === 'arrived') return ['arrived', { who: thief }];
+  if (STUNT.has(t)) return [t, { ...o, k: e.k, last: !!e.last, me: !!e.me }];
   if (HIT[t]) return [HIT[t], o]; if (RENAME[t]) return [RENAME[t], { ...o, who: t === 'calm' || t === 'rivalHit' ? kind : thief }];
   if (SAME.has(t)) return [t, { ...o, who: by ? kind : thief, ...(e.why ? { why: e.why } : {}), ...(e.hunted ? { hunted: true } : {}) }];
   return null;
@@ -305,9 +338,9 @@ function follow(Music, run, mode, thief, dt) {
 }
 // What a building will need, soonest first, as [key, maker]: working these out ahead of time stops a phone stumbling when one is first heard.
 const OWN = { hotel: ['chef', 'singer', 'butler', 'king'], museum: ['mummy', 'rex', 'knight'], factory: ['bear', 'jack', 'duck'], ship: ['captain', 'pirate', 'walrus'], theatre: ['panto', 'ballerina', 'magician'] };
-const HERE = { hotel: ['deskbell', 'glass', 'hum', 'zap'], museum: ['whistle', 'bones'], factory: ['rattle', 'tinwind', 'gears', 'chugs'], ship: ['bosun', 'wave', 'creak', 'splash', 'deep'], theatre: ['shh', 'claps', 'boo'] };
+const HERE = { hotel: ['deskbell', 'glass', 'hum', 'zap', 'door', 'gush', 'splash', 'plaster', 'skid'], museum: ['whistle', 'bones', 'armour0', 'armour1', 'armour2', 'lid', 'teeter'], factory: ['rattle', 'tinwind', 'gears', 'chugs', 'pump', 'raspberry', 'rubber', 'squeak', 'pop'], ship: ['bosun', 'wave', 'creak', 'splash', 'deep', 'fizz', 'cannon', 'boing'], theatre: ['shh', 'claps', 'boo'] };
 function needs(p, thief) {
-  if (!OWN[p]) return []; const list = [], add = (...ks) => { for (const k of ks) list.push([k, N[k]]); }, three = k => { for (let i = 0; i < 3; i++) list.push([k + i, N[k](i)]); };
+  if (!OWN[p]) return []; const list = [], add = (...ks) => { for (const k of ks) { const i = k.slice(-1); list.push([k, i >= '0' && i <= '9' ? N[k.slice(0, -1)](+i) : N[k]]); } }, three = k => { for (let i = 0; i < 3; i++) list.push([k + i, N[k](i)]); };
   for (const g of FLOOR[p]) for (let i = 0; i < 3; i++) list.push([`foot-${g}${i}`, foot(g, i)]);
   three('cloth'); three('coin'); add('glass', 'thump', 'whoosh', 'switch', HERE[p][0], 'bonk'); for (const w of ['huh', 'oi', 'hm', 'oh', 'mutter', 'ah']) list.push([gruntId(w, p, ''), gruntOf(w, p, '')]);
   add('snore'); for (const o of OWN[p]) list.push(['say-' + o, SHOUT[o]]); list.push(['bark-' + p, BARK(p)]); add('growl'); three('sniff'); for (const w of ['huh', 'oi', 'hm', 'oh']) list.push([gruntId(w, p, 'chief'), gruntOf(w, p, 'chief')]);
