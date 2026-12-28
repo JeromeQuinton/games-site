@@ -25,7 +25,8 @@
   const THIEVES = [
     { id: 'magpie', name: 'Magpie', line: 'Loves anything shiny', perk: { tips: 2 }, good: 'Pockets and tips pay double', more: { tips: 3 }, better: 'Pockets and tips pay triple', move: 'glide' }, { id: 'velvet', name: 'Velvet', line: 'Never in a hurry', perk: { hush: 0.85 }, good: 'Steps are 15% quieter', more: { hush: 0.72 }, better: 'Steps are over a quarter quieter', move: 'fade' },
     { id: 'pocket', name: 'Pocket', line: 'Small. Takes a lot', perk: { strong: 0.8 }, good: 'Heavy bags slow you 20% less', more: { strong: 0.65, hush: 0.88 }, better: 'Heavy bags slow you 35% less, and you step more softly', move: 'light' }, { id: 'dapper', name: 'Dapper', line: 'Always overdressed', perk: { stun: 1 }, good: 'Thrown loot stuns for a second longer', more: { stun: 2 }, better: 'Thrown loot stuns for two seconds longer', move: 'bow' },
-    { id: 'biscuit', name: 'Biscuit', woof: true, line: 'A very bad dog', perk: { pal: 1 }, good: 'Guard dogs hear you no better than guards do', more: { pal: 0.5 }, better: 'Guard dogs barely hear you', move: 'zoom', need: 5 }, { id: 'nan', name: 'Nan', line: 'Back in ten minutes, dear', perk: { lull: 1.2 }, good: 'Owners take a second longer to wake', more: { lull: 2.4 }, better: 'Owners take over two seconds longer to wake', move: 'tea', need: 10 }];
+    { id: 'biscuit', name: 'Biscuit', woof: true, line: 'A very bad dog', perk: { pal: 1 }, good: 'Guard dogs hear you no better than guards do', more: { pal: 0.5 }, better: 'Guard dogs barely hear you', move: 'zoom', need: 5 }, { id: 'nan', name: 'Nan', line: 'Back in ten minutes, dear', perk: { lull: 1.2 }, good: 'Owners take a second longer to wake', more: { lull: 2.4 }, better: 'Owners take over two seconds longer to wake', move: 'tea', need: 10 },
+    { id: 'flourish', name: 'Flourish', line: 'Would like some applause', perk: { voice: 60 }, good: 'Guards who hear you look just behind you', more: { voice: 110 }, better: 'Guards who hear you look well behind you', move: 'swap', need: 15 }];
   // Each thief has one special move, charged by stealing and by daring play.
   const MOVES = {
     glide: { name: 'Swoop', secs: 1.1, text: 'Fly over furniture and guards, snatching loot on the way.' },
@@ -33,7 +34,8 @@
     light: { name: 'Deep Pockets', secs: 6, text: 'Your bag weighs nothing. Nearby loot jumps in at half its weight.' },
     bow: { name: 'Take a Bow', secs: 3, text: 'Everyone near you stops to clap, and throws coins.' },
     zoom: { name: 'Zoomies', secs: 3, text: 'A mad dash. Bowl over anyone in your way.' },
-    tea: { name: 'Tea Break', secs: 6, text: 'Put down a teapot. Everyone nearby comes over for a cup.' }
+    tea: { name: 'Tea Break', secs: 6, text: 'Put down a teapot. Everyone nearby comes over for a cup.' },
+    swap: { name: 'Hey Presto', secs: 6, text: 'Leave a double in a puff of cards. Tap again and you swap places with it.' }
   };
   // Loot banked as a thief raises their rank: 2 a better knack, 3 a longer move, 4 a head start on it.
   const RANKS = [0, 3000, 9000, 20000], rankOf = v => RANKS.filter(r => v >= r).length;
@@ -353,7 +355,7 @@
     if (o.id === 'walker') { // light fingers from close by, but a loud bag wakes her, and then everyone
       if (o.wait > 0) { if ((o.wait -= dt) <= 0) { o.mode = 'walk'; o.calm = 3; } return; } o.calm = (o.calm || 0) - dt; const d = dist(o, run); if (!o.v || run.grace > 0) return;
       if (o.calm <= 0 && run.ring > 34 && d < run.ring * 0.62) { o.mode = 'awake'; o.wait = 4; run.stats.screams++; ev.push({ type: 'scream', o }); noise2(run, o, 250, ev, 'scream'); }
-      else if (d < 27) { F.loot.push({ kind: 'candlestick', w: 2, v: o.v, x: o.x, y: o.y, cool: 0.35, from: { x: o.x, y: o.y - 14 } }); o.v = 0; run.stats.pockets++; ev.push({ type: 'pinch', o }); } return;
+      else if (d < 27) { F.loot.push({ kind: 'candlestick', w: 2 + (F.more || 0), v: o.v, x: o.x, y: o.y, cool: 0.35, from: { x: o.x, y: o.y - 14 } }); o.v = 0; run.stats.pockets++; ev.push({ type: 'pinch', o }); } return;
     }
     const line = party(o), best = line.reduce((a, b) => dist(b, run) < dist(a, run) ? b : a), d = dist(best, run);
     if (o.id === 'tour') { // one more tourist. Stand still and they sweep you along
@@ -435,7 +437,7 @@
   function safe(run, dt, ev) {
     const F = run.floor, s = F.safe; if (!s || s.open || run.moving || dist(run, s) > 26) return; const was = Math.ceil(s.left * 2);
     s.left -= dt * (has(run, 'lockpick') ? 3 : 1); if (Math.ceil(s.left * 2) < was && s.left > 0) { ev.push({ type: 'click' }); noise2(run, run, 62, ev, 'click'); }
-    if (s.left <= 0) { s.open = true; run.stats.safes++; F.loot.push({ kind: 'gems', w: 2, v: money(base(F.f) * 6), x: s.x, y: s.y, cool: 0.35, from: { x: s.x, y: s.y - 14 } }); ev.push({ type: 'safe' }); }
+    if (s.left <= 0) { s.open = true; run.stats.safes++; F.loot.push({ kind: 'gems', w: 2 + (F.more || 0), v: money(base(F.f) * 6 * (F.worth || 1)), x: s.x, y: s.y, cool: 0.35, from: { x: s.x, y: s.y - 14 } }); ev.push({ type: 'safe' }); }
   }
   // Two hatches joined by a passage only a thief fits through. You have to step off before it works again.
   function vents(run, ev) {
@@ -621,7 +623,7 @@
   function deck(run, dt, ev) {
     const F = run.floor; if (F.waves) waves(run, dt, ev); if (!F.roll) return; run.bump -= dt; const k = leanAt(F), v = k * T.roll.slide * dt;
     if (run.moving || !(F.plinths.some(p => dist(p, run) < 15) || (F.safe && dist(F.safe, run) < 26))) run.x += v; // stand on a plinth or by a safe and you hold on
-    for (const l of F.loot) if (!l.on && !l.treasure && l.kind !== 'bag') { l.x += v * 1.5; push(F, l, 11); }
+    for (const l of F.loot) if (!l.on && !l.treasure && !l.prize && l.kind !== 'bag') { l.x += v * 1.5; push(F, l, 11); }
     for (const b of F.barrels) {
       b.v += (k * 165 - b.v) * Math.min(1, dt * 1.6); b.x += b.v * dt; b.turn += b.v * dt / 12; if (b.x < 14 || b.x > W - 14) { b.x = Math.max(14, Math.min(W - 14, b.x)); if (Math.abs(b.v) > 60) ev.push({ type: 'thump', x: b.x, y: b.y }); b.v *= -0.3; } if (Math.abs(b.v) < 45) continue;
       if (dist(b, run) < 19 && run.bump <= 0 && run.grace <= 0) { run.bump = 1.6; run.stun = 0.45; run.stats.splash++; crack(run, ev); run.y += run.y < b.y ? -14 : 14; ev.push({ type: 'barrel' }); noise2(run, b, 150, ev, 'barrel'); }
@@ -707,7 +709,7 @@
   const weight = load => Math.max(0, load.reduce((s, i) => s + i.w, 0)), value = load => load.reduce((s, i) => s + i.v, 0);
   const pace = (load, extra = 0, slow = T.slow) => Math.max(T.minSpeed, 1 / (1 + slow * (weight(load) + extra)));
   const loud = (load, extra = 0) => Math.min(T.noiseCap, T.noise + T.noisePer * (weight(load) + extra));
-  const extra = run => run.trick ? TRICKS[run.trick.id].w : 0, burden = run => (run.power && run.power.id === 'light' ? 0 : weight(run.load)) + extra(run), has = (run, id) => run.kit.includes(id), doing = (run, id) => !!run.power && run.power.id === id, speed = run => doing(run, 'light') ? 1.12 : pace(run.load, extra(run), (has(run, 'straps') ? 0.009 : T.slow) * (run.perk.strong || 1)), noise = run => (doing(run, 'fade') ? 0 : doing(run, 'zoom') ? 1.4 : 1) * loud(doing(run, 'light') ? [] : run.load, extra(run)) * (run.perk.hush || 1) * (has(run, 'slippers') ? 0.67 : 1), holds = (run, kind) => run.load.some(l => l.kind === kind);
+  const extra = run => run.trick ? TRICKS[run.trick.id].w : 0, burden = run => (run.power && run.power.id === 'light' ? 0 : weight(run.load)) + extra(run), has = (run, id) => run.kit.includes(id), doing = (run, id) => !!run.power && run.power.id === id, speed = run => doing(run, 'light') ? 1.12 : pace(run.load, extra(run), (has(run, 'straps') ? 0.009 : T.slow) * (run.perk.strong || 1)), noise = run => (doing(run, 'fade') ? 0 : doing(run, 'zoom') ? 1.4 : 1) * loud(doing(run, 'light') ? [] : run.load, extra(run)) * (run.perk.hush || 1) * (law(run).loud || 1) * (has(run, 'slippers') ? 0.67 : 1), holds = (run, kind) => run.load.some(l => l.kind === kind);
   // Leaving something behind on the stairs. `without` says what the bag would be like, `ditch` does it. Coins weigh nothing and stay.
   const canDitch = i => i && i.kind !== 'coins', feel = run => ({ v: value(run.load), w: burden(run), speed: Math.min(1, speed(run)), noise: Math.min(1, noise(run) / T.noiseCap) });
   const without = (run, k) => feel({ ...run, power: null, load: run.load.filter((_, i) => i !== k) }), precious = (run, k) => { const i = run.load[k]; return !!(i.prize || i.treasure || i.bag || i.v >= value(run.load) / 4); };
@@ -715,13 +717,47 @@
   const give = (run, id) => { run.trick = TRICKS[id] ? { id, left: 0 } : null; };
 
   // gentle: a first run, with nobody but the sleeping owner on floor 1.
-  function newRun(loc, seed, bags, kit = [], gentle = false, perk = {}) {
-    const run = { loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0 } };
+  function newRun(loc, seed, bags, kit = [], gentle = false, perk = {}, rule = null) {
+    const run = { rule: ruleOf(rule) ? rule : null, loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { raided: 0, chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swaps: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0 } };
     enter(run, kit.includes('lift') && run.kit.includes('lift') ? 3 : 1); run.from = run.f; return run;
   }
   const free = run => run.bags.filter(b => !run.load.some(i => i.bag === b));
   const uncaked = (F, run) => { if (run.green) for (const l of F.loot) if (l.kind === 'cake') plainer(l); return F; }; // never in the first three runs
-  const peek = (run, f, show) => sideOn(run, f) ? wayUp(run, f) : ease(uncaked(makeFloor(run.loc, run.seed, f, free(run), show, run.alert, run.green), run), run.fresh, run.seed);
+  // One changed rule for a daily heist (RULES), or a harder one somebody chose for a star (HARD). run.rule is its id. `floor` changes a finished floor, using only q for chance, so everybody gets the same.
+  // guard: what the rule does to each guard, and to the ones who come in later. F.fast, F.creak, F.more and F.worth are read where the thief moves, steps and picks up spilt jewels.
+  const all = (F, k) => { for (const g of F.guards) k(g); };
+  const RULES = {
+    dark: { name: 'Blackout', line: 'It’s dark, and torches reach half as far.', not: ['museum'], floor: F => { F.dark = 1e9; F.sw = null; } },
+    crowd: { name: 'Extra shift', line: 'One more guard, but they’re all slow.', not: ['ship', 'theatre'], guard: g => { g.walk *= 0.4; g.run *= 0.65; }, floor: (F, q) => { const g = makeGuard(F.f, F.guards[0].route.map(p => ({ ...p })).reverse(), 0, false, 0, 0); g.leg = Math.floor(q() * 4); Object.assign(g, g.route[(g.leg + 3) % 4]); place(g); F.guards.push(g); all(F, RULES.crowd.guard); } },
+    heavy: { name: 'Heavy night', line: 'All loot weighs one more.', floor: F => { F.more = 1; for (const l of F.loot) l.w++; } },
+    roll: { name: 'Rough night', line: 'The floor tips from side to side.', not: ['ship', 'theatre'], floor: (F, q) => { F.roll = q() < 0.5 ? 1 : -1; } },
+    rich: { name: 'Pay day', line: 'Loot is worth 50% more. Guards are quicker.', guard: g => { g.walk *= 1.15; g.run *= 1.1; }, floor: F => { F.worth = 1.5; for (const l of F.loot) if (l.kind !== 'bag') l.v = money(l.v * 1.5); all(F, g => { if (g.jewels) g.jewels = money(g.jewels * 1.5); RULES.rich.guard(g); }); if (F.folk && F.folk.v) F.folk.v = money(F.folk.v * 1.5); } },
+    dogs: { name: 'Dog night', line: 'Every guard is a dog. They hear, but can’t see.', not: ['theatre'], guard: g => { if (g.dog) return; g.dog = true; delete g.jewels; g.see = 0; g.run *= 1.08; delete g.type; if (g.mode === 'sleep') g.mode = 'patrol'; }, floor: F => all(F, RULES.dogs.guard) },
+    fast: { name: 'Fast night', line: 'You move a fifth faster. So do they.', guard: g => { g.walk *= 1.2; g.run *= 1.2; }, floor: F => { F.fast = 1.2; all(F, RULES.fast.guard); for (const o of [F.owner, ...F.mob]) if (o) o.run *= 1.2; } },
+    creak: { name: 'Creaky floors', line: 'The boards creak, so your steps are louder.', floor: F => { F.creak = 1.3; } },
+    hush: { name: 'Thick carpet', line: 'Your steps are silent, but guards see further.', guard: g => { g.see *= 1.4; }, floor: F => { F.creak = 0; all(F, RULES.hush.guard); } }
+  };
+  const HARD = { // loud, add, grip and still are read where the thing happens, through law(run)
+    clatter: { name: 'Squeaky shoes', line: 'Your steps are twice as loud.', loud: 2 },
+    weighty: { name: 'Lead lining', line: 'Everything you steal weighs three more.', add: 3 },
+    hands: { name: 'Sticky fingers', line: 'You can’t throw loot or bananas.', grip: true },
+    nomove: { name: 'Nothing special', line: 'You have no special move.', still: true },
+    extra: { name: 'One more guard', line: 'There’s one more guard on every floor.', floor: (F, q) => { const rt = corners(0, 3, F.show ? 1 : 2, 4), at = Math.floor(q() * 4); if (q() < 0.5) rt.reverse(); const g = makeGuard(F.f, rt, at, false, rt[at].x, rt[at].y); g.walk *= 1.15; place(g); F.guards.push(g); } }
+  };
+  const ruleOf = id => typeof id === 'string' ? Object.hasOwn(RULES, id) ? RULES[id] : Object.hasOwn(HARD, id) ? HARD[id] : null : null;
+  const hardOf = id => typeof id === 'string' && Object.hasOwn(HARD, id) ? HARD[id] : null, law = run => ruleOf(run.rule) || {}, STAR = 5, OPEN = 6; // floors to rob for a star; the floor that opens the harder rules
+  // Harder rules: the highest floor reached, whether the player has been told, the rule in use, and stars as building:rule.
+  function okHard(h, top = 0) { const o = h && typeof h === 'object' ? h : {}, t = Math.min(T.top, Math.max(natural(o.top), top)); return { top: t, told: o.told === true, on: t >= OPEN && hardOf(o.on) ? o.on : null, got: Object.keys(LOCATIONS).flatMap(l => Object.keys(HARD).map(k => l + ':' + k)).filter(k => Array.isArray(o.got) && o.got.includes(k)) }; }
+  function twist(F, run) { const x = ruleOf(run.rule); if (x) { if (x.floor) x.floor(F, rng(run.seed * 1201 + F.f * 37), run); F.rule = run.rule; } return F; }
+  // Which rule a day has: from day RULED on, each building goes through its own rules in a mixed order, all of them once before any comes back. Every second day steps aside if a neighbour has the same.
+  const RULED = 20816;
+  function ruleOn(day) {
+    if (!(day >= RULED)) return null;
+    const at = d => { const b = d % 5, loc = Object.keys(LOCATIONS)[b], ids = Object.keys(RULES).filter(k => !(RULES[k].not || []).includes(loc)), v = Math.floor((d - RULED) / 5), k = v % ids.length, q = rng(Math.floor(v / ids.length) * 5 + b + 1), mix = ids.map(id => [q(), id]).sort((a, b) => a[0] - b[0]).map(p => p[1]); return [...mix.slice(k), ...mix.slice(0, k)]; }, mine = at(day);
+    if ((day - RULED) % 2 === 0) return mine[0]; const near = [at(day - 1)[0], at(day + 1)[0]]; return mine.find(id => !near.includes(id)) || null;
+  }
+  const peek = (run, f, show) => twist(plan(run, f, show), run);
+  const plan = (run, f, show) => sideOn(run, f) ? wayUp(run, f) : ease(uncaked(makeFloor(run.loc, run.seed, f, free(run), show, run.alert, run.green), run), run.fresh, run.seed);
   // Two ways up. After floor 4 three buildings have a second staircase, which covers floors 5 to 7 and meets the usual way again below floor 8.
   // The usual way is untouched. The other way has floors of its own, made from another seed, so everyone with the same seed gets the same two.
   // A quiet way has one guard fewer on a floor, or a camera fewer where there is only one guard, and less to steal. A rich way has one guard more and more to steal.
@@ -744,7 +780,7 @@
   // What a way up holds, floor by floor, for the choice on the stairs. side: null for the usual way.
   const worth = F => F.loot.reduce((t, l) => t + (l.kind === 'bag' ? 0 : l.v), 0) + (F.folk && F.folk.v || 0) + F.guards.reduce((t, g) => t + (g.jewels || 0), 0);
   const ahead = (run, side) => [5, 6, 7].map(f => { const F = peek({ ...run, side, alert: f === run.f + 1 ? run.alert : 0 }, f, false), dogs = F.guards.filter(g => g.dog).length; return { f, kind: F.kind, guards: F.guards.length - dogs, dogs, cams: F.cams.length, loot: worth(F), bag: F.loot.some(l => l.kind === 'bag') }; });
-  function enter(run, f, show = false) { run.f = f; run.banana = has(run, 'banana'); run.hunted = run.posed = false; run.framed = null; run.wob = run.tilt = 0; run.hold = run.ache = 0; run.stared = false; run.power = run.ride = null; run.crowd = run.cover = false; run.wrapped = 0; run.still = 0; run.mark = run.stats.chased; run.tock = 0; for (const i of run.load) { i.used = true; if (i.treasure) i.away = true; } run.floor = peek(run, f, show); if (run.gentle && f === 1) run.floor.guards = []; if (has(run, 'lockpick')) run.floor.open = true; run.vented = false; if (show) run.stats.shows++; Object.assign(run, { x: run.floor.start.x, y: run.floor.start.y, dir: -Math.PI / 2, head: -Math.PI / 2, stride: f > 1 ? 0.5 : 0, leap: null, rest: 0, ring: 0, lit: 0, calm: 0, atStairs: false, grace: 1.2 }); if (run.trick && run.trick.left > 0) run.trick = null; }
+  function enter(run, f, show = false) { run.f = f; if (law(run).still) run.perk = { ...run.perk, move: null }; run.banana = has(run, 'banana') && !law(run).grip; run.hunted = run.posed = false; run.framed = null; run.wob = run.tilt = 0; run.hold = run.ache = 0; run.stared = false; run.power = run.ride = null; run.crowd = run.cover = false; run.wrapped = 0; run.still = 0; run.mark = run.stats.chased; run.tock = 0; for (const i of run.load) { i.used = true; if (i.treasure) i.away = true; } run.floor = peek(run, f, show); if (run.gentle && f === 1) run.floor.guards = []; if (has(run, 'lockpick')) run.floor.open = true; run.vented = false; if (show) run.stats.shows++; Object.assign(run, { x: run.floor.start.x, y: run.floor.start.y, dir: -Math.PI / 2, head: -Math.PI / 2, stride: f > 1 ? 0.5 : 0, leap: null, rest: 0, ring: 0, lit: 0, calm: 0, atStairs: false, grace: 1.2 }); if (run.trick && run.trick.left > 0) run.trick = null; }
 
   const NODES = []; for (let c = 0; c < 4; c++) for (let y = 0; y < 6; y++) NODES.push({ x: XS[c], y: YS[y], c, r: y });
   const near = (F, p) => { let best = null, bd = 1e9; for (const n of NODES) { const d = dist(n, p) + (clear(F, p, n, R - 2) ? 0 : 400); if (d < bd) { bd = d; best = n; } } return best; };
@@ -771,6 +807,8 @@
     if (F.walls.length) push(F, g, R - 2);
     return !g.path.length;
   }
+  // Flourish throws their voice: a guard who hears the footsteps looks this far behind them.
+  const voice = run => { const k = run.perk.voice; if (!k) return run; const p = { x: run.x - Math.cos(run.dir) * k, y: run.y - Math.sin(run.dir) * k }; push(run.floor, p, R); return p; };
   const home = (F, g) => { g.mode = 'patrol'; g.busy = 0; g.path = route(F, g, g.route[g.leg]); };
   function hear(F, g, p, ev, why) {
     if (g.mode === 'chase' && !g.dog) return;
@@ -796,7 +834,7 @@
     g.think -= dt; g.moving = 1;
     if (seen) g.alert = Math.min(1, g.alert + dt / (T.seen * (has(run, 'hat') ? 1.8 : 1) * (holds(run, 'balloons') ? 0.6 : 1) * (0.6 + 0.8 * d / g.see))); else g.alert = Math.max(0, g.alert - dt * 0.9);
     if (g.alert >= 1 && g.mode !== 'chase') { g.mode = 'chase'; g.lost = 0; g.think = 0; run.stats.chased++; ev.push({ type: 'spotted', g }); }
-    if (run.grace <= 0 && run.ring > 12 && d < ears + R && g.think <= 0) { g.think = 0.4; if (g.dog && g.mode !== 'chase') run.stats.chased++; if (g.mode === 'patrol' && hushed(F)) run.stats.coughs++; hear(F, g, run, ev, 'steps'); }
+    if (run.grace <= 0 && run.ring > 12 && d < ears + R && g.think <= 0) { g.think = 0.4; if (g.dog && g.mode !== 'chase') run.stats.chased++; if (g.mode === 'patrol' && hushed(F)) run.stats.coughs++; hear(F, g, g.dog ? run : voice(run), ev, 'steps'); }
     if (g.mode === 'chase') {
       if (seen) { g.lost = 0; g.path = route(F, g, run); } else g.lost += dt;
       if ((go(F, g, g.run, dt) && !seen) || g.lost > 2.2) { g.mode = 'look'; g.busy = 0; g.wait = 1.2; g.alert = 0; if (!run.power) { run.stats.shaves++; if (F.shaves++ < 2) tip(run, 0.6, 'shave', ev); } }
@@ -809,7 +847,7 @@
     else { if (!g.path.length) g.path = F.cut ? route(F, g, g.route[g.leg]) : [{ ...g.route[g.leg] }]; if (go(F, g, g.walk * brisk, dt)) { g.leg = (g.leg + 1) % g.route.length; g.wait = 0.55; } }
     if (d < R * 2 - 1 && run.grace <= 0 && !fooled) nab(run, ev, g);
   }
-  function spill(run, g, ev) { run.stats.jewels++; run.floor.loot.push({ kind: 'case', w: 2, v: g.jewels, x: g.x, y: g.y, cool: 0.35, from: { x: g.x, y: g.y - 14 } }); g.jewels = 0; ev.push({ type: 'jewels', g }); }
+  function spill(run, g, ev) { run.stats.jewels++; run.floor.loot.push({ kind: 'case', w: 2 + (run.floor.more || 0), v: g.jewels, x: g.x, y: g.y, cool: 0.35, from: { x: g.x, y: g.y - 14 } }); g.jewels = 0; ev.push({ type: 'jewels', g }); }
   function nab(run, ev, by) {
     if (by.hand || by.soft) { knock(run, ev, 'heckled', by); run.grace = Math.max(run.grace, 1.1); return; } // stage hands only want the props back
     if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' ? by.why === 'light' ? 'Caught in the spotlight' : 'Far too noisy' : 'Walked into a guard'; return; }
@@ -835,7 +873,7 @@
     if (o.mode === 'wake') { if ((o.wait -= dt) <= 0) { o.mode = 'chase'; o.think = 0; o.shout = 0.4; o.warm = 0; } return; }
     o.mode = has ? 'chase' : 'fetch'; o.moving = 1; o.think -= dt; o.warm = Math.min(1, o.warm + dt);
     if (has && doing(run, 'fade')) { o.moving = 0; o.dir += dt * 3; o.warm = 0; return; } // where did they go?
-    const to = has ? run : left; if (!to) return;
+    const to = has ? mark(run, o, ev) : left; if (!to) return;
     if (o.pause > 0) { o.pause -= dt; o.moving = 0; return; }
     if (o.blink && (o.trick = (o.trick ?? 2.4) - dt) <= 0) { o.trick = 3.4; const n = NODES.filter(n => n.r > 0 && n.r < 5 && dist(n, to) > 95 && dist(n, to) < 175 && dist(n, o) > 60).sort((a, b) => dist(a, to) - dist(b, to))[0]; if (n && dist(n, to) < dist(o, to) + 20) { ev.push({ type: 'blink', o, from: { x: o.x, y: o.y }, to: n }); o.x = n.x; o.y = n.y; o.pause = 0.75; o.path = []; o.think = 0; return; } }
     if (o.gallop) { const k = Math.abs(angDiff(o.dir, o.way ?? o.dir)); o.way = o.dir; o.pace = k > 0.04 ? Math.max(0, (o.pace || 0) - k * 1.1) : Math.min(1, (o.pace || 0) + dt * 0.8); } // builds up speed, but takes corners badly
@@ -885,7 +923,7 @@
     if ((p.left -= dt * (has(run, 'lockpick') ? 3 : 1)) <= 0) { p.done = true; run.alert = 0; run.stats.panels++; if (run.floor.t < T.wary) run.floor.stage = 0; ev.push({ type: 'panel' }); }
   }
   // Leaving a floor: was there a chase, or did nobody notice a thing?
-  function remember(run, ev) {
+  function remember(run, ev) { if (run.floor.taken) run.stats.raided++;
     const F = run.floor; run.unseen = run.stats.chased === run.mark && !run.hunted; const was = run.alert; run.alert = Math.max(0, Math.min(2, was > 1 ? 1 : was + (run.unseen ? -1 : run.stats.chased > run.mark ? 1 : 0))) /* nobody can stay on full alert for two floors, so one bad patch never feeds itself */;
     if (run.unseen && F.guards.length && F.taken) { run.stats.unseen++; tip(run, 0.5, 'unseen', ev); }
   }
@@ -908,7 +946,7 @@
       if (!F.show) F.guards.forEach((g, i) => { const c = i % 2; g.route = corners(c, 3 - (1 - c) * Math.floor(r() * 2), 1 + (i % 2), 4); if (i % 2) g.route.reverse(); g.leg = Math.floor(r() * 4); if (g.mode === 'patrol') home(F, g); });
     }
     if (F.backups < 2 && F.t > T.backup + F.backups * 16 && dist(run, F.start) > 170) {
-      F.backups++; const rt = corners(0, 3, 1, 4), g = makeGuard(F.f, rt, 3, false, F.start.x, F.start.y); g.dir = -Math.PI / 2; g.path = route(F, g, rt[g.leg]); F.guards.push(g); ev.push({ type: 'backup' });
+      F.backups++; const rt = corners(0, 3, 1, 4), g = makeGuard(F.f, rt, 3, false, F.start.x, F.start.y); g.dir = -Math.PI / 2; g.path = route(F, g, rt[g.leg]); F.guards.push(g); ev.push({ type: 'backup' }); const x = ruleOf(run.rule); if (x && x.guard) x.guard(g);
     }
   }
 
@@ -916,22 +954,57 @@
     const k = run.trick, F = run.floor; if (!k || k.left > 0) return;
     k.left = TRICKS[k.id].secs; ev.push({ type: 'trick', id: k.id }); if (k.id === 'double') F.decoy = { x: run.x, y: run.y, dir: run.dir, think: 0 };
   }
+  // What a double does, cardboard or Flourish's: once a second it calls over every guard nearby who can't see the real one. Dogs and owners know better.
+  function beckon(run, d, dt, ev, blind = false) {
+    const F = run.floor; if ((d.think -= dt) > 0) return; d.think = 1; for (const g of F.guards) if (!g.dog && dist(g, d) < 180 && (blind || !sees(F, g, run))) { if (g.mode === 'chase') { g.mode = 'look'; g.alert = 0; } hear(F, g, d, ev, 'decoy'); }
+  }
   function tricks(run, dt, ev) {
     const k = run.trick, F = run.floor, d = F.decoy; if (!k || k.left <= 0) return;
     k.left -= dt;
     if (d) {
-      d.think -= dt; if (d.think <= 0) { d.think = 1; for (const g of F.guards) if (!g.dog && dist(g, d) < 180 && !sees(F, g, run)) { if (g.mode === 'chase') { g.mode = 'look'; g.alert = 0; } hear(F, g, d, ev, 'decoy'); } }
+      beckon(run, d, dt, ev);
       if (F.guards.some(g => dist(g, d) < 15)) k.left = 0;
     }
     if (k.left <= 0) { run.trick = null; F.decoy = null; ev.push({ type: 'trickEnd', id: k.id, ...(d || {}) }); }
   }
 
   // ---- special moves
-  function brave(run, q, ev) { if (!run.perk.move || run.power || run.nerve >= 1) return; run.nerve = Math.min(1, run.nerve + q * (has(run, 'fizz') ? 1.8 : 1)); if (run.nerve > 0.995) { run.nerve = 1; ev.push({ type: 'ready' }); } }
+  function brave(run, q, ev) { if (!run.perk.move || run.power || swapping(run.floor) || run.nerve >= 1) return; run.nerve = Math.min(1, run.nerve + q * (has(run, 'fizz') ? 1.8 : 1)); if (run.nerve > 0.995) { run.nerve = 1; ev.push({ type: 'ready' }); } }
   const foes = F => [...F.guards, ...(F.owner ? [F.owner] : []), ...F.mob].filter(g => g.mode !== 'sleep');
+  // Flourish's double. It lives on the floor and not in run.power, because many rules look away while a power is running (spotlights, trapdoors, the portrait) and here they must not.
+  // near: closer than this a second press does nothing, so a double tap can't waste it. after: how long the double lasts once touched or swapped. face, blind: how near, and for how many seconds, people get cards in the face.
+  const TWIN = { near: 26, after: 1.6, grace: 0.8, face: 90, blind: 3 }, swapping = F => !!F.twin && !F.twin.done;
+  const stuck = S => !!S && !!((S.load && !S.load.g) || S.got === true || (S.got && S.got.me)); // in the bath, the cannon or the hook
+  // A faceful of cards for anyone too close, owners too, at each press.
+  function flurry(run, at, ev) { for (const g of foes(run.floor)) if (!g.ghost && g.dizzy <= 0 && g.tough <= 0 && dist(g, at) < TWIN.face) { if (g.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } g.dizzy = TWIN.blind; g.tough = TWIN.blind + 1; ev.push({ type: 'bonk', g, x: g.x, y: g.y, cards: true }); } }
+  function standIn(run, secs, ev) { const t = run.floor.twin = { x: run.x, y: run.y, dir: run.dir, left: secs, secs, think: 0, done: false, want: false, met: [] }; run.power = null; run.grace = Math.max(run.grace, 1); beckon(run, t, 0, ev, true); flurry(run, t, ev); }
+  // You land exactly where the double stands, or not at all.
+  const canSwap = run => { const F = run.floor, t = F.twin; return swapping(F) && !stuck(F.stunt) && !(run.leap && run.leap.high) && dist(run, t) >= TWIN.near && clear(F, t, t, R - 1.5); };
+  function swap(run, ev) {
+    const F = run.floor, t = F.twin; if (!canSwap(run)) return; if (run.leap) { t.want = true; return; } // in the air: it happens as you land
+    const from = { x: run.x, y: run.y }, to = { x: t.x, y: t.y }; push(F, from, R); if (run.ride) { run.ride = null; F.cart.ready = false; }
+    frame(run, 0, ev, true); run.x = to.x; run.y = to.y; run.stun = 0; run.posed = false; run.still = 0; run.grace = Math.max(run.grace, TWIN.grace); run.vented = true;
+    if (F.cart && dist(F.cart, to) < 34) F.cart.ready = false; if (F.stunt) { if (F.stunt.id === 'cannon') F.stunt.ready = false; if (F.stunt.id === 'bath') F.stunt.vx = F.stunt.vy = 0; }
+    Object.assign(t, from, { dir: run.dir, done: true, want: false, think: 0, met: [], left: Math.max(TWIN.after, Math.min(3, t.left)) }); run.stats.swaps++; if (run.hunted) run.stats.dares++;
+    ev.push({ type: 'swap', from, to, hunted: run.hunted });
+flurry(run, to, ev);
+    beckon(run, t, 0, ev, true);
+  }
+  // Somebody has got hold of the double. It holds together a moment longer, and each of them falls for it once a press.
+  function touch(run, g, ev) { const t = run.floor.twin; t.met.push(g); t.left = Math.min(t.left, TWIN.after); if (t.met.length === 1) { run.stats.fooled++; ev.push({ type: 'twinTouched', g, x: t.x, y: t.y }); } }
+  // Who an owner in a rage runs at: the double, unless you are the one right in front of them.
+  function mark(run, o, ev) { const t = run.floor.twin; if (!t || t.met.includes(o)) return run; if (dist(o, t) < 15) { touch(run, o, ev); o.pause = 0.8; return run; } return dist(o, run) < 40 && dist(o, run) < dist(o, t) ? run : t; }
+  function twin(run, dt, ev) {
+    const F = run.floor, t = F.twin; if (!t) return; if (t.want && !run.leap) { t.want = false; swap(run, ev); }
+    if (F.train) for (let i = 0; i < F.train.n; i++) { const c = carAt(F, i), d = dist(c, t), a = d ? Math.atan2(t.y - c.y, t.x - c.x) : 0; if (d < 18.5) { t.x = c.x + Math.cos(a) * 18.5; t.y = c.y + Math.sin(a) * 18.5; } }
+    push(F, t, R); beckon(run, t, dt, ev);
+    for (const g of F.guards) if (!['patrol', 'sleep'].includes(g.mode) && g.dizzy <= 0 && dist(g, t) < 15 && !t.met.includes(g)) touch(run, g, ev);
+    const q = F.traps && trapAt(F, t), S = F.traps, u = q && t.x - S.x - q.c * S.w, v = q && t.y - S.y - q.r * S.h, fell = !!q && trapState(F, q.c, q.r) === 'open' && u > 6 && u < S.w - 6 && v > 5 && v < S.h - 5;
+    if (fell || (t.left -= dt) <= 0) { F.twin = null; ev.push({ type: 'twinEnd', x: t.x, y: t.y, fell, done: t.done }); }
+  }
   function usePower(run, ev) {
-    const id = run.perk.move, F = run.floor; const S = F.stunt; if (!id || run.power || run.nerve < 1 || run.leap || run.ride || (S && ((S.load && !S.load.g) || S.got === true || (S.got && S.got.me)))) return; const secs = MOVES[id].secs * (run.perk.far || 1);
-    run.nerve = 0; run.stun = 0; run.grace = Math.max(run.grace, 0.6); run.power = { id, left: secs, secs }; run.stats.moves++; ev.push({ type: 'power', id });
+    const id = run.perk.move, F = run.floor; if (swapping(F)) return swap(run, ev); if (!id || run.power || run.nerve < 1 || run.leap || run.ride || stuck(F.stunt)) return; const secs = MOVES[id].secs * (run.perk.far || 1);
+    run.nerve = 0; run.stun = 0; run.grace = Math.max(run.grace, 0.6); run.power = { id, left: secs, secs }; run.stats.moves++; ev.push({ type: 'power', id }); if (id === 'swap') standIn(run, secs, ev);
     if (id === 'bow') { const crowd = foes(F).filter(g => dist(g, run) < 190); for (const g of crowd) { g.dizzy = secs; g.tough = secs + 1; g.clap = true; g.dir = Math.atan2(run.y - g.y, run.x - g.x); } if (crowd.length) tip(run, 0.4 * Math.min(4, crowd.length), 'bow', ev); }
     if (id === 'tea') { const at = { x: run.x, y: run.y }; F.tea = { ...at, left: secs }; for (const g of foes(F)) if (dist(g, at) < 230) { g.tea = true; g.path = route(F, g, at); g.alert = 0; } }
     if (id === 'fade') for (const g of F.guards) { g.alert = 0; if (g.mode === 'chase') { g.mode = 'look'; g.busy = 0; g.wait = 1.6; g.path = []; } }
@@ -965,7 +1038,7 @@
   // Where the thief would leap if they keep running this way: from a, over the furniture, to b. Null when no leap would happen.
   // It plays the next moments forward with the same rules as the run itself, so it knows about stride still building or being lost in a turn.
   const canLeap = (run, m) => m >= 0.85 && run.stride >= T.leap.need && run.rest <= 0 && (burden(run) <= T.leap.w || has(run, 'springs'));
-  const rate = (run, m) => T.speed * speed(run) * (1 + T.stride.gain * run.stride) * m * (run.hunted && has(run, 'skates') ? 1.14 : 1) * (doing(run, 'zoom') ? 1.65 : 1);
+  const rate = (run, m) => T.speed * (run.floor.fast || 1) * speed(run) * (1 + T.stride.gain * run.stride) * m * (run.hunted && has(run, 'skates') ? 1.14 : 1) * (doing(run, 'zoom') ? 1.65 : 1);
   function leapAhead(run, far = 66) {
     const m = run.moving; if (run.over || run.leap || run.ride || run.stun > 0 || run.gone || m < 0.85 || doing(run, 'glide') || (burden(run) > T.leap.w && !has(run, 'springs'))) return null;
     const F = run.floor, c = Math.cos(run.dir), s = Math.sin(run.dir), q = { ...run }, dt = 1 / 60; if (Math.max(Math.abs(c), Math.abs(s)) < 0.86) return null;
@@ -1000,13 +1073,14 @@
     else if (!run.leap) run.stride = Math.max(0, run.stride - dt * 5);
     if (run.ride || doing(run, 'glide')) run.belt = false; else if (!run.leap) { const free = { x: run.x, y: run.y }; leap(run, dt, ev, m); if (!run.leap) { belts(run, dt); deck(run, dt, ev); vents(run, ev); train(run, dt, ev); push(F, run, R); if (dist(run, free) > T.speed * 0.5 * dt) run.stride = Math.max(0, run.stride - dt * 6); } } else leap(run, dt, ev, m);
     run.moving = run.ride ? 1 : m > 0.08 ? m : 0; board(run, ev); run.tile = onTile(F, run);
-    const want = run.ride ? 120 : run.moving ? (run.cover ? 0.3 : 1) * Math.min(T.noiseCap, noise(run) * (run.tile ? L.tiles : L.quiet) * (F.tune ? hushed(F) ? T.tune.loud : T.tune.soft : 1) * (1 - 0.55 * Math.abs(leanAt(F))) * (run.trick && run.trick.id === 'wrap' && run.trick.left > 0 ? 0.2 : 1)) * Math.pow(m, 1.8) : 0; run.ring += (want - run.ring) * Math.min(1, dt * 9);
+    const want = run.ride ? 120 : run.moving ? (run.cover ? 0.3 : 1) * Math.min(T.noiseCap, noise(run) * (F.creak ?? 1) * (run.tile ? L.tiles : L.quiet) * (F.tune ? hushed(F) ? T.tune.loud : T.tune.soft : 1) * (1 - 0.55 * Math.abs(leanAt(F))) * (run.trick && run.trick.id === 'wrap' && run.trick.left > 0 ? 0.2 : 1)) * Math.pow(m, 1.8) : 0; run.ring += (want - run.ring) * Math.min(1, dt * 9);
     powers(run, dt, ev); pose(run, dt, ev, input.toss); laser(run, dt, ev); traps(run, dt, ev); safe(run, dt, ev); panel(run, dt, ev); folk(run, dt, ev); lights(run, dt, ev); stunts(run, dt, ev); frame(run, dt, ev, input.toss);
     run.calm -= dt; if (lit(F, run) && !hid(run) && !run.power && run.grace <= 0 && run.calm <= 0) run.lit += dt / T.lit; else run.lit = Math.max(0, run.lit - dt * 1.5);
     if (run.lit >= 1) { run.lit = 0; run.calm = 2; run.stats.lit++; ev.push({ type: 'lit' }); F.guards.slice().sort((a, b) => dist(a, run) - dist(b, run)).slice(0, 2).forEach(g => hear(F, g, run, ev, 'light')); }
     for (const l of F.loot) if (l.cool > 0) l.cool -= dt;
     const foe = input.toss && [...F.guards, ...(F.owner ? [F.owner] : []), ...F.mob].filter(g => g.mode === 'chase' && g.tough <= 0 && dist(g, run) < 150 && clear(F, run, g)).sort((a, b) => dist(a, run) - dist(b, run))[0];
     if (foe && run.banana) { run.banana = false; foe.dizzy = 2.4; foe.tough = 5; run.stats.fooled++; run.stats.bonks++; ev.push({ type: 'bonk', g: foe, x: foe.x, y: foe.y, banana: true }); }
+    else if (input.toss && law(run).grip) { if (run.load.length) ev.push({ type: 'grip' }); }
     else if (foe && tall(run.load.at(-1))) hurl(run, foe, ev);
     else if (input.toss && run.load.length && run.load.at(-1).kind !== 'coins') {
       // Being chased: the throw goes at whoever is nearest. Otherwise it lands a short way ahead.
@@ -1018,8 +1092,8 @@
       else F.loot.push({ ...it, x: to.x, y: to.y, on: false, from: { x: run.x, y: run.y }, cool: 0.7, ...(it.kind === 'penguin' ? { act: 6, dir: run.dir } : it.kind === 'clock' ? { act: 5 } : it.kind === 'jelly' ? { bounce: 3 } : {}) }); if (['penguin', 'clock'].includes(it.kind)) run.stats.toys++; ev.push({ type: 'throw', x: to.x, y: to.y, v: it.v });
       for (const g of F.guards) if (g.dizzy <= 0 && dist(g, to) < (it.kind === 'parrot' ? 230 : 125)) { if (g.mode === 'chase' && !sees(F, g, run)) g.mode = 'look'; hear(F, g, to, ev, 'throw'); if (g.why === 'throw' && g.mode === 'look') run.stats.fooled++; }
     }
-    for (let i = F.loot.length - 1; i >= 0; i--) { const l = F.loot[i]; if (!(l.cool > 0) && dist(l, run) < reach(run, l)) { F.loot.splice(i, 1); l.act = l.bounce = 0; if (doing(run, 'light') && !l.used && l.w > 1) l.w = Math.ceil(l.w / 2); run.load.push(l); if (l.big && !F.called) { F.called = true; F.open = false; F.ride = T.ride[F.loc]; ev.push({ type: 'called' }); } if (l.wired) { l.wired = false; F.laser = { y: Math.min(H, run.y + T.sweep.gap), from: Math.min(H, run.y + T.sweep.gap), v: T.sweep.v, wait: T.sweep.wait, on: false, hit: false }; F.alarm = true; ev.push({ type: 'armed' }); } if (l.storm) { l.storm = false; F.storm = F.alarm = true; ev.push({ type: 'storm' }); noise2(run, run, 600, ev, 'crash'); } if (l.encore) { l.encore = false; F.alarm = true; F.traps.beat = 1.15; F.traps.warn = 0.6; ev.push({ type: 'encore' }); noise2(run, run, 600, ev, 'crash'); } if (l.ride) { l.ride = false; F.alarm = true; ev.push({ type: 'whistle' }); noise2(run, run, 600, ev, 'whistle'); } if (!l.used) { F.taken++; brave(run, l.treasure || l.prize ? 0.2 : 0.1, ev); } l.used = true; ev.push({ type: 'take', item: l }); if (F.taken >= T.need && !F.open && F.ride <= 0) { F.open = true; ev.push({ type: 'open' }); } } }
-    if (input.trick) useTrick(run, ev); tricks(run, dt, ev);
+    for (let i = F.loot.length - 1; i >= 0; i--) { const l = F.loot[i]; if (!(l.cool > 0) && dist(l, run) < reach(run, l)) { F.loot.splice(i, 1); l.act = l.bounce = 0; if (doing(run, 'light') && !l.used && l.w > 1) l.w = Math.ceil(l.w / 2); run.load.push(l); if (l.big && !F.called) { F.called = true; F.open = false; F.ride = T.ride[F.loc]; ev.push({ type: 'called' }); } if (l.wired) { l.wired = false; F.laser = { y: Math.min(H, run.y + T.sweep.gap), from: Math.min(H, run.y + T.sweep.gap), v: T.sweep.v, wait: T.sweep.wait, on: false, hit: false }; F.alarm = true; ev.push({ type: 'armed' }); } if (l.storm) { l.storm = false; F.storm = F.alarm = true; ev.push({ type: 'storm' }); noise2(run, run, 600, ev, 'crash'); } if (l.encore) { l.encore = false; F.alarm = true; F.traps.beat = 1.15; F.traps.warn = 0.6; ev.push({ type: 'encore' }); noise2(run, run, 600, ev, 'crash'); } if (l.ride) { l.ride = false; F.alarm = true; ev.push({ type: 'whistle' }); noise2(run, run, 600, ev, 'whistle'); } if (!l.used) { l.w += law(run).add || 0; F.taken++; brave(run, l.treasure || l.prize ? 0.2 : 0.1, ev); } l.used = true; ev.push({ type: 'take', item: l }); if (F.taken >= (F.need || T.need) && !F.open && F.ride <= 0) { F.open = true; ev.push({ type: 'open' }); } } }
+    if (input.trick) useTrick(run, ev); tricks(run, dt, ev); twin(run, dt, ev);
     sway(run, dt, ev); trouble(run, dt, ev); pressure(run, ev);
     if (F.ride > 0 && (F.ride -= dt) <= 0) { F.open = true; ev.push({ type: 'arrived' }); } cameras(run, dt, ev); rival(run, dt, ev); boss(run, dt, ev);
     for (const o of F.owner ? [F.owner, ...F.mob] : F.mob) { owner(run, o, dt, ev); if (run.over) { ev.push({ type: 'caught', g: o }); return ev; } }
@@ -1041,7 +1115,7 @@
     const trick = (k.fooled + k.posed + k.pockets + k.swept + k.toys + k.jewels) / 5, dare = (k.shaves + k.dares) / 3; return Math.max(trick, dare) < 1 ? null : trick > dare ? 'trickster' : 'daredevil';
   }
   // Tomorrow's front page, made only from things that really happened.
-  const WHO = { magpie: 'Masked Magpie', velvet: 'Elegant Stranger', pocket: 'Very Small Burglar', dapper: 'Well-Dressed Gent', biscuit: 'Extremely Bad Dog', nan: 'Local Pensioner' }, AT = { hotel: 'Hotel', museum: 'Museum', factory: 'Toy Factory', ship: 'Cruise Ship', theatre: 'Theatre' };
+  const WHO = { magpie: 'Masked Magpie', velvet: 'Elegant Stranger', pocket: 'Very Small Burglar', dapper: 'Well-Dressed Gent', biscuit: 'Extremely Bad Dog', nan: 'Local Pensioner', flourish: 'Vanishing Show-off' }, AT = { hotel: 'Hotel', museum: 'Museum', factory: 'Toy Factory', ship: 'Cruise Ship', theatre: 'Theatre' };
   const THING = { shoe: 'Golden Horseshoe', slipper: 'Diamond Slipper', wand: 'Magic Wand', star: 'Golden Star', ruby: 'Ruby Heart', cheese: 'Giant Cheese', tiara: 'Singer’s Tiara', teapot: 'Silver Teapot', mask: 'Golden Mask', egg: 'Dinosaur Egg', sword: 'Jewelled Sword', honey: 'Teddy’s Honey', key: 'Golden Key', plug: 'Golden Bath Plug', compass: 'Captain’s Compass', goblet: 'Cursed Goblet', fish: 'Golden Fish', crown: 'King’s Crown', horse: 'Golden Horse', comet: 'Crystal Comet', robot: 'Golden Robot', anchor: 'Golden Anchor', diamond: 'Midnight Diamond', skull: 'Priceless Dinosaur Skull', musicbox: 'Music Box', pearl: 'Giant Pearl', piano: 'Toy Piano', portrait: 'Dreadful Portrait', cake: 'Wedding Cake', parrot: 'Shouting Parrot', china: 'Best China', jelly: 'Enormous Jelly', balloons: 'Bunch of Balloons', penguin: 'Clockwork Penguin', clock: 'Alarm Clock', candlestick: 'Silver Candlestick' };
   const SEEN = { panto: 'Panto Horse', ballerina: 'Ballerina', magician: 'Magician', chef: 'Chef', singer: 'Opera Singer', butler: 'Butler', mummy: 'Mummy', rex: 'Dinosaur', knight: 'Suit of Armour', bear: 'Giant Teddy', jack: 'Jack-in-the-Box', duck: 'Rubber Duck', captain: 'Captain', pirate: 'Ghost Pirate', walrus: 'Walrus', king: 'Sleepy King' };
   const TALE = { bath: 'Guest in Runaway Bath ‘Did Not Order This’', armour: 'Nine Suits of Armour Fall Over. One Thief Blamed', balloon: 'Balloon Dog Attacks Night Shift', cannon: 'Ship’s Cannon Fires Wrong Thing Again', hook: 'Hook Steals the Show at Theatre' }; // the live surprises, when they really caught somebody
@@ -1054,7 +1128,7 @@
       if (!load.length) L.push(`${W0} Breaks into ${at}, Takes Nothing`, `${at} ‘a Bit Offended’ after Burglar Leaves Empty-Handed`);
       else {
         if (thing) L.push(`${W0} Makes Off with ${thing}`, `Have You Seen This ${thing}?`); if (load.some(i => i.kind === 'piano' || i.kind === 'parrot')) L.push(`${at} Guards ‘Definitely Heard Something’`); if (load.length > 9) L.push(`${at} Reopens with No Furniture Left to Steal`);
-        if (TALE[run.tale]) L.push(TALE[run.tale]); if (k.toys > 1) L.push(`Guards Spend Night Chasing Toys Round ${at}`); if (k.hid) L.push(`Night Tour of ${at} Ends with One Extra Tourist`); if (k.wrapped) L.push('Guards Wave Through ‘Lovely Big Present’'); if (k.conga) L.push('Guards Join Conga Line, Lose Burglar'); if (k.rides > 1) L.push(`Runaway Trolley Seen Doing Forty in ${at}`); if (k.darks) L.push(`${at} Blames Robbery on ‘Dodgy Light Switch’`); if (k.screams) L.push(`Sleepwalker’s Scream Heard in France`); if (k.posed > 1 && !k.wrapped) L.push(`New ${at} Statue ‘Looked a Lot Like Burglar’`); if (k.hung) L.push(`Eyes of New ${at} Portrait ‘Follow You Round Room’`); if (load.some(i => i.kind === 'cake')) L.push(`Wedding Goes Ahead without Cake`); if (k.tiers) L.push(`Icing Found All Over ${at}. Guards ‘Slipping’`); if (k.ditched) L.push(`Burglar Leaves Loot on Stairs, Blames Knees`); if (k.pockets > 2) L.push(`${at} Guards Cannot Find Their Wallets`); if (k.acted > 1) L.push('Understudy Arrested, Gets Rave Reviews'); if (run.loc === 'theatre' && isTop(run.f)) L.push(`${W0} Steals Show, Then Ruby`); if (run.loc === 'theatre' && k.swept) L.push('Guards Vanish through Trapdoor, Audience Cheers'); if (run.loc === 'ship' && k.swept > 1) L.push('Guards Flattened by Barrels. Again'); if (k.dares > 2) L.push(`Burglar Clears Sofa ‘Like a Horse’, Say Guards`);
+        if (TALE[run.tale]) L.push(TALE[run.tale]); if (k.swaps) L.push(k.fooled ? `Guard Arrests Playing Card, ‘It Looked Just Like Them’` : `${at} Thief Vanishes, Takes a Bow`, `${at} Thief in Two Places at Once`); if (k.toys > 1) L.push(`Guards Spend Night Chasing Toys Round ${at}`); if (k.hid) L.push(`Night Tour of ${at} Ends with One Extra Tourist`); if (k.wrapped) L.push('Guards Wave Through ‘Lovely Big Present’'); if (k.conga) L.push('Guards Join Conga Line, Lose Burglar'); if (k.rides > 1) L.push(`Runaway Trolley Seen Doing Forty in ${at}`); if (k.darks) L.push(`${at} Blames Robbery on ‘Dodgy Light Switch’`); if (k.screams) L.push(`Sleepwalker’s Scream Heard in France`); if (k.posed > 1 && !k.wrapped) L.push(`New ${at} Statue ‘Looked a Lot Like Burglar’`); if (k.hung) L.push(`Eyes of New ${at} Portrait ‘Follow You Round Room’`); if (load.some(i => i.kind === 'cake')) L.push(`Wedding Goes Ahead without Cake`); if (k.tiers) L.push(`Icing Found All Over ${at}. Guards ‘Slipping’`); if (k.ditched) L.push(`Burglar Leaves Loot on Stairs, Blames Knees`); if (k.pockets > 2) L.push(`${at} Guards Cannot Find Their Wallets`); if (k.acted > 1) L.push('Understudy Arrested, Gets Rave Reviews'); if (run.loc === 'theatre' && isTop(run.f)) L.push(`${W0} Steals Show, Then Ruby`); if (run.loc === 'theatre' && k.swept) L.push('Guards Vanish through Trapdoor, Audience Cheers'); if (run.loc === 'ship' && k.swept > 1) L.push('Guards Flattened by Barrels. Again'); if (k.dares > 2) L.push(`Burglar Clears Sofa ‘Like a Horse’, Say Guards`);
         if (!k.chased && !k.woken) L.push(`${at} Robbed. Nobody Noticed until Breakfast`); if (isTop(run.f)) L.push(`${W0} Empties ${at} from Top to Bottom`); if (!L.length) L.push(`${W0} Slips out of ${at} with Full Bag`, `${at} Robbed by ${W0}`);
       }
     }
@@ -1067,6 +1141,7 @@
   const clean = (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r);
   const BARNABY = [
     [clean, 'Inspector Barnaby suspects a breeze.'], [clean, '‘Nothing happened here,’ says Inspector Barnaby, beside an empty shelf.'], [(r, h, w) => homed(r, h) && w === 'nan', 'Inspector Barnaby rules out a mastermind. He suspects an unusually organised pensioner.'], [(r, h, w) => homed(r, h) && w === 'biscuit', 'Inspector Barnaby questioned a dog and has no further questions.'],
+    [(r, h, w) => homed(r, h) && w === 'flourish', 'Inspector Barnaby picked a card. It was his own warrant card.'], [r => r.stats.swaps, 'Inspector Barnaby arrested one of them. It was the other one.'],
     [r => r.stats.woken, '‘The witness was asleep for the important part,’ says Inspector Barnaby.'], [r => r.stats.posed, 'Inspector Barnaby admired a new statue and now cannot find it.'], [r => r.stats.rides, 'Inspector Barnaby wants a word with whoever oils the trolleys.'], [r => r.stats.darks, '‘It was dark,’ explains Inspector Barnaby.'],
     [r => r.stats.pockets > 1, 'Inspector Barnaby advises guards to button their pockets.'], [r => r.stats.conga, 'Inspector Barnaby has ruled out nobody in the conga line.'], [r => r.stats.wrapped, 'Inspector Barnaby asks who the big present was for.'], [r => r.stats.ditched, 'Loot found on the stairs. Inspector Barnaby suspects a very tired thief.'], [r => r.stats.toys, 'Inspector Barnaby has arrested a toy. It isn’t talking.'],
     [(r, h) => homed(r, h) && r.load.some(i => i.bag && i.bag.chain.length > 1), 'Inspector Barnaby calls the twice-stolen bag ‘self-correcting’.'], [(r, h) => homed(r, h) && isTop(r.f), 'Inspector Barnaby has checked all ten floors. ‘Very tidy,’ he reports.'], [(r, h) => homed(r, h) && !took(r), '‘Nothing is missing,’ says Inspector Barnaby. ‘Exactly what a thief would want.’'], [(r, h) => h === 'caught' && took(r), 'Inspector Barnaby has the bag surrounded.'], [(r, h) => h === 'caught', '‘All part of the plan,’ says Inspector Barnaby, who was at lunch.']
@@ -1090,6 +1165,8 @@
     ['biscuit', 0, r => r.stats.toys, 'Woof? (Did you bring the toys back?)'], ['any', 0, r => r.stats.ditched, 'You left something on the stairs, R. I’d have gone back.'], ['pocket', 1, r => r.stats.ditched, 'I put something down. On purpose. I feel ill.'], ['magpie', 1, r => r.stats.ditched, 'I left one behind. I can still see it.'],
     ['any', 0, (r, h) => homed(r, h) && had(r, 'piano'), 'You brought a piano home, R. Who plays?'], ['nan', 1, (r, h) => homed(r, h) && had(r, 'china'), 'Lovely cups. We’ll keep those for visitors.'], ['any', 1, (r, h) => homed(r, h) && had(r, 'balloons'), 'Yes, I took the balloons. They were right there.'], ['any', 1, (r, h) => homed(r, h) && had(r, 'parrot'), 'I stole a parrot. It has told everyone.'],
     ['nan', 0, r => r.stats.tiers, 'There’s icing on your collar, R. And your boots.'], ['any', 1, r => r.stats.tiers > 1, 'It was a much taller cake when I found it.'],
+    ['flourish', 1, r => r.stats.swaps && r.stats.fooled, 'They grabbed me. It wasn’t me. I’d like that on a poster.'], ['flourish', 1, r => r.stats.swaps > 1, 'I swapped twice. Some of them clapped. In my head.'], ['nan', 0, r => r.stats.swaps, 'Two of you, R? One’s plenty, dear.'], ['dapper', 0, r => r.stats.swaps, 'A stand-in, R? I always do my own stunts.'],
+    ['flourish', 0, r => r.stats.rides, 'You made an entrance on a trolley, R. I’m furious.'], ['flourish', 1, r => r.stats.woken, 'I woke somebody up. An audience, at last.'], ['flourish', 0, r => r.stats.woken, 'You woke them and then left, R? Always finish the act.'], ['flourish', 1, r => r.stats.falls, 'I meant to use the trapdoor. Tell everyone.'],
     ['any', 1, r => r.stats.hung, 'I hid behind a portrait. They said the eyes were its best bit.'],
     ['any', 0, r => r.stats.chased > 3, 'That was a lot of chasing, R. Did you introduce yourself?'], ['velvet', 0, (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r), 'Nobody chased you, R. I’m almost proud.'], ['velvet', 1, (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r), 'Nobody chased me. Nobody woke. Lovely evening.'],
     ['any', 1, r => r.vane, 'Lord Vane sent a thank-you note. It’s longer than the robbery.'], ['nan', 0, r => r.vane, 'That Lord Vane wants a hobby, R. A normal one.'], ['magpie', 0, r => r.vane, 'He’ll put it in a cabinet, R. We could visit it. At night.'],
@@ -1117,13 +1194,14 @@
   }
   function fill(bags, r, loc, next) { while (bags.filter(b => b.loc === loc && b.cpu).length < 4) bags.push(cpuBag(r, bags.filter(b => b.loc === loc), loc, next && next(loc, bags))); return bags; }
   // Returns the new list of bags and what happened, given how the run ended.
-  // The daily heist. The day number picks the building, the thief and the floors, so everybody gets the same without a server. Five buildings and six thieves: thirty days before a pair comes round again.
-  const dayOf = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), dailyOf = day => ({ day, loc: Object.keys(LOCATIONS)[day % 5], who: THIEVES[day % THIEVES.length].id, seed: 1 + Math.imul(day ^ 0x5bd1e995, 0x9e3779b1) % 1e9 + 1e9 });
+  // The daily heist. The day number picks the building, the thief and the floors, so everybody gets the same without a server. Five buildings and seven thieves: thirty-five days before a pair comes round again.
+  // Flourish joined the rota on day 20817, so the days before it keep the thief they had. The rota's length is written out: another thief needs their own first day.
+  const dayOf = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), dailyOf = day => ({ day, loc: Object.keys(LOCATIONS)[day % 5], who: THIEVES[day % (day < 20817 ? 6 : 7)].id, seed: 1 + Math.imul(day ^ 0x5bd1e995, 0x9e3779b1) % 1e9 + 1e9, rule: ruleOn(day) });
   const natural = v => Number.isFinite(v) && v > 0 ? Math.round(v) : 0, okMarks = m => Array.isArray(m) ? Array.from(m.slice(0, 10), x => x ? 1 : 0) : [];
   const okRunDaily = d => d && natural(d.day) && THIEVES.some(t => t.id === d.who) ? { day: natural(d.day), who: d.who, marks: okMarks(d.marks) } : null;
-  function okDaily(d) { const o = d && typeof d === 'object' ? d : {}, D = dailyOf(natural(o.day)); return { day: natural(o.day), over: !!o.over, out: !!o.out, f: Math.min(T.top, natural(o.f)), total: natural(o.total), best: natural(o.best), n: natural(o.n), loc: D.loc, who: D.who, marks: okMarks(o.marks) }; }
+  function okDaily(d) { const o = d && typeof d === 'object' ? d : {}, D = dailyOf(natural(o.day)); return { day: natural(o.day), over: !!o.over, out: !!o.out, f: Math.min(T.top, natural(o.f)), total: natural(o.total), best: natural(o.best), n: natural(o.n), loc: D.loc, who: THIEVES.some(t => t.id === o.who) ? o.who : D.who, marks: okMarks(o.marks) }; }
   // One square a floor: green when nobody saw you, yellow when somebody did, red where you were caught.
-  function dailyText(title, d, n = String) { const q = d.marks.map(m => m ? '🟩' : '🟨').join('') + (d.out ? '' : '🟥'), when = new Date(d.day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); return `${title}, ${when}\n${LOCATIONS[d.loc].name.replace('The ', '')}, as ${THIEVES.find(t => t.id === d.who).name}\n${q}\n${d.out ? `Out with ${n(d.total)}` : `Caught on floor ${d.f}${d.total ? ` with ${n(d.total)}` : ''}`}`; }
+  function dailyText(title, d, n = String) { const q = d.marks.map(m => m ? '🟩' : '🟨').join('') + (d.out ? '' : '🟥'), when = new Date(d.day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); return `${title}, ${when}\n${LOCATIONS[d.loc].name.replace('The ', '')}, as ${THIEVES.find(t => t.id === d.who).name}\n${(x => x ? `Tonight: ${x.name}\n` : '')(ruleOf(dailyOf(d.day).rule))}${q}\n${d.out ? `Out with ${n(d.total)}` : `Caught on floor ${d.f}${d.total ? ` with ${n(d.total)}` : ''}`}`; }
   function settle(run, how, all, r, thief = 'You', next = null) {
     const news = [], held = run.load.map(i => i.bag).filter(Boolean), coins = value(run.load.filter(i => i.kind === 'coins')), kept = how === 'caught' ? coins : 0, total = value(run.load) - kept, away = all.filter(b => b.loc !== run.loc);
     let bags = run.bags.filter(b => !held.includes(b)).map(b => ({ ...b }));
@@ -1141,6 +1219,6 @@
     return { bags: [...away, ...fill(bags, r, run.loc, next)], news, total, kept };
   }
   const own = n => n + (n.endsWith('s') ? '’' : '’s');
-  const api = { WAY, fork, ahead, dayOf, dailyOf, okDaily, okRunDaily, dailyText, ease, STUNT, STUNTS, foamy, foes, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, FRAME, CAKE, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
+  const api = { RULES, HARD, hardOf, law, okHard, STAR, OPEN, ruleOf, twist, WAY, fork, ahead, dayOf, dailyOf, okDaily, okRunDaily, dailyText, ease, STUNT, STUNTS, foamy, foes, TWIN, canSwap, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, FRAME, CAKE, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
   if (typeof module !== 'undefined') module.exports = api; root.Core = api;
 })(globalThis);

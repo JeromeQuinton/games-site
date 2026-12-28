@@ -2,27 +2,14 @@
 // Den hands over its brushes and gets back pictures in the same form as its own, in room units (400 by 420).
 ((root) => {
   const ID = root.Parlour.LATE.id, INK = '#1c1019', TAU = Math.PI * 2;
-  // The thief's colours, in one place, so the body here can be matched to the real drawing.
+  // Colours of the body and feet, taken from the thief's drawing in cast.js. The head is that drawing itself.
   const LOOK = {
-    cap: ['#33449a', '#212c72', '#10153e'], capHi: '#93a4ea', band: '#f2b134', star: '#eef2ff', capeOut: ['#e2ccff', '#b793ea', '#7a58b8'], capeIn: '#54398c', vest: ['#34427e', '#161c44'], glove: '#fffaf2',
-    tie: ['#ffc94a', '#ee8a1e', '#a84f0c'], skin: '#efc096', shade: '#c98d60', hair: ['#e2743a', '#a63f1a'], mask: '#1f1826', sock: ['#fff3dc', '#e2553f'], shoe: ['#4c5fb4', '#1b2358'],
-    head: { chin: -44, room: [-34, -112, 68, 69] } // where the chin is in a standing drawing with its feet on 0,0, and the part of that drawing used as the head
+    cape: ['#4a43a6', '#262063'], lime: ['#b6f36a', '#7cc23e', '#5a9a28'], suit: ['#fffaf0', '#d9ceb8'], line: '#a89c84', shirt: '#d92f45', gold: '#e3a72e', star: '#ffd666', glove: '#fffdf6', sock: ['#fff3dc', '#d92f45'], shoe: ['#5146ae', '#322a78'],
+    head: { chin: -40, room: [-34, -92, 68, 52] } // where the chin is in a standing drawing with its feet on 0,0, and the part of that drawing used as the head
   };
   const star = (g, x, y, r, c, a = 0) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const q = a - Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * 0.44 : r; g.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } g.closePath(); g.fill(); };
 
   root.Cabinet = ({ P, L, LL, soft, ball, box, oval, grad, gold, eye, as, S }) => {
-    // Our own head, standing size, feet on 0,0. Used only until the game knows this thief.
-    function head(g) {
-      const H = LOOK; P(g, 'M-9.6 -56 C-10.6 -48 -6 -43.6 0 -43.6 C6 -43.6 10.6 -48 9.6 -56 C9 -64 -9 -64 -9.6 -56Z', H.skin, [['M-10 -50 C-5 -45 5 -45 10 -49 L8 -42 L-8 -42Z', H.shade]], 0); for (const k of [-1, 1]) oval(g, k * 9.8, -53, 2.2, 2.8, H.skin);
-      // beard: waxed, with one curl
-{ const d = 'M1 -37 C2 -32 8 -30.6 10.4 -34 C12 -37.4 8 -39.4 6.8 -36.6'; L(g, d, H.hair[1], 4); L(g, d, H.hair[0], 2.4); } P(g, 'M-10 -52 C-10.4 -45 -7 -39 -2 -35.4 C0 -34 3 -34.4 4 -36.6 C7.4 -40 10.2 -45 10 -52 C7 -48.6 4 -47.6 0 -47.6 C-4 -47.6 -7 -48.6 -10 -52Z', grad(g, 0, -50, 0, -34, ...H.hair), [['M-7.6 -46 C-6 -41 -3 -38 0 -36.6 M-3 -41 C-2 -39 0 -37.6 2 -37 M7.4 -46 C6 -42 4.6 -40 3 -38.6', '#f0925a', 0.8]], 0);
-      P(g, 'M-10.8 -57.6 C-4 -59.6 4 -59.6 10.8 -57.6 C10.6 -52 7 -50.4 4 -51 C1.8 -51.4 1 -52.6 0 -52.6 C-1 -52.6 -1.8 -51.4 -4 -51 C-7 -50.4 -10.6 -52 -10.8 -57.6Z', H.mask, [], 0); for (const x of [-4.4, 4.4]) eye(g, x, -54.6, 2.9, -0.9, 0.2);
-      oval(g, -0.4, -50, 2.3, 1.9, H.shade); oval(g, -0.8, -50.5, 1.5, 1.1, H.skin);
-      for (const k of [-1, 1]) { const d = `M0 -47.4 C${k * 4} -49.4 ${k * 8} -45 ${k * 12} -47 C${k * 15.4} -49 ${k * 14.4} -53 ${k * 12} -52`; L(g, d, H.hair[1], 3.6); L(g, d, H.hair[0], 2.2); } P(g, 'M-3 -44.6 C-1 -45.4 1.6 -45.4 3.6 -45 C3 -41.6 -1.6 -41.4 -3 -44.6Z', '#6b1f1a', [['M-3 -45 H4', '#fffaf0', 1.6]], 0);
-      // tall soft cap, bent over at the top
-      P(g, 'M-11 -58 C-11 -67 -9 -74 -2 -79 C-8 -83 -15 -80 -21 -71 C-23 -82 -11 -93 0 -89 C10 -85 12 -70 11 -58 C5 -61 -5 -61 -11 -58Z', grad(g, -12, -84, 11, -64, ...H.cap), [['M-7.6 -64 C-7 -71 -4 -77 1 -81 M-18 -80 C-13 -86 -7 -88 -1 -86', H.capHi, 1.4], ['M-2 -79 C2 -78 4.4 -75 5 -71', '#0a0d2a', 1.4]], 0); star(g, 3.6, -68, 4, H.star, 0.2); star(g, -4, -71.6, 1.9, H.star); star(g, 3.6, -81, 2.4, H.star, 0.4); star(g, -7, -84, 1.7, H.star); star(g, -21, -69, 5.6, H.band, 0.2);
-      P(g, 'M-12 -57 C-5 -61.6 5 -61.6 12 -57 L12 -62 C5 -66.6 -5 -66.6 -12 -62Z', grad(g, -12, 0, 12, 0, ...H.tie), [['M-11 -61 C-5 -65 5 -65 11 -61', '#fff0b8', 1]], 0);
-    }
     const known = () => !!(S.LOOK && S.LOOK[ID] || root.Cast && root.Cast.thieves[ID]);
     const card = (g, x, y, a, k, red) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); box(g, -4.6, -13, 9.2, 13, 1.4, INK); box(g, -3.8, -12.2, 7.6, 11.4, 0.9, '#fffaf0'); g.fillStyle = red ? '#d92f45' : '#241a30'; if (red) { g.beginPath(); g.moveTo(0, -10); g.lineTo(2.6, -6.5); g.lineTo(0, -3); g.lineTo(-2.6, -6.5); g.fill(); } else { oval(g, -1.4, -5.8, 1.6, 1.6, '#241a30'); oval(g, 1.4, -5.8, 1.6, 1.6, '#241a30'); oval(g, 0, -8.2, 1.6, 1.6, '#241a30'); g.fillRect(-0.5, -6, 1, 3); } g.restore(); };
 
@@ -61,22 +48,22 @@
       for (const k of [-1, 1]) { oval(g, W + k * 4.2, 310.4, 2.5, 2.3, INK); oval(g, W + k * 4.2 - 0.6, 311, 0.7, 0.6, '#fff'); box(g, W + k * 4.2 - 3, 307.2, 6, 2.7, 0.4, fur); L(g, `M${W + k * 4.2 - 2.9} 309.9 H${W + k * 4.2 + 2.9}`, INK, 1.1); } oval(g, W, 313.2, 1.3, 0.9, '#e8748c'); L(g, `M${W - 2} 316.4 Q${W} 315.2 ${W + 2} 316.4`, INK, 0.9);
     }
     const leg = k => g => { // a leg out of the small box, foot in the air
-      const H = LOOK, x = 134 + k * 7; P(g, `M${x - 5.4} 302 L${x - 4.6} 288 H${x + 4.6} L${x + 5.4} 302Z`, H.vest[0], [], 0); P(g, `M${x - 4} 290 L${x - 3.2} 274 H${x + 3.2} L${x + 4} 290Z`, H.sock[0], [[`M${x - 6} 287 H${x + 6} M${x - 6} 281.4 H${x + 6} M${x - 6} 275.8 H${x + 6}`, H.sock[1], 2.7]], 0);
-      P(g, `M${x - k * 4.6} 275.6 C${x - k * 5.6} 270 ${x - k * 4.6} 266 ${x - k * 1} 265.6 C${x + k * 6} 265 ${x + k * 11} 265 ${x + k * 14} 260 C${x + k * 17} 263 ${x + k * 15} 270 ${x + k * 10} 272.4 C${x + k * 7} 274 ${x + k * 5} 274.6 ${x + k * 4.4} 275.8Z`, grad(g, 0, 264, 0, 276, ...H.shoe), [[`M${x - k * 4} 267 C${x + k * 4} 266 ${x + k * 11} 266.6 ${x + k * 14} 262`, '#8d5f2a', 2.2]], 0); oval(g, x + k * 14, 259.8, 2, 2, H.band); oval(g, x + k * 3, 271.4, 2.2, 1.8, H.band);
+      const H = LOOK, x = 134 + k * 7; P(g, `M${x - 5.4} 302 L${x - 4.6} 288 H${x + 4.6} L${x + 5.4} 302Z`, H.suit[0], [], 0); P(g, `M${x - 4} 290 L${x - 3.2} 274 H${x + 3.2} L${x + 4} 290Z`, H.sock[0], [[`M${x - 6} 287 H${x + 6} M${x - 6} 281.4 H${x + 6} M${x - 6} 275.8 H${x + 6}`, H.sock[1], 2.7]], 0);
+      P(g, `M${x - k * 4.6} 275.6 C${x - k * 5.8} 270 ${x - k * 5} 264.6 ${x - k * 1} 264.4 C${x + k * 4} 264.4 ${x + k * 8} 260 ${x + k * 12.4} 261 C${x + k * 17.4} 262.6 ${x + k * 16.6} 271 ${x + k * 11} 273 C${x + k * 7} 274.4 ${x + k * 5} 274.6 ${x + k * 4.4} 275.8Z`, grad(g, 0, 262, 0, 276, ...H.shoe), [[`M${x - k * 4.4} 265.6 C${x + k * 4} 265.4 ${x + k * 8} 261 ${x + k * 14} 262`, H.lime[0], 3.4]], 0);
     };
     const WHO = {
       [ID]: { at: [144, 200, 94, 90], draw(g) {
         const H = LOOK; g.save(); g.beginPath(); g.rect(140, 190, 110, 94.4); g.clip(); g.translate(W, 285); g.rotate(-0.17);
-        P(g, 'M-9 -27 C-17 -24 -21 -10 -21 4 H21 C21 -10 17 -24 9 -27Z', grad(g, -20, 0, 20, 0, ...H.capeOut), [['M9 -22 C16 -14 17 -6 16 4', H.capeIn, 2]], 0);
-        P(g, 'M-8 -27 C-11 -14 -10 -4 -10 6 H11 C11 -4 11 -14 8 -27Z', grad(g, 0, -26, 0, 4, ...H.vest), [['M-3 -22 L0 -8 L3 -22Z', '#fffaf0']], 0); for (const y of [-6, -1]) oval(g, 0.4, y, 1.1, 1.1, H.band);
-        P(g, 'M8 -27 C16 -24 21 -9 21 4 H13 C14 -6 12 -16 6 -23Z', grad(g, 6, 0, 21, 0, H.capeOut[1], H.capeOut[2]), [], 0); star(g, 16.4, -5, 2.4, H.star, 0.3); star(g, 12.6, -14.6, 1.7, H.star);
-        // near arm, thrown wide, with the cape hanging from it
-        P(g, 'M-5 -27 C-15 -28 -24 -31 -31 -37 L-35 -32 C-31 -16 -32 -10 -29 -4 C-24 -8 -22 -5 -20 0 C-16 -5 -12 -4 -10 2 C-11 -8 -10 -18 -5 -27Z', grad(g, 0, -28, 0, 0, ...H.capeOut), [['M-8 -24.6 C-16 -25 -24 -28 -31 -33', '#f7ecff', 1.4], ['M-28 -22 C-26 -16 -28 -10 -27 -6 M-18 -19 C-17 -12 -19 -6 -18 -2', H.capeIn, 1.2]], 0); star(g, -22.6, -15, 2.7, H.star, 0.2); star(g, -14, -12, 2, H.star); star(g, -30.4, -13, 1.7, H.star);
+        const lining = (x0, x1) => grad(g, x0, 0, x1, 0, H.lime[1], H.lime[0]);
+        P(g, 'M-7 -28 C-14 -22 -18 -10 -20 6 H22 C21 -10 17 -24 8 -28Z', lining(-20, 22), [['M13 -20 C15 -12 16 -4 16 6', H.lime[2], 1.5], ['M8 -28 C17 -24 21 -10 22 6', H.cape[0], 6]], 0);
+        // the cape, held out wide by the near arm: lime inside, navy along the edge
+        P(g, 'M-5 -28 C-15 -30 -24 -32 -31 -38 L-36 -31 C-33 -17 -34 -9 -31 0 C-26 -5 -23 -3 -21 3 C-17 -3 -13 -2 -10 5 C-11 -8 -10 -18 -5 -28Z', lining(-34, -6), [['M-28 -27 C-26 -17 -28 -10 -27 -3 M-19 -25 C-17 -14 -20 -6 -19 0 M-11 -22 C-12 -12 -13 -5 -13 0', H.lime[2], 1.5], ['M-36 -31 C-33 -17 -34 -9 -31 0 C-26 -5 -23 -3 -21 3 C-17 -3 -13 -2 -10 5', H.cape[0], 4.4]], 0);
+        P(g, 'M-8.6 -28 C-11 -16 -10 -6 -10 6 H11 C11 -6 11 -16 8.6 -28Z', grad(g, -10, 0, 11, 0, ...H.suit), [['M-5.4 -29 H5.4 L0 -8Z', H.shirt], ['M-6 -29 L0 -8 L6 -29', H.line, 1.3], ['M0 -8 V6', H.line, 1]], 0); for (const y of [-3.6, 1.4]) oval(g, 2.4, y, 1.2, 1.2, H.gold);
+        P(g, 'M-6 -27.6 C-14 -28 -23 -31 -30 -37 L-34 -32 C-26 -25 -16 -20.6 -7 -20Z', grad(g, 0, -34, 0, -20, ...H.suit), [['M-28.6 -38 L-34 -30.6', H.line, 1.2]], 0);
+        P(g, 'M6 -28 C12.6 -26 15.4 -16 15.6 4 H9.6 C9.6 -8 9 -16 5 -22Z', grad(g, 6, 0, 16, 0, ...H.suit), [['M5.4 -22 C9 -16 9.6 -8 9.6 4', H.line, 1.1]], 0);
         for (const [a, r] of [[-0.95, 1], [-0.48, 0], [0, 1], [0.48, 0], [0.95, 1]]) card(g, -36 + Math.sin(a) * 3, -38.4 - Math.cos(a) * 3, a - 0.1, 1.02, r); oval(g, -35.4, -36, 3.9, 3.6, H.glove); L(g, 'M-38 -38.4 L-35 -40', H.glove, 2.4);
-        g.save(); g.translate(-1, -28); g.rotate(0.05); g.scale(1.06, 1.06); g.translate(0, -H.head.chin); if (known()) as(g, ID, 0.6, H.head.room); else head(g); g.restore();
-        // the tie goes on last: nobody misses it
-        g.translate(0.6, 1.6); for (const k of [-1, 1]) P(g, `M0 -17.4 C${k * 5} -24 ${k * 13} -25 ${k * 14.6} -22 C${k * 16} -18 ${k * 15.6} -12 ${k * 13.4} -10.4 C${k * 9} -9.6 ${k * 4} -13 0 -17.4Z`, grad(g, 0, -24, 0, -10, ...H.tie), [[`M${k * 3} -18.4 C${k * 7} -20 ${k * 10} -21 ${k * 12.6} -21`, '#fff0b8', 1.2]], 0); oval(g, 0, -17, 2.9, 3.4, H.tie[1]); oval(g, -0.6, -18, 1.2, 1.4, H.tie[0]); g.restore();
-        L(g, 'M221 268 C228 272 229 278 225 283', H.capeOut[1], 5.4); } },
+        if (known()) { g.save(); g.translate(-0.6, -26.4); g.rotate(0.05); g.scale(1.06, 1.06); g.translate(0, -H.head.chin); as(g, ID, 0.6, H.head.room); g.restore(); } g.restore();
+        L(g, 'M221 268 C228 272 229 278 225 283', H.suit[1], 5.4); } },
       footL: { at: [107, 256, 46, 48], draw: leg(-1) }, footR: { at: [117, 256, 46, 48], draw: leg(1) }
     };
 

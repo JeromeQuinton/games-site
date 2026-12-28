@@ -32,6 +32,7 @@ const N = {
   splash: () => made(.8, .75, x => { air(x, 0, .7, 2300, 700, 1, { att: .02, q: .5, curve: 3.5 }); for (let i = 0; i < 6; i++) bubble(x, .16 + i * .08, 400 + (i * 137) % 360, .35, .07); }),
   wave: () => made(1.3, .7, x => { air(x, 0, 1.28, 600, 1500, 1, { att: .5, q: .5, curve: 1.8 }); }),
   puff: () => made(.55, .8, x => { air(x, 0, .5, 1700, 380, 1, { q: .6, curve: 4 }); tone(x, 0, .2, 300, 90, .7, { shape: 1 }); }),
+  cards: () => made(.42, .7, x => { for (let i = 0; i < 15; i++) { const t = .36 * (i / 14) ** .72; air(x, t, .022, 2300 + i * 90, 3300, .5 + i * .03, { q: .9, seed: i + 3 }); struck(x, t, 900 + i * 35, WOOD, .16, .3); } }), // a pack riffled by somebody showing off
   paper: () => made(.4, .7, x => { const r = dice(33); for (let i = 0; i < 9; i++) air(x, i * .035 + r() * .02, .05, 2600 + r() * 1800, 3600, .5 + r() * .5, { q: .8, seed: i + 2 }); }),
   rip: () => made(.34, .7, x => { const r = dice(44); for (let i = 0; i < 22; i++) air(x, i * .014, .02, 1500 + i * 90, 1900 + i * 90, .5 + r() * .5, { q: .9, seed: i + 9 }); }),
   zap: () => made(.4, .65, x => { tone(x, 0, .36, 1500, 210, .8, { shape: 2, wob: .12, wr: 47, curve: 3 }); air(x, 0, .2, 4000, 1800, .5); }),
@@ -101,10 +102,10 @@ const SOLE = {
   board: i => x => { struck(x, 0, 680 + i * 55, WOOD, 1, .7); tone(x, 0, .05, 380, 240, .25); }
 };
 const foot = (ground, i) => () => made(.13, .85, SOLE[ground](i)), sole = (S, ground, i, at, vol, rate) => S.buf(`foot-${ground}${i}`, foot(ground, i), at, vol, { wet: .08, rate });
-const GAIT = { magpie: [1.12, 1], velvet: [.9, .65], pocket: [1.22, .9], dapper: [1.05, 1.05], biscuit: [1.35, .75], nan: [.94, .9] };
+const GAIT = { magpie: [1.12, 1], velvet: [.9, .65], pocket: [1.22, .9], dapper: [1.05, 1.05], biscuit: [1.35, .75], nan: [.94, .9], flourish: [1.1, .95] };
 // What each thief sounds like when they are pleased with themselves.
-const BAND = { magpie: 'glock', velvet: 'vibes', pocket: 'toy', dapper: 'mute', biscuit: 'xylo', nan: 'celesta' }, LOWER = { mute: -12 };
-const AWAY = { magpie: 'wings', velvet: 'zip', pocket: 'wheels', dapper: 'brolly', biscuit: 'wheels', nan: 'engine' };
+const BAND = { magpie: 'glock', velvet: 'vibes', pocket: 'toy', dapper: 'mute', biscuit: 'xylo', nan: 'celesta', flourish: 'accordion' }, LOWER = { mute: -12 };
+const AWAY = { magpie: 'wings', velvet: 'zip', pocket: 'wheels', dapper: 'brolly', biscuit: 'wheels', nan: 'engine', flourish: 'cards' };
 
 const alarm = (S, o) => { const p = S.place; if (p === 'museum') buf(S, 'whistle', o, .34, { wet: .4 }); else if (p === 'factory') buf(S, 'rattle', o, .42); else if (p === 'ship') buf(S, 'bosun', o, .34, { wet: .3 }); else if (p === 'theatre') buf(S, 'shh', o, .5); else buf(S, 'deskbell', o, .34, { wet: .3 }); };
 const hurt = (S, o) => { S.duck(.5, .5); buf(S, 'thump', o, .6); S.hit('snare', 0, .25); };
@@ -138,6 +139,11 @@ const FX = {
   light: S => { S.duck(.3, .7); buf(S, 'boing', {}, .32); [0, 1, 2, 4, 5].forEach((k, i) => S.note('toy', S.scale(k + 2), .04 + i * .06, .25, .28, { wet: .25 })); },
   bow: S => { S.duck(.4, 1); const c = S.chord; S.note('mute', c[0] + 12, 0, .1, .3, { wet: .3 }); S.note('mute', c[2] + 12, .12, .1, .3, { wet: .3 }); c.forEach(m => S.note('brass', m + 12, .25, .5, .17, { wet: .35 })); buf(S, 'claps', {}, .4, { at: .2, wet: .4 }); },
   zoom: S => { S.duck(.3, .8); for (let i = 0; i < 7; i++) S.hit(i % 2 ? 'block' : 'block2', i * .05, .22, { rate: 1 + i * .06 }); buf(S, 'whoosh', {}, .4, { at: .2, rate: .9 }); S.note('xylo', S.scale(4), .3, .2, .3, { slide: 7 }); },
+  // Flourish: a drum roll and a puff of cards, then the reveal
+  swap: (S, o) => { S.duck(.4, .7); for (let i = 0; i < 6; i++) S.hit('snare', i * .035, .06 + i * .02); buf(S, 'cards', o, .5, { at: .1 }); buf(S, 'puff', o, .45, { at: .2, wet: .3, rate: 1.2 }); [0, 2, 4].forEach((k, i) => S.note('accordion', S.scale(k + 1), .2 + i * .07, .18, .2, { wet: .3 })); },
+  swapped: (S, o) => { S.duck(.6, .9); buf(S, 'cards', o, .5, { rate: 1.25 }); buf(S, 'puff', o, .5, { at: .05, wet: .35 }); S.hit('crash', .1, .18); S.chord.forEach(m => { S.note('brass', m + 12, .1, .1, .2, { wet: .3 }); S.note('brass', m + 12, .26, .55, .24, { wet: .35 }); }); S.note('glock', S.scale(9), .3, .5, .22, { wet: .4 }); },
+  'twin-touched': (S, o) => { buf(S, 'cards', o, .32, { rate: 1.5 }); S.note('clarinet', S.scale(4), .05, .3, .2, { slide: -5, wet: .2 }); },
+  'twin-end': (S, o) => { buf(S, 'cards', o, .26, { rate: .8 }); buf(S, 'puff', o, .2, { at: .06, rate: 1.5 }); S.note('accordion', S.scale(2), .05, .22, .14, { wet: .3 }); },
   tea: S => { S.duck(.3, 1.1); buf(S, 'kettle', {}, .32, { wet: .25 }); line(S, 'celesta', [S.scale(5), S.scale(4), S.scale(2), S.scale(3)], .13, .4, .28, {}, { wet: .35 }); },
   'move-end': S => { S.note('vibes', S.scale(4), 0, .2, .2, { wet: .3 }); S.note('vibes', S.scale(2), .11, .4, .18, { wet: .3 }); },
   pose: S => { S.hit('block2', 0, .22); S.hit('tri', .05, .22, { wet: .4 }); S.note('celesta', S.scale(7), .05, .5, .22, { wet: .4 }); },
@@ -260,13 +266,14 @@ const ROOMS = {
 const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled', scooped: 'scooped', clonked: 'clonked', bopped: 'bopped', squashed: 'squashed', hooked: 'hooked' };
 const STUNT = new Set('rattling burst tipout through skid teeter clatter pump squeak letgo boing limp fuse boom plonk cane swish offstage'.split(' '));
 const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn wobble topple cakehit'.split(' '));
-const RENAME = { powerEnd: 'move-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights' };
+const RENAME = { powerEnd: 'move-end', swap: 'swapped', twinTouched: 'twin-touched', twinEnd: 'twin-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights' };
 const num = v => typeof v === 'number' && isFinite(v);
-let streak = 0, lastFloor = null, lastTake = -9;
+let streak = 0, lastFloor = null, lastTake = -9, thumped = null, thumpAt = -9;
 // The name and options for one game event, or null for silence.
 function sound(e, run, thief) {
   const at = [e, e.g, e.o, e.item, e.c, e.to, run].find(p => p && num(p.x)), o = { who: thief, ...(at ? { x: at.x } : {}) }, by = e.g || e.o, kind = by ? by.ghost ? 'ghost' : by.dog ? 'dog' : by.id || by.type || '' : '', t = e.type;
   if (t === 'take') { const F = run.floor, l = e.item || {}; streak = F === lastFloor && F.t - lastTake < 4 ? streak + 1 : 0; lastFloor = F; lastTake = F.t; return [l.kind === 'bag' ? 'bag' : l.treasure || l.prize || l.big ? 'treasure' : 'grab', { ...o, n: streak, kind: l.kind }]; }
+  if (t === 'thump') { const F = run.floor; if (!F || thumped === F && F.t - thumpAt < 12) return null; thumped = F; thumpAt = F.t; } // barrels rock against the rail all night: one knock now and then is plenty
   if (t === 'stairs') return [run.hunted || run.cold ? 'escape' : 'stairs', { f: run.f, who: thief }];
   if (t === 'spotted') return [kind === 'dog' ? 'dog-spots' : 'spotted', { ...o, who: kind }];
   if (t === 'heard') return kind === 'dog' ? ['growl', o] : [e.why === 'steps' ? 'huh' : 'hm', { ...o, who: kind }];
@@ -283,13 +290,13 @@ const SPOKEN = new Set(['shout', 'scream']); // nothing but a voice
 function event(Music, e, run, thief) { try { const s = sound(e, run, thief); if (!s) return; const v = Voices.cue(s[0], s[1], e, run, thief); if (!SPOKEN.has(s[0])) Music.play(s[0], v && v.big ? { ...s[1], v: .8 } : s[1]); if (v) Music.play('voice', v); if (HIT[e.type] || e.type === 'smoke' && e.lost) Music.play('lost', { at: .3 }); } catch { /* a missing sound must never stop the game */ } }
 
 // ---- who is near: guards' boots, dogs, snores, and how close trouble is
-const seen = new WeakMap(), owned = new Set(Object.values(Voices.OWNERS).flat()); let near = 0, sent = 0, hum = '', chat = 6;
+const seen = new WeakMap(), owned = new Set(Object.values(Voices.OWNERS).flat()); let near = 0, sent = 0, hum = '', chat = 6, doze = 0;
 const danger = (Music, v) => { near = v < .004 ? 0 : v; if (Math.abs(near - sent) > .015 || (!near && sent)) { sent = near; Music.near(near); } };
 function follow(Music, run, mode, thief, dt) {
   Voices.pass(dt);
   const F = run && run.floor, on = !!F && (mode === 'play' || mode === 'out'), room = !F || mode === 'end' ? 0 : on ? 1 : .4, key = room + (run && run.loc || ''); if (key !== hum) { hum = key; Music.room(room); }
   if (!on || !num(run.x) || !num(run.y)) { danger(Music, 0); return; }
-  let most = 0; chat -= dt;
+  let most = 0; chat -= dt; doze -= dt;
   for (const g of [...(F.guards || []), F.owner, ...(F.mob || [])]) {
     if (!g || !num(g.x) || !num(g.y)) continue; let m = seen.get(g); if (!m) seen.set(g, m = { x: g.x, y: g.y, far: 0, mode: g.mode, say: .6 + (hash(g.x + ',' + g.y) % 20) / 10 });
     const d = Math.hypot(g.x - run.x, g.y - run.y), close = clamp((190 - d) / 165, 0, 1), chase = g.mode === 'chase', awake = g.mode !== 'sleep' && !(g.dizzy > 0), at = { x: Math.round(g.x), who: g.ghost ? 'ghost' : g.id || g.type || '' };
@@ -297,7 +304,7 @@ function follow(Music, run, mode, thief, dt) {
     const moved = Math.min(20, Math.hypot(g.x - m.x, g.y - m.y)), was = m.mode; m.x = g.x; m.y = g.y; m.mode = g.mode; if (mode !== 'play') continue; m.say -= dt; m.far += moved;
     const gap = chase ? 34 : 25; if (m.far > gap) { m.far %= gap; if (awake && !g.ghost && !g.dog && close > .12 && g.id !== 'ballerina') Music.play('guard-step', { ...at, near: +(close * (chase ? 1.15 : .8)).toFixed(2) }); }
     if (g.dog) { if (chase && was !== 'chase') m.say = .75; if (awake && m.say <= 0 && (chase || close > .1)) { Music.play(chase ? 'bark' : 'sniff', { ...at, near: +(.35 + close * .65).toFixed(2) }); m.say = chase ? .8 + g.x % 3 * .15 : 2.4 + g.x % 5 * .3; } }
-    else if (g.mode === 'sleep') { if (m.say <= 0) { if (d < 230) Music.play('snore', { ...at, near: +clamp(1.15 - d / 230, .1, 1).toFixed(2) }); m.say = 3.3 + g.x % 7 * .1; } }
+    else if (g.mode === 'sleep') { if (m.say <= 0 && doze <= 0) { if (d < 230) doze = 2.4; if (d < 230) Music.play('snore', { ...at, near: +clamp(1.15 - d / 230, .1, 1).toFixed(2) }); m.say = 5 + g.x % 7 * .2; } }
     else if (!g.thing && was === 'look' && g.mode === 'patrol' && close > .1) { const v = Voices.near('lose', g, run, at.x, close); if (v) Music.play('voice', v); }
     else if (!g.thing && !g.ghost && awake && g.mode === 'patrol' && !owned.has(g.id) && chat <= 0 && close > .35) { const v = Voices.near('mutter', g, run, at.x, close); if (v) Music.play('voice', v); chat = 9 + g.x % 5; } // passing the time
   }
@@ -310,7 +317,7 @@ function needs(p, thief) {
   for (const g of FLOOR[p]) for (let i = 0; i < 3; i++) list.push([`foot-${g}${i}`, foot(g, i)]);
   three('cloth'); three('coin'); add('glass', 'thump', 'whoosh', 'switch', HERE[p][0], 'bonk'); const said = Voices.needs(p, thief); list.push(...said.slice(0, 26));
   add('snore'); list.push(['bark-' + p, BARK(p)]); add('growl'); three('sniff'); list.push(...said.slice(26));
-  add(...HERE[p].slice(1), 'crash', 'clank', 'jingle', 'fall', 'click', AWAY[thief] || 'wings', 'puff', 'paper', 'safe', 'plates', 'tierfall', 'creampie'); return list.filter(([k], i) => list.findIndex(q => q[0] === k) === i);
+  add(...HERE[p].slice(1), 'crash', 'clank', 'jingle', 'fall', 'click', AWAY[thief] || 'wings', 'puff', 'cards', 'paper', 'safe', 'plates', 'tierfall', 'creampie'); return list.filter(([k], i) => list.findIndex(q => q[0] === k) === i);
 }
 root.Effects = { needs, FX, ROOMS, follow, event, sound, SHOUT, N };
 };
