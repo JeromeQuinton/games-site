@@ -56,6 +56,17 @@ const tip = pick => now && now.open ? { text: pick === now.k ? 'Tap the glowing 
 const later = (at, o) => { due.push({ at, ...o }); };
 // Call when a note closes, so that the next one doesn't follow straight on.
 const breathe = () => { rest = 10; };
-root.Coach = { room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
+// After a loss: the one thing most likely to help next time, chosen from what the player owns and can afford. A mate that suits the critters that got through and wasn't used comes first, then a workshop upgrade. "last" is the advice given before, so that ignored advice changes.
+const FOR = { boss: ['boulder', 'quake', 'mason'], air: ['paws', 'quake', 'purse'], open: ['purse', 'boulder', 'friends'], rest: ['boulder', 'paws', 'stone', 'purse'] };
+function advise(g, save, last, asked) {   // "asked": a newcomer is already asking for a place, so don't suggest another mate
+  if (g.over !== 'lost' || g.lesson || g.trial || g.endless || g.special || !g.leaks.length) return null;
+  const n = {}; for (const l of g.leaks) n[l.type] = (n[l.type] || 0) + 1; const boss = g.leaks.filter(l => !l.small).map(l => l.type).find(t => R.CRITTERS[t].boss), worst = boss || Object.keys(n).sort((a, b) => n[b] - n[a])[0], open = g.leaks.filter(l => l.open).length * 2 >= g.leaks.length;
+  const used = new Set([...cells(g).flatMap(q => [q.mate && q.mate.kind, q.stone && q.stone.look]), ...Object.keys(g.tally.placed || {}).map(Number)]), owned = k => !R.MATES[k].key || !!save.up[R.MATES[k].key], likes = [...((R.BADGES[worst] || {}).best || []), ...(boss ? [10] : [])], out = [];
+  const k = likes.find(k => owned(k) && !used.has(k)); if (k !== undefined && !asked) out.push({ kind: 'mate', id: k, name: (save.team || []).includes(k) || !R.MATES[k].key ? `Try ${R.MATES[k].name} next time` : `Bring ${R.MATES[k].name} next time`, tell: R.MATES[k].tell });
+  const cost = u => u.cost[save.up[u.id] || 0], no = { boulder: !used.has(0) || worst === 'm', paws: !used.has(2) || 'ho'.includes(worst), roots: !used.has(3), mason: !g.tally.chosen, stone: !g.tally.stones, drum: !g.tally.drives }, fits = u => u && cost(u) <= save.amber && !no[u.id] && !(g.dares || []).includes('bare');
+  const u = FOR[boss ? 'boss' : worst === 'm' ? 'air' : open ? 'open' : 'rest'].map(id => R.SHOP.find(u => u.id === id)).find(fits) || R.SHOP.filter(u => u.id !== 'keeper' && fits(u)).sort((a, b) => cost(a) - cost(b))[0]; if (u) out.push({ kind: 'shop', id: u.id, name: `Get ${u.name} for ${cost(u)} amber`, tell: u.tell });
+  return out.find(o => o.id !== last) || out[0] || null;
+}
+root.Coach = { advise, room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
 if (typeof module !== 'undefined') module.exports = root.Coach;
 })(globalThis);
