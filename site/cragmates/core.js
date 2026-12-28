@@ -194,7 +194,7 @@ const canPlace = (g, kind, c, r) => !whyNot(g, kind, c, r);
 // Can anything on the tower hit what climbs this column?
 // Marl guards the columns its rocks reach: along its ledge as far as the first gap.
 const rolls = (g, q, c) => { for (let i = q.c; ; i += Math.sign(c - q.c)) { if (i === c) return true; if (!cell(g, i, q.r)) return false; } };
-const guarded = (g, c, flying) => g.cells.flat().some(q => q && q.mate && (q.mate.kind === 2 && Math.abs(q.c - c) <= 2 || (q.mate.kind === 4 || q.mate.kind === 5) && Math.abs(q.c - c) <= 1 || !flying && q.mate.kind === 8 && Math.abs(q.c - c) <= 1 || !flying && q.mate.kind === 9 && rolls(g, q, c) || !flying && q.mate.kind === 0 && (q.c === c || Math.abs(q.c - c) <= (q.r < LOW ? 2 : q.mate.level === 3 && !q.mate.path ? 1 : 0))));
+const guarded = (g, c, flying) => g.cells.flat().some(q => q && q.mate && (q.mate.kind === 2 && Math.abs(q.c - c) <= 2 || (q.mate.kind === 4 || q.mate.kind === 5) && Math.abs(q.c - c) <= 1 || !flying && q.mate.kind === 8 && Math.abs(q.c - c) <= 1 || !flying && q.mate.kind === 9 && rolls(g, q, c) || !flying && q.mate.kind === 0 && (q.c === c || extra(g).lone && paired(q, 'slide') && Math.abs(q.c - c) === 1 || Math.abs(q.c - c) <= (q.r < LOW ? 2 : q.mate.level === 3 && !q.mate.path ? 1 : 0))));
 function place(g, kind, c, r) {
   if (!canPlace(g, kind, c, r)) return false;
   const M = MATES[kind], q = cell(g, c, r); g.coins -= price(g, kind); if (g.gift) g.gift[kind]--;
@@ -238,8 +238,10 @@ function carve(g, c, r) { // coins make a stone stronger
   g.coins -= cost; q.stone = { ...newStone(g, s.look, s.level + 1, 1), wait: s.wait, mine: s.mine }; if (q.mate && q.stone.level === 3) g.tally.high = true; say(g, 'carve', { c, r, level: q.stone.level }); return true;
 }
 // ---------- pairs: some mates do something extra on a particular mate's stone ----------
-const PAIRS = [{ id: 'slide', mate: 0, stone: 0, name: 'Rockslide', tell: 'drops a second boulder down a column beside it' }, { id: 'lucky', mate: 2, stone: 3, name: 'Lucky shots', tell: 'critters it knocks off pay double' }, { id: 'scorch', mate: 5, stone: 1, name: 'Burning thorns', tell: 'burns 60% harder, and the thorns set critters alight' },
+const PAIRS = [{ id: 'slide', mate: 0, stone: 0, name: 'Rockslide', tell: 'drops boulders down the busier column beside it as well' }, { id: 'lucky', mate: 2, stone: 3, name: 'Lucky shots', tell: 'critters it knocks off pay extra' }, { id: 'scorch', mate: 5, stone: 1, name: 'Burning thorns', tell: 'burns much harder, and the thorns set critters alight' },
   { id: 'bell', mate: 7, stone: 4, name: 'Booming bell', tell: 'every drumbeat slows the critters around it' }, { id: 'hook', mate: 8, stone: 6, name: 'Hook and boot', tell: 'kicks critters from two columns away' }, { id: 'rope', mate: 6, stone: 5, name: 'Hot ropes', tell: 'whatever it pulls catches fire' }, { id: 'skittle', mate: 9, stone: 8, name: 'Skittles', tell: 'its rocks bounce critters back down a ledge' }, { id: 'eyes', mate: 2, stone: 10, name: 'Sharp eyes', tell: 'its shots light up whatever they hit' }];
+// What the pairs add. Score runs keep the first set, so everyone's old scores still compare.
+const EXTRA = [{ scorch: 1.6, lucky: 1, eyes: .35, secs: 1.6 }, { scorch: 2, lucky: 2, eyes: .45, secs: 2.2, lone: .35 }], extra = g => EXTRA[g.trial ? 0 : 1];
 const pairFor = (kind, q) => q && q.stone && PAIRS.find(p => p.mate === kind && p.stone === q.stone.look) || null, paired = (q, id) => { const p = q.mate && pairFor(q.mate.kind, q); return !!p && p.id === id; };
 // ---------- steam on Kettle Peak ----------
 // A column blows from the bottom. Its lowest stone is a plug: everything under the plug is cooked, everything above it is safe. With no stone the jet runs to the top, scalds the mates and lifts the critters.
@@ -412,6 +414,9 @@ function matesAct(g) {
       if (paired(q, 'slide')) { const busy = s => q.c + s < 0 || q.c + s >= COLS ? -1 : g.critters.filter(k => !k.fall && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s) > 0) g.rocks.push({ x: q.c + s, y: cy, v: 2, d, met: {}, big: 2, chain }); }
       if (top) for (const s of [-1, 1]) if (q.c + s >= 0 && q.c + s < COLS) g.rocks.push({ x: q.c + s, y: cy, v: 2, d: d * .5, met: {}, big: 0, chain, look: 'wide' });
     }
+    if (extra(g).lone && paired(q, 'slide') && !g.critters.some(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c) < .55)) {   // nothing below it, so the second boulder goes alone
+      const busy = s => g.critters.filter(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s)) { g.rocks.push({ x: q.c + s, y: cy, v: 2, d: M.power * p * extra(g).lone * (1 + .2 * (g.up.boulder || 0)), met: {}, big: 1, chain: { n: 0 } }); did = true; }
+    }
     if (m.kind === 1) { did = true; if (top && m.hp < m.max) { m.hp = Math.min(m.max, m.hp + 4); if (g.time >= (m.shown || 0)) { m.shown = g.time + 2; say(g, 'show3', { c: q.c, r: q.r, look: 'bloom' }); } } if (alt && g.critters.some(k => k.biting && k.at === q)) say(g, 'show3', { c: q.c, r: q.r, look: 'thorn' }); for (const k of g.critters) if (k.biting && k.at === q) { hurt(g, k, M.power * p * (alt ? 2.5 : 1), true); k.slow = .8; } }
     if (m.kind === 2) {
       const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m)).sort((a, b) => lit(b) - lit(a) || rank(b) - rank(a) || b.y - a.y);
@@ -421,7 +426,7 @@ function matesAct(g) {
     if (m.kind === 9) { const n = [-1, 1].map(s => rollWay(g, q, s)), go = top ? [-1, 1].filter((s, i) => n[i]) : n[0] + n[1] ? [n[1] >= n[0] ? 1 : -1] : [], chain = { n: 0 }; for (const s of go) { did = true; m.face = s; g.rocks.push({ x: q.c, y: q.r + .22, r: q.r, roll: s, v: 0, d: M.power * p * (1 + .2 * (g.up.boulder || 0)), met: {}, big: m.level - 1, bounce: paired(q, 'skittle'), chain, look: top ? 'twin' : undefined }); } if (did) say(g, 'roll', { c: q.c, r: q.r }); }
     if (m.kind === 4) { const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m)); if (near.length) { did = true; say(g, 'ring', { c: q.c, r: q.r, wide: alt }); for (const k of near) { hurt(g, k, M.power * p, true); k.slow = alt ? 2.4 : 1; if (!k.fall && !k.boss) k.y = Math.max(-.5, k.y - (top ? 1.15 : .45 + .15 * Math.min(2, m.level))); } } }
     if (m.kind === 5) for (const w of g.webs) if (w.hp > 0 && Math.hypot(w.c - q.c, w.r - q.r - .3) < 1.75) { did = true; say(g, 'burn', { c: q.c, r: q.r, x: w.c, y: w.r }); tear(g, w, 1); break; }
-    if (m.kind === 5) { const near = g.critters.filter(k => !k.fall && k.y > -.5 && Math.hypot(k.x - q.c, k.y - cy) < 1.75).sort((a, b) => lit(b) - lit(a) || b.y - a.y).slice(0, top ? 4 : 2); if (near.length) { did = true; for (const k of near) { say(g, 'burn', { c: q.c, r: q.r, x: k.x, y: k.y }); hurt(g, k, M.power * p * (paired(q, 'scorch') ? 1.6 : 1), true); if (alt) { k.burn = 3; k.sear = M.power * p * .3; k.blue = true; } } } }
+    if (m.kind === 5) { const near = g.critters.filter(k => !k.fall && k.y > -.5 && Math.hypot(k.x - q.c, k.y - cy) < 1.75).sort((a, b) => lit(b) - lit(a) || b.y - a.y).slice(0, top ? 4 : 2); if (near.length) { did = true; for (const k of near) { say(g, 'burn', { c: q.c, r: q.r, x: k.x, y: k.y }); hurt(g, k, M.power * p * (paired(q, 'scorch') ? extra(g).scorch : 1), true); if (alt) { k.burn = 3; k.sear = M.power * p * .3; k.blue = true; } } } }
     if (m.kind === 6) { // drags the highest critters nearby into its own column, unless stone is in the way there
       const near = g.critters.filter(k => !k.fall && !k.rush && !k.push && k.y > -.4 && (k.boss || Math.abs(k.x - q.c) > .5) && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m) && !(cell(g, q.c, Math.floor(k.y + .2)) || {}).stone).sort((a, b) => b.y - a.y);
       for (const k of near.slice(0, top ? 3 : Math.min(2, m.level))) { did = true; m.face = k.x < q.c ? -1 : 1; g.tally.pulls++; say(g, 'pull', { c: q.c, r: q.r, k }); hurt(g, k, M.power * p, true); if (k.boss) k.slow = .7; else if (!k.fall) { if (paired(q, 'rope')) { k.burn = 3; k.sear = M.power * p * .7; k.blue = false; } k.push = q.c - k.x; k.to = null; k.y = Math.max(-.5, k.y - .8); k.slow = 1.6; if (alt) { k.held = 1.8; k.knot = true; }; } }
@@ -527,7 +532,7 @@ function missiles(g) {
   g.rocks = g.rocks.filter(b => b.y > -1.2).concat(born);
   for (const s of g.shots) {
     if (s.to.gone || s.to.fall) { s.done = true; continue; } const dx = s.to.x - s.x, dy = s.to.y - s.y, d = Math.hypot(dx, dy), v = 11 * DT;
-    if (d <= v) { s.done = true; if (s.bright) light(g, s.to, 1.6, .35); hurt(g, s.to, s.d, !!s.heavy); if (s.lucky && s.to.fall) { const pay = CRITTERS[s.to.type].pay; earn(g, pay); say(g, 'lucky', { x: s.to.x, y: s.to.y, pay }); } say(g, 'tick', { x: s.to.x, y: s.to.y, armour: s.to.type === 'h' }); } else { s.x += dx / d * v; s.y += dy / d * v; }
+    if (d <= v) { s.done = true; if (s.bright) light(g, s.to, extra(g).secs, extra(g).eyes); hurt(g, s.to, s.d, !!s.heavy); if (s.lucky && s.to.fall) { const pay = CRITTERS[s.to.type].pay * extra(g).lucky; earn(g, pay); say(g, 'lucky', { x: s.to.x, y: s.to.y, pay }); } say(g, 'tick', { x: s.to.x, y: s.to.y, armour: s.to.type === 'h' }); } else { s.x += dx / d * v; s.y += dy / d * v; }
   }
   g.shots = g.shots.filter(s => !s.done);
 }
