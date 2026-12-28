@@ -8,7 +8,7 @@ root.Clear = {
   // Called once a picture. A boss counts for three. "at" is the height of the red marks over open columns, if there are any.
   look(g, at = null) {
     marks = at;    folk = g.over ? [] : g.critters.filter(k => !k.fall && !k.rush && k.y > -.4); const n = folk.reduce((t, k) => t + (k.boss ? 3 : 1), 0); on = n >= (on ? CALM + 1 : CROWD);
-    alarm = g.wind.dir ? [...Array(g.wind.rows)].map((_, i) => g.wind.row + i) : []; for (const k of folk) if (typeof k.aim === 'number' && root.Rules.CRITTERS[k.type].frost) alarm.push(k.aim);
+    alarm = g.wind.dir ? [...Array(g.wind.rows)].map((_, i) => g.wind.row + i) : []; for (const k of folk) if (typeof k.aim === 'number' && root.Rules.CRITTERS[k.type].frost) alarm.push(k.aim, ...(k.also == null ? [] : [k.also]));
   },
   // Dark waves hide the wall, so effects stay in front there: they are part of the light.
   under: g => on && !g.dark && !g.over,

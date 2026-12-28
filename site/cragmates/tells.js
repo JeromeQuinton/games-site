@@ -18,14 +18,17 @@ function target(x, X, Y, u, icon, calm) {
 }
 const each = (g, R, f) => { if (!g.over) for (const k of g.critters) { const at = R.foretell(g, k); if (at != null) f(k, Math.min(1, Math.max(0, k.gaze / R.TELL[k.type])), R.CRITTERS[k.type], at); } };
 // Behind the mates: Brumble's row, with the colour draining away towards the moment it lands.
-function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const y = -(at + 1) * o.H; x.fillStyle = '#6fe3ff4d'; x.fillRect(8, y, 384, o.H); x.fillStyle = '#6fe3ff59'; x.fillRect(8, y, 384 * u, o.H); x.strokeStyle = RED; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(10, y + 2, 380, o.H - 4); x.setLineDash([]); }); }
+function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const also = R.second(g, k); for (const row of also == null ? [at] : [at, also]) { const y = -(row + 1) * o.H; x.fillStyle = '#6fe3ff4d'; x.fillRect(8, y, 384, o.H); x.fillStyle = '#6fe3ff59'; x.fillRect(8, y, 384 * u, o.H); x.strokeStyle = RED; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(10, y + 2, 380, o.H - 4); x.setLineDash([]); } }); }
+// Three chevrons showing where the boss itself is about to go: "a" is the angle, "n" how far it starts from the boss.
+function going(x, X, Y, a, n, now, calm) { x.save(); x.translate(X, Y); x.rotate(a); x.lineCap = x.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const d = n + i * 15 + (calm ? 0 : (now / 40) % 15); for (const [c, w] of [[DARK, 9], ['#ffd23f', 4.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(d - 8, -13); x.lineTo(d, 0); x.lineTo(d - 8, 13); x.stroke(); } } x.restore(); }
 // In front of everything on the tower.
 function over(x, g, R, o) {
   each(g, R, (k, u, K, at) => {
+    const X0 = o.px(k.x), Y0 = o.py(k.y), wide = k.second ? 21 : 15; if (k.second && K.boil && !R.plugOf(g, at)) going(x, X0, Y0 - 60, -Math.PI / 2, 22, o.now, o.calm); if (k.second && K.weave) { const d = R.swing(g, k); if (d) going(x, X0, Y0, d > 0 ? 0 : Math.PI, 50, o.now, o.calm); }
     if (K.weave) return target(x, o.px(at.c), -at.r * o.H, u, 'W', o.calm);
-    for (const { q, safe } of R.marked(g, k)) { const X = o.px(q.c), Y = -o.feet(q.r) - 25 - (q.stone ? 39 : 0);
+    const all = R.marked(g, k); if (all.length > 1 && k.type === 'B') all.sort((a, b) => a.q.c - b.q.c); for (const { q, safe } of all) { const X = o.px(q.c), Y = -o.feet(q.r) - 25 - (q.stone ? 39 : 0);
       if (safe) { disc(x, X + 23, Y - 23, SAFE, DEEP, 'tick'); continue; }
-      if (k.type === 'B') { const x0 = o.px(k.x), y0 = o.py(k.y) - 23; for (const [c, w] of [[DARK + '99', 7], [RED + 'cc', 2 + (1 - u) * 4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const d of [-15, 15]) { const a = Math.atan2(y0 - Y, x0 + d - X); x.moveTo(x0 + d, y0); x.lineTo(X + Math.cos(a) * 30, Y + Math.sin(a) * 30); } x.stroke(); } }
+      if (k.type === 'B') { const x0 = X0, y0 = Y0 - 23; for (const [c, w] of [[DARK + '99', 7], [RED + 'cc', 2 + (1 - u) * 4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const d of all.length > 1 ? [q === all[0].q ? -wide : wide] : [-wide, wide]) { const a = Math.atan2(y0 - Y, x0 + d - X); x.moveTo(x0 + d, y0); x.lineTo(X + Math.cos(a) * 30, Y + Math.sin(a) * 30); } x.stroke(); } }
       target(x, X, Y, u, k.type, o.calm || k.aim == null); }
   });
 }
