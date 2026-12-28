@@ -109,6 +109,9 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #send{white-space:pre-line;line-height:1.05}#hud #send{font-size:14px;white-space:pre;height:44px;padding:0 6px;min-width:0}#hud #purse{flex:none}#kit #tell{position:sticky;top:0;z-index:2;margin:0 0 10px;padding:8px 12px 6px;border-radius:10px;background:#10292ff2;font-size:16px;line-height:1.25}#hud #send.skip{flex:0 1 auto;margin:0 auto;background:#10292fd9;color:var(--ink);font-size:13px;font-weight:600;opacity:.8}
 #mate #paths button{display:flex;gap:4px;align-items:center;text-align:left;padding:5px 6px 4px 2px}#paths canvas{width:52px;height:58px;flex:none}#paths span{display:block}
 #extra button{margin-bottom:6px}
+#newrobes{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#newrobes[hidden]{display:none}#newrobes li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:8px 12px 6px 8px}#newrobes canvas{width:62px;height:62px;flex:none}#newrobes b{display:block;font-weight:800}
+#tryon{width:100%;margin-top:4px;background:var(--gold)}#robes .who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:9px}#robes .who button{position:relative;padding:3px 0;min-height:52px;background:#ffffff24;border:3px solid transparent}#robes .who canvas{display:block;width:42px;height:42px;margin:auto}#robes .who [aria-pressed=true]{border-color:var(--gold);background:#ffffff40}#robes .dot::after{content:'';position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--hot)}
+.robe{display:flex;width:100%;gap:12px;align-items:center;text-align:left;margin-top:7px;padding:5px 12px 4px 8px;background:#ffffff24;color:var(--ink);border:3px solid transparent;font-size:15px;font-weight:600;line-height:1.2}.robe canvas{width:72px;height:72px;flex:none}.robe b{display:block;font-size:18px;font-weight:800;margin-bottom:2px}.robe[aria-pressed=true]{border-color:var(--gold);background:#ffffff40}.robe:disabled{background:#ffffff14}.robe:disabled canvas{opacity:.6}.robe em{font-style:normal;font-size:13px;background:var(--hot);color:#2b0c08;border-radius:8px;padding:2px 8px 0;margin-left:5px}
 #story{position:fixed;inset:0;display:grid;place-content:center;padding:14px;background:#0a1c22e8;overflow:auto;text-align:center;cursor:pointer}#story[hidden]{display:none}#story>div{width:min(420px,calc(100vw - 28px))}#story canvas{display:block;width:100%;aspect-ratio:360/250;border-radius:18px;box-shadow:0 0 0 4px var(--card)}#story h2{margin:18px 0 6px;font-size:27px;text-wrap:balance}#story p{margin:0 4px 16px;font-size:18px;text-wrap:pretty}#onward{background:var(--hot);color:#2b0c08;min-width:190px;font-size:20px;min-height:54px}
 #tales .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#tales button{background:#ffffff24;color:var(--ink);padding:4px 4px 6px;font-size:14px;line-height:1.1}#tales canvas{display:block;width:100%;border-radius:8px;margin-bottom:5px}#tales button:disabled{opacity:.7}#tales small{display:block;font-weight:600;font-size:13px}
 #wave.two{white-space:pre-line;font-size:16px;line-height:1.15;text-align:center}
@@ -116,6 +119,8 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #cover{position:fixed;inset:0;z-index:50;border:0;padding:0;margin:0;background:#0f86a8;border-radius:0;width:100%;height:100%;display:block;overflow:hidden;cursor:pointer}
 #cover[hidden]{display:none}#cover canvas{position:absolute;inset:0;width:100%;height:100%}
 #cover b{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 34px;border-radius:18px;font-size:24px;color:#3a1c04;background:linear-gradient(#ffe48a,#f2a92c);border:3px solid #241527;box-shadow:0 5px 0 #7a3c0a,inset 0 2px 0 #fff6c8;white-space:nowrap}
+.prize{margin:12px 0 4px}#card .prize canvas{display:block;width:232px;height:auto;margin:0 auto}#card .prize p{margin:6px 0 10px}.prize p:empty{display:none}@media(max-height:620px){#card .prize canvas{width:164px}}
+#slots h2{margin-top:14px}#card #slots p{margin:0 0 8px}#slots .row button{padding:7px 2px 5px;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}#slots canvas{width:96px;max-width:100%;height:auto}#slots i{font-style:normal;font-size:40px;line-height:1;opacity:.75}#slots small{margin:0}#slots .storing button{border:3px dashed var(--gold);background:#ffffff40}#slots>button{margin-top:8px;width:100%;background:#3d5a59;color:#fff}#slots>button:disabled{background:none;opacity:.8}
 </style>
 </head>
 <body>
@@ -132,11 +137,16 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <p id="lead">Knock the critters off your tower. Turn mates to stone to steer the climb, then build on top of them.</p>
 <p id="why" hidden></p>
 <dl id="stats" hidden></dl>
+<div id="prize" class="prize" hidden><canvas width="504" height="608" role="img"></canvas><p></p></div>
 <p id="smooth" hidden></p>
 <ul id="done" hidden></ul>
 <ul id="meet" hidden></ul>
+<ul id="newrobes" hidden></ul>
 <p id="next" class="amber"></p>
+<button id="tryon" hidden>You have a new outfit to try on</button>
+<div id="slots" hidden></div>
 <div id="kit" hidden></div>
+<div id="robes" hidden></div>
 <p id="extra"><button id="quit" hidden>End this run</button> <button id="leave" hidden>Save and leave</button> <button id="sound"></button> <button class="whole" hidden><span>Full screen</span></button> <button id="calm"></button> <button id="again">Replay the lesson</button></p>
 <ul id="coming" hidden></ul>
 <ul id="rules" hidden><li><b>Tuff</b> drops boulders down one column when high. On the two lowest rows it also rumbles sideways.</li><li><b>Pebble</b> shoots in every direction, up to two columns away.</li><li><b>Fern</b> blocks. Put it low, under Tuff.</li><li><b>Pip</b> grows coins and never fights. Two for each fighter.</li><li data-need="newer"><b>Newer mates:</b> Toll shoves critters down, Cinder burns, Twine pulls them into its column, Thrum speeds up the mates around it, Lob kicks one at a time, Marl rolls rocks and shoves stone, and Glimmer marks the toughest critter.</li><li data-need="top"><b>At level 3</b> every mate offers a choice of two upgrades, and wears its choice.</li><li><b>Stone</b> is a beaten mate. Critters climb around it, and a mate on top hits 40% harder for each level of the stone.</li><li><b>Badges</b> show what each stone still does: grow coins, prick, shoot, slow, tie up, spring, hurry or split boulders.</li><li><b>Turning a mate to stone yourself</b> slams critters nearby and leaves tougher stone. Tap a stone to carve it stronger.</li><li><b>Tumbles</b> pay more. A falling critter knocks others off, and each one is worth more than the last, up to the fifth.</li><li data-need="beat"><b>Fast Beat</b> speeds up every mate and stone for a few seconds. It costs more each time.</li><li><b>Next wave</b> brings it early and pays extra coins.</li><li data-need="wind"><b>Gusts</b> on Frozen Summit freeze mates that aren’t on stone or beside Cinder. Tap a frozen mate to free it.</li><li data-need="bug"><b>Wind and stone:</b> critters a gust throws into stone are hurt.</li><li><b>Pinchpaws</b> steal coins as they climb. Knock one off to get them back, and half as much again.</li><li><b>Goldbugs</b> can’t be hit by mates. Tap one five times to catch it for coins.</li><li data-need="endless"><b>Endless</b> offers a keepsake every third wave, and a boss every fifth. It saves itself after each wave, so you can stop and carry on later.</li><li><b>Red marks</b> show a column that nothing guards.</li></ul>
@@ -161,6 +171,8 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="scene.js"></script>
 <script src="carved.js"></script>
 <script src="troupe.js"></script>
+<script src="wear.js"></script>
+<script src="outfits.js"></script>
 <script src="beasts.js"></script>
 <script src="brood.js"></script>
 <script src="pinch.js"></script>
