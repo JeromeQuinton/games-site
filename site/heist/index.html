@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#3d0f22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stairway to Heist">
 <title>Stairway to Heist</title>
-<meta name="description" content="A one-thumb burglary game for phones with a painted art deco look. Pick a cartoon thief and rob a grand hotel, a night museum, a toy factory, an ocean liner or a royal theatre floor by floor. Grab loot, dodge torches and dogs, run for the stairs, then choose: get out, or risk one more floor. Loot makes you slower and louder, and banked loot buys gadgets, ranks and keys. Also known as a push-your-luck stealth or casual extraction game.">
+<meta name="description" content="A one-thumb burglary game for phones with a painted art deco look. Pick a cartoon thief and rob a grand hotel, a night museum, a toy factory, an ocean liner, a royal theatre or a palace floor by floor. Grab loot, dodge torches and dogs, run for the stairs, then choose: get out, or risk one more floor. Loot makes you slower and louder, and banked loot buys gadgets, ranks and keys. Also known as a push-your-luck stealth or casual extraction game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -285,11 +285,13 @@ button.jnew{text-align:left}
 <div class="two stick"><button id="left"></button><button id="right" class="go"></button></div>
 </section>
 <div id="lesson" role="dialog" aria-labelledby="lessonTitle" hidden><div><canvas id="lessonArt" width="630" height="375"></canvas><h2 id="lessonTitle"></h2><p id="lessonText"></p><button class="go">Got it</button></div></div>
+<script src="rules-palace.js"></script>
 <script src="core.js"></script>
 <script src="band.js"></script>
 <script src="voices.js"></script>
 <script src="effects.js"></script>
 <script src="music.js"></script>
+<script src="sound-palace.js"></script>
 <script src="sprites.js"></script>
 <script src="scenery.js"></script>
 <script src="deco.js"></script>
@@ -318,11 +320,14 @@ button.jnew{text-align:left}
 <script src="costumes-a.js"></script>
 <script src="costumes-b.js"></script>
 <script src="costumes-c.js"></script>
+<script src="palace.js"></script>
+<script src="royals.js"></script>
 <script>Deco.dress(Sprites, Scenery); Outfits.dress(Sprites, Deco)</script>
 <script src="press.js"></script>
 <script src="journal.js"></script>
 <script src="pages.js"></script>
 <script src="vane.js"></script>
+<script src="house-palace.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

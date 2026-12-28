@@ -5,7 +5,7 @@
   const n = v => Math.round(v).toLocaleString('en-GB'), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, sheet = (w, h) => { const c = el('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
 
   // ---- what a front page remembers. Every part may be missing: pages from before this only have words, a thief and a note.
-  const CALLED = { hotel: 'Hotel', museum: 'Museum', factory: 'Factory', ship: 'Ship', theatre: 'Theatre' }, LOST = /Caught Holding|’s Mine|Not Mine|Catches|until Police|Robs Me|Own Luggage|Final Hurdle/;
+  const CALLED = { hotel: 'Hotel', museum: 'Museum', factory: 'Factory', ship: 'Ship', theatre: 'Theatre', ...Object.fromEntries(Object.entries(root.Core.PLUG || {}).map(([id, p]) => [id, p.at])) }, LOST = /Caught Holding|’s Mine|Not Mine|Catches|until Police|Robs Me|Own Luggage|Final Hurdle/;
   function facts(run, how, sum) { const best = run.load.filter(i => C.THING[i.kind]).sort((a, b) => b.v - a.v)[0]; return { loc: run.loc, f: run.f, sum: Math.round(sum), how: how === 'banked' ? 'out' : 'caught', ...(how !== 'banked' && run.how ? { why: run.how } : {}), ...(best ? { got: best.kind } : {}) }; }
   function load(p) {
     const o = {}, has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k); if (has(C.LOCATIONS, p.loc)) o.loc = p.loc; if (Number.isInteger(p.f) && p.f > 0 && p.f <= C.T.top) o.f = p.f; if (Number.isFinite(p.sum) && p.sum >= 0) o.sum = Math.round(p.sum); if (p.how === 'out' || p.how === 'caught') o.how = p.how;

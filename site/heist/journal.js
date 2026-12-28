@@ -165,7 +165,7 @@
 
   const where = e => `${e.at === 'any' ? 'Any building' : C.LOCATIONS[e.at].name.replace('The ', '')}, ${e.from}`, count = (met, group) => LIST.reduce((n, e) => n + ((!group || e.group === group) && met.includes(e.id) ? 1 : 0), 0), total = group => LIST.reduce((n, e) => n + (!group || e.group === group ? 1 : 0), 0);
   // What the end of a run says: three names at most, then how many more.
-  const said = ids => { const names = ids.map(byId).filter(Boolean).map(e => `the ${e.name[0].toLowerCase()}${e.name.slice(1)}`), show = names.slice(0, names.length === 4 ? 4 : 3), rest = names.length - show.length; if (rest) show.push(`${rest} more`); return show.length > 1 ? `${show.slice(0, -1).join(', ')} and ${show.at(-1)}` : show[0] || ''; };
+  const said = ids => { const names = ids.map(byId).filter(Boolean).map(e => /^The /.test(e.name) ? `the${e.name.slice(3)}` : `the ${e.name[0].toLowerCase()}${e.name.slice(1)}`), show = names.slice(0, names.length === 4 ? 4 : 3), rest = names.length - show.length; if (rest) show.push(`${rest} more`); return show.length > 1 ? `${show.slice(0, -1).join(', ')} and ${show.at(-1)}` : show[0] || ''; };
   // Groups left out of the journal for now. The odd rooms wait until five runs are done, when the lift starts to turn up, or until one has been met in a daily heist.
   const hides = save => save.runs >= 5 || count(save.met, 'odd') ? NONE : ['odd'];
   const api = { join, refused, first, NEAR, GROUPS, LIST, byId, meet, load, note, fresh, unsaid, looked, told, where, count, total, said, hides }; if (typeof module !== 'undefined') module.exports = api; root.Journal = api;

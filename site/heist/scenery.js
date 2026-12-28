@@ -245,7 +245,10 @@
     const x = F.stairs.x; if (root.Deco.on) root.Deco.stairs(g, F, F.t); else { box(g, x - 23, -WALL + 2, 46, WALL + 34, 3, F.open ? '#e8b93c' : '#4a3a44'); box(g, x - 19, -WALL + 6, 38, WALL + 28, 2, F.open ? '#7a4a1a' : '#241a26');
     for (let i = 0; i < 7; i++) box(g, x - 18 + i * 0.6, 26 - i * 10, 36 - i * 1.2, 9, 0, F.open ? ['#fff3c9', '#ffe9a8', '#ffdf8a', '#f9cf6a', '#eebb4d', '#dba63b', '#c08e2e'][i] : ['#6b5a66', '#625260', '#594a57', '#50424f', '#473a46', '#3e323e', '#352a35'][i]);
     if (!F.open) { for (let i = 0; i < 5; i++) box(g, x - 17 + i * 8, -WALL + 6, 2.6, WALL + 27, 1, '#b9a7ab'); for (const y of [-26, 12]) box(g, x - 19, y, 38, 3, 1, '#b9a7ab'); oval(g, x, -6, 7, 7, '#e8b93c'); box(g, x - 1.3, -8, 2.6, 6, 1, S.INK); } }
-    text(g, F.open ? 'Stairs' : F.called ? 'On its way!' : 'Steal something first', x + (x > 180 ? -1 : 1) * (F.open ? 46 : 86), F.tune ? -8 : 14, "400 14px 'Lilita One',sans-serif", '#fff6e2', 20);
+    sign(g, F);
+  }
+  function sign(g, F) {
+    const x = F.stairs.x; text(g, F.open ? 'Stairs' : F.called ? 'On its way!' : 'Steal something first', x + (x > 180 ? -1 : 1) * (F.open ? 46 : 86), F.tune ? -8 : 14, "400 14px 'Lilita One',sans-serif", '#fff6e2', 20);
   }
   const mark = (g, x, y, d) => { if (d.mode === 'chase' || d.mode === 'look') { const c = d.mode === 'chase'; oval(g, x, y, 9.5, 9.5, c ? '#e02d3c' : '#fff6e2'); g.fillStyle = c ? '#fff' : S.INK; g.font = "400 16px 'Lilita One',sans-serif"; g.textAlign = 'center'; g.fillText(c ? '!' : '?', x, y + 5.5); } else if (d.alert > 0) { g.strokeStyle = '#e02d3c'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 7, -Math.PI / 2, -Math.PI / 2 + d.alert * TAU); g.stroke(); } };
   const TOP = WALL + 8;
@@ -402,5 +405,5 @@
     Object.keys(PLACES).forEach((loc, i) => { const m = medals[loc] || 0, x = 20 + i * 19, y = 104, gold = m >= 6; for (const k of [-1, 1]) shape(g, m ? '#b3283d' : '#24524d', [[x + k * 1, y + 6], [x + k * 9, y + 22], [x + k * 2, y + 19]]); oval(g, x, y, 9.4, 9.4, gold ? '#d18f12' : m >= 3 ? '#8592a8' : '#1d4742'); oval(g, x, y, 7.4, 7.4, gold ? '#ffd23f' : m >= 3 ? '#dfe8f2' : '#24524d'); g.fillStyle = m >= 3 ? S.INK : '#cfe6e0'; g.font = "400 11px 'Lilita One',sans-serif"; g.textAlign = 'center'; g.fillText(String(m), x, y + 4); });
     g.save(); g.translate(58, fl + 32); g.scale(2, 2); S.thief(g, who, { face: 'down', m: 0, t, w: 0 }); g.restore(); g.restore();
   }
-  root.Scenery = { early, meant, raw: item0, day() { night0 = false; }, alarm, lever, wheels, safe, barrel, vent, camera, belt, plinth, statue, floor, aside, getaway, room, item, PLACES, STONE, LONG, TROPHIES, WALL, TOP };
+  root.Scenery = { early, meant, raw: item0, day() { night0 = false; }, alarm, lever, wheels, safe, barrel, vent, camera, belt, plinth, statue, floor, aside, getaway, sign, room, item, PLACES, STONE, LONG, TROPHIES, WALL, TOP };
 })(globalThis);
