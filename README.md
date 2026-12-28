@@ -24,6 +24,5 @@ It builds that game's page only, checks it in a phone-sized browser, commits and
 
 - This repository is public because the Worker reads it without a password. Put nothing private in files, commit messages or branches.
 - A change to `worker/index.js` does nothing by itself: the Worker has to be updated in Cloudflare too.
-
 - Page addresses and each game's save names. Progress lives in the player's browser under this address, and all four games share that store, so save names must stay different between games.
 - To move a page, change `slug` in `tools/games.json`, build, and teach `worker/index.js` to send the old address to the new one. Progress survives, because the address before the slash is the same.

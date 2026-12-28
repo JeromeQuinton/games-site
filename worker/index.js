@@ -1,7 +1,7 @@
 // Serves the site folder of this repository's main branch. The newest commit is looked up about once a minute; files are then read at that exact commit, so a page never mixes two versions from GitHub's own cache.
 const REPO = 'JeromeQuinton/games-site', LOOK = 60, KEEP = 31536000, HEX = /^[0-9a-f]{40}$/;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
-const agent = { 'User-Agent': 'games-site' }, key = p => new Request('https://cache.invalid/' + p);
+const agent = { 'User-Agent': 'games-site' }, key = p => new Request('https://games.ruzlo.app/_kept/' + p);
 
 async function newest(ctx) {
   const cache = caches.default, kept = await cache.match(key('newest')), old = kept ? await kept.json() : null;
