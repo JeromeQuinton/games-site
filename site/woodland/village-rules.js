@@ -184,8 +184,18 @@ function snapshot(save, p) {
   for (const l of legends(save, p)) l.bits.forEach((b, i) => b.got && s.pages.push(l.id + i));
   return s;
 }
+// The first two homecomings are kept short. Whatever is not useful yet waits, undrawn, and is told on the third, or the fourth.
+const young = (save, n = 3) => (save.outings || 0) > 0 && save.outings < n && (save.heroes || []).length < 5;
+const WAITS = { homes: 3, marks: 3, orns: 3, dares: 3, pages: 4, warm: 4 };
+const before = (save, p) => own(save).shown || { ...snapshot(save, p), lots: { inn: 'open', board: 'open' }, homes: [] };
+// What is there already but has not been told yet: ids of buildings and keepsakes, and of houses with home- in front.
+function waiting(save, p) {
+  if (!young(save)) return []; const now = snapshot(save, p), old = before(save, p), fresh = k => now[k].filter(x => !(old[k] || []).includes(x));
+  return [...(now.lots.pool && !(old.lots || {}).pool ? ['pool'] : []), ...fresh('marks'), ...fresh('homes').map(x => 'home-' + x)];
+}
+function settle(save, p, now) { if (!young(save, 4)) return now; const old = before(save, p), s = { ...now, lots: { ...now.lots } }; if (young(save)) s.lots.pool = (old.lots || {}).pool || ''; for (const k in WAITS) if (young(save, WAITS[k])) s[k] = (old[k] || []).slice(); return s; }
 function news(save, p) {
-  const v = own(save), now = snapshot(save, p), out = [];
+  const v = own(save), now = settle(save, p, snapshot(save, p)), out = [];
   // The very first homecoming tells what opened; older saves that never looked are not told everything at once.
   if (!v.shown && (save.outings || 0) !== 1) { v.shown = now; return out; }
   const old = v.shown || { ...now, lots: { inn: 'open', board: 'open' }, homes: [] };
@@ -208,7 +218,7 @@ function news(save, p) {
   if (v.found) out.push({ kind: 'basket', found: v.found });
   return out;
 }
-const seenNews = (save, p) => { const v = own(save); v.shown = snapshot(save, p); v.found = null; };
+const seenNews = (save, p) => { const v = own(save); v.shown = settle(save, p, snapshot(save, p)); v.found = null; };
 
 // The one thing most worth doing next, always with somewhere to tap.
 function aims(save, p) {
@@ -250,5 +260,5 @@ const heard = (save, id) => { const l = own(save).life; if (l && !l.heard.includ
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+root.VillageRules = { young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);

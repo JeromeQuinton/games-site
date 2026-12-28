@@ -140,7 +140,7 @@ function canTake(save, p) {
 }
 // Three different cards: one that changes a skill, one for the whole party, one of anything. Never three for the same hero.
 function perks(save, rng = Math.random, hero) {
-  ready(save); const pool = cards().filter(p => canTake(save, p) && (!p.skill || carried(save, p.hero).includes(p.skill))), out = [], here = party(save);
+  ready(save); const pool = cards().filter(p => canTake(save, p) && (!p.skill || carried(save, p.hero).includes(p.skill)) && ((Object.keys(save.perks).length > 1 && (p.kind !== 'sign' || save.outings > 0)) || (p.kind !== 'sign' && !['water', 'spark', 'frost', 'fire'].some(k => p.stat && p.stat[k])))), out = [], here = party(save);
   const weight = p => (p.hero ? (p.hero === hero ? 3 : here.includes(p.hero) ? 1.5 : .2) : 1) * (p.kind === 'twist' ? 3 : p.kind === 'sign' ? 1.4 : p.kind === 'knack' ? 1.6 : 1) * (rankOf(save, p.id) ? .7 : 1);
   const pick = test => { const from = pool.filter(p => !out.includes(p) && test(p) && !(p.hero && out.filter(q => q.hero === p.hero).length >= 2) && !out.some(q => q.skill && q.skill === p.skill && q.kind !== p.kind)); if (!from.length) return; let x = rng() * from.reduce((a, p) => a + weight(p), 0); out.push(from.find(p => (x -= weight(p)) <= 0) || from[from.length - 1]); };
   pick(p => p.hero); pick(p => p.kind === 'knack'); pick(() => true); while (out.length < 3 && out.length < pool.length) { const n = out.length; pick(() => true); if (out.length === n) { const left = pool.find(p => !out.includes(p)); if (left) out.push(left); else break; } }
@@ -195,7 +195,7 @@ function drop(save, o) {
   const luck = o.luck || o.loot || 1, rate = RATE[from] * (from === 'boss' ? Math.min(luck, 2.5) : luck) + (o.big ? 1 : 0); let count = Math.floor(rate) + (rng() < rate % 1 ? 1 : 0);
   // A new game's first item falls by the third foe and is a weapon for whoever is fighting.
   const first = !l.seen; if (first && from === 'foe' && !count) { l.waited = (l.waited || 0) + 1; if (l.waited >= 3) count = 1; }
-  for (let i = 0; i < count; i++) { let x = rng(), r = 0; const odds = ODDS[from]; while (r < 3 && x >= odds[r]) x -= odds[r++]; if (from === 'boss' && !i) r = Math.max(2, o.first ? 3 : r); if (l.dry >= 14) r = Math.max(2, r); l.dry = r >= 2 ? 0 : l.dry + 1; l.seen++; out.push({ kind: 'item', item: make(save, { level: level + (rng() < .25 ? 1 : 0), rarity: r, rng, hero: o.hero, heroes: o.heroes, base: i ? '' : o.item, slot: first && !i ? 'weapon' : '' }) }); }
+  for (let i = 0; i < count; i++) { let x = rng(), r = 0; if (o.finds > 1) x = 1 - (1 - x) / o.finds; const odds = ODDS[from]; while (r < 3 && x >= odds[r]) x -= odds[r++]; if (from === 'boss' && !i) r = Math.max(2, o.first ? 3 : r); if (l.dry >= 14) r = Math.max(2, r); l.dry = r >= 2 ? 0 : l.dry + 1; l.seen++; out.push({ kind: 'item', item: make(save, { level: level + (rng() < .25 ? 1 : 0), rarity: r, rng, hero: o.hero, heroes: o.heroes, base: i ? '' : o.item, slot: first && !i ? 'weapon' : '' }) }); }
   if (level >= LATE && !o.deep) for (const d of out) if (d.kind === 'item' && !d.item.storied && rng() < (CHOICE[from] || 0)) { const it = choice(save, level, rng); if (it) d.item = it; }
   const chance = save.level < 4 || first ? 0 : o.deep ? SETS_FROM.deep[from] : SETS_FROM[from] || 0; if (chance && rng() < chance) { const it = { kind: 'item', item: make(save, { level, rng, set: true }) }, at = out.map(d => d.kind).lastIndexOf('item'); if (at > 0) out[at] = it; else out.push(it); l.dry = 0; }
   return out;

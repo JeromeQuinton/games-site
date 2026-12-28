@@ -60,6 +60,7 @@ F({ id:'snail', name:'Snow-dome snail', art:'snail', hp:128, dmg:19, speed:.8, s
   blurb:'Nothing thrown gets into its bubble. You can just walk in. It is quite nice in there.',
   attacks:[{ do:'slam', range:1.6, radius:1.6, windup:.85, rest:2, text:'Lifts its shell, thinks about it, and drops it.' }] });
 F({ id:'starter', name:'The Sourdough Starter', art:'starter', hp:6000, dmg:34, speed:1.3, size:1.2, xp:140, sight:12, heavy:true, loot:6,
+  again:{ do:'lay', as:'cross', range:9, length:4, width:1.3, windup:1.1, rest:1.2, cool:9, dmg:1.1, push:1, leaves:'mud', stay:3, text:'Stamps a hot cross on the floor, with you in the middle. Step into a quarter.' }, // only when fought again from the inn's wall
   blurb:'It is steering the bakery with its elbows. Very fond of toast.',
   problem:{ name:'Flour sacks', look:'flour-sack', count:4, how:'strike', // each: one line per thing gone, in this order
     say:[['baker','It’s eating the spare flour! It’ll never stop growing!','worried'], ['kit','Then burst the sacks before it gets there.','calm']],
@@ -73,6 +74,7 @@ F({ id:'starter', name:'The Sourdough Starter', art:'starter', hp:6000, dmg:34, 
              { do:'ring', range:8, count:10, speed:4.5, windup:.8, rest:1.4, dmg:.7, text:'Bursts a bubble. Buns go everywhere.' },
              { do:'slam', range:2.6, radius:3, windup:.9, rest:1.4, dmg:1.4, push:2, text:'Belly-flops.' }] }] });
 F({ id:'stag', name:'Old Brambleback', art:'stag', hp:4800, dmg:28, speed:2.2, size:1.15, xp:200, sight:14, heavy:true, loot:8,
+  again:{ do:'lay', as:'rows', range:10, length:9, width:1.2, gap:.62, windup:1.1, rest:1.2, cool:9, dmg:1.1, push:1, leaves:'thorn', stay:2.5, text:'Digs in his hooves. Brambles race out in three rows. Stand between them.' }, // only when fought again from the inn's wall
   blurb:'He is not angry with you. He is guarding a village nobody remembers.',
   problem:{ name:'Knots of thorn', look:'thorn-knot', count:4, how:'charge', // each: one line per thing gone, in this order
     say:[['purl','Those thorn knots. They’re tied to his antlers.','worried'], ['kit','He charges at anything. Let’s stand in front of one!','happy']],
@@ -101,6 +103,7 @@ F({ id:'geyser', name:'Burst pipe', art:'geyser', hp:75, dmg:20, speed:.01, size
   blurb:'Soaks wherever you were. It cannot follow you.',
   attacks:[{ do:'lob', range:8, radius:1.3, windup:.75, rest:1.6, leaves:'wet', text:'Sends up a spout and soaks the ground.' }] });
 F({ id:'bell', name:'The Barge Bell', art:'bell', hp:6500, dmg:44, speed:.01, size:1.2, xp:220, sight:12, heavy:true, loot:8,
+  again:{ do:'lay', as:'turns', range:12, length:6.5, windup:1.35, rest:1.2, cool:10, push:1, text:'Rings every other slice of the ground, then the slices in between. Step across, and back.' }, // only when fought again from the inn's wall
   blurb:'It rings one side, then the other. In between it has to breathe.',
   problem:{ name:'Mooring chains', look:'mooring-chain', count:4, how:'strike', // each: one line per thing gone, in this order
     say:[['brass','It’s chained down, look. Every ring pulls it tighter.','worried'], ['moss','Break the chains. Mind your toes.','calm']],
@@ -129,6 +132,7 @@ F({ id:'moth', name:'Pane moth', art:'moth', hp:31, dmg:18, speed:3.7, size:.28,
   blurb:'Follows whoever is nearest, anywhere at all, including into trouble.',
   attacks:[{ do:'swipe', range:.9, windup:.35, rest:.9, text:'Flutters in and cuts.' }] });
 F({ id:'engine', name:'The Orchard Engine', art:'engine', hp:5200, dmg:46, speed:1, size:1.3, xp:240, sight:16, heavy:true, armour:.3, loot:8,
+  again:{ do:'lay', as:'trail', range:14, count:4, radius:1.25, then:.5, windup:1, rest:1.2, cool:10, dmg:.4, leaves:'fire', stay:2, text:'Coughs cinders at wherever you are, four times. Keep moving.' }, // only when fought again from the inn's wall
   blurb:'Built to keep the orchard warm. Nobody told it when to stop.',
   problem:{ name:'Hot valves', look:'hot-valve', count:4, how:'wet', // each: one line per thing gone, in this order
     say:[['brass','Its valves are stuck open. It can’t stop if it wants to.','worried'], ['moss','They want a drink. I can do that.','calm']],
@@ -169,6 +173,7 @@ F({ id:'blank', name:'Forgetting', art:'blank', hp:65, dmg:28, speed:2.4, size:.
   blurb:'The shape of somebody nobody wrote down. It wants company.',
   attacks:[{ do:'swipe', range:1.2, windup:.5, rest:1.1, pull:1, text:'Reaches out and pulls you closer.' }] });
 F({ id:'root', name:'The Wilder-Root', art:'root', hp:8500, dmg:46, speed:.01, size:1.5, xp:300, sight:18, heavy:true, loot:10,
+  again:{ do:'lay', as:'fist', range:14, count:6, reach:2.3, radius:.7, then:.8, windup:1.4, rest:1.2, cool:10, leaves:'root', stay:2, text:'Roots come up all round you, then close on the middle. Do not be in the middle.' }, // only when fought again from the inn's wall
   blurb:'It once knew every house by name. It is not attacking. It is grieving.',
   problem:{ name:'Blank name stones', look:'blank-stone', count:5, how:'strike', names:['Baker','Bell-ringer','Lamplighter','Teacher','Friend'], // each: one line per thing gone, in this order
     say:[['nim','Those stones had names on. It’s holding on to the blanks.','sad'], ['sorrel','Then we take the blanks away.','calm']],

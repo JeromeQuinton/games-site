@@ -25,9 +25,31 @@ function picture(type, act, f, back, d, white, carry = false, named = -1) {
   draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9); if (!white && !(root.Art.lite > 1)) rim(c, d);
   px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
 }
+// ---- what a hero was doing a moment ago. Poses slide into each other instead of jumping, and cloth, tail and ears lag behind and swing past. Looks only.
+const was = new Map(), GLIDE = ['arm', 'wep', 'lean', 'x', 'sq', 'la', 'll', 'rl', 'head', 'hy', 'ox', 'oy', 'or'], LOOSE = { tail: [15, 11, 1.1], cape: [12, 9, 1.35], ear: [24, 17, .7] }, FREE = { dodge: 1, fall: 1 };
+const wound = (id, p, t) => { const s = was.get(id); return p > .06 ? p : s && s.act === 'windup' && t >= s.t && t - s.t < .12 ? clamp((t - s.since) / .5) : p; };
+function moving(id, act, p, t, face, r) {
+  let s = was.get(id); const dt = s ? t - s.t : -1; for (const n of GLIDE) if (r[n] === undefined) r[n] = n === 'ox' ? (r.swing || 0) * -5 : 0;
+  if (!s || dt < 0 || dt > .12) { was.set(id, { t, act, p, since: t, face, rolled: act === 'dodge' ? t : -9, from: null, now: { ...r }, v: { tail: 0, cape: 0, ear: 0 }, at: { tail: r.tail, cape: r.cape, ear: r.ear } }); r.tailTip = r.capeTip = 0; return r; }
+  if (act !== s.act || p < s.p - .3 && act.startsWith('swing')) { s.from = FREE[act] || FREE[s.act] ? null : s.now; s.act = act; s.since = t; if (s.from) { s.gap = {}; for (const n of GLIDE) s.gap[n] = s.from[n] - r[n]; } }
+  if (act === 'dodge') s.rolled = t; s.p = p; const age = t - s.since;
+  if (s.from && age < .075) { const u = (1 - age / .075) ** 2; for (const n of GLIDE) r[n] += s.gap[n] * u; }
+  const after = t - s.rolled; if (after > 0 && after < .3 && (act === 'idle' || act === 'run' || act === 'guard')) { const u = 1 - after / .3, q = u * u, on = act === 'run' ? .5 : 1; r.sq -= (.2 * q - .07 * bump(clamp(after / .3 * 1.5 - .4))) * on; r.x += 9 * q * on; r.lean -= .2 * q * on; r.head += .13 * q; if (act !== 'run') { r.ll += .55 * q; r.rl -= .55 * q; } r.la += .7 * q; }
+  if (face !== s.face) { s.face = face; s.v.tail -= 7; s.v.cape -= 5; }
+  if (dt > 0) for (let left = dt; left > 0; left -= .02) { const h = Math.min(.02, left); for (const n in LOOSE) { const [w, c] = LOOSE[n]; s.v[n] += ((r[n] - s.at[n]) * w * w - s.v[n] * c) * h; s.at[n] += s.v[n] * h; } }
+  s.now = { ...r }; s.t = t; for (const n in LOOSE) r[n] = clamp(s.at[n], -LOOSE[n][2], LOOSE[n][2]); r.tailTip = clamp(s.v.tail * -.075, -.65, .65); r.capeTip = clamp(s.v.cape * -.07, -.6, .6); return r;
+}
+// A hero's own sweep: a thin quick cut, a rising ribbon, then a broad one that ends in dust. All stop at the reach they always had.
+const LINE = { swing1: [94, 30, 1, .62], swing2: [94, 40, 1, .7], swing3: [112, 48, 1.05, .95] };
+function sweep(g, r, tint) {
+  const [act, hit, a, from, to] = r.trail, [R, w, tall, long] = LINE[act], end = from + (to - from) * hit, start = from + (to - from) * clamp(hit - long * a), n = 12; g.save(); g.translate(12, -36 + r.y * .75); g.scale(1, .86 * tall); g.globalAlpha *= Math.min(1, a * 1.3);
+  const band = (q, w, c, al) => { g.globalAlpha *= al; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) { const an = start + (end - start) * i / n - Math.PI / 2; g.lineTo(Math.cos(an) * q, Math.sin(an) * q); } for (let i = n; i >= 0; i--) { const u = i / n, an = start + (end - start) * u - Math.PI / 2, z = q - w * a * Math.sin(Math.min(1, u * 1.12) * Math.PI * .62); g.lineTo(Math.cos(an) * z, Math.sin(an) * z); } g.fill(); g.globalAlpha /= al; };
+  band(R + 4, w + 8, INK, .28); band(R, w, tint, .8); band(R - 3, w * .5, '#ffffff', .95); g.restore();
+  if (r.slam > .02) { const u = 1 - r.slam; g.save(); g.globalAlpha *= Math.min(1, r.slam * 1.6); for (const [x, y, s] of [[58, -3, 10], [82, 1, 8], [36, 2, 7], [100, -5, 5]]) { const px = x + (x - 62) * u * .7, py = y - u * 13; disc(g, px, py, s * (.7 + u * .6) + 2, 'rgba(15,40,44,.45)'); disc(g, px, py, s * (.7 + u * .6), '#f3ead0'); } g.restore(); }
+}
 // The sweep a weapon leaves behind it, brightest at the blade.
 function trail(g, r, tint) {
-  const [act, hit, a, from, to] = r.trail; if (a <= 0 || hit <= 0) return; const end = from + (to - from) * hit, start = from + (to - from) * clamp(hit * 1.0 - .82 + (1 - a) * -.1 + (hit < .8 ? 0 : 0)), dir = to > from ? 1 : -1, R = act === 'swing3' ? 112 : 94; g.save(); g.translate(12, -36); g.scale(1, .86); g.globalAlpha *= a;
+  const [act, hit, a, from, to, hero] = r.trail; if (a <= 0 || hit <= 0) return; if (hero) return sweep(g, r, tint); const end = from + (to - from) * hit, start = from + (to - from) * clamp(hit * 1.0 - .82 + (1 - a) * -.1 + (hit < .8 ? 0 : 0)), dir = to > from ? 1 : -1, R = act === 'swing3' ? 112 : 94; g.save(); g.translate(12, -36); g.scale(1, .86); g.globalAlpha *= a;
   const band = (q, w, c, al) => { g.globalAlpha = al * a; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 14; i++) { const u = i / 14, an = start + (end - start) * u - Math.PI / 2; g.lineTo(Math.cos(an) * q, Math.sin(an) * q); } for (let i = 14; i >= 0; i--) { const u = i / 14, an = start + (end - start) * u - Math.PI / 2, z = q - w * Math.pow(u, .8); g.lineTo(Math.cos(an) * z, Math.sin(an) * z); } g.fill(); };
   band(R + 4, 52, INK, .28); band(R, 46, tint, .8); band(R - 3, 24, '#ffffff', .95); g.restore();
 }
@@ -49,11 +71,11 @@ for (const id of ['magpie', 'looking-glass', 'jumper', 'filer', 'straw', 'straw-
 function actor(g, type, x, y, size, o = {}) {
   type = SAME[type] || type; const H = WHO[type], F = CAST[type]; if (!H && !F) return false; const t = o.t || 0, act = o.drumming && (o.act === 'idle' || o.act === 'run' || !o.act) && type === 'drummer' ? 'drum' : COUNT[o.act] ? o.act : 'idle', live = root.ArtFoes ? root.ArtFoes.LIVE : null, under = type === 'mole' ? clamp(+o.under || 0) : 0, carry = !!o.carrying, p = clamp(o.p === undefined ? 0 : o.p), face = o.face === -1 ? -1 : 1, a = o.alpha === undefined ? 1 : o.alpha, z = size / 100 * (BIG[type] || 1); if (a <= 0) return;
   const tall = TALL[type] || 96, gear = o.gear ? { ...o.gear, head: o.gear.head || o.gear.hat, body: o.gear.body || o.gear.coat } : o.gear; g.save(); g.translate(x, y); g.scale(z, z); g.globalAlpha *= a;
-  const air = act === 'dodge' ? bump(p) : 0; oval(g, 0, 1, (type === 'stag' || type === 'starter' ? 56 : tall < 50 ? 15 : 33) * (1 - air * .25), tall < 50 ? 5 : 10, 'rgba(6,16,24,.42)');
+  const air = act === 'dodge' ? bump(p) : 0; oval(g, H && was.has(type) ? face * was.get(type).now.x * .8 : 0, 1, (type === 'stag' || type === 'starter' ? 56 : tall < 50 ? 15 : 33) * (1 - air * .25), tall < 50 ? 5 : 10, 'rgba(6,16,24,.42)');
   if (o.elite) { const c = typeof o.elite === 'string' && o.elite[0] === '#' ? o.elite : '#ffb347'; halo(g, 0, -tall * .45, tall * 1.05, c, .5 + wave(t * 4) * .1, true); g.strokeStyle = c; g.lineWidth = 4; g.setLineDash([16, 9]); g.lineDashOffset = -t * 30; g.beginPath(); g.ellipse(0, 1, 48, 17, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
   if (gear && gear.charm && gear.charm.tint && !gear.glow) gear.glow = gear.charm; const glowc = gear && gear.glow && (typeof gear.glow === 'string' ? gear.glow[0] === '#' ? gear.glow : '#ffd35a' : gear.glow.tint || RARE[norm(gear.glow).rarity]); if (glowc) { halo(g, 0, -40, 78, glowc, .42 + wave(t * 3) * .08, true); if (!root.Art.lite) for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; g.globalAlpha = a * bump(u); disc(g, wave(i * 9 + t) * 30, -10 - u * 80, 3, glowc); } g.globalAlpha = a; }
   if (under > 0) { if (under < 1) { g.beginPath(); g.rect(-160, -240, 320, 246); g.save(); g.clip(); g.translate(0, under * 92); } } if (under >= 1) { } else if (H) {
-    const r = rigNow(act, p, t + (type.length * 1.3), { mood: o.mood || (o.hurt ? 'worried' : 'calm'), who: type }), W = gear && norm(gear.weapon), tint = W && W.tint || (W ? RARE[W.rarity] : type === 'kit' ? '#ffc05a' : type === 'purl' ? '#d08aff' : '#bff4ff');
+    const r = moving(type, act, p, t, face, rigNow(act, act === 'windup' ? wound(type, p, t) : p, t + (type.length * 1.3), { mood: o.mood || (o.hurt ? 'worried' : 'calm'), who: type })), W = gear && norm(gear.weapon), tint = W && W.tint || (W ? RARE[W.rarity] : type === 'kit' ? '#ffc05a' : type === 'purl' ? '#d08aff' : '#bff4ff');
     g.save(); g.scale(face, 1); if (act === 'dodge') { g.globalAlpha = a * .5 * bump(p); for (let i = 0; i < 3; i++) { g.fillStyle = '#eafcff'; g.beginPath(); g.roundRect(-100 - i * 14, -22 - i * 22, 60, 6, 3); g.fill(); } g.globalAlpha = a; }
     if (o.back && r.trail) trail(g, r, tint); draw(g, k => hero(k, r, type, { t, gear, back: o.back }), null, 9); if (!o.back && r.trail) trail(g, r, tint); if (o.full && live && root.ArtFoes.FULL[type] && act !== 'fall' && act !== 'dodge') { g.save(); root.ArtFoes.FULL[type](g, t, r); g.restore(); } if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .4; draw(g, k => hero(k, r, type, { t, gear, back: o.back }), '#fff8e8', 9); } g.restore();
   } else {

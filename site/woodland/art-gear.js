@@ -53,12 +53,38 @@ const FEEL = {
     nim(r, p, t) { r.reading = 1; r.head = .13 + wave(t * 1.1) * .03; r.hy = 3; r.la = -.2; r.mood = 'calm'; }
   }
 };
+// ---- how the six strike. One is a quick cut downward, two rises from a crouch, three leaps and lands with everything.
+// go: how far they step in. hop: how high. sq: how much they squash. lean: how far they tip. two: both hands on it.
+const MOVE = {
+  sorrel: { go: 1, hop: 1, sq: 1, lean: 1 }, kit: { go: 1.15, hop: .55, sq: 1.1, lean: 1.25, two: 1 }, moss: { go: .9, hop: 1.35, sq: 1.6, lean: .75 },
+  purl: { go: .8, hop: 1.2, sq: .9, lean: .8 }, brass: { go: .8, hop: .4, sq: 1.25, lean: 1.2, two: 1 }, nim: { go: .7, hop: 1, sq: .8, lean: .7 }
+};
+const HERO_SWING = { swing1: [-2.35, -.95, -.6, 2.05], swing2: [.5, -2.3, 3.2, .1], swing3: [-3.25, -.6, -1.75, 2.25] };
+// Each hero's own touches, run after the shared pose: OWN.kit = { swing1(r, p, t) { ... } }. Any act may have one. Change r only.
+const OWN = { sorrel: {}, kit: {}, moss: {}, purl: {}, brass: {}, nim: {} };
+const STRIKE = {
+  swing1(r, p, M, S) {
+    const w = ease(span(p, 0, .22)), h = 1 - (1 - span(p, .23, .43)) ** 2, b = inout(span(p, .62, 1)), on = h * (1 - b), wound = w * (1 - h);
+    r.arm = mixr(mixr(mixr(-.35, S[0], w), S[1], h), -.35, b); r.wep = mixr(mixr(mixr(.42, S[2], w), S[3], h), .42, b);
+    r.x = (-5 * wound + 17 * on) * M.go; r.lean = (-.1 * wound + .17 * on) * M.lean; r.sq = 1 + (.04 * wound - .05 * bump(h)) * M.sq; r.head = .05 * wound - .08 * on; r.la = -.4 * wound + .75 * on; r.ll = .7 * on; r.rl = -.4 * on; r.ox = 5 * wound - 6 * on; r.tail = -.15 * wound + .3 * on; r.ear = -.18 * on; r.cape = .55 * on; return [on, h, .62];
+  },
+  swing2(r, p, M, S) {
+    const w = ease(span(p, 0, .22)), h = 1 - (1 - span(p, .23, .43)) ** 2, b = inout(span(p, .66, 1)), on = h * (1 - b), wound = w * (1 - h);
+    r.arm = mixr(mixr(mixr(-.35, S[0], w), S[1], h), -.35, b); r.wep = mixr(mixr(mixr(.42, S[2], w), S[3], h), .42, b);
+    r.x = (5 * wound + 13 * on) * M.go; r.y = -13 * M.hop * bump(span(p, .26, .74)); r.lean = (.24 * wound - .17 * on) * M.lean; r.sq = 1 + (-.15 * wound + .08 * on) * M.sq; r.head = .14 * wound - .17 * on; r.la = -.7 * wound + 1.25 * on; r.ll = -.25 * wound - .45 * on; r.rl = .3 * wound + .65 * on; r.ox = 8 * wound - 13 * on; r.oy = -7 * on; r.or = .3 * wound - .5 * on; r.tail = .4 * wound - .45 * on; r.ear = .15 * wound - .2 * on; r.cape = -.2 * wound + .5 * on; return [on, h, .66];
+  },
+  swing3(r, p, M, S) {
+    const w = ease(span(p, 0, .2)), h = span(p, .23, .41) ** 1.6, b = inout(span(p, .76, 1)), on = h * (1 - b), wound = w * (1 - h), land = p < .4 ? 0 : (1 - span(p, .4, .74)) ** 2, air = bump(span(p, .1, .41));
+    r.arm = mixr(mixr(mixr(-.35, S[0], w), S[1], h), -.35, b); r.wep = mixr(mixr(mixr(.42, S[2], w), S[3], h), .42, b) + wave(p * 95) * .07 * land;
+    r.x = (-13 * wound + 34 * on) * M.go; r.y = -40 * M.hop * air; r.lean = (-.36 * wound + .4 * on) * M.lean; r.sq = 1 + (-.17 * bump(span(p, 0, .16)) + .1 * air - .24 * land) * M.sq; r.head = -.2 * wound + .16 * on; r.hy = 5 * land; r.la = M.two ? -1.15 * Math.max(wound, on) : -.9 * wound + 1.3 * on; r.ll = .5 * wound + .95 * on; r.rl = .7 * wound - .85 * on; r.ox = 6 * wound - 9 * on; r.oy = -6 * wound; r.or = -.35 * on; r.tail = -.5 * wound + .75 * on; r.ear = .25 * wound - .42 * on; r.cape = -.15 * wound + 1.05 * on; r.slam = land; return [on, h, .5];
+  }
+};
 function rigNow(act, p, t, o = {}) {
   const w = wave(t * 2.4), r = { bob: w * 1.2, sq: 1 + w * .015, lean: 0, x: 0, y: 0, la: .1, ra: 0, ll: 0, rl: 0, head: w * .02, hy: 0, tail: w * .12, ear: w * .03, rot: 0, mood: o.mood || 'calm', blink: (t * .37 + (o.off || 0)) % 1 < .035, glow: .5, arm: -.35 + w * .04, wep: .42 + w * .04, cape: w * .06, swing: 0, trail: 0 };
   switch (act) {
     case 'run': { const s = t * 12, c = wave(s); r.y = -Math.abs(wave(s + .5)) * 9; r.ll = c * 1.05; r.rl = -c * 1.05; r.la = -c * .9; r.arm = -.2 + c * .5; r.wep = .75 + c * .22; r.ra = c * .4; r.lean = .17; r.sq = 1 + Math.abs(c) * .05; r.tail = .35 + wave(s * 2) * .16; r.ear = -.22 + wave(s * 2) * .08; r.cape = .75 + wave(s * 2) * .16; r.head = -.05 + c * .03; break; }
     case 'windup': { const u = ease(p); r.lean = -.24 * u; r.x = -10 * u; r.sq = 1 - .13 * u + wave(t * 40) * .012 * u; r.ra = .9 * u; r.la = .5 * u; r.arm = mixr(-.35, -2.75, u); r.wep = mixr(.42, -.75, u); r.mood = 'cross'; r.tail = -.2 * u; r.ear = .15 * u; r.glow = .5 + u; break; }
-    case 'swing1': case 'swing2': case 'swing3': { const S = SWING[act], big = act === 'swing3' ? 1 : 0, wind = span(p, 0, .24), hit = inout(span(p, .24, .46)), back = inout(span(p, .68, 1)), live = hit * (1 - back);
+    case 'swing1': case 'swing2': case 'swing3': { if (MOVE[o.who]) { const S = HERO_SWING[act], [on, h, gone] = STRIKE[act](r, p, MOVE[o.who], S); r.swing = on; r.mood = 'cross'; r.trail = p > .25 && p < gone + .1 ? [act, h, 1 - span(p, .42, gone + .1), S[2], S[3], 1] : 0; break; } const S = SWING[act], big = act === 'swing3' ? 1 : 0, wind = span(p, 0, .24), hit = inout(span(p, .24, .46)), back = inout(span(p, .68, 1)), live = hit * (1 - back);
       r.arm = mixr(mixr(mixr(-.35, S[0], ease(wind)), S[1], hit), -.35, back); r.wep = mixr(mixr(mixr(.42, S[2], ease(wind)), S[3], hit), .42, back);
       r.x = -9 * wind * (1 - hit) + (20 + big * 12) * live; r.lean = -.2 * wind * (1 - hit) + (.26 + big * .06) * live; r.y = -big * 34 * bump(span(p, .06, .46)) - 4 * bump(span(p, .24, .46)); r.sq = 1 - .1 * wind * (1 - hit) + (big ? -.13 * bump(span(p, .42, .72)) : .05 * bump(hit));
       r.ra = .9 * wind * (1 - hit) - 1.5 * live; r.la = .6 * live - .5 * wind; r.ll = .75 * live; r.rl = -.6 * live; r.tail = .5 * live - .3 * wind; r.ear = -.3 * live; r.cape = .8 * live; r.swing = live; r.mood = 'cross'; r.trail = p > .26 && p < .72 ? [act, hit, 1 - span(p, .44, .72), S[2], S[3]] : 0; break; }
@@ -70,6 +96,7 @@ function rigNow(act, p, t, o = {}) {
     case 'guard': { const u = ease(clamp(p === undefined ? 1 : p * 4 || 1)); r.guard = u; r.sq = 1 - .13 * u + wave(t * 5) * .008; r.lean = .1 * u; r.la = -1.1 * u; r.arm = mixr(-.35, .55, u); r.wep = mixr(.42, 1.9, u); r.ll = .32 * u; r.rl = -.32 * u; r.ear = -.2 * u; r.tail = .12 + w * .1; r.mood = 'cross'; break; }
     case 'cheer': case 'shiver': case 'hug': case 'sit': if (FEEL[act][o.who]) { FEEL.base[act](r, p, t); FEEL[act][o.who](r, p, t); break; } if (act !== 'cheer') { FEEL.base[act](r, p, t); break; } r.y = -Math.abs(wave(t * 7)) * 18; r.la = -2.4 + wave(t * 14) * .25; r.ra = -2.3; r.arm = -2.8; r.wep = wave(t * 14) * .2; r.tail = wave(t * 14) * .35; r.mood = 'laugh'; r.cape = .3; break;
   }
+  const own = OWN[o.who]; if (own && own[act]) own[act](r, p, t);
   return r;
 }
 
@@ -88,7 +115,7 @@ const WEAPON = {
   cleaver(k, s, h) { grip(k, h); k.f('M-5 -10V-52C-5 -60 22 -62 27 -52V-22C20 -20 12 -18 7 -10Z', [s[0], s[1], -60, -10]); k.d('M27 -52V-22L22 -21V-55Z', '#ffffff', .75); k.d(ell(3, -48, 3), INK); },
   hook(k, s, h, q, r) { k.l('M0 26V-46C0 -60 20 -62 21 -50', h[0], 5, 1); k.f('M-5 -30H5V-24H-5Z', s[1], 1.600); k.at(21, -48, -(r.world || 0), 1, () => H.lantern(k, r)); },
   needle(k, s, h, q, r) { k.l('M0 16V-46', s[0], 4.600, 1); k.f(ell(0, 18, 4.500), q, 1.800); k.at(0, -52, 0, 1.250, () => H.yarn(k, r, r.t || 0)); },
-  can(k, s, h, q, r) { k.at(0, 6, 1.050, 1.050, () => H.can(k, r)); },
+  can(k, s, h, q, r) { k.at(0, 6, 0, 1.050, () => H.can(k, r)); },
   bell(k, s, h, q, r) { k.light(0, -34, 30 + r.glow * 20, '#bfe6ff', .5); k.l('M0 8V-16', h[0], 5.500, 1); k.f('M0 -12C-9 -13 -9 -26 -17 -40H17C9 -26 9 -13 0 -12Z', [s[0], s[1], -40, -12]); k.f('M-20 -46H20V-39H-20Z', RARE.rare, 1.800); k.f(ell(0, -49, 5), RARE.rare, 1.800); }
 };
 const OFF = {
@@ -118,9 +145,9 @@ const TORSO = 'M-18 -44C-23 -28 -24 -14 -20 -8C-8 -4 10 -4 20 -8C23 -18 21 -32 1
 // ---- the six, for real time. skin: arms. own: what they carry with nothing equipped.
 const WHO = {
   sorrel: { z: 1, hy: -70, hat: [2, -24, 1.020], skin: '#f07a2c', paw: '#5a2a1c', boot: ['#7a4526', '#e9b26a'], coat: ['#2d8f8a', '#175a5e'], own: 'sword', off: 'shield', scarf: ['#ffcf5e', '#f08a2e'], back: ['#ffab52', '#e4551f'],
-    tail(k, r) { k.at(-14, -20, -.15 + r.tail, 1, () => { k.f('M4 6C-14 14 -36 6 -43 -16C-47 -31 -40 -43 -32 -50C-29 -40 -21 -38 -14 -30C-6 -20 -2 -10 6 -6Z', ['#ff9a3d', '#d94c1d', -45, 10]); k.d('M-43 -16C-47 -31 -40 -43 -32 -50C-29 -40 -21 -38 -14 -30C-20 -31 -22 -24 -27 -26C-30 -20 -36 -24 -43 -16Z', ['#fffaf0', '#ffdcae', -50, -18]); }); } },
+    tail(k, r) { k.at(-14, -20, -.15 + r.tail, 1, () => { k.f(curl('M4 6C-14 14 -36 6 -43 -16C-47 -31 -40 -43 -32 -50C-29 -40 -21 -38 -14 -30C-6 -20 -2 -10 6 -6Z', 48, r.tailTip), ['#ff9a3d', '#d94c1d', -45, 10]); k.d(curl('M-43 -16C-47 -31 -40 -43 -32 -50C-29 -40 -21 -38 -14 -30C-20 -31 -22 -24 -27 -26C-30 -20 -36 -24 -43 -16Z', 48, r.tailTip), ['#fffaf0', '#ffdcae', -50, -18]); }); } },
   kit: { z: 1, hy: -69, hat: [2, -21, 1.020], skin: '#7a90ac', paw: '#22304a', boot: ['#33425e', '#9fb2c6'], coat: ['#e8414f', '#8c1f45'], own: 'hook', off: null, scarf: ['#ff5b5e', '#a82550'], back: ['#a9bdd0', '#5c7391'],
-    tail(k, r) { k.at(-13, -18, r.tail, 1, () => { k.f('M5 7C-12 14 -34 8 -40 -10C-45 -26 -37 -41 -28 -44C-19 -46 -13 -37 -17 -30C-22 -22 -16 -8 5 -7Z', ['#a9bdd0', '#5c7391', -44, 9]); for (const d of ['M-28 -44C-19 -46 -13 -37 -17 -30C-24 -28 -32 -31 -37 -36C-35 -41 -31 -43 -28 -44Z', 'M-41 -24C-35 -18 -27 -16 -20 -17C-19 -14 -17 -11 -15 -9C-24 -5 -34 -7 -40 -11C-42 -16 -42 -20 -41 -24Z', 'M-31 3C-27 -2 -20 -5 -10 -6L-2 -6L-1 8C-12 11 -23 10 -31 3Z']) k.d(d, '#22304a'); }); } },
+    tail(k, r) { k.at(-13, -18, r.tail, 1, () => { k.f(curl('M5 7C-12 14 -34 8 -40 -10C-45 -26 -37 -41 -28 -44C-19 -46 -13 -37 -17 -30C-22 -22 -16 -8 5 -7Z', 46, r.tailTip), ['#a9bdd0', '#5c7391', -44, 9]); for (const d of ['M-28 -44C-19 -46 -13 -37 -17 -30C-24 -28 -32 -31 -37 -36C-35 -41 -31 -43 -28 -44Z', 'M-41 -24C-35 -18 -27 -16 -20 -17C-19 -14 -17 -11 -15 -9C-24 -5 -34 -7 -40 -11C-42 -16 -42 -20 -41 -24Z', 'M-31 3C-27 -2 -20 -5 -10 -6L-2 -6L-1 8C-12 11 -23 10 -31 3Z']) k.d(curl(d, 46, r.tailTip), '#22304a'); }); } },
   moss: { z: 1, hy: -65, hat: [2, -28, 1.150], skin: '#74c04a', paw: '#a9e060', boot: ['#3f9e45', '#2a7a3c'], coat: ['#8a5fc7', '#533393'], own: 'can', off: null, scarf: ['#eefbb8', '#a9d860'], back: ['#b4ec62', '#3f9e45'], tail() { } },
   purl: { z: .95, hy: -67, hat: [2, -20, .9], skin: '#8a50d8', paw: '#fff3e2', boot: ['#f6dcbc', '#c99a6e'], coat: ['#a45cf0', '#4f249c'], own: 'needle', off: null, scarf: ['#ff86b8', '#c9327f'], back: ['#fffaf0', '#f0cfae'], tail(k) { k.f(ell(-20, -16, 8.500), ['#ffffff', '#f0cfae', -24, -8]); } },
   brass: { z: 1.180, hy: -73, hat: [3, -25, 1.150], skin: '#d08a4e', paw: '#6a3720', boot: ['#6a3720', '#3d2016'], coat: ['#8a4f86', '#4b2558'], own: 'hammer', off: null, scarf: ['#ffcf5e', '#c97a22'], back: ['#d08a4e', '#7e4024'], wide: 1.250, tail() { } },
@@ -144,16 +171,24 @@ function neck(k, name, id, r, back) {
     k.f('M-22 -51C-11 -43 12 -43 22 -51C27 -46 26 -38 21 -35C9 -29 -10 -29 -20 -35C-26 -39 -26 -47 -22 -51Z', fill); if (stripes) k.l('M-17 -46L-14 -34M-7 -43L-6 -31.500M4 -43L4 -31.500M14 -45L12 -33.500', c, 4.500); else k.l('M-18 -38C-8 -32.500 8 -32.500 18 -38', c, 2.400);
     if (side > 0 || back) ends(); k.f(ell(back ? 0 : side * 15, -41, 7, 6.500), [a, b, -48, -34], 2.200); }, 1);
 }
+// Bend a shape along its length: the root stays put and the tip turns by a.
+const nums = new Map(), curled = new Map();
+function bent(d, x, y, len, a) {
+  let q = nums.get(d); if (!q) nums.set(d, q = d.match(/[MCL][^MCLZ]*/g).map(s => [s[0], s.slice(1).match(/-?[\d.]+/g).map(Number)]));
+  const out = new Path2D(), at = (u, v) => { const X = u - x, Y = v - y, m = Math.min(1.2, Math.hypot(X, Y) / len), z = a * m * m, c = Math.cos(z), s = Math.sin(z); return [x + X * c - Y * s, y + X * s + Y * c]; };
+  for (const [c, v] of q) { if (c === 'M') out.moveTo(...at(v[0], v[1])); else for (let i = 0; i < v.length; i += c === 'C' ? 6 : 2) c === 'C' ? out.bezierCurveTo(...at(v[i], v[i + 1]), ...at(v[i + 2], v[i + 3]), ...at(v[i + 4], v[i + 5])) : out.lineTo(...at(v[i], v[i + 1])); } out.closePath(); return out;
+}
+function curl(d, len, a) { const n = Math.round((a || 0) * 32); if (!n) return d; let m = curled.get(d); if (!m) curled.set(d, m = {}); return m[n] || (m[n] = bent(d, 0, 0, len, n / 32)); } // a few dozen steps, each worked out once
 function hero(k, r, id, o) {
   const w = WHO[id], G = o.gear || {}, W = norm(G.weapon), S = G.off === null ? null : norm(G.off), Hd = norm(G.head), B = norm(G.body), back = o.back, bd = B && (BODY[B.look] || BODY.cloth), br = B ? B.rarity : 'common', bq = B && B.tint || RARE[br], bh = B ? HILT[br] : w.coat;
   if (r.stow && !r.reading) r.noOff = 1; const wr = W ? W.rarity : 'common', wq = W && W.tint || (W ? RARE[wr] : id === 'purl' ? '#c77bff' : RARE.fine), wl = W && WEAPON[W.look] ? W.look : w.own, coat = !B ? w.coat : bd.plate ? STEEL[br] : bd.c(bh, bq), sleeve = !B ? w.skin : bd.plate ? STEEL[br][1] : coat[0];
   r.t = o.t; r.cast = r.cast || 0; const wide = w.wide || 1;
-  const cape = () => { if (!B || !bd.cape) return; k.at(-6, -46, r.cape * .75 + .1, 1, () => k.f('M-13 -2C-22 14 -26 34 -28 46C-16 42 -8 48 0 44C6 42 12 44 17 40C16 22 14 8 12 -2Z', [bq, mix(bq, INK, .55), -2, 46])); };
+  const cape = () => { if (!B || !bd.cape) return; k.at(-6, -46, r.cape * .75 + .1, 1, () => k.f(curl('M-13 -2C-22 14 -26 34 -28 46C-16 42 -8 48 0 44C6 42 12 44 17 40C16 22 14 8 12 -2Z', 46, r.capeTip), [bq, mix(bq, INK, .55), -2, 46])); };
   const weapon = () => k.at(17 * wide, -39, r.arm, 1, () => { const hx = 0, hy = 17; k.at(hx, hy + 2, r.wep - r.arm, W ? 1 : 1, () => { r.world = r.wep + r.lean + r.rot; const s = STEEL[wr], h = HILT[wr]; if (wr === 'legend' || wr === 'rare') k.light(0, -40, wr === 'legend' ? 62 : 44, wq, .38 + wave(o.t * 5) * .08); WEAPON[wl](k, s, h, wq, r); }); arm(k, 0, 0, 0, sleeve, w.paw, 15, 11); });
-  const off = (up) => { if (r.noOff || !!r.guard !== !!up) return; const l = S ? S.look : w.off; if (!l || !OFF[l]) return; const q = S ? S.rarity : 'common'; k.at(up ? mixr(-13, back ? -20 : 25, r.guard) * wide : (back ? 14 : -13) * wide + (r.swing || 0) * -5, up ? -27 - 9 * r.guard : -27 + r.bob * .5 + (G.scarf && id === 'sorrel' ? 7 : 0), up ? .06 : r.la * .22, up ? .9 + .24 * r.guard : l === 'shield' ? .88 : .95, () => OFF[l](k, STEEL[q], HILT[q], S && S.tint || RARE[q], r)); };
+  const off = (up) => { if (r.noOff || !!r.guard !== !!up) return; const l = S ? S.look : w.off; if (!l || !OFF[l]) return; const q = S ? S.rarity : 'common'; k.at(up ? mixr(-13, back ? -20 : 25, r.guard) * wide : (back ? 14 : -13) * wide + (r.ox === undefined ? (r.swing || 0) * -5 : r.ox), up ? -27 - 9 * r.guard : -27 + r.bob * .5 + (G.scarf && id === 'sorrel' ? 7 : 0) + (r.oy || 0), up ? .06 : r.la * .22 + (r.or || 0), up ? .9 + .24 * r.guard : l === 'shield' ? .88 : .95, () => OFF[l](k, STEEL[q], HILT[q], S && S.tint || RARE[q], r)); };
   const torso = () => { k.at(0, 0, 0, wide, () => { k.f(bd && bd.long || id === 'purl' && !B ? 'M-16 -44C-22 -28 -27 -16 -26 -5C-14 0 14 0 27 -5C27 -18 20 -32 16 -44Z' : TORSO, [coat[0], coat[1], -44, -5]);
-    if (!B) { if (!back) { if (id === 'nim') { k.d('M-12 -44C-18 -32 -16 -14 -8 -8L12 -8C20 -14 22 -32 16 -44Z', '#ffeede'); k.l('M-8 -34q4 5 7 0M2 -34q4 5 7 0M-6 -24q4 5 7 0M4 -24q4 5 7 0', '#c98ad0', 2); } else if (id === 'moss') { k.d('M-10 -42C-15 -34 -13 -28 -10 -26H15C18 -30 20 -36 16 -42Z', '#eefbb8'); k.f('M2 -20H16V-10H3Z', '#a984e0', 1.500); } else if (id === 'brass') { k.f('M-8 -30L12 -30L11 -13L-7 -13Z', '#a868a2', 1.600); stitch(k, 'M-6 -16L10 -16'); } else k.d('M-5 -44C-2 -34 8 -34 13 -44Z', '#fff3d7'); } if (id === 'purl') k.d('M-26 -10C-14 -5 14 -5 27 -10L27 -5C14 0 -14 0 -26 -5Z', '#ffd45e'); else if (id !== 'nim') k.d('M-21 -20H21V-14.500H-21Z', id === 'kit' ? '#4a2340' : '#5a2f1c'); if (id === 'sorrel' && !back) k.f('M0 -21.500H9V-12.500H0Z', EMBER, 1.500); }
-    else { if (bd.rings) for (let y = -36; y < -20; y += 6) k.l(`M-17 ${y}q4 4 8 0t8 0t8 0t8 0`, '#f0f8fa', 1.500); if (bd.plate) { if (!back) { k.d('M-16 -42C-12 -28 -4 -24 1 -23V-43ZM16 -42C14 -28 8 -24 3 -23V-43Z', '#ffffff', .35); k.l('M1 -42V-22', STEEL[br][1], 2); k.d(ell(1, -33, 4.500), bq); } } if (bd.bark) k.l('M-14 -40C-10 -30 -16 -22 -12 -12M0 -42C4 -32 -3 -22 2 -10M12 -40C15 -30 9 -22 13 -12', '#d9a870', 2); if (bd.straps) k.l('M-14 -43L15 -20', '#4a2818', 4.500); if (bd.long) k.d('M-25 -9C-14 -4 14 -4 26 -9L27 -5C14 0 -14 0 -26 -5Z', bq); k.d('M-21 -21H21V-15H-21Z', mix(coat[1], INK, .35)); k.f('M-4 -22.500H7V-13.500H-4Z', br === 'common' ? '#d9c08a' : bq, 1.500); }
+    if (!B) { if (!back) { if (id === 'nim') { k.d('M-12 -44C-18 -32 -16 -14 -8 -8L12 -8C20 -14 22 -32 16 -44Z', '#ffeede'); k.l('M-8 -34q4 5 7 0M2 -34q4 5 7 0M-6 -24q4 5 7 0M4 -24q4 5 7 0', '#c98ad0', 2); } else if (id === 'moss') { k.d('M-10 -42C-15 -34 -13 -28 -10 -26H15C18 -30 20 -36 16 -42Z', '#eefbb8'); if (k.pass) k.f('M2 -20H16V-10H3Z', '#a984e0', 1.500); } else if (id === 'brass') { if (k.pass) k.f('M-8 -30L12 -30L11 -13L-7 -13Z', '#a868a2', 1.600); stitch(k, 'M-6 -16L10 -16'); } else k.d('M-5 -44C-2 -34 8 -34 13 -44Z', '#fff3d7'); } if (id === 'purl') k.d('M-26 -10C-14 -5 14 -5 27 -10L27 -5C14 0 -14 0 -26 -5Z', '#ffd45e'); else if (id !== 'nim') k.d('M-21 -20H21V-14.500H-21Z', id === 'kit' ? '#4a2340' : '#5a2f1c'); if (id === 'sorrel' && !back && k.pass) k.f('M0 -21.500H9V-12.500H0Z', EMBER, 1.500); }
+    else { if (bd.rings) for (let y = -36; y < -20; y += 6) k.l(`M-17 ${y}q4 4 8 0t8 0t8 0t8 0`, '#f0f8fa', 1.500); if (bd.plate) { if (!back) { k.d('M-16 -42C-12 -28 -4 -24 1 -23V-43ZM16 -42C14 -28 8 -24 3 -23V-43Z', '#ffffff', .35); k.l('M1 -42V-22', STEEL[br][1], 2); k.d(ell(1, -33, 4.500), bq); } } if (bd.bark) k.l('M-14 -40C-10 -30 -16 -22 -12 -12M0 -42C4 -32 -3 -22 2 -10M12 -40C15 -30 9 -22 13 -12', '#d9a870', 2); if (bd.straps) k.l('M-14 -43L15 -20', '#4a2818', 4.500); if (bd.long) k.d('M-25 -9C-14 -4 14 -4 26 -9L27 -5C14 0 -14 0 -26 -5Z', bq); k.d('M-21 -21H21V-15H-21Z', mix(coat[1], INK, .35)); if (k.pass) k.f('M-4 -22.500H7V-13.500H-4Z', br === 'common' ? '#d9c08a' : bq, 1.500); }
   }); };
   const pads = () => { if (!B || !bd.pads) return; const c = bd.plate ? STEEL[br] : bd.bark ? ['#b9e07a', '#4f8a3f'] : [mix(coat[0], '#ffffff', .15), coat[1]], q = bd.pads === 2 ? 1.200 : .95; for (const s of [-1, 1]) k.at(s * 18 * wide, -43, s * .25, q, () => { k.f('M-10 6C-13 -6 -5 -11 1 -11C8 -11 13 -5 11 6C4 9 -4 9 -10 6Z', [c[0], c[1], -11, 8]); if (br !== 'common') k.d(ell(0, -2, 3), bq); }); };
   const head = () => k.at(2, w.hy + r.hy + r.bob, r.head, 1, () => { if (back) headBack(k, id, r); else if (id === 'moss') H.frogHead(k, r); else HEADS[id](k, r); if (Hd && HAT[Hd.look]) k.at(w.hat[0], w.hat[1], -.03, w.hat[2], () => HAT[Hd.look](k, STEEL[Hd.rarity], HILT[Hd.rarity], Hd.tint || RARE[Hd.rarity], r)); else if (id === 'moss') H.lilyHat(k, r); });
@@ -163,11 +198,221 @@ function hero(k, r, id, o) {
   const lap = () => { if (!(r.sitting > .5)) return; for (const [x, y, a] of [[4, -15, r.ll], [2, -9, r.rl]]) k.at(x * wide, y, a * .5 + (id === 'kit' && y < -10 ? -.3 : 0), wide > 1 ? 1.15 : 1, () => { k.l('M0 0L22 1', w.boot[0], 11, 1); k.f('M20 7V-9C20 -15 29 -15 30 -9L31 5C31 9 20 10 20 7Z', [...w.boot, -14, 9], 2.200); k.d('M27 -12C30 -11 31 5 30 7L27 8Z', w.boot[1]); }); };
   const shoes = () => { if (!(r.sitting > .5)) feet(k, r, ...w.boot, wide, 11 * wide); };
   const reach = () => arm(k, 17 * wide, -39, r.arm, sleeve, w.paw, 15, 11);
-  const ball = r.roll;
+  const far = () => id === 'nim' ? H.wing(k, -15, .3 + r.la, .8) : arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10), ball = r.roll;
   k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, 1, () => {
-    if (back) { off(true); r.stow ? reach() : weapon(); off(); lap(); shoes(); torso(); pads(); scarf(); head(); cape(); w.tail(k, r); arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10); slung(); }
-    else { slung(); cape(); w.tail(k, r); shoes(); arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
+    if (back) { off(true); r.stow ? reach() : weapon(); off(); lap(); shoes(); torso(); pads(); scarf(); head(); cape(); w.tail(k, r); far(); slung(); }
+    else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
   }, r.sq));
 }
-root.ArtGear = { RANK, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
+root.ArtGear = { RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
 })(typeof window === 'undefined' ? globalThis : window);
+
+// ---- how each hero moves, one block each
+// Kit's own way of moving: low, sidelong and quick. Loaded straight after art-gear.js. Poses only.
+(function (root) {
+'use strict';
+const { clamp, wave, bump, inout, ease } = root.ArtKit, { OWN } = root.ArtGear;
+const span = (p, a, b) => clamp((p - a) / (b - a)), mixr = (a, b, u) => a + (b - a) * u;
+// Each strike is five poses: rest, wound, struck, follow, rest. The blow lands as the third arrives, just before p .4.
+const IN = [u => 1 - (1 - u) ** 3, u => u ** 1.5, u => 1 - (1 - u) ** 2, inout];
+function play(r, p, at, poses) { let i = 0; while (i < 3 && p > at[i + 1]) i++; const u = IN[i](span(p, at[i], at[i + 1])); for (const n in poses) { const v = poses[n]; r[n] = mixr(v[i], v[i + 1], u); } r.blink = false; }
+// The sweep follows the hook's true angle, and never lies across the face.
+function swept(r, p, act, from, start, end) { r.trail = p > start && p < end ? [act, 1, 1 - span(p, .42, end), from, Math.max(from + .05, r.wep + r.lean + .12), 1] : 0; }
+// One: a flick from the hip, flat and straight ahead, that snaps straight back.
+const T1 = [0, .19, .385, .54, 1], ONE = {
+  arm: [-.35, .2, -1.7, -1.15, -.35], wep: [.42, .34, 1.2, .62, .42], x: [0, -11, 21, 15, 0], y: [0, 0, 0, 0, 0], lean: [0, -.17, .16, .08, 0], sq: [1, .84, .93, .93, 1], head: [0, .12, -.12, -.06, 0], hy: [0, 5, 2, 2, 0],
+  la: [.1, -.5, 1.15, .95, .1], ll: [0, .35, 1.05, .9, 0], rl: [0, -.45, -.85, -.7, 0], tail: [0, .15, -.5, -.3, 0], ear: [0, .1, -.3, -.2, 0], cape: [0, -.1, .7, .6, 0]
+};
+// Two: down on the haunches, then up on tiptoe to hook something off a shelf, and a tug to bring it home.
+const T2 = [0, .2, .385, .6, 1], TWO = {
+  arm: [-.35, -1.05, -2.05, -1.5, -.35], wep: [.42, 1.6, .42, .5, .42], x: [0, 7, 14, -3, 0], y: [0, 0, -11, -3, 0], lean: [0, .24, -.1, -.24, 0], sq: [1, .74, 1.14, 1.05, 1], head: [0, -.12, -.16, -.08, 0], hy: [0, 6, -3, 0, 0],
+  la: [.1, .8, 1.3, 1.6, .1], ll: [0, .5, -.15, .4, 0], rl: [0, -.5, .55, .1, 0], tail: [0, .35, -.75, -.5, 0], ear: [0, .2, -.2, -.05, 0], cape: [0, -.2, .5, .3, 0]
+};
+// Three: coiled right round behind the hip, then a wide reaping swing drawn home along the ground.
+const T3 = [0, .21, .39, .66, 1], THREE = {
+  arm: [-.35, 1.0, -1.5, -.95, -.35], wep: [.42, -1.75, 1.46, 1.66, .42], x: [0, -15, 30, 24, 0], y: [0, 0, 0, 0, 0], lean: [0, -.3, .32, .16, 0], sq: [1, .8, .72, .78, 1], head: [0, .22, -.3, -.2, 0], hy: [0, 4, 7, 6, 0],
+  la: [.1, -1.3, -1.5, -1.3, .1], ll: [0, .75, 1.25, 1.05, 0], rl: [0, -.6, -1.15, -.95, 0], ear: [0, .2, -.42, -.25, 0], cape: [0, -.2, 1.05, .8, 0]
+};
+Object.assign(OWN.kit, {
+  swing1(r, p) { play(r, p, T1, ONE); swept(r, p, 'swing1', .35, .25, .66); },
+  swing2(r, p) { play(r, p, T2, TWO); r.trail = p > .25 && p < .7 ? ['swing2', 1, 1 - span(p, .42, .7), 1.85, Math.min(1.8, r.wep + r.lean + .1), 1] : 0; },
+  swing3(r, p) {
+    // The hands lead and the hook trails round after them, so it passes clear above the face.
+    play(r, p, T3, THREE); r.arm -= 1.5 * bump(span(p, 0, .2)) + 1.7 * bump(span(p, .2, .39)); r.sq += .26 * bump(span(p, .23, .39)); r.y = -12 * bump(span(p, .23, .39)); swept(r, p, 'swing3', mixr(-1.7, 1.02, span(p, .3, .39)), .25, .62);
+    // The tail lies out flat behind until the hook has gone by, then comes whipping over after it. The spring in art-move.js smooths these steps.
+    r.tail = p < .1 ? -.4 : p < .33 ? -1.7 : p < .5 ? 1.1 : -.1;
+  },
+  windup(r, p, t) {
+    const u = ease(p), q = wave(t * 40) * .012 * u; r.arm = mixr(-.35, 1, u) - 1.6 * bump(span(p, 0, .45)); r.wep = mixr(.42, -1.7, u) + q; r.x = -13 * u; r.lean = -.24 * u; r.sq = 1 - .22 * u + q; r.head = .17 * u; r.hy = 5 * u; r.la = mixr(.1, -1.2, u); r.ll = .7 * u; r.rl = -.6 * u; r.tail = (-.3 + wave(t * 17) * .16) * u; r.ear = .2 * u;
+  },
+  // A scuttle: short fast steps, belly low, head up, the lantern held out steady in front.
+  run(r, p, t) {
+    const s = t * 17, c = wave(s), d = wave(s * 2); r.y = -Math.abs(wave(s + .5)) * 3.5; r.sq = .85 + d * .025; r.lean = .27 + c * .05; r.hy = 5; r.head = -.2 - c * .05; r.ll = .1 + c * .95; r.rl = .1 - c * .95; r.la = .75 - c * .35; r.arm = -.95 + c * .12; r.wep = .85 - c * .08; r.tail = -.38 + c * .16; r.ear = -.24 + d * .07; r.cape = .8 + d * .14;
+  },
+  dodge(r, p) {
+    if (p <= .84) { r.sq = .74; r.y = -32 - 9 * bump(p); r.arm = .7; r.wep = -1.9; return; }
+    const u = span(p, .84, 1); r.x = mixr(15, 9, u); r.sq = mixr(.68, .8, u); r.lean = mixr(-.3, -.2, u); r.head = .16; r.hy = 5; r.ll = mixr(1.2, .6, u); r.rl = mixr(-1, -.55, u); r.la = 1.1; r.arm = -1; r.wep = .75; r.tail = .1;
+  },
+  hurt(r, p) {
+    const u = 1 - p * p; r.x = -17 * u; r.y = -9 * bump(clamp(p * 1.7)); r.lean = -.36 * u; r.sq = 1 - .2 * u; r.head = -.24 * u; r.arm = mixr(-.35, -2, u); r.wep = mixr(.42, .75, u); r.la = mixr(.1, 1.7, u); r.ll = .85 * u; r.rl = .25 * u; r.tail = -.6 * u; r.ear = .5 * u;
+  },
+  idle(r, p, t) { r.tail = wave(t * 1.7) * .2 - .05; }
+});
+})(window);
+// Moss moves like a frog: down, spring, squash, and the lily hat gets there last. Loaded right after art-gear.js.
+(function (root) {
+'use strict';
+// Each row is moment, value, moment, value... and slides smoothly between them. At .4 the blow lands.
+const key = (a, p) => { let i = 2; while (i < a.length - 2 && p > a[i]) i += 2; const u = Math.min(1, Math.max(0, (p - a[i - 2]) / (a[i] - a[i - 2]))); return a[i - 1] + (a[i + 1] - a[i - 1]) * u * u * (3 - 2 * u); };
+const pose = (r, p, K) => { r.blink = false; for (const n in K) r[n] = key(K[n], p); };
+const { wave } = root.ArtKit;
+// The can's spout points where wep + 2.3 does, so wep stays low enough for it to face the foe while a blade still reads.
+const BONK = { // a hop on the spot and a knock on the head
+  arm: [0, -.35, .2, -2.2, .39, -1.5, .58, -1.35, 1, -.35], wep: [0, .42, .2, -.5, .39, .85, .58, 1.1, 1, .42], x: [0, 0, .18, -5, .4, 12, .62, 11, 1, 0], y: [0, 0, .16, 0, .29, -15, .4, 0, .52, 0, .64, -4, .78, 0],
+  sq: [0, 1, .15, .78, .28, 1.13, .42, .8, .6, 1.09, .8, .97, 1, 1], lean: [0, 0, .18, -.1, .4, .13, .65, .08, 1, 0], head: [0, 0, .2, -.06, .45, .12, .7, -.05, 1, 0], hy: [0, 0, .15, 5, .28, -2, .44, 5, .65, -1, 1, 0],
+  la: [0, .1, .2, -.6, .4, 1, .7, .7, 1, .1], ll: [0, 0, .28, .6, .42, .5, 1, 0], rl: [0, 0, .28, .5, .42, -.45, 1, 0], ear: [0, 0, .15, .35, .3, -.9, .46, -.6, .56, .9, .8, -.2, 1, 0]
+};
+const SCOOP = { // sinks low with the can behind, then flings it up and goes up after it
+  arm: [0, -.35, .2, .75, .4, -1.75, .56, -2.3, .7, -2.2, 1, -.35], wep: [0, .42, .2, 2.5, .4, .35, .56, -.25, .7, -.2, 1, .42], x: [0, 0, .2, 2, .4, 13, .7, 10, 1, 0], y: [0, 0, .24, 0, .52, -27, .78, 0],
+  sq: [0, 1, .2, .66, .42, 1.2, .6, 1.06, .8, .82, .92, 1.03, 1, 1], lean: [0, 0, .2, .26, .42, -.2, .65, -.16, 1, 0], head: [0, 0, .2, .12, .42, -.14, .8, .06, 1, 0], hy: [0, 0, .2, 7, .4, -3, .8, 5, 1, 0],
+  la: [0, .1, .2, -.7, .42, 1.2, .7, .9, 1, .1], ll: [0, 0, .22, -.3, .5, .75, .78, -.1, 1, 0], rl: [0, 0, .22, .3, .5, 1, .78, .2, 1, 0], ear: [0, 0, .2, .3, .4, .9, .55, .5, .72, -.9, .86, .6, 1, 0]
+};
+const FLOP = { // a great leap, all legs, and down flat on the belly
+  arm: [0, -.35, .13, .3, .26, -2.2, .4, -1.4, .7, -1.15, 1, -.35], wep: [0, .42, .13, .7, .26, -.45, .4, 1, .7, 1.05, 1, .42], x: [0, 0, .12, -9, .4, 23, .72, 22, 1, 0], y: [0, 0, .11, 0, .27, -62, .4, 0, .54, 0, .66, -7, .78, 0],
+  sq: [0, 1, .11, .62, .23, 1.24, .34, 1.08, .41, .52, .52, .58, .67, 1.1, .82, .93, 1, 1], lean: [0, 0, .11, -.06, .24, .22, .4, .48, .55, .44, .8, .05, 1, 0], head: [0, 0, .11, .1, .25, -.24, .41, -.22, .55, -.15, .8, .05, 1, 0], hy: [0, 0, .11, 8, .24, -3, .41, 13, .55, 11, .68, -2, 1, 0],
+  la: [0, .1, .11, .6, .26, -2, .41, 1.5, .6, 1.4, 1, .1], ll: [0, 0, .11, -.2, .24, 1.2, .41, 1.35, .56, 1.2, .8, 0], rl: [0, 0, .11, .2, .24, 1, .41, -1.1, .56, -1, .8, 0], ear: [0, 0, .11, .3, .22, .5, .3, -1.2, .43, -1.2, .52, 1.2, .72, -.4, .88, .2, 1, 0]
+};
+root.ArtGear.OWN.moss = {
+  swing1(r, p) { pose(r, p, BONK); }, swing2(r, p) { pose(r, p, SCOOP); }, swing3(r, p) { if (p < .36) r.trail = 0; pose(r, p, FLOP); },
+  // Held: pressed down like a spring, shaking a little.
+  windup(r, p, t) { const u = 1 - (1 - p) ** 3; r.sq = 1 - .3 * u + wave(t * 40) * .014 * u; r.hy = 8 * u; r.lean = .07 * u; r.x = -8 * u; r.head = -.06 * u; r.arm = -.35 - 1.4 * u; r.wep = .42 - .75 * u; r.la = .1 + .9 * u; r.ll = .3 * u; r.rl = -.3 * u; r.ear = .35 * u; },
+  // Hops, both feet together.
+  run(r, p, t) { const s = t * 10, u = Math.abs(wave(s)), v = Math.cos(s) * Math.max(-1, Math.min(1, wave(s) * 3)); r.y = -19 * u; r.sq = .84 + .3 * Math.min(1, u * 1.5) - .06 * u; r.lean = .12 + .1 * v; r.hy = 4 * (1 - u); r.ll = .15 + .85 * v; r.rl = -.1 + .85 * v; r.la = .3 + .8 * v; r.arm = -.7 - .3 * v; r.wep = -.05 - .15 * v; r.head = -.08 * v; r.ear = -.15 + .5 * v; },
+  dodge(r, p) { r.wep = .25; if (p > .84) { const u = 1 - (p - .84) / .16; r.sq = .76 - .08 * u; r.hy = 7; r.la = 1.1; r.arm = -.9; r.wep = .5; r.ll = .6; r.rl = -.6; r.ear = .9; } },
+  // Squashed flat by it, then springs back up.
+  hurt(r, p) { const u = 1 - p, q = Math.exp(-4 * p); r.x = -14 * (1 - (1 - u) ** 3) * u; r.sq = 1 - .32 * q * Math.cos(p * 9); r.hy = 8 * q; r.y = -10 * Math.max(0, wave(p * 5 - .6)) * u; r.lean = -.3 * u; r.la = -1.6 * u + .1; r.arm = -.35 - 1.1 * u; r.wep = .42 - .15 * u; r.ll = .5 * u; r.rl = .7 * u; r.ear = -1.1 * q + .6 * Math.max(0, wave(p * 6 - 1)); }
+};
+})(window);
+// How Purl moves: light on her feet, needle in the wrist, ears always half a beat late.
+(function (root) {
+'use strict';
+const { clamp, wave, bump, inout, ease, mix } = root.ArtKit, G = root.ArtGear, L = (a, b, u) => a + (b - a) * u, span = (p, a, b) => clamp((p - a) / (b - a)), out = u => 1 - (1 - u) ** 3;
+// Both ears lean back together (minus: forward), or spread apart. The head's cast turns the long ear alone, so the pair can be aimed.
+// It gets the same spring art-move.js gives r.ear, so the two swing as one and never jump between moves.
+const lag = { t: -9, at: 0, v: 0 };
+const ears = (r, t, back, apart = 0) => {
+  const to = 20 * back, dt = t - lag.t; r.ear += (apart - back) / 1.6; if (dt < 0 || dt > .12) { lag.at = to; lag.v = 0; }
+  else for (let left = dt; left > 0; left -= .02) { const h = Math.min(.02, left); lag.v += ((to - lag.at) * 576 - lag.v * 17) * h; lag.at += lag.v * h; }
+  lag.t = t; r.cast = clamp(lag.at, -22, 22);
+};
+G.MOVE.purl = { go: .8, hop: 1.35, sq: 1.15, lean: .8 };
+G.OWN.purl = {
+  // A flick from the wrist with a little hop. Ears fly back, then flop over her brow as she lands.
+  shoot(r, p, t) {
+    const w = out(span(p, 0, .1)), h = out(span(p, .09, .21)), b = inout(span(p, .46, .96)), on = h * (1 - b), wound = w * (1 - h), snap = bump(span(p, .16, .4)), air = bump(span(p, .1, .56)), land = bump(span(p, .54, .86));
+    r.arm = L(L(L(-.35, -2.25, w), -1.5, h), -.35, b); r.wep = L(L(L(.42, -.75, w), 1.3, h), .42, b) + .38 * snap;
+    r.x = -5 * wound + 8 * on - 5 * land; r.y = -19 * air; r.sq = 1 - .13 * wound + .09 * air - .11 * land; r.lean = -.13 * wound + .13 * on - .06 * land;
+    r.head = -.12 * wound - .1 * on + .17 * land; r.la = .1 - .8 * wound + 1.5 * on; r.ll = .75 * air; r.rl = .95 * air - .3 * land; r.tail = .3 * on; r.cape = .6 * on; r.mood = p > .42 ? 'happy' : 'cross'; r.glow = .5 + 1.1 * on;
+    ears(r, t, 1.05 * bump(span(p, 0, .46)) - .75 * bump(span(p, .42, .92)), .1 * land);
+  },
+  // Up on her toes, one round flourish of the needle beside her head, like winding wool.
+  cast(r, p, t) {
+    const u = out(span(p, 0, .28)) * (1 - inout(span(p, .68, 1))), turn = 6.283 * inout(span(p, .1, .8)), air = bump(span(p, .1, .84));
+    r.arm = L(-.35, -2.05, u) - .5 * wave(turn) * u; r.wep = L(.42, .75, u) + (.75 * wave(turn + 1.57) - .1) * u; r.la = .1 + 1.6 * u; r.y = -20 * air; r.sq = 1 + .1 * air - .12 * bump(span(p, 0, .16)) - .1 * bump(span(p, .82, 1));
+    r.x = 0; r.lean = -.1 * u; r.head = -.14 * u; r.ll = .3 * air; r.rl = -.45 * air; r.tail = .3 * u; r.mood = p > .35 ? 'happy' : 'cross'; r.glow = .5 + 1.3 * u;
+    ears(r, t, .25 * bump(span(p, .05, .6)) - .45 * bump(span(p, .62, 1)), .45 * u);
+  },
+  swing1(r, p, t) { ears(r, t, .6 * bump(span(p, .2, .75)) - .4 * bump(span(p, .7, 1)), 0); r.head -= .05 * r.swing; },
+  swing2(r, p, t) { ears(r, t, -.55 * bump(span(p, .02, .34)) + .3 * bump(span(p, .34, .8)), .45 * r.swing); r.la += .5 * r.swing; r.ll += .35 * bump(span(p, .26, .74)); },
+  swing3(r, p, t) { ears(r, t, .7 * bump(span(p, .05, .46)) - .8 * bump(span(p, .42, .96)), .15 * r.slam); r.ll += .3 * bump(span(p, .1, .41)); r.rl += .5 * bump(span(p, .1, .41)); },
+  // Coiled low, needle hidden behind her, ears pressed flat and trembling.
+  windup(r, p, t) { const u = ease(p); r.sq -= .06 * u; r.arm = L(-.35, .75, u); r.wep = L(.42, -1.95, u); r.la = .1 - 1.2 * u; r.head = .08 * u; r.hy = 3 * u; r.ll = .2 * u; r.rl = -.35 * u; r.glow = .5 + 1.4 * u; ears(r, t, .72 * u + wave(t * 38) * .04 * u); },
+  // Both feet together: she bounds rather than runs, ears streaming, then dropping as she falls.
+  run(r, p, t) {
+    const s = t * 12, c = wave(s), up = Math.abs(wave(s + .5)); r.y = -14 * up; r.ll = c * 1.1; r.rl = wave(s - .7) * 1.1; r.sq = .95 + up * .1; r.la = .5 - .45 * c; r.arm = -.5 + .2 * c; r.wep = 1 + .16 * c; r.lean = .15; r.head = -.04 - .06 * wave(s * 2);
+    ears(r, t, .75 + .25 * wave(s * 2 + 1.4));
+  },
+  // Out of the tumble she lands flat, ears splayed like a dropped pancake.
+  dodge(r, p, t) { const d = span(p, .84, 1); if (p > .84) { r.sq = .78 + .16 * d; r.ear = 0; ears(r, t, 0, 1.1); r.hy = 6 * (1 - d); r.la = .9; r.arm = -.7; r.wep = 1.5 - .9 * d; r.ll = .6 * (1 - d); r.rl = -.6 * (1 - d); r.mood = 'happy'; } else { r.sq = .8; r.hy = 6; r.ear = 0; ears(r, t, .5); } },
+  hurt(r, p, t) { const u = 1 - ease(p); r.y = -13 * bump(span(p, 0, .5)); r.ll = .7 * u; r.rl = -.5 * u; r.la = -1.7 * u; r.arm = -.35 - .8 * u; r.wep = .42 + .95 * u; r.ear = 0; ears(r, t, 0, 1 * u); },
+  // Now and then the long ear twitches.
+  idle(r, p, t) { ears(r, t, 0); const n = (t % 4.3) / .34; if (n < 1) r.cast += wave(n * 12.566) * 2.6 * (1 - n); }
+};
+for (const act of ['stun', 'fall', 'guard', 'cheer', 'shiver', 'hug', 'sit']) G.OWN.purl[act] = (r, p, t) => ears(r, t, 0);
+})(typeof window === 'undefined' ? globalThis : window);
+// How Nim moves: upright and proper, book held close, wings doing the work and trying not to be noticed.
+(function (root) {
+'use strict';
+const { clamp, wave, bump, inout, ease } = root.ArtKit, G = root.ArtGear, L = (a, b, u) => a + (b - a) * u, span = (p, a, b) => clamp((p - a) / (b - a)), out = u => 1 - (1 - u) ** 3;
+// Their bell rests a touch further out than most weapons, clear of the spectacles.
+const REST = .66;
+const clutch = (r, u) => { r.ox = 9 * u; r.oy = -5 * u; r.or = -.16 * u - r.la * .22; };
+G.MOVE.nim = { go: .7, hop: 1.1, sq: .8, lean: .6 };
+G.OWN.nim = {
+  // One prim ring: the bell tips, dings, rocks back. Two flaps hold a hover and the sound nudges them backwards.
+  shoot(r, p, t) {
+    const w = out(span(p, 0, .1)), h = out(span(p, .09, .21)), b = inout(span(p, .55, .98)), on = h * (1 - b), wound = w * (1 - h), hover = out(span(p, .05, .24)) * (1 - inout(span(p, .52, .88))), kick = bump(span(p, .2, .66));
+    r.arm = L(L(L(-.35, -1.95, w), -1.45, h), -.35, b); r.wep = L(L(L(REST, .1, w), 1.4, h), REST, b) - .75 * bump(span(p, .24, .44)) * on + .25 * bump(span(p, .4, .56)) * on;
+    r.la = .1 + 1.5 * bump(span(p, 0, .26)) + 1.5 * bump(span(p, .28, .56)) + .7 * bump(span(p, .58, .84)); r.y = -14 * hover - 5 * bump(span(p, .26, .54)); r.x = 3 * on - 13 * kick; r.lean = .07 * h * (1 - kick) * (1 - b) - .17 * kick; r.sq = 1 - .07 * wound + .06 * hover - .09 * bump(span(p, .78, 1));
+    r.head = .05 * wound - .1 * kick; r.ll = .42 * hover; r.rl = .3 * hover; r.tail = .7 * bump(span(p, .05, .3)) + .6 * bump(span(p, .3, .7)); r.cape = .5 * on; r.mood = p > .5 ? 'happy' : 'calm'; r.blink = false; r.glow = .5 + 1.2 * on; clutch(r, Math.min(1, w) * (1 - b));
+  },
+  // The bell goes up and is rung to the whole room: left, right, left. Wing wide, toes dangling.
+  cast(r, p, t) {
+    const u = out(span(p, 0, .24)) * (1 - inout(span(p, .7, 1))), ring = wave(span(p, .14, .82) * 9.425) * u;
+    r.arm = L(-.35, -2.1, u) - .14 * ring; r.wep = L(REST, .62, u) + .68 * ring; r.la = .1 + (1.15 + .5 * wave(p * 25)) * u; r.y = -22 * bump(span(p, .02, .96)); r.x = 0; r.lean = -.05 * ring; r.sq = 1 + .09 * u - .1 * bump(span(p, .84, 1));
+    r.head = -.1 * u; r.ll = .4 * u; r.rl = .28 * u; r.tail = .5 * u; r.mood = p > .3 ? 'happy' : 'calm'; r.glow = .5 + 1.4 * u; clutch(r, u);
+  },
+  swing1(r, p) { clutch(r, r.swing); r.head -= .05 * r.swing; },
+  swing2(r, p) { r.la = .1 + 2 * bump(span(p, .2, .5)) + 1.2 * bump(span(p, .5, .85)); r.wep += .4 * r.swing; clutch(r, r.swing); r.ll = r.rl = .45 * bump(span(p, .26, .74)); },
+  // Flaps up, hangs a moment, then simply stops flapping.
+  swing3(r, p) { const air = bump(span(p, .1, .41)); r.la = .1 + 2.3 * air + 1.5 * r.slam; clutch(r, air); r.ll += .3 * air; r.rl += .4 * air; r.head += .1 * r.slam; },
+  windup(r, p, t) { const u = ease(p); r.sq += .1 * u; r.lean = -.12 * u; r.x = -7 * u; r.arm = L(-.35, -2.1, u); r.wep = L(REST, .5, u) + wave(t * 34) * .12 * u; r.la = .1 + 1.3 * u + wave(t * 30) * .12 * u; r.head = .1 * u; r.glow = .5 + 1.4 * u; clutch(r, u); },
+  // Short quick steps, back straight, rolling from side to side; the free wing flutters and the bell is kept level so as not to ring.
+  run(r, p, t) {
+    const s = t * 15, c = wave(s); r.y = -5 * Math.abs(wave(s + .5)) - 2; r.ll = c * .95; r.rl = -c * .95; r.lean = .1 + c * .09; r.la = .75 + .6 * wave(s * 2); r.arm = -1 + .06 * c; r.wep = .85 - .06 * c; r.head = -.05 - c * .06; r.sq = 1.01 + Math.abs(c) * .04; r.tail = .3 + c * .2; clutch(r, .8);
+  },
+  // Comes out of the tumble with a flap to steady themselves, spectacles down, book safe.
+  dodge(r, p) { const d = span(p, .84, 1); if (p > .84) { r.sq = .84 + .12 * d; r.la = 2.1 - 1.2 * d; r.arm = -1.1 + .5 * d; r.wep = .9 - .3 * d; r.hy = 4 * (1 - d); r.ll = .5 * (1 - d); r.rl = -.5 * (1 - d); r.tail = .5; r.mood = 'worried'; } clutch(r, 1); },
+  hurt(r, p) { const u = 1 - ease(p); r.y = -8 * bump(span(p, 0, .5)); r.sq = 1 + .1 * u - .14 * bump(span(p, .4, 1)); r.la = 1.9 * u; r.arm = -.35 - 1.1 * u; r.wep = REST + .5 * u; r.head = -.2 * u; r.ll = .5 * u; r.rl = .2 * u; clutch(r, u); },
+  // Every so often, the slow sideways look of an owl.
+  idle(r, p, t) { const n = t % 5.7; r.wep += REST - .42; r.head += .2 * inout(span(n, 0, .22)) * (1 - inout(span(n, 1.1, 1.4))); }
+};
+})(typeof window === 'undefined' ? globalThis : window);
+// Brass moves like something very heavy: the body goes first, the mallet comes after it, and nothing stops at once.
+(function (root) {
+'use strict';
+const { wave, clamp, bump, inout } = root.ArtKit, G = root.ArtGear, IN = 1, OUT = 2;
+// One joint through time: moment, value, and how it gets there (IN gathers speed, OUT spends it, nothing is smooth).
+const at = (k, p) => { let i = 3; while (i < k.length && p > k[i]) i += 3; if (i >= k.length) return k[k.length - 2]; const u = clamp((p - k[i - 3]) / (k[i] - k[i - 3])), e = k[i + 2]; return k[i - 2] + (k[i + 1] - k[i - 2]) * (e === IN ? u * u : e === OUT ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u)); };
+const play = (keys, r, p) => { for (const n in keys) r[n] = at(keys[n], p); };
+// The sweep follows the mallet itself, so it never runs ahead of it.
+const sweep = (r, act, p, on, from, to, gone) => { r.trail = p > on && p < gone ? [act, clamp((r.wep + r.lean - from) / (to - from)), 1 - clamp((p - .42) / (gone - .42)), from, to, 1] : 0; };
+const ONE = {
+  arm: [0, -.35, 0, .2, -1.75, 0, .4, -1.2, IN, .52, -1.4, OUT, .66, -1.25, 0, 1, -.35, 0], wep: [0, .42, 0, .22, .02, 0, .4, 1.6, IN, .5, 1.22, OUT, .64, 1.42, 0, 1, .42, 0],
+  lean: [0, 0, 0, .14, -.05, 0, .34, .1, 0, .6, .08, 0, 1, 0, 0], x: [0, 0, 0, .14, -3, 0, .36, 9, 0, .62, 8, 0, 1, 0, 0], y: [0, 0, 0], sq: [0, 1, 0, .2, 1.03, 0, .4, .95, IN, .55, 1, 0, 1, 1, 0],
+  head: [0, 0, 0, .2, -.06, 0, .4, .1, IN, .6, .05, 0, 1, 0, 0], hy: [0, 0, 0, .3, 0, 0, .42, 3, 0, .6, 0, 0], la: [0, .1, 0, .3, .3, 0, 1, .1, 0], ll: [0, 0, 0, .34, .25, 0, .65, .25, 0, 1, 0, 0], rl: [0, 0, 0, .34, -.1, 0, .65, -.1, 0, 1, 0, 0]
+};
+const TWO = {
+  arm: [0, -.35, 0, .08, -2.2, 0, .2, -2, 0, .27, -2.3, 0, .4, -2, 0, .55, -2.35, OUT, .7, -2.3, 0, 1, -.35, 0], wep: [0, .42, 0, .18, 3.75, 0, .22, 3.7, 0, .4, 1.2, IN, .56, .62, OUT, .7, .6, 0, 1, .42, 0],
+  lean: [0, 0, 0, .15, .18, 0, .33, -.16, 0, .52, -.22, OUT, .68, -.18, 0, 1, 0, 0], x: [0, 0, 0, .13, -9, 0, .32, 17, 0, .66, 16, 0, 1, 0, 0], y: [0, 0, 0, .24, 0, 0, .44, -5, 0, .6, 0, IN], sq: [0, 1, 0, .15, .84, 0, .4, 1.08, 0, .58, 1.05, 0, .66, .96, 0, 1, 1, 0],
+  head: [0, 0, 0, .15, .12, 0, .42, -.12, 0, .7, -.1, 0, 1, 0, 0], hy: [0, 0, 0], la: [0, .1, 0, .15, -.8, 0, .42, .9, 0, .68, .8, 0, 1, .1, 0], ll: [0, 0, 0, .15, .2, 0, .36, -.5, 0, .66, -.4, 0, 1, 0, 0], rl: [0, 0, 0, .15, -.2, 0, .36, .35, 0, .66, .3, 0, 1, 0, 0]
+};
+const THREE = {
+  arm: [0, -.35, 0, .17, -3, 0, .28, -3, 0, .4, -1.4, IN, .68, -1.35, 0, .84, -1.1, 0, 1, -.35, 0], wep: [0, .42, 0, .2, -.12, 0, .28, -.2, 0, .4, 1.17, IN, .77, 1.24, 0, 1, .46, 0],
+  lean: [0, 0, 0, .18, -.2, 0, .34, .3, 0, .41, .4, 0, .64, .4, 0, .84, -.08, 0, 1, 0, 0], x: [0, 0, 0, .16, -9, 0, .37, 12, 0, .66, 12, 0, .9, 1, 0, 1, 0, 0], y: [0, 0, 0, .15, 0, 0, .27, -8, OUT, .38, 0, IN], sq: [0, 1, 0, .1, .9, 0, .25, 1.1, 0, .33, 1.02, 0, .42, .72, IN, .52, .8, 0, .66, .78, 0, .84, 1.04, 0, 1, 1, 0],
+  head: [0, 0, 0, .2, -.16, 0, .36, .02, 0, .43, .12, 0, .66, .06, 0, .84, -.06, 0, 1, 0, 0], hy: [0, 0, 0, .36, 0, 0, .43, 6, 0, .66, 4, 0, .85, 0, 0], la: [0, .1, 0, .2, -2.7, 0, .3, -2.6, 0, .4, -1.5, IN, .7, -1.5, 0, 1, .1, 0], ll: [0, 0, 0, .2, .3, 0, .38, .5, 0, .66, .5, 0, .9, 0, 0], rl: [0, 0, 0, .2, .15, 0, .38, -.5, 0, .66, -.5, 0, .9, 0, 0]
+};
+Object.assign(G.OWN.brass, {
+  swing1(r, p) { play(ONE, r, p); sweep(r, 'swing1', p, .27, .3, 1.7, .6); },
+  swing2(r, p) { play(TWO, r, p); sweep(r, 'swing2', p, .24, 3.7, .45, .72); },
+  // It hits, and all of him shakes with it. Then he has to pick the thing up again.
+  swing3(r, p) { play(THREE, r, p); const q = p < .4 ? 0 : clamp(1 - (p - .4) / .28), s = wave(p * 105) * q; r.wep += s * .06; r.sq += s * .025; r.head -= s * .05; r.x += s * 1.5; sweep(r, 'swing3', p, .3, .1, 1.62, .66); },
+  // Knees first, then the mallet, slowly. The longer he holds it the more it shakes.
+  windup(r, p, t) { const b = inout(clamp(p / .45)), u = inout(clamp((p - .12) / .7)), s = wave(t * 44) * p * p; r.arm = -.35 - 2.7 * u; r.wep = .42 - .52 * u + s * .035; r.la = .1 - 2.8 * u; r.lean = .1 * b - .24 * u; r.x = -7 * u; r.sq = 1 - .15 * b + .07 * u + s * .008; r.head = .1 * b - .2 * u; r.ll = .28 * b; r.rl = -.28 * b; },
+  // A trundle: he rolls from foot to foot, sinks on each one, and the mallet nods a beat late.
+  run(r, p, t) { const s = t * 12, c = wave(s), land = Math.abs(wave(s + .5)); r.y = -5 * land; r.sq = .94 + .08 * land; r.lean = .12 + c * .085; r.head = -.04 - c * .1; r.hy = 3 * (1 - land); r.ll = c * .8; r.rl = -c * .8; r.la = -c * .6; r.arm = -.45 + c * .22; r.wep = .8 + wave(s - 1) * .16; },
+  // Curled round the mallet, then down flat on both feet.
+  dodge(r, p) { r.wep = 3.3; r.arm = -2.5; r.y = -40 - 8 * bump(p); if (p > .8) { const u = clamp((p - .8) / .2); r.rot = r.y = r.roll = 0; r.lean = .1; r.sq = .66 + .13 * u; r.hy = 7 * (1 - u); r.ll = .5; r.rl = -.5; r.la = 1.1; r.arm = -.9 + .5 * u; r.wep = 1.5 - .9 * u; r.mood = 'cross'; } },
+  hurt(r, p) { const u = (1 - p) * (1 - p); r.x = -3.5 * u; r.lean = -.05 * u; r.sq = 1 - .05 * u; r.head = -.12 * u; r.la = .1 - .3 * u; r.arm = -.35 - .1 * u; r.wep = .42 + .28 * u; r.ll = r.rl = 0; }
+});
+})(window);

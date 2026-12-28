@@ -144,7 +144,7 @@ const BEAR = ['#d08a4e', '#7e4024'];
 function bearHead(k, r) {
   for (const s of [-1, 1]) k.at(s * 23, -20, s * r.ear, s, () => { k.f(ell(2, 0, 11.500), [BEAR[0], BEAR[1], -11, 11]); k.d(ell(2, 1, 6.500), '#ffc08a'); }, 1);
   k.f('M-35 2C-37 -18 -20 -28 2 -28C24 -28 40 -18 38 2C37 20 20 28 2 28C-17 28 -34 20 -35 2Z', [BEAR[0], BEAR[1], -28, 28]);
-  k.f('M-32 -13C-14 -20 18 -20 35 -13L34 -20C18 -28 -14 -28 -31 -20Z', '#4a2a1e', 1.500); for (const x of [-10, 15]) { k.f(ell(x, -21, 9.500, 8), ['#ffd970', '#b8671f', -29, -13], 2); k.d(ell(x, -21, 6.300, 5), ['#7ff0e2', '#1d7f8c', -26, -16]); k.d(ell(x - 2, -23, 2, 1.200), '#ffffff', .9); }
+  if (k.pass) k.f('M-32 -13C-14 -20 18 -20 35 -13L34 -20C18 -28 -14 -28 -31 -20Z', '#4a2a1e', 1.500); for (const x of [-10, 15]) { if (k.pass) k.f(ell(x, -21, 9.500, 8), ['#ffd970', '#b8671f', -29, -13], 2); k.d(ell(x, -21, 6.300, 5), ['#7ff0e2', '#1d7f8c', -26, -16]); k.d(ell(x - 2, -23, 2, 1.200), '#ffffff', .9); }
   k.d('M-16 12C-16 2 -6 -1 7 -1C20 -1 29 3 28 12C27 21 17 25 7 25C-5 25 -16 21 -16 12Z', ['#ffe6c2', '#eab07a', -1, 25]); blush(k, -24, 33, 8, 5.500); eye(k, -10, -3, 4.700, r.mood, r.blink, '#5a2a12'); eye(k, 23, -3, 4.700, r.mood, r.blink, '#5a2a12'); brows(k, -11, 24, -11, 5, r.mood === 'calm' ? 'worried' : r.mood, '#5a2a18');
   k.d('M-1 4C-1 0 15 0 15 4C15 9 10 12 7 12C4 12 -1 9 -1 4Z', N); k.d(ell(4, 3.500, 2.400, 1.300), '#ffffff', .8); mouth(k, 7, 15, 6, r.mood);
 }
@@ -161,8 +161,8 @@ const OWL = ['#d79be8', '#6f3f9e'];
 function owlHead(k, r) {
   k.f('M-31 6C-34 -6 -32 -22 -36 -36C-24 -34 -15 -29 -8 -27C-2 -28 6 -28 12 -27C19 -29 28 -34 40 -36C36 -22 38 -6 35 6C32 21 18 27 2 27C-14 27 -28 21 -31 6Z', [OWL[0], OWL[1], -36, 26]);
   k.d('M3 -20C-8 -28 -30 -18 -28 2C-26 18 -10 23 3 14C16 23 32 18 33 2C35 -18 13 -28 3 -20Z', ['#fff4e6', '#f3cfe6', -22, 20]); k.d('M3 -20C0 -24 -3 -27 -8 -27C-2 -28 6 -28 12 -27C8 -26 5 -24 3 -20Z', '#4b2a78');
-  const shut = r.blink || ['laugh', 'sleep', 'down'].includes(r.mood); for (const x of [-11, 18]) { k.f(ell(x, -1, 12.500), '#ffcf5e', 2.200); k.d(ell(x, -1, 9.800), shut ? '#e6b9ee' : '#fffdf0'); eye(k, x + 1, -.5, 6, r.mood, r.blink, '#ff9a2e'); if (!shut) k.l(`M${x - 6} -5Q${x - 3} -9 ${x + 1} -9`, '#ffffff', 1.800); } k.l('M1.500 -1Q3.500 -4 5.500 -1', '#b8671f', 3);
-  brows(k, -12, 20, -18, 6, r.mood === 'calm' ? 'x' : r.mood, '#4b2a78'); k.f('M-2 6C0 3 7 3 9 6C8 12 5 16 3.500 17C2 16 -1 12 -2 6Z', ['#ffd84f', '#f0852a', 4, 17], 1.800); if (r.mood === 'happy' || r.mood === 'laugh') k.d('M0 12Q3.500 21 7 12Z', N);
+  const shut = r.blink || ['laugh', 'sleep', 'down'].includes(r.mood); for (const x of [-11, 18]) { if (k.pass) k.f(ell(x, -1, 12.500), '#ffcf5e', 2.200); k.d(ell(x, -1, 9.800), shut ? '#e6b9ee' : '#fffdf0'); eye(k, x + 1, -.5, 6, r.mood, r.blink, '#ff9a2e'); if (!shut) k.l(`M${x - 6} -5Q${x - 3} -9 ${x + 1} -9`, '#ffffff', 1.800); } k.l('M1.500 -1Q3.500 -4 5.500 -1', '#b8671f', 3);
+  brows(k, -12, 20, -18, 6, r.mood === 'calm' ? 'x' : r.mood, '#4b2a78'); if (k.pass) k.f('M-2 6C0 3 7 3 9 6C8 12 5 16 3.500 17C2 16 -1 12 -2 6Z', ['#ffd84f', '#f0852a', 4, 17], 1.800); if (r.mood === 'happy' || r.mood === 'laugh') k.d('M0 12Q3.500 21 7 12Z', N);
 }
 const wing = (k, x, a, s) => k.at(x, -44, a, s, () => { k.f('M-5 -3C8 -7 13 4 12 18C11 30 5 37 -2 39C-3 35 -4 32 -5 32C-9 20 -10 6 -5 -3Z', ['#b26fd0', '#5a2f8e', -5, 39]); k.d('M-3 16C1 20 6 20 10 16C9 26 5 32 0 34C-2 28 -3 22 -3 16Z', '#e2a8ee', .7); }, 1);
 HEROES.nim = (k, r, o) => wrap(k, r, () => {
@@ -174,5 +174,5 @@ HEROES.nim = (k, r, o) => wrap(k, r, () => {
   k.at(27, -44, -.25 + r.ra, 1, () => { k.at(6, 37, -(r.lean + r.ra - .25) * .75 + wave(o.t * (r.cast ? 30 : 2)) * (r.cast ? .4 : .08), 1, () => { k.light(0, 10, 26 + r.glow * 26, '#bfe6ff', .35 + r.glow * .25); k.l('M0 -8L0 0', '#8a4a18', 4, 1); k.f('M0 -2C8 -2 8 8 12 14L-12 14C-8 8 -8 -2 0 -2Z', ['#ffffff', '#7fb6dc', -2, 14]); k.f(ell(0, 16, 3.500), '#ffcf5e'); }); }); wing(k, 27, -.25 + r.ra, -1);
 });
 const HEADS = { sorrel: foxHead, kit: coonHead, purl: bunHead, brass: bearHead, nim: owlHead, moss: (k, r) => { frogHead(k, r); lilyHat(k, r); } };
-root.ArtHeroes = { HEROES, HEADS, frogHead, lilyHat, can, yarn, foxHead, rig, eye, brows, mouth, blush, feet, arm, stitch, shield, lantern, OFF: { sorrel: 0, moss: 1.3, kit: 2.1, purl: 3.7, brass: 4.4, nim: 5.2 } };
+root.ArtHeroes = { HEROES, HEADS, frogHead, lilyHat, can, yarn, foxHead, rig, eye, brows, mouth, blush, feet, arm, wing, stitch, shield, lantern, OFF: { sorrel: 0, moss: 1.3, kit: 2.1, purl: 3.7, brass: 4.4, nim: 5.2 } };
 })(typeof window === 'undefined' ? globalThis : window);

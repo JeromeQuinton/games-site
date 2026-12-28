@@ -43,11 +43,39 @@ const GIFTS = [
   { id: 'echo', icon: 'strike', name: 'An Echo', good: 'Some hits land twice.', bad: 'Foes have 15% more health.', knack: 'doubleShot', mods: { hp: 1.15 } },
   { id: 'friends', icon: 'party', name: 'A Stern Letter to Your Friends', good: 'Companions fight 60% harder.', bad: 'You hit 10% softer.', mods: { friend: 1.6, mine: .9 } },
   { id: 'spare', icon: 'heart', name: 'A Spare Life, Nearly New', good: 'Get back up once at every depth.', bad: 'Foes hit 10% harder.', knack: 'secondWind', mods: { dmg: 1.1 } },
+  // These change how you fight, so one of each is enough. Their rules are in ways.js, and every offer has one until you have them all.
+  { id: 'shadow', way: true, icon: 'strike', name: 'Your Own Loose Shadow', good: 'Dodge, and your shadow stays to repeat your next three blows.', bad: 'Dodging takes longer to come back.', knack: 'wayShadow', mods: {} },
+  { id: 'marbles', way: true, icon: 'button', name: 'A Bag of Marbles', good: 'Foes you knock flying hurt and stun whoever they hit.', bad: 'Your own blows are 20% softer.', knack: 'wayMarbles', mods: { mine: .8 } },
+  { id: 'band', way: true, icon: 'star', name: 'A Very Small Band', good: 'Every fourth blow in a row on the beat rings out all round you.', bad: 'Blows off the beat are 25% softer.', knack: 'wayBand', mods: {} },
+  { id: 'scarf', way: true, icon: 'goal', name: 'An Unreasonable Scarf', good: 'Hold a heavy blow and it drags foes in to you.', bad: 'Foes see you from much further off.', knack: 'wayScarf', mods: { sight: 1.8 } },
+  { id: 'egg', way: true, icon: 'spark', name: 'An Egg That Ticks', good: 'It turns up in fights. Hit it, or dodge into it, to send it at somebody.', bad: 'It hurts you too, if you’re close.', knack: 'wayEgg', mods: {} },
+  { id: 'chairs', way: true, icon: 'party', name: 'Musical Chairs', good: 'Swap hero and the new one lands with a thump.', bad: 'Eight seconds as one hero and your blows go soft.', knack: 'wayChairs', mods: {} },
+  { id: 'grudge', way: true, icon: 'heart', name: 'A Grudge, Barely Used', good: 'Hit whoever hurt you last to win back the health they took.', bad: 'Hearts no longer heal you.', knack: 'wayGrudge', mods: { hearts: 0 } },
+  { id: 'stick', way: true, icon: 'strike', name: 'A Stick That Comes Back', good: 'Heavy blows throw it. Catch it coming back and the next one is quick.', bad: 'Heavy blows take longer to wind up.', knack: 'wayStick', mods: {} },
+  { id: 'springs', way: true, icon: 'bolt', name: 'Springs for Your Boots', good: 'Dodge twice in a row and the second lands with a thump.', bad: 'You walk 10% slower.', kit: { speed: .9 }, knack: 'waySprings', mods: {} },
+  { id: 'spoon', way: true, icon: 'spark', name: 'An Impatient Spoon', good: 'Use a skill before it’s ready.', bad: 'Each time costs an eighth of your health.', knack: 'waySpoon', mods: {} },
 ];
 const gift = id => GIFTS.find(g => g.id === id);
-function mods(run) { const m = { hp: 1, dmg: 1, speed: 1, more: 0, elites: 0, luck: 1, hearts: 1, lamps: 1, friend: 1, mine: 1 }, q = (run.depth || 1) - 1, F = family({ ...run, depth: run.depth || 1 }).mods; for (const k in F) if (k === 'more') m.more += F.more; else m[k] *= F[k]; m.hp *= 1.06 ** q; m.dmg *= 1.08 ** q; for (const id of run.gifts || []) { const g = gift(id); if (g) for (const k in g.mods) if (k === 'more' || k === 'elites') m[k] += g.mods[k]; else m[k] *= g.mods[k]; } return m; }
-function kit(k, run) { const o = { ...k, knacks: [...(k.knacks || [])] }; for (const id of run.gifts || []) { const g = gift(id); if (!g) continue; for (const x in g.kit || {}) if (x === 'crit' || x === 'armour') o[x] = min(x === 'armour' ? .6 : .8, (o[x] || 0) + g.kit[x]); else o[x] = (o[x] ?? 1) * g.kit[x]; if (g.knack) { const i = o.knacks.findIndex(n => n.id === g.knack); if (i < 0) o.knacks.push({ id: g.knack, n: 1 }); else o.knacks[i] = { id: g.knack, n: (o.knacks[i].n || 1) + .7 }; } } return o; }
-function offer(run, rng = Math.random) { const held = id => (run.gifts || []).filter(g => g === id).length, pool = GIFTS.filter(g => held(g.id) < (['bun', 'spare'].includes(g.id) ? 1 : 3)), out = []; while (out.length < 3 && pool.length) out.push(pool.splice(floor(rng() * pool.length), 1)[0]); return out; }
+function mods(run) { const m = { hp: 1, dmg: 1, speed: 1, more: 0, elites: 0, luck: 1, hearts: 1, lamps: 1, friend: 1, mine: 1, sight: 1 }, q = (run.depth || 1) - 1, F = family({ ...run, depth: run.depth || 1 }).mods; for (const k in F) if (k === 'more') m.more += F.more; else m[k] *= F[k]; m.hp *= 1.06 ** q; m.dmg *= 1.08 ** q; for (const id of run.gifts || []) { const g = gift(id); if (g) for (const k in g.mods) if (k === 'more' || k === 'elites') m[k] += g.mods[k]; else m[k] *= g.mods[k]; } return m; }
+function kit(k, run) { const o = { ...k, knacks: [...(k.knacks || [])] }; for (const g of [...(run.gifts || []).map(gift), ...(run.rests || []).map(rest)]) { if (!g) continue; for (const x in g.kit || {}) if (x === 'crit' || x === 'armour') o[x] = min(x === 'armour' ? .6 : .8, (o[x] || 0) + g.kit[x]); else o[x] = (o[x] ?? 1) * g.kit[x]; if (g.knack) { const i = o.knacks.findIndex(n => n.id === g.knack); if (i < 0) o.knacks.push({ id: g.knack, n: 1 }); else o.knacks[i] = { id: g.knack, n: (o.knacks[i].n || 1) + .7 }; } } return o; }
+// Three to choose from: always at least one new one that changes how you fight, while there is one. run.party (how many of you there are) keeps swapping gifts from a hero on their own.
+function offer(run, rng = Math.random) { const held = id => (run.gifts || []).filter(g => g === id).length, pool = GIFTS.filter(g => held(g.id) < (g.way || ['bun', 'spare'].includes(g.id) ? 1 : 3) && !(g.id === 'chairs' && run.party === 1)), ways = pool.filter(g => g.way), out = [], take = l => { const g = l[floor(rng() * l.length)]; out.push(g); pool.splice(pool.indexOf(g), 1); }; if (ways.length) take(ways); while (out.length < 3 && pool.length) take(pool); for (let i = out.length; --i > 0;) { const j = floor(rng() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; }
+// A tall lamp stands past every fifth depth's guardian. You rest there and choose one of two things, both shown in full: help for this run, or buttons to keep.
+const EVERY = 5, RESTS = [
+  { id: 'soup', icon: 'heart', name: 'Hot Soup', text: '20% more health for the rest of the way down.', kit: { hp: 1.2 } },
+  { id: 'stone', icon: 'strike', name: 'A Good Sharpen', text: 'Hit 15% harder for the rest of the way down.', kit: { power: 1.15 } },
+  { id: 'nap', icon: 'star', name: 'Forty Winks', text: 'Skills come back 15% sooner for the rest of the way down.', kit: { cool: .85 } },
+];
+const rest = id => RESTS.find(r => r.id === id), choices = d => [RESTS[(d / EVERY - 1) % RESTS.length], { id: 'tin', icon: 'button', name: 'A Tin of Buttons', text: `${100 * d} buttons to take home. Yours even if you fall.`, buttons: 100 * d }];
+const ahead = d => { const n = (EVERY - d % EVERY) % EVERY; return n ? `Tall lamp in ${n} depth${n > 1 ? 's' : ''}` : 'Tall lamp after this one'; };
+// The clearing round the lamp at depth d. known: every depth whose lamp has been lit before; the last four of those above stand along the path.
+function clearing(run, d, known = []) {
+  const w = 34, h = 17, y = 9, F = family({ ...run, depth: d }), marks = { '@': { start: true }, L: { lantern: 'tall-' + d, name: 'Depth ' + d, tall: true }, h: { prop: 'hearth', name: '', solid: true }, c: { prop: 'chair', name: '' } };
+  const M = Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => hypot((i - 23) / 8, (j - y) / 5.6) + Math.sin(i * 2.1 + j * 1.7) * .05 < 1 || i > 2 && i < 23 && abs(j - y + .5) < 3 + Math.sin(i * 1.3) * .6 ? '.' : 'T')); for (let i = 5; i < 23; i++) M[y][i] = M[y + 1][i] = 'p';
+  known.filter(k => k < d).sort((a, b) => a - b).slice(-4).forEach((k, i) => { const c = String(i); marks[c] = { lantern: 'tall-' + k, name: 'Depth ' + k }; M[y - 2][5 + i * 3] = c; });
+  M[y][7] = '@'; M[y + 1][21] = 'L'; M[y - 1][25] = 'h'; M[y][24] = M[y][27] = 'c';
+  return { id: 'deep', name: 'The Tall Lamp', wide: true, peace: true, rest: d, theme: LANDS[F.lands[(d - 1) % F.lands.length]].theme, level: 1, music: 'camp', map: M.map(r => r.join('')), marks, goals: [known.includes(d) ? { do: 'reach', at: 'h', text: 'Come and sit by the fire' } : { do: 'light', text: 'Light the tall lamp' }], events: [], seed: d };
+}
 const level = run => max(1, round(run.start + (run.depth - 1) * 1.5));
 
 function area(run) {
@@ -78,5 +106,5 @@ function area(run) {
   const map = M.map((r, y) => r.map((c, x) => at[x + ',' + y] || c).join(''));
   return C.turn({ id: 'deep', name: boss ? 'Depth ' + d : TITLES[floor(R() * TITLES.length)], deep: d, theme: L.theme, music: L.music, level: level(run), map, marks, goals, events: [], family: { id: F.id, name: F.name, line: F.line, fresh: d % 5 === 1 }, seed: floor(R() * 999) + 1 });
 }
-root.Deep = { area, mods, kit, offer, gift, level, GIFTS, LANDS, FAMILIES, family };
+root.Deep = { EVERY, RESTS, choices, ahead, clearing, area, mods, kit, offer, gift, level, GIFTS, LANDS, FAMILIES, family };
 })(typeof window === 'undefined' ? globalThis : window);
