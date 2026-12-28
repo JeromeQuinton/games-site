@@ -133,7 +133,9 @@
   };
 
   // Tall columns, one kind for each building.
+  const pillars = {}; // a new building may bring its own: pillars[loc](g, w, h)
   function pillar(g, w, h, loc) {
+    if (pillars[loc]) return pillars[loc](g, w, h);
     const m = { hotel: ['#f3e6cc', '#c9b48c', '#7d6a48', G], museum: ['#c4c8d0', '#878e9e', '#484e60', '#5a6476'], factory: ['#fff0d8', '#dccba8', '#8a7a5c', '#c8324a'], ship: ['#8fb0c8', '#3f6688', '#19344e', '#c8324a'], theatre: ['#a83a5a', '#7c1a38', '#3f0a1c', G] }[loc] || ['#f3e6cc', '#c9b48c', '#7d6a48', G], x = w / 2;
     box(g, -2, h - 9, w + 4, 9, 2, grad(g, 0, h - 9, 0, h, m[1], m[2])); box(g, 0, h - 14, w, 6, 2, gold(g, 0, 0, w, 0)); box(g, 3, -38, w - 6, h + 25, 1, grad(g, 3, 0, w - 3, 0, m[1], m[0], m[1], m[2]));
     if (loc === 'factory' || loc === 'theatre') clip(g, 3, -38, w - 6, h + 25, 1, () => { for (let y = -52; y < h; y += 17) P(g, `M0 ${y + 13} L${w} ${y} V${y + (loc === 'theatre' ? 3 : 8)} L0 ${y + (loc === 'theatre' ? 16 : 21)}Z`, m[3]); g.fillStyle = grad(g, 3, 0, w - 3, 0, '#1c101933', '#ffffff22', '#1c101966'); g.fillRect(0, -40, w, h + 30); });
@@ -156,5 +158,5 @@
     if (s.open) { box(g, X, Y, W, H, 2, grad(g, 0, Y, 0, Y + H, '#0a0f18', '#1f2838')); L(g, `M${X + 2} ${Y + H * 0.52} H${X + W - 2}`, '#5a6880', 2.4); box(g, -10, Y - 2, 11, H + 4, 2, INK); box(g, -8.6, Y - 0.6, 8.2, H + 1.2, 1.6, grad(g, -9, 0, 0, 0, '#7486a0', '#3f4c62')); g.restore(); return; }
     box(g, X, Y, W, H, 2.4, INK); box(g, X + 1, Y + 1, W - 2, H - 2, 2, grad(g, X, Y, X + W, Y + H, '#5f7088', '#334056')); line(g, X + 3.4, Y + 3.4, W - 6.8, H - 6.8, 1.6, G, 1.2); for (const [x, y] of [[X + 6, Y + 6], [X + W - 6, Y + 6], [X + 6, Y + H - 6], [X + W - 6, Y + H - 6]]) oval(g, x, y, 1.2, 1.2, '#fbe7b2'); const x = w / 2, y = 5, u = 1 - s.left / 3; oval(g, x, y, 10.4, 10.4, INK); oval(g, x, y, 9.4, 9.4, gold(g, x - 9, y - 9, x + 9, y + 9)); oval(g, x, y, 6.8, 6.8, '#232c3c'); g.save(); g.translate(x, y); g.rotate(u * 14); for (let k = 0; k < 3; k++) { g.rotate(TAU / 3); L(g, 'M0 0 V-8', '#dfe8f0', 2.2); oval(g, 0, -8.4, 1.9, 1.9, '#fbe7b2'); } g.restore(); oval(g, x, y, 2.4, 2.4, G); if (u > 0.01) { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(x, y, 15, -PI / 2, -PI / 2 + u * TAU); g.stroke(); g.strokeStyle = '#ffd23f'; g.lineWidth = 4.6; g.stroke(); } g.restore();
   }
-  root.Rooms = { museum, factory, ship, theatre, long, pillar, castle, lifeboat, safe };
+  root.Rooms = { museum, factory, ship, theatre, long, pillar, pillars, castle, lifeboat, safe, tools: { base, rows, clip, ring, line, plate } };
 })(globalThis);

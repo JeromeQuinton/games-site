@@ -82,6 +82,8 @@
     }
   };
 
+  // What only one building has on its front, painted over the wall and under the roof: DRESS[loc](g, { w, R, n, h, y, G, H, L }).
+  const DRESS = {};
   // ---- the ground floor: G is the pavement line, B the bottom of the picture.
   function door(g, w, y, G, B, L, loc) {
     const X = w / 2, rad = Math.min(w * 0.13, (G - y) * 0.62), dy = G - 5, sea = loc === 'ship'; g.fillStyle = sea ? grad(g, 0, y, 0, G, '#1d3a4c', '#0c1d2a') : grad(g, 0, y, 0, G, L.trim, L.shade); g.fillRect(w * 0.02, y, w * 0.96, G - y); if (sea) { box(g, w * 0.02, G - 12, w * 0.96, 12, '#7c1a2c'); box(g, w * 0.02, G - 14, w * 0.96, 2, '#efe3cb'); for (let i = 0; i < 8; i++) if (Math.abs(i - 3.5) > 1.6) hole(g, w * (0.1 + i * 0.114), y + (G - y) * 0.4, 5.6, '#0a141d'); }
@@ -109,7 +111,7 @@
     for (const f of after.map(f => f()).flat()) f(); g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(w / 2, y1, 10, w / 2, y1, w * 0.7); q.addColorStop(0, '#ff9a3c2e'); q.addColorStop(1, '#ff9a3c00'); g.fillStyle = q; g.fillRect(0, R, w, y1 - R); g.restore();
     door(g, w, y1, G, H, L, loc);
     if (!sea) for (const x of [0.02, 0.98 - 0.066]) column(g, w * x, R, y1 + 2, w * 0.066, L, loc === 'museum'); else for (const x of [0.03, 0.955]) { box(g, w * x, R, w * 0.015, n * h, '#fffaf0'); box(g, w * x + w * 0.015, R, 1.4, n * h, INK + '66'); }
-    const s = (ROOF[loc] || ROOF.hotel)(g, w, R, L); if (tally.length > 9 && tally.every(k => k > 0)) { bunting(g, w, R, loc); if (CROWN[loc]) CROWN[loc](g, w, R); } if (!plain && LOOK[loc]) letters(g, L.sign, s[0], s[1], s[2], s[3], s[4], s[5]); g.restore(); return { G, X: w / 2 };
+    if (DRESS[loc]) DRESS[loc](g, { w, R, n, h, y: y1, G, H, L }); const s = (ROOF[loc] || ROOF.hotel)(g, w, R, L); if (tally.length > 9 && tally.every(k => k > 0)) { bunting(g, w, R, loc); if (CROWN[loc]) CROWN[loc](g, w, R); } if (!plain && LOOK[loc]) letters(g, L.sign, s[0], s[1], s[2], s[3], s[4], s[5]); g.restore(); return { G, X: w / 2 };
   }
   // The name on its ribbon.
   function ribbon(g, w, h, text) {
@@ -131,5 +133,5 @@
   }
   // The little pictures on the building buttons.
   function tile(c, loc) { const g = c.getContext('2d'), w = 300, R = 118, h = 30, n = loc === 'ship' ? 4 : 3, H = R + n * h + 84, s = Math.max(c.width / w, c.height / H); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = grad(g, 0, 0, 0, c.height, '#0b2433', '#1d4a5c', '#8a5a3c'); g.fillRect(0, 0, c.width, c.height); g.setTransform(s * 0.94, 0, 0, s * 0.94, (c.width - w * s * 0.94) / 2, c.height * 0.05); front(g, loc, w, H, R, n, h, true); }
-  root.Street = { robbed, scene, tile, ribbon };
+  root.Street = { robbed, scene, tile, ribbon, front, tables: { LOOK, SHADOWS, SHOWN, SPOILS, CROWN, ROOF, DRESS }, kit: { box, oval, pane, column, bulbs, bush, lantern, sconce, mask, INK } };
 })(globalThis);

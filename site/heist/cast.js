@@ -2,10 +2,11 @@
 ((root) => {
   const { part, stroke: L, grad, box, oval, look, eye } = root.Deco, P = (g, d, c, marks) => part(g, d, c, marks, 0), INK = '#1c1019';
   // What every thief shares: which way they face, the step, and the bag carried behind. Movement repeats 9 times a loop so the kept frames join up.
+  const wear = (g, draw, id, q) => { const end = root.Outfits && root.Outfits.on(g, id, q); draw(q); end && end(); };
   function rig(g, o, { quick = 1, lift = 3, back = 10, hip = 27 }, bag, draw) {
     const { face, flip } = o.face ? { face: o.face, flip: !!o.flip } : look(o.dir), m = o.m || 0, ph = o.t * 9 * quick, a = Math.sin(ph) * m, up = Math.abs(a) * lift, b = 5 + Math.sqrt(o.w || 0) * 2.5, f = m ? Math.sin(ph + 1) * 3 : Math.sin(o.t * 2) * 1.1, s = face === 'side', u = face === 'up';
     const load = () => { if (!(o.w > 0)) return; g.save(); g.translate(s ? -back - b * 0.62 : u ? 2 : -back - 1 - b * 0.2, -hip - b * 0.3 - up + Math.sin(ph + 1) * m); g.rotate(a * 0.06); g.scale(b / 20, b / 20); bag(g); g.restore(); };
-    g.save(); if (flip) g.scale(-1, 1); if (!u) load(); g.save(); g.translate(0, -up); if (m && s) g.rotate(0.06 * m); draw({ s, u, d: !s && !u, a, m, f, c: s ? 5 : 0, hold: o.w > 0, step: Math.max(0, a), t: o.t, ph }); g.restore(); if (u) load(); g.restore();
+    g.save(); if (flip) g.scale(-1, 1); if (!u) load(); g.save(); g.translate(0, -up); if (m && s) g.rotate(0.06 * m); wear(g, draw, o.wear, { s, u, d: !s && !u, a, m, f, c: s ? 5 : 0, hold: o.w > 0, step: Math.max(0, a), t: o.t, ph }); g.restore(); if (u) load(); g.restore();
   }
   const legs = (g, q, { top, w, far, near, gap = 4.4, stride = 9 }, shoe) => { for (const [k, l] of [[-1, q.a], [1, -q.a]]) { const x = q.s ? l * stride : k * gap, y = -Math.max(0, q.s ? -l * 0.6 : l) * 4; L(g, `M${k * 2} ${-top} Q${x * 0.8 + (q.s ? 2.4 : 0)} ${-top * 0.55} ${x} ${-4 + y}`, k < 0 ? far : near, w); shoe(x, y, k); } };
   const boot = (g, c, sole) => (x, y) => P(g, `M${x - 4.2} ${-5.4 + y} L${x + 2} ${-5.6 + y} C${x + 6} ${-4.4 + y} ${x + 8} ${-2 + y} ${x + 7.4} ${0.5 + y} L${x - 4.2} ${0.5 + y}Z`, c, sole ? [[`M${x - 4.2} ${0 + y} H${x + 7.4}`, sole, 1.8]] : []);
@@ -128,7 +129,10 @@
     if (loc === 'ship') { P(g, 'M-11 -54 C-13 -62 -5 -63 0 -63 C5 -63 13 -62 11 -54Z', '#ffffff', [['M-10 -56 C-4 -58 4 -58 10 -56', '#cbc3b0', 1.2]]); P(g, 'M-10.4 -55.4 H10.4 L9.8 -50.6 C4 -52 -4 -52 -9.8 -50.6Z', '#23407a', u ? [] : [[`M${c - 3} -53.4 h6`, '#f0c766', 1.8]]); oval(g, 0, -63.6, 3, 2.4, '#d92f45'); if (s || u) for (const q of [0, 3]) L(g, `M${s ? -9 : -2 + q} -52 L${(s ? -14 : -3 + q * 1.6) - a} ${-45 + q}`, '#23407a', 1.8); }
     if (loc === 'hand') { P(g, 'M-10.4 -49 C-12 -61 -5 -62.6 0 -62.6 C5 -62.6 12 -61 10.4 -49 C4 -52.4 -4 -52.4 -10.4 -49Z', grad(g, -10, 0, 10, 0, '#454560', '#17171f')); L(g, 'M-10 -46 C-12 -62 12 -62 10 -46', '#9fb0c8', 2); for (const k of s ? [-1.4] : [-10, 10]) oval(g, k, -45.6, 3.2, 4.2, '#8ff0ea'); if (!u) { L(g, s ? 'M-1 -42 Q5 -37 11 -39.6' : 'M10 -42 Q8 -37 3 -38.6', '#9fb0c8', 1.5); oval(g, s ? 11.4 : 2.6, s ? -39.8 : -38.6, 1.6, 1.4, INK); } }
     if (loc === 'theatre') { for (const [x, r] of s ? [[-3, -0.35], [3, 0.05]] : [[-4, -0.16], [4, 0.24]]) { g.save(); g.translate(x, -60); g.rotate(r + a * 0.08); P(g, 'M-3.4 2 C-6 -9 -4 -20 0 -21 C4 -20 6 -9 3.4 2Z', '#ff9cba', u ? [] : [['M0 -1 C-1.6 -8 -1 -14 0 -16 C1 -14 1.6 -8 0 -1Z', '#ffe1ea']]); g.restore(); } P(g, 'M-7.4 -51 L-8 -60 C-4 -62 4 -62 8 -60 L7.4 -51 C3 -49.6 -3 -49.6 -7.4 -51Z', coat, [['M-8 -53 C-3 -51.4 3 -51.4 8 -53', '#ffd666', 2.6]]); if (!u) L(g, `M-7.6 -52 Q${s ? 0 : -9} -42 ${s ? 4 : 0} -37.6`, '#ffd666', 0.9); }
-    g.restore();
+    if (u0.over) u0.over(g, { ...o, s, u, c, a, big }); g.restore();
   }
-  root.Cast = { thieves: { magpie, velvet, pocket, biscuit, nan, flourish, rival }, guards: Object.fromEntries(Object.keys(K).map(k => [k, (g, o) => warden(g, k, o)])) };
+  // A building in its own file: Cast.uniform(id, a row like those in K) puts the same guard in other colours, with over(g, q) for the hat and the rest (q: s from the side, u from behind, c middle of the face, a the stride, big a head guard).
+  // Or Cast.guards[id] = (g, o) => ... draws the whole guard. Both before Deco.dress.
+  const guards = Object.fromEntries(Object.keys(K).map(k => [k, (g, o) => warden(g, k, o)])), uniform = (id, look) => { K[id] = look; guards[id] = (g, o) => warden(g, id, o); };
+  root.Cast = { thieves: { magpie, velvet, pocket, biscuit, nan, flourish, rival }, guards, uniform };
 })(globalThis);

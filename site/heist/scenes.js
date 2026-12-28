@@ -24,7 +24,7 @@
     g.fillStyle = INK + '00'; if (loc === 'hotel' || loc === 'theatre' || loc === 'factory') for (const [x, a, b] of loc === 'factory' ? [[330, 26, 92], [366, 22, 66]] : [[352, 30, 44]]) { g.fillStyle = grad(g, x, 0, x + a, 0, A.wall[0], A.wall[1]); g.fillRect(x, y - 5 - b, a, b); g.fillStyle = A.trim; g.fillRect(x - 3, y - 9 - b, a + 6, 6); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x, y - 5 - b, a, b); g.strokeRect(x - 3, y - 9 - b, a + 6, 6); }
     if (loc === 'ship') { part(g, `M318 ${y - 5} L328 ${y - 92} H378 L384 ${y - 5}Z`, grad(g, 318, 0, 384, 0, '#d23a4e', '#e0596a', '#8d1c33'), [[`M326 ${y - 76} H380`, '#fffaf0', 12], [`M326 ${y - 91} H380`, INK, 9]], 2.4, INK); }
     if (loc === 'museum') { part(g, `M300 ${y - 5} C300 ${y - 60} 392 ${y - 60} 392 ${y - 5}Z`, grad(g, 300, 0, 392, 0, '#efe8d8', '#8f887c'), [[`M323 ${y - 40} Q316 ${y - 24} 318 ${y - 4} M346 ${y - 48} V${y - 4} M369 ${y - 40} Q376 ${y - 24} 374 ${y - 4}`, '#8f887c', 1.6]], 2.4, INK); part(g, `M341 ${y - 48} V${y - 62} H351 V${y - 48}Z`, '#e3b768', [], 2, INK); }
-    grain(g, 0, 0, 400, H, 0.7);
+    if (A.roof) A.roof(g, y, A); grain(g, 0, 0, 400, H, 0.7);
   }
   let raw = null, out = null;
   function inked(g, who, draw, z) { // the thief and what they leave on, inked as one
@@ -62,5 +62,5 @@
     Object.keys(root.Scenery.PLACES).forEach((loc, i) => { const m = medals[loc] || 0, x = 19 + i * 19.5, y = 108, c = m >= 6 ? ['#8d5f2a', '#ffd666'] : m >= 3 ? ['#6a7688', '#e6edf5'] : m ? ['#6b3a22', '#c98a5a'] : ['#0a2028', '#1b4a50']; for (const k of [-1, 1]) part(g, `M${x + k} ${y + 5} L${x + k * 8} ${y + 20} L${x + k * 4.4} ${y + 18} L${x + k * 2} ${y + 21}Z`, m ? '#a3233a' : '#123840', [], 0.8, INK); oval(g, x, y, 9.6, 9.6, INK); oval(g, x, y, 8.6, 8.6, c[0]); oval(g, x, y, 7, 7, c[1]); g.fillStyle = m ? INK : '#cfe6e0'; g.font = "900 11.5px Alegreya,Georgia,serif"; g.fillText(String(m), x, y + 3.8); });
     g.save(); g.translate(58, fl + 33); g.scale(1.62, 1.62); D.stand(g, room, { face: 'down', m: 0, t, w: 0, who }); g.restore(); g.restore();
   }
-  root.Scenery.getaway = getaway; root.Scenery.room = room;
+  root.Scenery.getaway = getaway; root.Scenery.room = room; root.Scenery.skies = SKY;
 })(globalThis);

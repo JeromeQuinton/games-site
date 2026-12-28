@@ -139,7 +139,10 @@
   };
   const owner = (g, id, o) => rig(g, o, id === 'rex' || id === 'panto', q => { OWN[id](q)(g); });
 
+  // Filled in by buildings in their own files: dogs[building](g, o), people[id](g, k, o). Owners go in Folk.owners[id] = q => g => ... The brushes are in Folk.kit.
+  const dogs = {}, people = {};
   function dog(g, loc, o) {
+    if (dogs[loc]) return dogs[loc](g, o);
     const a = sin(o.t * (o.chase ? 17 : 8)) * o.m, h = o.chase ? 17 : 8, w = o.m ? 0 : sin(o.t * 2) * 1.4; g.save(); if (cos(o.dir) < 0) g.scale(-1, 1); g.translate(0, -abs(a));
     const leg = (x, l, far, near, foot, W = 3.6) => { const X = x + l * 5; L(g, `M${x} -11 L${x + l * 1.6} -7 L${X} -2`, l === a ? near : far, W); oval(g, X + 1.2, -1.8, 3, 2.2, foot); };
     if (loc === 'factory') {
@@ -163,6 +166,7 @@
   // People who don't work there. k picks who they are in a group.
   const WHO = [['#c8324a', '#f0c49a', '#4a2c22'], ['#dba132', '#a8704c', '#1d1426'], ['#23858a', '#edbd95', '#b4562a'], ['#d8588a', '#8a5a3c', '#1d1426'], ['#5f9a48', '#f0c49a', '#c9a24a'], ['#7a3fa4', '#c98d66', '#8f889e']], dark = { '#f0c49a': '#cc9166', '#a8704c': '#7d4c30', '#edbd95': '#c78d66', '#8a5a3c': '#623a24', '#c98d66': '#a06a48' };
   function folk(g, id, k, o) {
+    if (people[id]) return people[id](g, k, o);
     const f = look(o.dir), s = f.face === 'side', u = f.face === 'up', c = s ? 4 : 0, [coat, skin, hair] = id === 'walker' ? ['#fff6f0', '#f0c49a', '#c98f4a'] : id === 'wrapper' ? ['#2f8a52', '#f0c49a', '#b4562a'] : id === 'understudy' ? ['#f3ead6', '#f0c49a', '#b4562a'] : WHO[k % 6], shade = dark[skin], a = sin(o.t * 8 + k) * o.m, party = id === 'conga', hop = party ? abs(sin(o.t * 4 + k)) * 5 : abs(a) * 1.4, q = { s, u, c, a, w: 0, awake: id !== 'walker' || o.awake, run: false, up: id === 'walker' && o.awake };
     g.save(); if (f.flip) g.scale(-1, 1);
     const face = (y = 38) => { if (u) return; gaze(g, q, -y, 3.7, 2.4, { brow: hair, bw: 1.5 }); cheeks(g, q, -y + 4, 6); if (id === 'walker') { if (o.awake) mouth(g, q, -y + 6, 2.8); else L(g, `M${c - 1.6} ${-y + 6} h3.2`, '#7a2f26', 1.3); } else P(g, `M${c - 3} ${-y + 5} Q${c} ${-y + 6.2} ${c + 3} ${-y + 5} Q${c} ${-y + 9.4} ${c - 3} ${-y + 5}Z`, '#8d2f2a'); };
@@ -191,5 +195,5 @@
     const a = sin(o.t * 12) * o.m; for (const k of [-1, 1]) oval(g, k * 6 + a * 3 * k, -1, 4.8, 2.8, INK); g.save(); g.translate(0, -abs(a) * 2); g.rotate(a * 0.04); part(g, 'M-17 -35 H17 V-3 H-17Z', grad(g, -16, -36, 16, -3, '#e8588f', '#c2347a', '#7a1644'), [['M-11 -20 v0.1 M11 -20 v0.1 M-11 -10 v0.1 M11 -10 v0.1 M-6 -15 v0.1', '#fbe0a0', 3.6], ['M0 -36 V-2', '#e3b768', 7.4], ['M-2 -36 V-2', '#fbe7b2', 1.6]]); part(g, 'M-19 -42 H19 V-33 H-19Z', grad(g, 0, -42, 0, -33, '#f58ab6', '#d04a84'), [['M0 -43 V-32', '#e3b768', 7.4]]);
     part(g, 'M0 -43 C-6 -54 -17 -52 -15 -45 C-13 -41 -5 -41 0 -43Z M0 -43 C6 -54 17 -52 15 -45 C13 -41 5 -41 0 -43Z', '#e3b768', [['M-3 -44 C-7 -49 -11 -49 -12 -46 M3 -44 C7 -49 11 -49 12 -46', '#8d5f2a', 1.4]], 2); oval(g, 0, -43.6, 3.6, 3.4, '#fbe7b2'); box(g, -10.6, -31, 21.2, 8, 4, INK); for (const x of [-4.5, 4.5]) { oval(g, x, -27, 2.8, 3, '#fffdf4'); oval(g, x + cos(o.dir || 0), -27, 1.3, 1.5, INK); } g.restore();
   }
-  root.Folk = { owners: OWN, owner, dog, folk, gift };
+  root.Folk = { owners: OWN, owner, dog, folk, gift, dogs, people, kit: { rig, legs, arms, head, gaze, cheeks, mouth, lid } };
 })(globalThis);

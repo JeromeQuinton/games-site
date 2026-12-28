@@ -199,6 +199,8 @@
   // The hotel opens on its teal carpet, the best first sight of the game. The kitchens come in the middle.
   const lookOf = F => { const s = stageOf(F); return F.loc === 'hotel' && (s === 1 || s === 2) ? 3 - s : s; };
   root.Stages = {
+    // A new building adds its own entries to these from its own file. kit: the brushes the walls above are painted with.
+    tables: { FLOOR, WALL, TRIM, BORDER, LAMP }, kit: { BAYS, LAMPS, city, views, flat, arch, rim, cord, bar, drape, pilaster, free, moonAt, star, dia, ring, noise, at },
     of: lookOf,
     // The gallery in the middle of the museum keeps its paintings, with a window in place of every other one.
     pane(g, F, x, i) { if (lookOf(F) !== 2 || (i + F.f) % 2) return false; views(g, F, [[x, 18]], -44, -14, arch, q => city(q, F, -45, 32, F.stairs.x > 180 ? (F.f % 2 ? 108 : 36) : (F.f % 2 ? 252 : 324)), (X, r, p) => { stroke(g, `M${X - 6} -44 V-14 M${X + 6} -44 V-14 M${X - 18} -28 H${X + 18}`, '#efe8d8', 1.3); rim(g, p, '#efe8d8', 2.8); }); return true; },

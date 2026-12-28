@@ -46,6 +46,7 @@ p{margin:0;text-wrap:pretty}
 #lesson p{margin:7px 0 13px;font-size:17px}#lesson button{width:100%;min-height:54px;font-size:22px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.saving i span,#lesson>div,#cold h1,#cold svg,#street:before,#move.ready,#beams{animation:none}}
+#ride{position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;background:none;box-shadow:none;color:#fff6e2;font-size:17px;display:flex;align-items:end;justify-content:center;padding:0 0 calc(30px + env(safe-area-inset-bottom));text-shadow:0 2px 4px #000}#ride[hidden]{display:none}
 #cold{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(92px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));pointer-events:none;text-align:center;background:linear-gradient(#1d1426cc,#1d142600 32% 66%,#1d1426e6)}
 #cold h1{font-size:clamp(44px,14.5vw,68px);color:var(--gold);text-shadow:0 4px 0 #7a1d2f,0 8px 22px #000a;animation:slam .45s cubic-bezier(.2,1.6,.4,1)}
 #cold p{font:400 30px/1.1 'Lilita One',system-ui,sans-serif}#cold svg{width:52px;height:78px;animation:lift 1s ease-in-out infinite}
@@ -66,7 +67,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 .card strong{display:block;font:400 19px/1.2 'Lilita One',system-ui,sans-serif}
 .card em{display:block;font:800 14px/1.35 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
 .card[aria-pressed=true]{border-color:var(--gold);background:#ffffff2e}
-.harder{display:grid;gap:7px;margin-top:9px;padding-top:11px;border-top:2px solid #c8964a80}.harder>strong{font:900 21px/1.1 var(--serif)}.harder p{margin:0}#cards,#tricks{display:grid;gap:7px}.ahead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.ahead>span{display:flex;flex-direction:column;padding:4px 6px;border-radius:7px;background:#0005;font:600 13px/1.3 'Nunito Sans',system-ui,sans-serif}.ahead b{font-weight:800}.ahead i{font-style:normal}.ahead i:empty{display:none}.ahead u{text-decoration:none;font-weight:800;color:var(--gold)}.ahead .lost{font-weight:800}@media(max-height:680px){#sheet.pick.ways #stats{display:none}}
+.harder{display:grid;gap:7px;margin-top:9px;padding-top:11px;border-top:2px solid #c8964a80}.harder>strong{font:900 21px/1.1 var(--serif)}.harder p{margin:0}#cards,#tricks{display:grid;gap:7px}.card.lift{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:10px;align-content:center;min-height:118px;background:linear-gradient(100deg,#3a1c14,#6b3418)}.card.lift strong{align-self:end;color:#ffe0a0}.card.lift small{align-self:start}.card.lift canvas{grid-column:2;grid-row:1/3;width:92px;height:108px;align-self:center}.card.lift[aria-pressed=true]{background:linear-gradient(100deg,#7c1a2c,#a85a20)}.ahead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.ahead>span{display:flex;flex-direction:column;padding:4px 6px;border-radius:7px;background:#0005;font:600 13px/1.3 'Nunito Sans',system-ui,sans-serif}.ahead b{font-weight:800}.ahead i{font-style:normal}.ahead i:empty{display:none}.ahead u{text-decoration:none;font-weight:800;color:var(--gold)}.ahead .lost{font-weight:800}@media(max-height:680px){#sheet.pick.ways #stats{display:none}}
 #tricks{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tricks p{grid-column:1/-1}
 #tricks .card{padding:8px}
@@ -120,7 +121,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#styles .card{padding:8px 6px;text-align:center}#styles strong{font-size:16px}#styles .stars{color:var(--gold)}
 .paper{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:3px 10px;align-items:center;background:#f7f0df;color:#241a26;border-color:#f7f0df;border-radius:3px}.paper .mast{grid-column:1/-1;border-bottom:2px solid #241a26;font:800 13px/1.5 'Nunito Sans',system-ui,sans-serif;text-align:center}.paper strong{font-size:21px;line-height:1.12;text-wrap:balance}.paper canvas{width:62px;height:72px;background:#d9cfb8;filter:grayscale(1) contrast(1.1)}
 #rooms{display:flex;gap:4px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;padding:6px 0;background:#10404a}#rooms button{position:relative;flex:1 1 auto;min-height:46px;padding:4px 1px;font-size:clamp(14px,4.4vw,19px)}#rooms button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}#rooms .new:after{content:"New";position:absolute;right:-3px;top:-8px;padding:1px 6px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 12px/1.35 'Nunito Sans',system-ui,sans-serif}
-.den{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}.den #room,#parlour{width:100%}#parlour{display:block;aspect-ratio:400/420;border:2px solid var(--brass);border-radius:9px;touch-action:pan-y}#denSay{min-height:2.7em}#decor button{font-size:clamp(14px,4.2vw,17px)!important;overflow-wrap:anywhere}#oops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#oops .card{padding:7px 7px 9px;text-align:center}#oops canvas{width:100%;aspect-ratio:140/100;display:block}#oops strong{font-size:18px;line-height:1.1}#oops b{display:block;font:900 23px/1.15 var(--serif);color:#ffe9b8}#oops small{margin-top:2px}#pals{display:grid;gap:7px}.card.pal{display:grid;grid-template-columns:68px minmax(0,1fr);gap:2px 12px;align-items:center}.pal canvas{width:68px;height:82px;grid-row:1/4}.pal p{font:italic 700 17px/1.25 var(--serif)}.pal em{grid-column:2}.pal .stars{color:var(--gold)}
+.den{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}.den #room,#parlour{width:100%}#parlour{display:block;aspect-ratio:400/420;border:2px solid var(--brass);border-radius:9px;touch-action:pan-y}#denSay{min-height:2.7em}#decor button{font-size:clamp(14px,4.2vw,17px)!important;overflow-wrap:anywhere}#oops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#oops .card{padding:7px 7px 9px;text-align:center}#oops canvas{width:100%;aspect-ratio:140/100;display:block}#oops strong{font-size:18px;line-height:1.1}#oops b{display:block;font:900 23px/1.15 var(--serif);color:#ffe9b8}#oops small{margin-top:2px}#oddBox{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}.case{padding:0 7px 9px;border:2px solid #d9a856;border-radius:9px;background:linear-gradient(#6b3522,#3c1a12);box-shadow:inset 0 0 0 2px #1c1019}.case>canvas{display:block;width:100%;height:auto}#odds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 7px}#odds li{text-align:center;padding-bottom:3px}#odds canvas{display:block;width:100%;height:auto;border:1.5px solid #1c1019;border-radius:4px;box-shadow:0 0 0 1px #c8964a}#odds strong{display:block;margin-top:7px;font:900 18px/1.1 var(--serif);color:#ffe9b8;text-wrap:balance}#odds small{display:block;margin-top:2px;font:600 14px/1.3 'Nunito Sans',system-ui,sans-serif;color:#f7ecd2;text-wrap:balance}#pals{display:grid;gap:7px}.card.pal{display:grid;grid-template-columns:68px minmax(0,1fr);gap:2px 12px;align-items:center}.pal canvas{width:68px;height:82px;grid-row:1/4}.pal p{font:italic 700 17px/1.25 var(--serif)}.pal em{grid-column:2}.pal .stars{color:var(--gold)}
 .lamps{display:inline-flex;align-items:center;gap:4px}.lamps i{width:13px;height:13px;border-radius:50%;background:#ffffff2e}.lamps.m0{color:#8ff0ea}.lamps.m1{color:#ffb13d}.lamps.m2{color:#ff8a94}.lamps.m1 i:first-child,.lamps.m2 i{background:currentColor}
 #sheet.pick{background:linear-gradient(#1d142699 0,var(--ink) 32%)}#sheet.pick dl{padding:8px 13px;border-radius:12px;background:#0005}#sheet.pick dd{font-size:20px;white-space:nowrap}#sheet.pick #left{background:#8ff0ea}#sheet.pick .two button{min-height:76px;padding:9px 6px;font-size:clamp(18px,5.4vw,22px)}
 #record{color:var(--ink)}
@@ -134,6 +135,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #street header{height:clamp(50px,8.4vh,86px)}#ribbon{position:absolute;left:0;top:0;width:calc(100% - 46px);height:100%}.can #ribbon{left:44px;width:calc(100% - 88px)}#street .full{position:absolute;left:0;top:4px}#front .full{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top))}#name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #sound{position:absolute;right:0;top:4px}#sound,.full{width:46px;height:46px;min-height:0;padding:9px;background:#0c2029;color:#f6e3b4;border:2px solid #d9a856;border-radius:10px}#sound svg,.full svg{width:100%;height:100%;display:block}#front .full,#street .full{min-height:0;height:46px;width:46px;padding:10px}.full[hidden],.full .out,.full.is .in{display:none}.full.is .out{display:block}#sound .no,#sound.off .on{display:none}#sound.off .no{display:block}
 #places{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#places.many{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 20px)/4.55);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px;margin:-3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent)}#places.many::-webkit-scrollbar{display:none}#places.many button{scroll-snap-align:center;touch-action:pan-x}
 #places button{position:relative;min-height:0;padding:0;overflow:hidden;border-radius:9px;border:2px solid #b98a45;background:#0c2029;color:#f7ecd2;font:800 clamp(12.5px,3.5vw,15px)/1.02 var(--serif)}
 #places canvas{display:block;width:100%;height:clamp(30px,7.2vh,66px);object-fit:cover;object-position:50% 20%}#places button>span{display:flex;align-items:center;justify-content:center;min-height:31px;padding:1px 1px 2px;border-top:1.5px solid #b98a45}
 #places small{position:absolute;right:3px;top:3px;padding:1px 5px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 12px/1.35 'Nunito Sans',system-ui,sans-serif}
@@ -154,6 +156,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #links{display:flex;justify-content:center;gap:10px;margin:-7px 0 -3px}#links button{min-height:44px;height:44px;border:0;padding:0 14px;background:none;color:#f7ecd2;font:italic 700 18px/1 var(--serif);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-height:700px){#street #start{min-height:50px}#start span{height:50px}#start:before,#start:after{top:-1px}.trio button,.trio .own{min-height:52px;font-size:16px}#street{gap:4px}}
 
+#sheet .gifts{display:grid;gap:2px}.gifts>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.gifts button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:112px;padding:5px 3px 8px;border-radius:9px;background:linear-gradient(#24606a,#123a45);color:#f7ecd2;border:2px solid #c8964a80;box-shadow:none;text-align:center;font:900 16px/1.12 var(--serif)}.gifts canvas{width:58px;height:58px}.gifts button small{font-size:14px;line-height:1.22;margin-top:3px}.gifts button[aria-pressed=true]{background:linear-gradient(#7c1a2c,#4d0f1d);border-color:#ffe0a0}.gifts button[aria-pressed=true]:after{content:"✓";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#ffe0a0;color:#2a1408;font:900 16px/22px system-ui,sans-serif}@media(max-height:600px){#cards .gifts{order:-1}.gifts canvas{width:44px;height:44px}.gifts button{min-height:96px}}.card.surprise{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 10px;align-items:center}.surprise canvas{width:54px;height:54px;grid-row:1/4}
 /* the art deco look over every sheet, card and button */
 :root{--serif:Alegreya,Georgia,serif;--brass:#c8964a;--navy:#0c2029}
 button{font:800 20px/1.1 var(--serif);font-variant-numeric:lining-nums;background:linear-gradient(#17414b,#0c2831);color:#f7ecd2;border:2px solid var(--brass);border-radius:9px}
@@ -184,13 +187,37 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 #hud #cash.up{animation:up .22s ease-out}@keyframes up{40%{transform:scale(1.22)}}@media(prefers-reduced-motion:reduce){#hud #cash.up{animation:none}.opt i:after{transition:none}}
 .daily{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 14px;font:800 16px/1.1 Alegreya,Georgia,serif;text-align:left}.daily strong{font:italic 900 19px/1 Alegreya,Georgia,serif;color:#ffdf8a;white-space:nowrap}.daily span{text-align:right}
 #street.vet #tower{--roof:clamp(48px,8.8vh,112px);--door:clamp(48px,9.8vh,140px)}#street .daily{border:2px solid #c8964a;border-radius:9px;background:linear-gradient(#8d1c33,#5d1022);color:#fff3d6;box-shadow:none}#street .daily.done{background:#0c2029}#front .daily{grid-column:1/-1;background:linear-gradient(#8d1c33,#5d1022)}#front .daily.done{background:#0c2029ee}
+button.paper{font-weight:600;padding:9px 13px}.paper .mast{grid-row:1;text-align:left}.paper .cue{grid-area:1/1/2/3;justify-self:end;font:800 13px/1.5 'Nunito Sans',system-ui,sans-serif;color:#8d1c33;text-decoration:underline;text-underline-offset:3px}
+#press{z-index:50;background:radial-gradient(120% 60% at 50% 0,#16505a,#0a2028 70%,#081820);touch-action:pan-y pinch-zoom}#press img,#press .wait{width:min(430px,100%,(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.8);aspect-ratio:4/5;margin:auto;border-radius:3px;box-shadow:0 6px 22px #000a;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}#press .wait{display:grid;place-items:center;padding:16px;text-align:center;background:linear-gradient(#f8efd8,#e9d8b0);color:#241a26;font:900 28px/1.1 var(--serif)}#press .small{text-align:center}#press .small:empty{display:none}#press .go:disabled{opacity:.45}
+@media(orientation:landscape) and (max-height:480px){#press{display:grid;grid-template:1fr auto auto 1fr/auto minmax(0,250px);justify-content:center;gap:10px 24px}#press img,#press .wait{grid-area:1/1/5/2;width:calc((100dvh - 24px)*.8);margin:0}#press>.small{grid-area:2/2;width:auto}#press .two{grid-area:3/2;width:auto;grid-template-columns:1fr;position:static}}
 .share pre{margin:0;font:800 17px/1.45 'Nunito Sans',system-ui,sans-serif;white-space:pre-wrap;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#clothes .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#clothes button{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:3px;min-height:44px;padding:5px 1px 6px;font-size:clamp(13.5px,4vw,16px);line-height:1.02;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;color:#f7ecd2}#clothes button span{display:grid;flex:1;place-items:center}#clothes canvas{width:72px;max-width:100%}#clothes button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}#clothes .locked{border-style:dashed;background:linear-gradient(#3b7c82,#1d4a54)}#clothes .locked canvas{filter:brightness(0) opacity(.72)}#clothes ul{list-style:none;margin:7px 0 0;padding:0;font-size:14px;line-height:1.3}#clothes li{padding:3px 0;text-wrap:pretty}#clothes li b{color:#ffdf8a}#clothes li.lit{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.robe{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;align-items:center}.robe canvas{width:76px;height:90px;grid-row:1/4}.robe strong{align-self:end}.robe button{justify-self:start;min-height:44px;font-size:18px;padding:6px 18px}.robe .on{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}
+#clothes .rail span{overflow-wrap:anywhere;max-width:100%}
+/* five rooms, side by side */
+#rooms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#rooms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:3px 0 4px;font-size:clamp(13px,3.7vw,16px);line-height:1.05;white-space:nowrap}#rooms .new:after{right:0}#rooms canvas{width:26px;height:26px;display:block}
+@media(max-width:380px){#rooms{width:calc(100% + 16px)!important;margin:0 -8px;gap:3px}#rooms button{border-width:1.5px}}
+/* the thief's journal: a notebook in the crew's own hand */
+#journal{position:relative;padding:12px 12px 16px 20px;border:2px solid var(--brass);border-radius:5px 12px 12px 5px;color:#2b1a1f;font-family:'Nunito Sans',system-ui,sans-serif;background:linear-gradient(90deg,#5d1022 0 8px,#2a0710 8px 9.5px,#0000 9.5px),linear-gradient(90deg,#0000 9px,#b39a6a66 10px,#0000 22px),linear-gradient(#fbf4e2,#efe2c2);box-shadow:inset 0 0 0 1px #0a1c24,0 3px 0 #0a1c2480}
+#journal h3{margin:0;font:900 27px/1.1 var(--serif);color:#7a1730;justify-content:center;text-align:center}#journal h3:after{content:none}#journal .jcount{margin:3px 0 7px;font:800 17px/1.2 var(--serif);text-align:center;color:#2b1a1f}
+.jbar{height:9px;border:1.5px solid #6b431b;border-radius:6px;background:#d9c69a;overflow:hidden}.jbar i{display:block;height:100%;background:linear-gradient(#f3c96a,#c8842c)}
+.jlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:10px 0 4px}#journal .jgo{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px;padding:3px 2px;border:0;border-bottom:1.5px dotted #8a6a3c;border-radius:0;background:none;color:#2b1a1f;font:800 16px/1.1 var(--serif);text-align:left}.jgo em,#journal h4 em{flex:none;font:700 13px/1.2 'Nunito Sans',system-ui,sans-serif;color:#6b4a22;white-space:nowrap}.jgo.jfull em{color:#1d6b3a}
+#journal h4{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;padding-bottom:3px;border-bottom:2px solid #7a1730;font:900 21px/1.15 var(--serif);color:#7a1730;scroll-margin-top:74px;outline:0}
+.jgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#journal .jcard{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;min-width:0;padding:5px 5px 8px;border:1.5px solid #b8965a;border-radius:5px;background:#fffaf0;color:#2b1a1f;text-align:left;box-shadow:0 1.5px 0 #8a6a3c66}
+.jpic{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:3px;background:#24383f;overflow:hidden}.jpic canvas{display:block;width:100%;height:100%}.unmet .jpic:after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:900 44px/1 var(--serif);color:#ffe9b0;text-shadow:0 0 3px #0a1c24,0 0 8px #0a1c24,0 2px 0 #0a1c24}
+.jcard strong{padding:0 3px;font:800 17px/1.1 var(--serif)}.jcard small{padding:0 3px;font:600 13px/1.3 'Nunito Sans',system-ui,sans-serif;color:#4c3730;text-wrap:pretty}#journal .unmet small{text-wrap:balance}#journal .jcard.unmet{background:#e9dcbd}.jcard.unmet strong{color:#5d4a33;font-style:italic}.jcard.fresh:before{content:"New";position:absolute;z-index:1;right:-4px;top:-7px;padding:1px 7px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 12px/1.35 'Nunito Sans',system-ui,sans-serif}
+.jpage{position:fixed;inset:0;z-index:9;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);padding:12px;background:#06141be0;outline:0}.jbook{display:flex;flex-direction:column;gap:9px;width:min(400px,100%);max-height:100%}.jleaf{min-height:0;overflow:auto;padding:10px 12px 14px;border:2px solid var(--brass);border-radius:7px;background:linear-gradient(#fbf4e2,#efe2c2)}.jleaf p{margin:0}
+#journal .jleaf h3{margin:9px 0 2px;font-size:29px}.jleaf .jline{font:700 italic 19px/1.25 var(--serif);text-align:center;text-wrap:balance}.jleaf .jknow{margin-top:10px;padding:9px 11px;border-left:4px solid #7a1730;border-radius:3px;background:#fffaf0;font-size:16px;line-height:1.4}.jknow b{display:block;font-size:13px;color:#7a1730}.jleaf .jwhere{margin-top:9px;font-size:14px;text-align:center;color:#6b4a22}.jleaf .unmet .jpic:after,.jleaf.unmet .jpic:after{font-size:96px}.jrow{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;flex:none}.jrow button{min-height:50px}.jrow button:not(.go){font-size:30px;padding:0 0 6px}
+@media(max-height:600px){.jleaf .jpic{width:66%;margin:0 auto}}
+@media(max-height:480px) and (min-width:520px){.jbook{width:min(680px,100%)}.jleaf{display:grid;grid-template-columns:42% minmax(0,1fr);grid-auto-rows:min-content;column-gap:14px}.jleaf>*{grid-column:2}.jleaf .jpic{grid-column:1;grid-row:1/9;width:100%}#journal .jleaf h3{margin-top:0}}
+button.jnew{text-align:left}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="The building, seen from above"></canvas>
 <div id="hud" hidden><b><span id="floor">Floor 1</span><small id="mood">Calm</small></b><div><label id="bagLabel">Bag empty</label><i><span id="bagBar"></span></i></div><b id="cash">0</b></div>
 <div id="foot"><p id="hint" class="off" role="status"></p><button id="trick" hidden></button><button id="move" hidden aria-label="Special move"><canvas width="162" height="162"></canvas></button></div>
+<button id="ride" hidden>Tap to skip</button>
 <div id="cold" hidden><h1 id="coldName"></h1><div><svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 84V20M12 38 30 16l18 22" fill="none" stroke="#ffc83d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="coldTip">Drag up and run!</p></div></div>
 <section id="front"><div><canvas id="pic" role="img" aria-label="Stairway to Heist. A masked thief in a top hat runs down a grand hotel staircase with a huge sack, chased by a chef waving a pan."></canvas><button class="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><nav><button id="go">Break in</button><button id="daily2" class="daily" hidden></button><button id="pick">Choose a building</button><button id="den">Your hideout</button></nav></div></section>
 <section id="street" class="screen">
@@ -205,13 +232,14 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 </section>
 <section id="hideout" class="screen" hidden>
 <h2>Your hideout</h2>
-<div id="rooms" role="group" aria-label="Rooms"><button data-room="crew">Crew</button><button data-room="parlour">Parlour</button><button data-room="workshop">Workshop</button><button data-room="museum">Museum</button></div>
+<div id="rooms" role="group" aria-label="Rooms"><button data-room="crew">Crew</button><button data-room="parlour">Parlour</button><button data-room="workshop">Workshop</button><button data-room="museum">Museum</button><button data-room="journal">Journal</button></div>
 <div class="den" data-room="crew">
 <canvas id="room" width="1200" height="810" aria-label="Shelves showing the loot you have banked"></canvas>
 <div id="chat" hidden></div>
 <h3>Thieves</h3>
 <div id="thieves"></div>
 <div id="about" class="card"></div>
+<div id="clothes" role="group" aria-label="Clothes" hidden></div>
 <h3 id="stylesTitle">Styles</h3>
 <div id="styles"></div>
 </div>
@@ -227,10 +255,12 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 <p id="shopLine" class="small" role="status"></p>
 <div id="shop"></div>
 </div>
+<div class="den" data-room="journal"><div id="journal"></div></div>
 <div class="den" data-room="museum">
 <h3>Museum of Mistakes</h3>
 <p id="oopsLine" class="small"></p>
 <div id="oops"></div>
+<div id="oddBox" hidden><h3>From the odd rooms</h3><p id="oddLine" class="small"></p><div class="case"><ul id="odds" role="list"></ul></div></div>
 <h3>Old friends</h3>
 <p class="small">These five thieves keep losing their bags. They are computer-made. Bring a bag out and its owner writes to you.</p>
 <div id="pals"></div>
@@ -267,16 +297,26 @@ dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-num
 <script src="flourish.js"></script>
 <script src="folk.js"></script>
 <script src="surprise.js"></script>
+<script src="lift.js"></script>
 <script src="scenes.js"></script>
 <script src="gallery.js"></script>
 <script src="home.js"></script>
+<script src="curios.js"></script>
 <script src="parlour.js"></script>
 <script src="cabinet.js"></script>
 <script src="den.js"></script>
 <script src="feel.js"></script>
 <script src="framed.js"></script>
+<script src="gifts.js"></script>
 <script src="cake.js"></script>
-<script>Deco.dress(Sprites, Scenery)</script>
+<script src="outfits.js"></script>
+<script src="costumes-a.js"></script>
+<script src="costumes-b.js"></script>
+<script src="costumes-c.js"></script>
+<script>Deco.dress(Sprites, Scenery); Outfits.dress(Sprites, Deco)</script>
+<script src="press.js"></script>
+<script src="journal.js"></script>
+<script src="pages.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -125,5 +125,7 @@
   function pose(g, d) { const p = d.pose; if (p.flat && d.dizzy > 0) { g.translate(cos(d.dir) < 0 ? -16 : 16, -5); g.rotate((cos(d.dir) < 0 ? 1 : -1) * 1.42 * min(1, d.dizzy * 5)); } else if (p.up || p.spin) { g.translate(0, -p.up - 24); g.rotate(p.spin); g.translate(0, 24); } }
   // What shines in a dark room.
   const lit = F => { const S = F.stunt; return S.id === 'bath' ? [{ x: S.mode === 'go' ? S.x : S.way > 0 ? 14 : W - 14, y: S.y - 16, r: 64 }] : S.id === 'armour' ? S.suits.map(s => s.down ? { x: s.x + s.way * 16, y: S.y + 2, r: 34 } : { x: s.x, y: S.y - 26, r: 36 }) : S.id === 'hook' ? [{ x: (S.way > 0 ? S.tip : W - S.tip), y: S.y - 10, r: 50 }] : [{ x: S.x, y: S.y - 26, r: 62 }, ...(S.aims ? [{ ...S.aims[S.k], r: 34 }] : [])]; };
-  root.Surprise = { under, draw, pose, lit };
+  // A building in its own file: Surprise.own[stunt id] = { under(g, run, t), draw(g, add, run, t, still), lit(F) }, each of them optional.
+  const own = {}, of = F => own[F.stunt.id], none = () => [];
+  root.Surprise = { own, pose, under: (g, run, t) => ((of(run.floor) || { under }).under || none)(g, run, t), draw: (g, add, run, t, still) => ((of(run.floor) || { draw }).draw || none)(g, add, run, t, still), lit: F => ((of(F) || { lit }).lit || none)(F) };
 })(globalThis);
