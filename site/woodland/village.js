@@ -426,7 +426,7 @@ function outings(all, s, p) {
   left.push(c); { const d = !young(4) && dared(s, () => board()); if (d) left.push(d); } requestAnimationFrame(() => map(c, here, shown));
   const extras = extraOf(shown.quest, s);
   const rest = here.filter(q => q !== shown && q.state === 'open'), trips = all.filter(q => trip(q) && q !== shown && q.state === 'open'), others = rest.length + trips.length;
-  out.push(h('div', { cls: 'vl-title' }, h('h2', { css: 'font-size:23px' }, shown.quest.name), others ? btn('vl-more', others + ' more ↓', e => { const l = sheet.querySelector('.vl-go + .vl-label'); l.scrollIntoView({ block: 'start' }); }) : null), trip(shown) || shown.quest.prize ? h('p', { cls: 'plus' }, [trip(shown) ? 'Expedition' : '', shown.quest.prize || ''].filter(Boolean).join('. ')) : null, h('p', { cls: 'vl-blurb' }, shown.quest.blurb || ''), extras && (shown.state === 'done' || v.upgrades.telescope) ? card({ name: 'Still dark out there', text: extras }) : null);
+  out.push(h('div', { cls: 'vl-title' }, h('h2', { css: 'font-size:23px' }, shown.quest.name), others ? btn('vl-more', others + ' more ↓', e => { const l = sheet.querySelector('.vl-go + .vl-label'); l.scrollIntoView({ block: 'start' }); }) : null), trip(shown) || shown.quest.prize ? h('p', { cls: 'plus' }, [trip(shown) ? 'Expedition' : '', shown.quest.prize || ''].filter(Boolean).join('. ')) : null, h('p', { cls: 'vl-blurb' }, shown.quest.blurb || ''), extras && (shown.state === 'done' || V().upgrades.telescope) ? card({ name: 'Still dark out there', text: extras }) : null);
   out.push(...crew(s, () => board()));
   if (s.meal) out.push(h('p', { css: 'margin-bottom:10px' }, 'Well fed: ' + fed(s.meal)));
   const short = (s.heroes || []).length > 3 && s.party.length < 3;
