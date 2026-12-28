@@ -11,11 +11,18 @@ const kept = new Map(); let px = 0; const LIMIT = 26e6;
 const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag: [460, 420, 200, 350], bell: [340, 340, 170, 285], engine: [360, 340, 170, 285], root: [380, 360, 190, 300], starter: [320, 280, 160, 225] }, MID = [204, 186, 90, 152], LYING = [250, 170, 172, 130], boxOf = (type, act) => BOX[type] || (act === 'fall' ? LYING : MID);
 // A named foe wears something, so its picture has more room round it: left, above, right, below.
 const wide = new Map(), MORE = [42, 78, 64, 14], FELL = [92, 104, 56, 40]; function roomOf(type, act) { const key = type + (act === 'fall' ? '/' : ''); let b = wide.get(key); if (!b) { const [w, h, x, y] = boxOf(type, act), q = act === 'fall' ? FELL : MORE; wide.set(key, b = [w + q[0] + q[2], h + q[1] + q[3], x + q[0], y + q[1]]); } return b; }
+// A thin pale edge outside the ink, so a dark foe stands clear of dark ground on a small screen. Made once, with the picture.
+const pad = canvas(1, 1), RIM = '#f3ead0', ROUND = [[1, 0], [-.5, .87], [-.5, -.87]];
+function rim(c, d) {
+  const w = c.width, h = c.height, a = pad.getContext('2d'); if (pad.width < w || pad.height < h) { pad.width = Math.max(w, pad.width); pad.height = Math.max(h, pad.height); }
+  a.save(); a.beginPath(); a.rect(0, 0, w, h); a.clip(); a.clearRect(0, 0, w, h); a.drawImage(c, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = RIM; a.fillRect(0, 0, w, h); a.restore();
+  const g = c.getContext('2d'), z = Math.max(1, 3.4 * d); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = .55; for (const [x, y] of ROUND) g.drawImage(pad, 0, 0, w, h, Math.round(x * z), Math.round(y * z), w, h); g.restore();
+}
 function picture(type, act, f, back, d, white, carry = false, named = -1) {
   const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d; let c = kept.get(key); if (c) { return c; }
   const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false;
   const B = named >= 0 ? roomOf(type, act) : boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]); const args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry };
-  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9);
+  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9); if (!white && !(root.Art.lite > 1)) rim(c, d);
   px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
 }
 // The sweep a weapon leaves behind it, brightest at the blade.

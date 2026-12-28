@@ -114,7 +114,9 @@ const built = (save, id) => !!((save.village || {}).upgrades || {})[id];
 
 // ---- levels and cards
 const need = level => 60 * level;
-function xp(save, n) { const l = ready(save), levels = []; if (built(save, 'reading-lamp')) { l.spare = (l.spare || 0) + n * .05; const m = Math.floor(l.spare); l.spare -= m; n += m; } if (save.level < MAX) { save.xp += n; while (save.level < MAX && save.xp >= need(save.level)) { save.xp -= need(save.level); levels.push(++save.level); l.owed++; } if (save.level >= MAX) save.xp = 0; } return { levels }; }
+// How much of what is learnt sticks. at: the level of the place. Somebody following the story is never ahead of it, so gets everything; every level beyond that halves it, down to an eighth. The last areas start a level sooner, so the last cards come near the last guardian.
+const ahead = (save, at) => Math.max(0, save.level - (Math.round(at * 1.2 + 3) - (at > 20))), sticks = (save, at) => at ? Math.max(.125, .5 ** ahead(save, at)) : 1;
+function xp(save, n, at) { const l = ready(save), levels = []; if (sticks(save, at) < 1) { l.part = (l.part || 0) + n * sticks(save, at); n = Math.floor(l.part); l.part -= n; } if (built(save, 'reading-lamp')) { l.spare = (l.spare || 0) + n * .05; const m = Math.floor(l.spare); l.spare -= m; n += m; } if (save.level < MAX) { save.xp += n; while (save.level < MAX && save.xp >= need(save.level)) { save.xp -= need(save.level); levels.push(++save.level); l.owed++; } if (save.level >= MAX) save.xp = 0; } return { levels }; }
 let only = { knacks: null, twists: true };
 // A trick for named gear or a hero's own cards waits until the fighting rules list it in World.TRICKS, so nothing is found that does not work yet.
 const works = k => (!only.knacks || only.knacks.includes(k)) && !(KNACKS[k] && KNACKS[k].named && root.World && !(root.World.TRICKS || []).includes(k)), cards = () => Object.values(C.perks || {}), perk = id => C.perks[id], rankOf = (save, id) => (save.perks || {})[id] || 0;
@@ -178,15 +180,23 @@ const outdone = (save, it) => !!it.set && owned(save).some(x => x !== it && x.st
 const SETS_FROM = { boss: .5, deep: { foe: .02, crate: 0, elite: .16, chest: .16, boss: 1 } };
 // foe: about one item a pack. Elites and chests: Fine or better for certain. Guardians: three, the first Rare or better.
 const ODDS = { foe: [.62, .32, .057, .003], crate: [.7, .28, .02, 0], elite: [0, .73, .24, .03], chest: [0, .74, .235, .025], boss: [0, .35, .52, .13] }, RATE = { foe: .15, crate: .03, elite: 1.4, chest: 1, boss: 3 };
+// Far along the road most places on most heroes are well filled, so some of what elites, chests and guardians leave is a named or set piece that somebody can use. The level is the place's own.
+const LATE = 20, CHOICE = { foe: .02, elite: .26, chest: .26, boss: .26 };
+function choice(save, level, rng) {
+  const heroes = (save.heroes || party(save)).filter(h => HEROES.includes(h)), names = STORIED.filter(x => !x.set && works(x.knack)), have = everything(save).map(x => x.storied); let top = null, most = 0;
+  for (let i = 0; i < 10; i++) { const fresh = names.filter(x => !have.includes(x.id)), from = fresh.length && i < 7 ? fresh : names, want = from[Math.min(from.length - 1, Math.floor(rng() * from.length))], it = make(save, i % 3 === 2 || !want ? { level, rng, set: true } : { level, rng, rarity: 3, base: want.base }); if (!it.storied) continue; const g = Math.max(...heroes.map(h => gain(save, h, it) / score(kit(save, h)))); if (g > most) { most = g; top = it; } if (g > .04) break; }
+  return top;
+}
 function drop(save, o) {
   // Loot.drop({...}) works on the save last used; it can also come first, or as o.save.
   if (!o) { o = save; save = o.save || last || {}; } const l = ready(save), rng = o.rng || Math.random, from = ODDS[o.from] ? o.from : 'foe', level = o.level || save.level, out = [], more = 1 + (level - 1) * .1;
   const n = from === 'foe' ? (rng() < .4 ? 1 + rng() * 2 : 0) : from === 'crate' ? (rng() < .7 ? 1 + rng() * 2 : 0) : { elite: 8, chest: o.big ? 22 : 10, boss: 40 }[from] * (.8 + .4 * rng()); if (n) { let left = Math.max(1, Math.round(n * more)); for (let k = Math.min(left, { elite: 6, chest: 8, boss: 14 }[from] || 1); k > 0; k--) { const c = Math.ceil(left / k); left -= c; out.push({ kind: 'buttons', n: c }); } }
   if (rng() < { foe: .05, crate: .08, elite: .6, chest: .25, boss: 1 }[from]) out.push({ kind: 'heart', n: .25 });
-  const rate = RATE[from] * (o.luck || o.loot || 1) + (o.big ? 1 : 0); let count = Math.floor(rate) + (rng() < rate % 1 ? 1 : 0);
+  const luck = o.luck || o.loot || 1, rate = RATE[from] * (from === 'boss' ? Math.min(luck, 2.5) : luck) + (o.big ? 1 : 0); let count = Math.floor(rate) + (rng() < rate % 1 ? 1 : 0);
   // A new game's first item falls by the third foe and is a weapon for whoever is fighting.
   const first = !l.seen; if (first && from === 'foe' && !count) { l.waited = (l.waited || 0) + 1; if (l.waited >= 3) count = 1; }
   for (let i = 0; i < count; i++) { let x = rng(), r = 0; const odds = ODDS[from]; while (r < 3 && x >= odds[r]) x -= odds[r++]; if (from === 'boss' && !i) r = Math.max(2, o.first ? 3 : r); if (l.dry >= 14) r = Math.max(2, r); l.dry = r >= 2 ? 0 : l.dry + 1; l.seen++; out.push({ kind: 'item', item: make(save, { level: level + (rng() < .25 ? 1 : 0), rarity: r, rng, hero: o.hero, heroes: o.heroes, base: i ? '' : o.item, slot: first && !i ? 'weapon' : '' }) }); }
+  if (level >= LATE && !o.deep) for (const d of out) if (d.kind === 'item' && !d.item.storied && rng() < (CHOICE[from] || 0)) { const it = choice(save, level, rng); if (it) d.item = it; }
   const chance = save.level < 4 || first ? 0 : o.deep ? SETS_FROM.deep[from] : SETS_FROM[from] || 0; if (chance && rng() < chance) { const it = { kind: 'item', item: make(save, { level, rng, set: true }) }, at = out.map(d => d.kind).lastIndexOf('item'); if (at > 0) out[at] = it; else out.push(it); l.dry = 0; }
   return out;
 }

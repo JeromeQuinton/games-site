@@ -14,13 +14,14 @@ function ends(x, a = .001, r = .012) { const n = Math.floor(a * SR), k = Math.fl
 // A gliding tone. shape: 0 sine, 1 hollow, 2 reedy.
 function tone(x, t, len, f0, f1, v, o = {}) {
   const s = Math.floor(t * SR), n = Math.floor(len * SR), at = (o.att || .003) * SR, cv = o.curve || 4, gl = o.glide || 1, wob = o.wob || 0, wr = o.wr || 6, sh = o.shape || 0; let p = 0;
-  for (let i = 0; i < n && s + i < x.length; i++) { const u = i / n, f = f0 * (f1 / f0) ** (u ** gl) * (1 + wob * Math.sin(TAU * wr * i / SR)); p += f / SR; const a = TAU * p, w = sh === 0 ? Math.sin(a) : sh === 1 ? Math.sin(a) + Math.sin(3 * a) * .22 + Math.sin(5 * a) * .07 : Math.sin(a) + Math.sin(2 * a) * .5 + Math.sin(3 * a) * .36 + Math.sin(4 * a) * .2 + Math.sin(5 * a) * .12; x[s + i] += w * v * Math.min(1, i / at) * Math.exp(-cv * u) * Math.min(1, (n - i) / 160); }
+  const slide = f1 / f0, fall = Math.exp(-cv / n), bend = slide ** (1 / n); let e = 1, g = 1; // running products stand in for exp and power on every sample
+  for (let i = 0; i < n && s + i < x.length; i++, e *= fall, g *= bend) { let f = f0 * (gl === 1 ? g : slide ** ((i / n) ** gl)); if (wob) f *= 1 + wob * Math.sin(TAU * wr * i / SR); p += f / SR; const a = TAU * p, y = Math.sin(a); let w = y; if (sh) { const q = y * y, y3 = y * (3 - 4 * q), y5 = y * (5 - 20 * q + 16 * q * q); if (sh === 1) w = y + y3 * .22 + y5 * .07; else { const c = Math.cos(a), y2 = 2 * y * c; w = y + y2 * .5 + y3 * .36 + 2 * y2 * (1 - 2 * q) * .2 + y5 * .12; } } x[s + i] += w * v * (i < at ? i / at : 1) * e * (n - i < 160 ? (n - i) / 160 : 1); }
   return x;
 }
 // Filtered noise whose centre glides from c0 to c1. q is how whistly it is. kind: 'b' band, 'l' low, 'h' high.
 function air(x, t, len, c0, c1, v, o = {}) {
   const s = Math.floor(t * SR), n = Math.floor(len * SR), r = dice(o.seed || 7 + s + n), q = 1 / (o.q || 1.2), at = (o.att || .002) * SR, cv = o.curve || 4, kind = o.kind || 'b', top = .94 * (Math.sqrt(q * q + 4) - q); let lo = 0, bd = 0;
-  for (let i = 0; i < n && s + i < x.length; i++) { const u = i / n, f = Math.min(top, 2 * Math.sin(Math.PI * Math.min(5000, c0 * (c1 / c0) ** u) / SR)); for (let k = 0; k < 2; k++) { const hi = (r() * 2 - 1) - lo - q * bd; bd += f * hi; lo += f * bd; if (k) x[s + i] += (kind === 'b' ? bd * q : kind === 'l' ? lo : hi * .5) * v * Math.min(1, i / at) * Math.exp(-cv * u) * Math.min(1, (n - i) / 160); } }
+  const bend = (c1 / c0) ** (1 / n), fall = Math.exp(-cv / n); let c = c0, e = 1; for (let i = 0; i < n && s + i < x.length; i++, c *= bend, e *= fall) { const f = Math.min(top, 2 * Math.sin(Math.PI * Math.min(5000, c) / SR)); for (let k = 0; k < 2; k++) { const hi = (r() * 2 - 1) - lo - q * bd; bd += f * hi; lo += f * bd; if (k) x[s + i] += (kind === 'b' ? bd * q : kind === 'l' ? lo : hi * .5) * v * (i < at ? i / at : 1) * e * (n - i < 160 ? (n - i) / 160 : 1); } }
   return x;
 }
 // A struck object: a list of [ratio, strength, seconds to fade].

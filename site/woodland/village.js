@@ -66,7 +66,8 @@ function tree(x, a, b, s, c) { x.fillStyle = '#26423d'; x.fillRect(a - s * .09, 
 // The buildings stand between the notch on the left and the column of buttons on the right.
 let X0 = 0, XW = 1; const px = u => X0 + u * XW;
 const scaleOf = () => Math.min(H / 390, XW / 716, 1.25);
-const size = l => l.s * scaleOf();
+// On a short screen the inn is drawn a little smaller, so its handle clears the bar along the top.
+const size = l => { const z = l.s * scaleOf(); return l.id === 'inn' ? Math.min(z, (l.y * H - (ui.top ? ui.top.offsetTop + ui.top.offsetHeight : 0) - 4) / 1.23) : z; };
 const pos = l => [px(l.x), l.y * H];
 function plot(x, a, b, s) {
   x.save(); x.translate(a, b); x.scale(s / 100, s / 100); x.lineWidth = 3; x.strokeStyle = '#142E30'; x.lineJoin = x.lineCap = 'round';
@@ -228,7 +229,13 @@ function live(t) {
   if (talk.line < 0) { if (talk.who.every(w => !w.path.length && !w.nudge)) { talk.line = 0; talk.at = t; const [a, b] = talk.who; if (Math.abs(a.x - b.x) > .004) { a.face = a.x < b.x ? 1 : -1; b.face = -a.face; } bubble(); } else if (t > talk.by) hush(); return; }
   if (t - talk.at > 2.9) { talk.at = t; if (++talk.line >= talk.c.say.length) hush(); else bubble(); }
 }
-function bubble() { const w = talk.who[talk.line], [x, y] = spotOf(w, T()); pressed = { ...pressed, id: w.id, until: T() + 1 }; float(ui.talk, talk.c.say[talk.line][1], x, y - 44 * scaleOf()); }
+function bubble() { const w = talk.who[talk.line], [x, y] = spotOf(w, T()); pressed = { ...pressed, id: w.id, until: T() + 1 }; speak(ui.talk, talk.c.say[talk.line][1], x, y); }
+// A neighbour's bubble goes above or below them, wherever it hides less of the buildings and their names.
+function speak(e, text, x, y) {
+  const k = scaleOf(); float(e, text, x, y - 44 * k); if (y < 90 * k) return;
+  const w = e.offsetWidth, hh = e.offsetHeight, left = parseFloat(e.style.left) - w / 2, end = parseFloat(e.style.top), hides = top => D.LOTS.reduce((n, l) => { const [a, b] = pos(l), z = size(l) * .5; return n + Math.max(0, Math.min(left + w, a + z) - Math.max(left, a - z)) * Math.max(0, Math.min(top + hh, b + 22 * k) - Math.max(top, b - z * 1.8)); }, 0);
+  if (y + 12 * k + hh < H - 4 && hides(y + 12 * k) < hides(end - hh)) float(e, text, x, y + 12 * k, true);
+}
 // The unused half of the warm-spark choice arrives after the next outing.
 const forgeGift = () => !V().giftUsed && R.forgeLit(S());
 const bakery = () => R.open(S(), prog(), 'mill');
@@ -328,7 +335,7 @@ function poke(e) {
   const who = w[1]; pressed = { id: who.id, until: t + 1.2, n: (pressed.n || 0) + 1 }; play('pick'); ui.say.hidden = true;
   // Something new to say comes first, and whoever it was meant for answers. After that, their own few lines.
   const c = !who.still && !G.calm && R.chats(S(), prog(), walkingFolk().map(k => k.id), dressed()).find(k => k.say[0][0] === who.id && k.rank < 3); if (c && !(talk && talk.line >= 0)) return meet(c, true);
-  if (talk && talk.who.includes(who)) return; who.wait = Math.max(who.wait || 0, t + 3); if (!who.still) who.path = []; const calm = R.by(D.CALMED, who.id), pet = R.by(D.CREATURES, who.id), lines = who.id === 'knight' ? D.KNIGHT.say : calm ? calm.say : D.LINES[who.id] || (pet && [pet.met]); if (lines) say(lines[pressed.n % lines.length], w[2], w[3] - 44 * scaleOf());
+  if (talk && talk.who.includes(who)) return; who.wait = Math.max(who.wait || 0, t + 3); if (!who.still) who.path = []; const calm = R.by(D.CALMED, who.id), pet = R.by(D.CREATURES, who.id), lines = who.id === 'knight' ? D.KNIGHT.say : calm ? calm.say : D.LINES[who.id] || (pet && [pet.met]); if (lines) { say(lines[pressed.n % lines.length], w[2], w[3] - 44 * scaleOf()); speak(ui.say, lines[pressed.n % lines.length], w[2], w[3]); }
 }
 
 // ---- sheets

@@ -41,48 +41,48 @@ const DISHES = [
 const FISH = { minnow: { name: 'Minnow', say: 'It looked surprised. So did you.', ring: 1.5, kind: 'Quick little rings' }, trout: { name: 'Trout', say: 'It winked at Kit.', ring: 1.15, kind: 'Steady rings' }, eel: { name: 'Eel', say: 'It goes on for some time.', ring: .85, kind: 'Slow, wide rings' }, boot: { name: 'Somebody’s boot', say: 'Left foot. Still warm.', ring: 1, kind: 'Bubbles' } };
 // One-off jobs. n = quests finished before it is pinned up.
 const ERRANDS = [
-  { id: 'baker-carrots', who: 'baker', n: 2, at: 'garden', need: { carrot: 2 }, pay: 30, ask: 'Two carrots, please. The oven has started asking for cake.', done: 'The cake is excellent. The oven had most of it.' },
-  { id: 'owl-supper', who: 'owl', n: 2, need: { mushroom: 1, honey: 1 }, pay: 30, ask: 'One mushroom, one honey. I am convalescing loudly.', done: 'I am better. I may stay anyway.' },
-  { id: 'miller-mint', who: 'miller', n: 3, at: 'garden', need: { mint: 2 }, pay: 30, ask: 'Mint, for the mill. It smells of wheel.', done: 'Now it smells of minty wheel.' },
-  { id: 'cat-fish', who: 'worker', n: 3, need: { minnow: 2 }, pay: 30, ask: 'Two minnows for the cat. The cat wrote this.', done: 'The cat has reviewed you. Four paws.' },
-  { id: 'secret-pumpkin', who: 'miller', n: 4, need: { pumpkin: 2 }, pay: 45, ask: 'Two pumpkins. Tell nobody. Especially me.', done: 'What pumpkins?' },
-  { id: 'pie-stall', who: 'baker', n: 4, dish: 'pie', pay: 45, ask: 'Teach me riverbank pie. Cook one at the inn first.', done: 'I’ll call it my grandmother’s recipe. She’ll be furious.' },
-  { id: 'trout-post', who: 'owl', n: 5, need: { trout: 2, acorn: 1 }, pay: 45, ask: 'Two trout, one acorn. The acorn is for appearances.', done: 'A balanced diet. Mostly.' },
-  { id: 'moon-lamp', who: 'worker', ch: 1, need: { moonbean: 2 }, pay: 45, ask: 'Moonbeans for the lane. We keep walking into the stag.', done: 'He has asked us to dim them.' },
-  { id: 'ferry-eel', who: 'ferryman', ch: 1, need: { eel: 2 }, pay: 45, ask: 'Two eels. They know what they did.', done: 'We talked it out. They’re crew now.' },
-  { id: 'hot-lunch', who: 'worker', ch: 2, dish: 'shout', pay: 60, ask: 'The kiln crew want a loud lunch. Any stew that shouts.', done: 'WE CAN STILL HEAR IT. THANK YOU.' }];
+  { id: 'baker-carrots', who: 'baker', n: 2, at: 'garden', need: { carrot: 2 }, pay: 80, ask: 'Two carrots, please. The oven has started asking for cake.', done: 'The cake is excellent. The oven had most of it.' },
+  { id: 'owl-supper', who: 'owl', n: 2, need: { mushroom: 1, honey: 1 }, pay: 80, ask: 'One mushroom, one honey. I am convalescing loudly.', done: 'I am better. I may stay anyway.' },
+  { id: 'miller-mint', who: 'miller', n: 3, at: 'garden', need: { mint: 2 }, pay: 80, ask: 'Mint, for the mill. It smells of wheel.', done: 'Now it smells of minty wheel.' },
+  { id: 'cat-fish', who: 'worker', n: 3, need: { minnow: 2 }, pay: 80, ask: 'Two minnows for the cat. The cat wrote this.', done: 'The cat has reviewed you. Four paws.' },
+  { id: 'secret-pumpkin', who: 'miller', n: 4, need: { pumpkin: 2 }, pay: 120, ask: 'Two pumpkins. Tell nobody. Especially me.', done: 'What pumpkins?' },
+  { id: 'pie-stall', who: 'baker', n: 4, dish: 'pie', pay: 120, ask: 'Teach me riverbank pie. Cook one at the inn first.', done: 'I’ll call it my grandmother’s recipe. She’ll be furious.' },
+  { id: 'trout-post', who: 'owl', n: 5, need: { trout: 2, acorn: 1 }, pay: 120, ask: 'Two trout, one acorn. The acorn is for appearances.', done: 'A balanced diet. Mostly.' },
+  { id: 'moon-lamp', who: 'worker', ch: 1, need: { moonbean: 2 }, pay: 120, ask: 'Moonbeans for the lane. We keep walking into the stag.', done: 'He has asked us to dim them.' },
+  { id: 'ferry-eel', who: 'ferryman', ch: 1, need: { eel: 2 }, pay: 120, ask: 'Two eels. They know what they did.', done: 'We talked it out. They’re crew now.' },
+  { id: 'hot-lunch', who: 'worker', ch: 2, dish: 'shout', pay: 160, ask: 'The kiln crew want a loud lunch. Any stew that shouts.', done: 'WE CAN STILL HEAR IT. THANK YOU.' }];
 // Each building can be made better twice: buttons, and for the second step things from the garden, the pool and the road. Step two waits for step one.
 const UPGRADES = [
   { id: 'big-basket', name: 'Bigger basket', at: 'inn', step: 1, cost: 60, text: 'Bring home one more thing from every outing.', say: 'It takes two to carry. That’s the fun of it.' },
-  { id: 'long-table', name: 'A longer table', at: 'inn', step: 2, cost: 180, need: { honey: 3, carrot: 3 }, text: 'Every supper helps a quarter more.', say: 'Room for everybody. And their elbows.' },
-  { id: 'bellows', name: 'Better bellows', at: 'forge', step: 1, cost: 80, text: 'Improving anything costs a sixth less.', say: 'It wheezes, but with ambition.' },
-  { id: 'anvil', name: 'A second anvil', at: 'forge', step: 2, cost: 200, need: { acorn: 3, mushroom: 3 }, text: 'The first job each homecoming is half price.', say: 'One for hitting. One for lunch.' },
+  { id: 'long-table', name: 'A longer table', at: 'inn', step: 2, cost: 900, need: { honey: 3, carrot: 3 }, text: 'Every supper helps a quarter more.', say: 'Room for everybody. And their elbows.' },
+  { id: 'bellows', name: 'Better bellows', at: 'forge', step: 1, cost: 450, text: 'Improving anything costs a sixth less.', say: 'It wheezes, but with ambition.' },
+  { id: 'anvil', name: 'A second anvil', at: 'forge', step: 2, cost: 900, need: { acorn: 3, mushroom: 3 }, text: 'The first job each homecoming is half price.', say: 'One for hitting. One for lunch.' },
   { id: 'big-can', name: 'Bigger watering can', at: 'garden', step: 1, cost: 60, text: 'Every bed gives one more.', say: 'Moss can sit in it. Moss is sitting in it.' },
-  { id: 'greenhouse', name: 'A little greenhouse', at: 'garden', step: 2, cost: 180, need: { mint: 3, mushroom: 2 }, text: 'Room for one more bed.', say: 'Warm, damp and full of frog.' },
+  { id: 'greenhouse', name: 'A little greenhouse', at: 'garden', step: 2, cost: 900, need: { mint: 3, mushroom: 2 }, text: 'Room for one more bed.', say: 'Warm, damp and full of frog.' },
   { id: 'good-rod', name: 'A rod with string', at: 'pool', step: 1, cost: 60, text: 'Two more casts each time you come home.', say: 'The string was the missing part.' },
-  { id: 'jetty', name: 'A small jetty', at: 'pool', step: 2, cost: 180, need: { acorn: 3, minnow: 2 }, text: 'Every fish you keep counts as two.', say: 'The boat came with it. Nobody asked.' },
-  { id: 'tubs', name: { bathhouse: 'A bigger tub', school: 'A louder bell' }, at: 'mill', step: 1, cost: 80, text: { bathhouse: 'Another 5% health for everyone.', school: 'Even softer knocks for everyone.' }, say: 'Everybody heard about it. Quite loudly.' },
-  { id: 'awning', name: { bathhouse: 'Towels for everybody', school: 'A climbing frame' }, at: 'mill', step: 2, cost: 200, need: { mint: 3, honey: 2 }, text: 'Everyone’s feet are 3% faster.', say: 'Kit has been up it. Kit is still up it.' },
-  { id: 'nest-boxes', name: 'Nest boxes', at: 'sanctuary', step: 1, cost: 80, text: 'Whoever walks with you helps half as much again.', say: 'Let straight away. There’s a waiting list.' },
-  { id: 'stepping-stones', name: 'A pond with stepping stones', at: 'sanctuary', step: 2, cost: 200, need: { mushroom: 3, minnow: 2 }, text: 'A visitor leaves you a minnow each homecoming.', say: 'We don’t know who. They have small feet.' },
-  { id: 'reading-lamp', name: 'A reading lamp', at: 'archive', step: 1, cost: 80, text: 'Everyone learns 5% faster out there.', say: 'Nim has asked it to hum more quietly.' },
-  { id: 'telescope', name: 'A telescope', at: 'archive', step: 2, cost: 200, need: { acorn: 3, moonbean: 1 }, text: 'The board shows what’s hidden before you go.', say: 'It points at the inn. Nim says that’s an accident.' },
-  { id: 'second-stall', name: 'A second stall', at: 'market', step: 1, cost: 80, text: 'One more piece for sale after every outing.', say: 'They’re in competition. They’re married.' },
-  { id: 'crates', name: 'Bigger crates', at: 'market', step: 2, cost: 200, need: { pumpkin: 2, trout: 2 }, text: 'The caravan brings one more of everything.', say: 'One of them is snoring.' },
-  { id: 'log-pile', name: 'A proper log pile', at: 'kiln', step: 1, cost: 80, text: 'What you fire comes out already improved.', say: 'Stacked by size. Brass checked. Twice.' },
-  { id: 'chimney', name: 'A second chimney', at: 'kiln', step: 2, cost: 200, need: { acorn: 3, pepper: 2 }, text: 'What you fire comes out improved twice.', say: 'The first one was getting lonely.' }];
+  { id: 'jetty', name: 'A small jetty', at: 'pool', step: 2, cost: 900, need: { acorn: 3, minnow: 2 }, text: 'Every fish you keep counts as two.', say: 'The boat came with it. Nobody asked.' },
+  { id: 'tubs', name: { bathhouse: 'A bigger tub', school: 'A louder bell' }, at: 'mill', step: 1, cost: 450, text: { bathhouse: 'Another 5% health for everyone.', school: 'Even softer knocks for everyone.' }, say: 'Everybody heard about it. Quite loudly.' },
+  { id: 'awning', name: { bathhouse: 'Towels for everybody', school: 'A climbing frame' }, at: 'mill', step: 2, cost: 900, need: { mint: 3, honey: 2 }, text: 'Everyone’s feet are 3% faster.', say: 'Kit has been up it. Kit is still up it.' },
+  { id: 'nest-boxes', name: 'Nest boxes', at: 'sanctuary', step: 1, cost: 250, text: 'Whoever walks with you helps half as much again.', say: 'Let straight away. There’s a waiting list.' },
+  { id: 'stepping-stones', name: 'A pond with stepping stones', at: 'sanctuary', step: 2, cost: 900, need: { mushroom: 3, minnow: 2 }, text: 'A visitor leaves you a minnow each homecoming.', say: 'We don’t know who. They have small feet.' },
+  { id: 'reading-lamp', name: 'A reading lamp', at: 'archive', step: 1, cost: 900, text: 'Everyone learns 5% faster out there.', say: 'Nim has asked it to hum more quietly.' },
+  { id: 'telescope', name: 'A telescope', at: 'archive', step: 2, cost: 1400, need: { acorn: 3, moonbean: 1 }, text: 'The board shows what’s hidden before you go.', say: 'It points at the inn. Nim says that’s an accident.' },
+  { id: 'second-stall', name: 'A second stall', at: 'market', step: 1, cost: 700, text: 'One more piece for sale after every outing.', say: 'They’re in competition. They’re married.' },
+  { id: 'crates', name: 'Bigger crates', at: 'market', step: 2, cost: 1400, need: { pumpkin: 2, trout: 2 }, text: 'The caravan brings one more of everything.', say: 'One of them is snoring.' },
+  { id: 'log-pile', name: 'A proper log pile', at: 'kiln', step: 1, cost: 900, text: 'What you fire comes out already improved.', say: 'Stacked by size. Brass checked. Twice.' },
+  { id: 'chimney', name: 'A second chimney', at: 'kiln', step: 2, cost: 1400, need: { acorn: 3, pepper: 2 }, text: 'What you fire comes out improved twice.', say: 'The first one was getting lonely.' }];
 // The green, along the front of the village: seven places, and things to stand on them. Bought ones have a price; the rest are earned, and by says how.
 const GREEN = [{ id: 'a', x: .028, y: .975 }, { id: 'b', x: .205, y: .975 }, { id: 'c', x: .3, y: .972 }, { id: 'd', x: .385, y: .972 }, { id: 'e', x: .575, y: .968 }, { id: 'f', x: .665, y: .972 }, { id: 'g', x: .957, y: .815 }];
 const ORNAMENTS = [
-  { id: 'toadstools', name: 'Toadstool seats', cost: 50, line: 'Reserved for small bottoms.' },
-  { id: 'flower-cart', name: 'A flower cart', cost: 50, line: 'Help yourself. The bees have.' },
-  { id: 'sundial', name: 'A sundial', cost: 50, line: 'It says “about lunch”. It always does.' },
-  { id: 'swing', name: 'A swing', cost: 90, line: 'Sorrel says it’s for the children. Sorrel’s next.' },
-  { id: 'beehive', name: 'A beehive', cost: 90, line: 'They’re very nice if you knock.' },
-  { id: 'chess', name: 'Chess on a stump', cost: 90, line: 'Moss has been thinking since Tuesday.' },
-  { id: 'well', name: 'A wishing well', cost: 140, line: 'Somebody down there is granting them.' },
-  { id: 'windmill', name: 'A small windmill', cost: 140, line: 'It grinds one bun at a time.' },
-  { id: 'fountain', name: 'A fountain', cost: 220, line: 'No swimming. Moss can’t read.' },
+  { id: 'toadstools', name: 'Toadstool seats', cost: 200, line: 'Reserved for small bottoms.' },
+  { id: 'flower-cart', name: 'A flower cart', cost: 200, line: 'Help yourself. The bees have.' },
+  { id: 'sundial', name: 'A sundial', cost: 200, line: 'It says “about lunch”. It always does.' },
+  { id: 'swing', name: 'A swing', cost: 350, line: 'Sorrel says it’s for the children. Sorrel’s next.' },
+  { id: 'beehive', name: 'A beehive', cost: 350, line: 'They’re very nice if you knock.' },
+  { id: 'chess', name: 'Chess on a stump', cost: 350, line: 'Moss has been thinking since Tuesday.' },
+  { id: 'well', name: 'A wishing well', cost: 500, line: 'Somebody down there is granting them.' },
+  { id: 'windmill', name: 'A small windmill', cost: 500, line: 'It grinds one bun at a time.' },
+  { id: 'fountain', name: 'A fountain', cost: 800, line: 'No swimming. Moss can’t read.' },
   { id: 'pumpkin', name: 'An absurd pumpkin', by: { errands: 5 }, how: 'Finish jobs from the board', line: 'If the miller asks, it’s a house.' },
   { id: 'chime-tree', name: 'A spoon tree', by: { dishes: 6 }, how: 'Cook different suppers', line: 'So that’s where the spoons went.' },
   { id: 'stone-stag', name: 'A small stone stag', by: { met: 3 }, how: 'Bring creatures home', line: 'He’s seen it. He says the nose is wrong.' },
@@ -208,7 +208,7 @@ const CHATS = [
   ['flag:minutes=ink', 'nim', '“And Nim.” Nine volumes to go.', 'purl', 'Make this one bigger.'], ['flag:minutes=signed', 'nim', 'Volume six says “Nimm”.', 'kit', 'That was me. It’s got more of you in it.'],
   ['', 'kit', 'Is this your spoon?', 'sorrel', 'It was this morning.'], ['', 'sorrel', 'I was guarding the bench.', 'kit', 'With your eyes shut?'], ['', 'moss', 'Mind Harriet.', 'kit', 'That’s a puddle, Moss.'], ['', 'moss', 'The carrots are nervous.', 'sorrel', 'I haven’t said anything.'], ['', 'purl', 'Atch—', 'moss', 'Everybody down!'], ['', 'purl', 'Do I look like an arcanist?', 'brass', 'You look like you need a chair.'],
   ['', 'brass', 'That door squeaks in F.', 'purl', 'It was in E yesterday.'], ['', 'brass', 'I’ve made another tiny chair.', 'kit', 'Who keeps sitting in them?'], ['', 'nim', 'You’re four minutes early.', 'sorrel', 'I’ll come back.'], ['', 'nim', 'I’ve a list of your lists.', 'brass', 'Is it on a list?'], ['', 'baker', 'Fifty-eight buns.', 'kit', 'There were sixty. I mean, were there?'], ['', 'baker', 'She’s been good all week.', 'miller', 'She’s facing the road again.'],
-  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.']].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
+  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },

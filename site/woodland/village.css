@@ -103,3 +103,4 @@
 .vl-dare small.win{color:#FFD98A}.vl.low .vl-dare small.win{display:none}.vl-lot.bakery{z-index:0}
 .vl-lot.vl-point{animation:none;outline:0}.vl-lot.vl-point span{outline:3px solid #fff;animation:vl-point .8s infinite}
 .vl .vl-blurb+.vl-go{margin-top:12px}
+.vl.low .vl-say{max-width:172px;padding:5px 10px;font-size:14px;line-height:1.2}
