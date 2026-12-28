@@ -198,6 +198,10 @@ const FX = {
   'guard-step': (S, o) => { const g = (FLOOR[S.place] || FLOOR.hotel)[o.hard ? 1 : 0], i = turn('guard', 3); sole(S, g, i, 0, .5 * (o.near ?? 1), o.who === 'chief' ? .7 : .84); if (o.who === 'chief') buf(S, 'jingle', o, .05 * (o.near ?? 1), { at: .03, rate: .7 }); },
   bonk: (S, o) => { S.duck(.3, .4); buf(S, 'bonk', o, .55, { wet: .15 }); FX.oh(S, { ...o, after: .05 }); [7, 9, 6, 8].forEach((k, i) => S.note('celesta', S.scale(k), .3 + i * .11, .2, .12, { wet: .3 })); },
   slip: (S, o) => { S.note('clarinet', S.scale(7), 0, .22, .3, { slide: -14 }); buf(S, 'bonk', o, .5, { at: .2 }); FX.oh(S, { ...o, after: .22 }); },
+  // the portrait: up, down, sore arms, a guard peering at it, and the frame giving out
+  raise: (S, o) => { S.buf('cloth0', N.cloth(0), 0, .3); S.note('mute', S.scale(4), .03, .16, .2, { slide: 3, wet: .2 }); }, lower: (S, o) => { S.buf('cloth1', N.cloth(1), 0, .24); S.note('mute', S.scale(4), 0, .14, .13, { slide: -4 }); },
+  ache: S => S.note('clarinet', S.scale(1), 0, .22, .2, { slide: -3 }), inspect: (S, o) => { grunt(S, 'hm', o, .42); S.note('celesta', S.scale(8), .4, .2, .16, { wet: .3 }); S.note('celesta', S.scale(5), .54, .3, .16, { wet: .3 }); },
+  worn: (S, o) => { S.duck(.3, .5); buf(S, 'paper', o, .45, { rate: .8 }); buf(S, 'clank', o, .35, { at: .12 }); S.note('clarinet', S.scale(5), .05, .45, .24, { slide: -12 }); },
   jelly: (S, o) => { buf(S, 'boing', o, .5); FX.oh(S, { ...o, after: .1 }); },
   trapdoor: (S, o) => { buf(S, 'switch', o, .4); buf(S, 'fall', o, .45, { at: .05 }); S.note('clarinet', S.scale(7), .05, .45, .24, { slide: -19 }); buf(S, 'thump', o, .35, { at: .5 }); },
   bowled: (S, o) => { for (let i = 0; i < 6; i++) S.hit(i % 2 ? 'block' : 'block2', [0, .02, .06, .09, .15, .22][i], .4 - i * .04, { rate: .8 + (i * 5 % 4) * .12 }); FX.oh(S, { ...o, after: .06 }); },
@@ -295,7 +299,7 @@ const ROOMS = {
 // ---- turning events into sounds
 const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled', scooped: 'scooped', clonked: 'clonked', bopped: 'bopped', squashed: 'squashed', hooked: 'hooked' };
 const STUNT = new Set('rattling burst tipout through skid teeter clatter pump squeak letgo boing limp fuse boom plonk cane swish offstage'.split(' '));
-const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent'.split(' '));
+const SAME = new Set('open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn'.split(' '));
 const RENAME = { powerEnd: 'move-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights' };
 const num = v => typeof v === 'number' && isFinite(v);
 let streak = 0, lastFloor = null, lastTake = -9;

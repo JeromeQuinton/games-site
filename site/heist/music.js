@@ -167,13 +167,21 @@
   }
 
   /* ---------- the live one ---------- */
-  let on = true, live = null, ac = null, place = 'hotel', want = 1; const ready = () => live && on && ac.state === 'running', tell = (what, ...a) => { if (ready()) live[what](...a); };
+  let on = true, live = null, ac = null, place = 'hotel', want = 1, beating = 0, close = 0, hum = 0, clock = -1, moved = 0, slept = false, cut = false, askedAt = 0, fresh = -9e9; const ready = () => live && on && ac.state === 'running', tell = (what, ...a) => { if (ready()) live[what](...a); };
+  // A phone call takes the sound away, and an iPhone may not give it back by itself: it can stay "interrupted", or say it is running while its clock stands still. Any touch asks for it again, and a stopped clock gets a fresh start.
+  const heed = () => { const t = performance.now(); if (!ac || ac.state !== 'running' || ac.currentTime !== clock) { clock = ac ? ac.currentTime : -1; moved = t; } if (ac && ac.state === 'running') askedAt = 0; };
+  function touched() {
+    if (!ac || !on || slept) return; const t = performance.now(), up = ac.state === 'running';
+    if ((ac.state === 'closed' || up && t - moved > 1500 || !up && askedAt && t - askedAt > 1500) && t - fresh > 3000) { fresh = t; askedAt = 0; cut = false; const old = ac; ac = live = null; try { if (old.state !== 'closed') old.close().catch(() => {}); } catch { /* already gone */ } root.Music.wake(); return; } // asked, and it never came back
+    if (!up) { askedAt = askedAt || t; root.Music.wake(); } else if (cut) { cut = false; const c = ac; c.suspend().then(() => { if (!slept) return c.resume(); }).catch(() => {}); } // running again after a call, but perhaps silently: off and on once
+  }
+  if (root.document) for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) root.document.addEventListener(e, touched, true);
   root.Music = {
     SONGS, get context() { return ac; }, get made() { return { ready: Object.keys(store).length, waiting: line.length, helper: !!helper }; },
-    wake() { try { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; ac = new A(); live = player(ac, false); askBand('hotel'); live.set(place, want); setInterval(() => { if (line.length) { const id = line.shift(); if (Array.isArray(id)) { if (!store['fx ' + id[0]]) keep('fx ' + id[0], { x: id[1]() }); } else if (!store[id]) keep(id, make(id)); } if (ready()) live.tick(); }, 40); } if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {}); } catch { ac = live = null; } },
-    sleep() { if (ac && ac.suspend) ac.suspend().catch(() => {}); },
+    wake() { try { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; ac = new A(); { const c = ac; c.addEventListener('statechange', () => { if (c === ac && c.state === 'interrupted') cut = true; }); } live = player(ac, false); askBand('hotel'); live.set(place, want); live.near(close); live.room(hum); clock = -1; moved = performance.now(); beating = beating || setInterval(() => { heed(); if (line.length) { const id = line.shift(); if (Array.isArray(id)) { if (!store['fx ' + id[0]]) keep('fx ' + id[0], { x: id[1]() }); } else if (!store[id]) keep(id, make(id)); } if (ready()) live.tick(); }, 40); } slept = false; if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); } catch { ac = live = null; } },
+    sleep() { slept = true; if (ac && ac.suspend) ac.suspend().catch(() => {}); },
     set(p, v) { if (SONGS[p]) place = p; want = v; if (live) live.set(place, want); }, get level() { return want; },
-    near(v) { tell('near', v); }, hush(v, left) { if (live) live.hush(v, left); }, play(name, o) { tell('play', name, o); }, room(v) { tell('room', v); },
+    near(v) { close = v; tell('near', v); }, hush(v, left) { if (live) live.hush(v, left); }, play(name, o) { tell('play', name, o); }, room(v) { hum = v; tell('room', v); },
     follow(run, mode, thief, dt) { if (ready()) warm(run ? run.loc : place, thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
     toggle(v) { on = v; if (live) live.out.gain.value = v ? .85 : 0; },
     // Tests and demos record without a loudspeaker, through the same player.

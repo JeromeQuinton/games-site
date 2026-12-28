@@ -41,7 +41,7 @@
   }
 
   // ---- the hideout
-  const ROW = 11, GAP = 25;
+  const ROW = 12, GAP = 22.2;
   function den(g, w, h) {
     const s = w / 400, H = h / s, fl = H - 58; g.scale(s, s); g.fillStyle = grad(g, 0, 0, 0, fl, '#14474c', '#0c2d36'); g.fillRect(0, 0, 400, fl); for (let y = 0; y < 8; y++) for (let x = -1; x < 12; x++) fan(g, x * 38 + (y % 2) * 19, y * 30 + 24, 15, '#c8964a2c', 1, 5);
     g.fillStyle = grad(g, 0, fl - 34, 0, fl, '#6b3a22', '#3f1f14'); g.fillRect(0, fl - 34, 400, 34); for (let x = 4; x < 400; x += 44) { g.strokeStyle = '#2a120c'; g.lineWidth = 1.6; g.strokeRect(x + 3, fl - 28, 34, 21); g.strokeStyle = '#a8693c'; g.lineWidth = 0.8; g.strokeRect(x + 4.6, fl - 26.4, 34, 21); } g.fillStyle = gold(g, 0, fl - 38, 400, fl - 33); g.fillRect(0, fl - 38, 400, 4); g.fillRect(0, 0, 400, 5);
@@ -57,8 +57,8 @@
   }
   function room(g, w, h, who, trophies, t, medals = {}) {
     g.drawImage(keep('den', w, h, k => den(k, w, h)), 0, 0); const s = w / 400, H = h / s, fl = H - 58, list = root.Scenery.TROPHIES; g.save(); g.scale(s, s); g.textAlign = 'center';
-    list.forEach((k, i) => { const r = Math.floor(i / ROW), x = 129 + (i % ROW) * GAP, y = 40 + r * 40, n = trophies[k]; if (!n) { g.globalAlpha = 0.5; oval(g, x, y + 1.6, 6, 5, '#06141b'); g.globalAlpha = 1; g.fillStyle = '#7fa7a6'; g.font = "900 9px Alegreya,Georgia,serif"; g.fillText('?', x, y + 4.4); return; } const z = k === 'balloons' ? 0.34 : 0.46; g.save(); g.translate(x, y + 1); g.scale(z, z); D.loot2(g, { x: 0, y: 0, kind: k, bag: { cpu: true, chain: [1, 2, 3] } }, t + i, root.Scenery.raw); g.restore(); });
-    g.font = "900 10.5px Alegreya,Georgia,serif"; g.lineJoin = 'round'; list.forEach((k, i) => { if (!trophies[k]) return; const x = 129 + (i % ROW) * GAP, y = 57.4 + Math.floor(i / ROW) * 40; g.strokeStyle = INK; g.lineWidth = 3; g.strokeText('×' + trophies[k], x, y); g.fillStyle = '#ffe9b8'; g.fillText('×' + trophies[k], x, y); });
+    list.forEach((k, i) => { const r = Math.floor(i / ROW), x = 131 + (i % ROW) * GAP, y = 40 + r * 40, n = trophies[k]; if (!n) { g.globalAlpha = 0.5; oval(g, x, y + 1.6, 6, 5, '#06141b'); g.globalAlpha = 1; g.fillStyle = '#7fa7a6'; g.font = "900 9px Alegreya,Georgia,serif"; g.fillText('?', x, y + 4.4); return; } const z = k === 'balloons' ? 0.34 : 0.46; g.save(); g.translate(x, y + 1); g.scale(z, z); D.loot2(g, { x: 0, y: 0, kind: k, bag: { cpu: true, chain: [1, 2, 3] } }, t + i, root.Scenery.raw); g.restore(); });
+    g.font = "900 10.5px Alegreya,Georgia,serif"; g.lineJoin = 'round'; list.forEach((k, i) => { if (!trophies[k]) return; const x = 131 + (i % ROW) * GAP, y = 57.4 + Math.floor(i / ROW) * 40; g.strokeStyle = INK; g.lineWidth = 3; g.strokeText('×' + trophies[k], x, y); g.fillStyle = '#ffe9b8'; g.fillText('×' + trophies[k], x, y); });
     Object.keys(root.Scenery.PLACES).forEach((loc, i) => { const m = medals[loc] || 0, x = 19 + i * 19.5, y = 108, c = m >= 6 ? ['#8d5f2a', '#ffd666'] : m >= 3 ? ['#6a7688', '#e6edf5'] : m ? ['#6b3a22', '#c98a5a'] : ['#0a2028', '#1b4a50']; for (const k of [-1, 1]) part(g, `M${x + k} ${y + 5} L${x + k * 8} ${y + 20} L${x + k * 4.4} ${y + 18} L${x + k * 2} ${y + 21}Z`, m ? '#a3233a' : '#123840', [], 0.8, INK); oval(g, x, y, 9.6, 9.6, INK); oval(g, x, y, 8.6, 8.6, c[0]); oval(g, x, y, 7, 7, c[1]); g.fillStyle = m ? INK : '#cfe6e0'; g.font = "900 11.5px Alegreya,Georgia,serif"; g.fillText(String(m), x, y + 3.8); });
     g.save(); g.translate(58, fl + 33); g.scale(1.62, 1.62); D.stand(g, room, { face: 'down', m: 0, t, w: 0, who }); g.restore(); g.restore();
   }
