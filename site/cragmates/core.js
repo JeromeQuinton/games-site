@@ -65,6 +65,9 @@ const STAGES = [
   { map: 3, name: 'The Loom', tough: 1.1, grow: .6, hero: 2.6, web: 14, waves: ['n t nn', 'tt nn !ss', 'ntn h ss', 'tnt mm !sss', 'W nnn tt', 'rr ttt ss d', 'tntn jj mm sss', 'ttt hh rr !ss', 'tjt nnnn ttnn ssss mm', 'nnn W ttt jj sss rr d'] }];
 const BOSS = ['B', 'Y', 'Z', 'W'];
 // What this run follows: its stage, or the stage's special battle.
+// Wave 7 of an ordinary run is a pack: tough critters close together, with Menders among them. Shots can't keep up with the healing, but one slam hits them all. The Ramhorns at the back are there because players who ignored stone won more runs without them: the mates they lost left stone that helped against the boss. In STAGES order. Not in Heroic, score runs, specials or Endless.
+const HERD = { wave: 7, near: .5, lists: ['hhhhr hhhhr', 'hhddhh hhdhh', 'hhhdddhhh hhddhh', 'iiddiir iidiir', 'iiddiir iidiir', 'hhhdddhhhr iiidddiiirr', 'oodoo oo', 'oodoo ooo', 'ooddoo odo', 'hhddhh ttt'] };
+const herd = (g, w) => w === HERD.wave && !g.heroic && !g.trial && !g.special && !g.endless && !g.lesson ? HERD.lists[g.stage] : null;
 const plan = g => g.special ? SPECIALS[g.stage] : STAGES[g.stage];
 const mapOf = g => MAPS[STAGES[g.stage].map];
 const SHOP = [
@@ -121,7 +124,7 @@ function unpack(s) { // null if the saved run is damaged or from rules that no l
 // Dawn's boss used to end runs that had gone perfectly, because nobody had met one. A small one at wave 5 shows its stare and how it loses its footing, and only puts out one lantern.
 // Score runs, Heroic and special battles keep the list as written.
 const SMALL = { stage: 0, wave: 5, list: 'hn b nnn !ss nn', grip: .22, out: 1, slip: 20, pay: .6 };
-const waveOf = (g, n) => g.stage === SMALL.stage && n === SMALL.wave && !g.trial && !g.heroic && !g.special ? SMALL.list : plan(g).waves[n - 1];
+const waveOf = (g, n) => herd(g, n) || (g.stage === SMALL.stage && n === SMALL.wave && !g.trial && !g.heroic && !g.special ? SMALL.list : plan(g).waves[n - 1]);
 const lastWave = g => g.endless ? Infinity : plan(g).waves.length, isBoss = g => /[BYZW]/.test(g.list || '');
 function offer(g) { const open = KEEPSAKES.filter(k => !k.bold && (k.id === 'lamp' ? g.lights < g.full : kept(g, k.id) < 3)), bold = g.rest > REST ? KEEPSAKES.filter(k => k.bold && !kept(g, k.id)) : [], three = bold.length ? [bold[Math.floor(g.rand() * bold.length)].id] : []; while (three.length < 3 && open.length) three.push(open.splice(Math.floor(g.rand() * open.length), 1)[0].id); g.rest += REST; if (!three.length) return; g.offer = three; g.hold = true; say(g, 'offer', {}); }
 function choose(g, id) { if (!g.offer || !g.offer.includes(id)) return false; g.keep[id] = kept(g, id) + 1; if (id === 'lamp') g.lights = Math.min(g.full, g.lights + 1); g.offer = null; g.hold = false; g.gap = 4; say(g, 'kept', { id }); return true; }
@@ -394,7 +397,7 @@ function showpiece(g) {
 const CHAMPS = { from: 6, to: 9, per: 3, most: 2, grip: 4 };
 const champs = g => rankOf(g) !== 1 || g.special || g.endless || g.wave < CHAMPS.from || g.wave > CHAMPS.to ? 0 : Math.min(CHAMPS.most, Math.floor(g.cells.flat().filter(q => q && q.mate && q.mate.level === 3).length / CHAMPS.per));
 function startWave(g) {
-  const lane = g.lane || g.rand; let at = 0, last = -1; g.wave++; const near = bunched(g); g.dug = 0; g.list = g.endless ? endlessWave(g, g.wave) : waveOf(g, g.wave); if (g.trial) g.list = g.list.replace(/ c+/g, ''); if (g.heroic) g.list = heroicWave(g, g.list) + ' !R'.repeat(champs(g)); const list = g.list.split(' '); if (!g.special && g.wave > 3 && g.wave % 3 === 1) g.bugAt = g.time + 5;
+  const lane = g.lane || g.rand; let at = 0, last = -1; g.wave++; const pack = herd(g, g.wave), near = pack ? HERD.near : bunched(g); g.dug = 0; g.list = g.endless ? endlessWave(g, g.wave) : waveOf(g, g.wave); if (g.trial) g.list = g.list.replace(/ c+/g, ''); if (g.heroic) g.list = heroicWave(g, g.list) + ' !R'.repeat(champs(g)); const list = g.list.split(' '); if (!g.special && g.wave > 3 && g.wave % 3 === 1) g.bugAt = g.time + 5;
   for (let group of list) {
     const sneak = group[0] === '!'; if (sneak) { group = group.slice(1); at += 1.5; }   // "!" picks a column nothing guards, with a longer warning
     let c; do c = Math.floor(lane() * COLS); while (c === last); if (/[BYZWb]/.test(group)) c = 1 + Math.floor(lane() * 3); if (sneak) { const open = [0, 1, 2, 3, 4].filter(c => !guarded(g, c)); if (open.length) c = open[Math.floor(g.rand() * open.length)]; } last = c;
@@ -402,7 +405,7 @@ function startWave(g) {
     for (const type of group) { g.queue.push({ at: g.time + 1.1 + at, type, c }); at += (type === 's' ? .42 : .75) * near; } at += Math.max(.7, 1.9 - g.wave * .1) * near;
   }
   const own = plan(g).show; if (own && !g.endless && !g.trial && g.wave === SHOW.from) { g.show = { kind: own, left: SHOW.hits, t: 0 }; say(g, 'show', { kind: own }); }
-  g.gap = 13; say(g, 'wave', { n: g.wave, theme: g.endless ? g.theme : null });
+  g.gap = 13; say(g, 'wave', { n: g.wave, theme: g.endless ? g.theme : pack ? 'A pack' : null, next: herd(g, g.wave + 1) });
 }
 const canSend = g => !g.over && !g.lesson && g.wave > 0 && g.wave < lastWave(g) && !g.queue.length && !(g.endless && g.wave >= g.rest);
 const sendPay = g => 5 + Math.round(Math.max(0, g.gap) * 1.5);
@@ -638,6 +641,6 @@ const endlessPay = g => 1 + Math.floor(g.wave * .9) + (g.wave > 5 ? 1 : 0) + 5 *
 // What stone did in this run, in a line for the player. Empty when it did nothing.
 function deeds(g) { const n = g.tally.turned || 0, s = g.tally.slammed || 0, many = k => `${k} critter${k === 1 ? '' : 's'}`; return n && s ? `Your stone turned ${many(n)} aside, and your slams knocked off ${s}.` : n ? `Your stone turned ${many(n)} aside.` : s ? `Your slams knocked off ${many(s)}.` : ''; }
 function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
-root.Rules = { FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
+root.Rules = { HERD, herd, FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
 if (typeof module !== 'undefined') module.exports = root.Rules;
 })(globalThis);
