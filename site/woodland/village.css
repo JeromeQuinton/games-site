@@ -111,5 +111,8 @@
 .vl .vl-bar button.go.later{background:var(--linen,#FFF3D7)}
 .vl-hint{position:absolute;left:0;right:0;bottom:calc(8px + var(--foot,0px));margin:0;text-align:center;font-size:16px;font-weight:700;color:var(--linen,#FFF3D7);text-shadow:0 2px 5px #000a}
 .vl-bar .go small{display:block;font-size:14px;line-height:1.1;font-weight:400}
+
+.vl.low .vl-side>.plus,.vl.low .vl-blurb{font-size:15px;line-height:1.12}.vl.low .vl-side>.vl-faces canvas{zoom:.72}
+.vl.low .vl-main-pic>.vl-card{padding:7px 11px!important;margin:0}.vl.low.big .vl-main-pic>.vl-card :is(p,h3){font-size:17px;line-height:1.15}
 .vl-wood{background:var(--linen,#FFF3D7)!important;font-size:17px!important;margin-bottom:12px}
 .vl.slim .vl-warm{flex-basis:138px}

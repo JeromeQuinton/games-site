@@ -102,7 +102,7 @@ F({ id:'porter', name:'Hollow porter', art:'porter', hp:204, dmg:34, speed:1.4, 
 F({ id:'geyser', name:'Burst pipe', art:'geyser', hp:75, dmg:20, speed:.01, size:.4, xp:7, sight:8, heavy:true, keep:9,
   blurb:'Soaks wherever you were. It cannot follow you.',
   attacks:[{ do:'lob', range:8, radius:1.3, windup:.75, rest:1.6, leaves:'wet', text:'Sends up a spout and soaks the ground.' }] });
-F({ id:'bell', name:'The Barge Bell', art:'bell', hp:6500, dmg:44, speed:.01, size:1.2, xp:220, sight:12, heavy:true, loot:8,
+F({ id:'bell', name:'The Barge Bell', art:'bell', hp:5850, dmg:44, speed:.01, size:1.2, xp:220, sight:12, heavy:true, loot:8,
   again:{ do:'lay', as:'turns', range:12, length:6.5, windup:1.35, rest:1.2, cool:10, push:1, text:'Rings every other slice of the ground, then the slices in between. Step across, and back.' }, // only when fought again from the inn's wall
   blurb:'It rings one side, then the other. In between it has to breathe.',
   problem:{ name:'Mooring chains', look:'mooring-chain', count:4, how:'strike', // each: one line per thing gone, in this order
