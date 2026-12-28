@@ -236,5 +236,6 @@ function statue(ctx, k, by) {
 const setScale = s => { s = Math.min(6, Math.ceil(s)); if (s !== res) { res = s; sheet = new Map(); } };
 
 const style = id => { STONES.me = STYLES[id] || STYLES.plain; sheet = new Map(); };
+root.document && document.addEventListener('repaint', () => { sheet = new Map(); });
 root.Art = { style, LOOKS, LIVE, STONES, figure, statue, setScale, twice: (ctx, f) => { g = ctx; twice(f); }, use: ctx => { g = ctx; }, oval, slab, poly, wire, leaf, detail, eye, daisy, TAU };
 })(globalThis);

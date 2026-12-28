@@ -2,6 +2,7 @@
 (function (root) {
 const { H } = root.Scene, CROWD = 6, CALM = 4, HIGH = 4, SMALL = 22, MOST = 3; let on = false, folk = [], alarm = [], marks = null, rims = {};
 // A soft light behind a climber, painted once for each colour and then stamped.
+if (root.document) document.addEventListener('repaint', () => { for (const k in rims) delete rims[k]; });
 function rim(c) { let s = rims[c]; if (!s) { s = rims[c] = document.createElement('canvas'); s.width = s.height = 128; const q = s.getContext('2d'), G = q.createRadialGradient(64, 64, 0, 64, 64, 64); G.addColorStop(0, c + 'ff'); G.addColorStop(.62, c + 'd0'); G.addColorStop(1, c + '00'); q.fillStyle = G; q.fillRect(0, 0, 128, 128); } return s; }
 root.Clear = {
   get on() { return on; }, reset() { on = false; folk = []; alarm = []; marks = null; },

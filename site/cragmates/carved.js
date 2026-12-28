@@ -53,12 +53,23 @@ const hollow = s => { t.strokeStyle = INK; t.lineWidth = 1.6; t.stroke(s.p); t.s
 
 // ---------- pictures of parts ----------
 const shelf = new Map(), M = 6; let seed = 1;
+// Parts are painted on an easel, then the empty border is cut off. The border costs a phone as much to draw as the part itself.
+const easel = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return e.getContext('2d', { willReadFrequently: true }); };
+function trim(q) { // { c: the picture, x, y: where its corner was on the easel }
+  const e = q.canvas, w = e.width, h = e.height, d = new Uint32Array(q.getImageData(0, 0, w, h).data.buffer); let top = 0, foot = h - 1, left = w, right = -1; const bare = y => { for (let i = y * w, n = i + w; i < n; i++) if (d[i]) return false; return true; };
+  while (top < h && bare(top)) top++; while (foot > top && bare(foot)) foot--; for (let y = top; y <= foot; y++) { const o = y * w; for (let x = 0; x < left; x++) if (d[o + x]) { left = x; break; } for (let x = w - 1; x > right; x--) if (d[o + x]) { right = x; break; } }
+  if (right < 0) { left = top = 0; right = foot = 0; } left = Math.max(0, left - 1); top = Math.max(0, top - 1); right = Math.min(w - 1, right + 1); foot = Math.min(h - 1, foot + 1);   // one clear pixel all round keeps the edges soft
+  const c = document.createElement('canvas'); c.width = right - left + 1; c.height = foot - top + 1; c.getContext('2d').drawImage(e, -left, -top); return { c, x: left, y: top };
+}
 function part(name, [x, y, w, h], paint) { return { name, x: x - M, y: y - M, w: w + M * 2, h: h + M * 2, paint, id: seed++ }; }
-function picture(p, res, tag = '') { const key = p.name + tag + '@' + res; let c = shelf.get(key); if (!c) { painted++; c = document.createElement('canvas'); c.width = Math.ceil(p.w * res); c.height = Math.ceil(p.h * res); const keep = [t, rnd]; t = c.getContext('2d'); rnd = dice(p.id * 7919); t.scale(res, res); t.translate(-p.x, -p.y); p.paint(tag); [t, rnd] = keep; shelf.set(key, c); } return c; }
+function picture(p, res, tag = '') { const key = p.name + tag + '@' + res; let c = shelf.get(key); if (!c) { painted++; const keep = [t, rnd]; t = easel(Math.ceil(p.w * res), Math.ceil(p.h * res)); rnd = dice(p.id * 7919); t.scale(res, res); t.translate(-p.x, -p.y); try { p.paint(tag); c = trim(t); } finally { [t, rnd] = keep; } shelf.set(key, c); } return c; }
 // The game's own canvas paints every part at one fixed size, so a character that grows for a moment never has to be painted again mid-fight.
 let res = 4, painted = 0; const fixed = new Map(), scaleOf = ctx => { if (fixed.has(ctx)) return fixed.get(ctx); const m = ctx.getTransform(); return Math.max(2, Math.min(9, Math.ceil(Math.hypot(m.a, m.b) - .05))); };
 // put a part down: moved by dx, dy and turned about a joint
-function set(ctx, p, dx = 0, dy = 0, turn = 0, jx = 0, jy = 0, sx = 1, sy = 1, tag) { const c = picture(p, res, tag); if (!turn && sx === 1 && sy === 1) return ctx.drawImage(c, p.x + dx, p.y + dy, c.width / res, c.height / res); ctx.save(); ctx.translate(jx + dx, jy + dy); ctx.rotate(turn); ctx.scale(sx, sy); ctx.drawImage(c, p.x - jx, p.y - jy, c.width / res, c.height / res); ctx.restore(); }
+function set(ctx, p, dx = 0, dy = 0, turn = 0, jx = 0, jy = 0, sx = 1, sy = 1, tag) {
+  const c = picture(p, res, tag), w = c.c.width / res, h = c.c.height / res; if (!turn && sx === 1 && sy === 1) return ctx.drawImage(c.c, p.x + dx + c.x / res, p.y + dy + c.y / res, w, h);
+  ctx.save(); ctx.translate(jx + dx, jy + dy); ctx.rotate(turn); ctx.scale(sx, sy); ctx.drawImage(c.c, p.x - jx + c.x / res, p.y - jy + c.y / res, w, h); ctx.restore();
+}
 
 // ---------- the mates ----------
 const S = { tuff: '#96978a', tuffd: '#74776d', knight: '#a3b3b0', knightd: '#76898a', hare: '#d6c9b0', hared: '#b3a58c', clay: '#cf6e3c', clayd: '#a44f2a', bronze: '#d99a35', bronzed: '#a4691f', owl: '#5567b8', owld: '#3c4a90' };
@@ -107,5 +118,6 @@ const RIG = {
 };
 const REST = { walk: 0, go: 0, rise: 0, air: false, blink: false, sway: 0 };
 A.figure = (ctx, k, state, palette, choice) => { if (!RIG[k] || (palette && choice === undefined)) return old(ctx, k, state, palette, choice); res = scaleOf(ctx); const s = { ...REST, ...state }, gear = choice !== undefined && root.Carved.GEAR ? root.Carved.GEAR[k][choice] : null; if (gear) gear[0](ctx, s); RIG[k](ctx, s); if (gear) gear[1](ctx, s); };
+root.document && document.addEventListener('repaint', () => shelf.clear());   // the phone threw the pictures away while it slept: see game.js
 root.Carved = { solid, moss, drip, flower, leafy, shine, rune, coil, hollow, look, hew, lump, egg, slab, blade, part, set, picture, mix, dice, INK, TAU, P, RIG, on: (c, n, f) => { const k = [t, rnd]; t = c; rnd = dice(n); f(); [t, rnd] = k; }, fix: (ctx, size) => { fixed.set(ctx, Math.max(2, Math.min(5, Math.ceil(size)))); }, get painted() { return painted; }, rnd: () => rnd(), get t() { return t; }, scale: c => { res = scaleOf(c); } };
 })(globalThis);

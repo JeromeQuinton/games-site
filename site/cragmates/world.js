@@ -25,7 +25,7 @@ const lamp = (x, y, t) => { glow(x, y, 9 + Math.sin(t * 3 + x) * 1.5, '#ffd86a99
 
 const BUILD = {};   // town.js paints the buildings, the towers and the land
 const fitTo = (w, h) => Math.max(.72, Math.min(1.45, w / 360, h / 400));
-let paint = null, dull = null, size = '';
+let paint = null, dull = null, size = ''; root.document && document.addEventListener('repaint', () => { size = ''; });
 const seed = n => () => (n = n * 48271 % 2147483647) / 2147483647;
 const xy = (i, w, h) => [PLACES[i].x * w, PLACES[i].y * h];
 // A road bends a little, so the map doesn't look like a wiring plan.

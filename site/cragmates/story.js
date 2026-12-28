@@ -9,7 +9,7 @@ const glow = (x, y, r, col = '#ffd86a') => C.on(c, 1, () => shine(x, y, Math.max
 const ease = (from, secs) => { const k = Math.max(0, Math.min(1, (t - from) / secs)); return k * k * (3 - 2 * k); };
 const put = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s, Math.abs(s)); f(); c.restore(); };
 const breath = (n = 0) => Math.sin(t * 2 + n);
-const cache = new Map();
+const cache = new Map(); document.addEventListener('repaint', () => cache.clear());
 // paint a scene, or one thing in it, once at the size it is shown
 function still(id, paint, w = W, h = H) { const m = c.getTransform(), k = Math.min(3, Math.max(.5, Math.hypot(m.a, m.b))), key = id + k.toFixed(2); let e = cache.get(key); if (!e) { e = document.createElement('canvas'); e.width = Math.ceil(w * k); e.height = Math.ceil(h * k); const q = e.getContext('2d'); q.scale(k, k); C.on(q, 5, () => paint(q)); cache.set(key, e); } c.drawImage(e, 0, 0, w, h); }
 const ground = (y, col, stage, bump = 6) => { const pts = [[-20, H + 30], [-20, y]]; for (let i = 0; i <= 9; i++) pts.push([i * 42 - 6, y + Math.sin(i * 1.9) * bump]); pts.push([W + 20, H + 30]); solid(hew(pts, 10), col, 'stone', { cracks: 3 }); for (let i = 0; i < 10; i++) moss(i * 40, y + Math.sin(i * 1.8) * bump + 5, 48, 10, { c: tuft(AIR[stage]) }); };

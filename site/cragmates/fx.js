@@ -2,6 +2,7 @@
 (function (root) {
 const TAU = Math.PI * 2, sprites = {}; let glows = [], stars = [], chunks = [], cracks = [], beams = [], wash = null, calm = false;
 // A soft round light, painted once for each colour and then stamped.
+if (root.document) document.addEventListener('repaint', () => { for (const k in sprites) delete sprites[k]; });
 function sprite(c) { let s = sprites[c]; if (!s) { s = sprites[c] = document.createElement('canvas'); s.width = s.height = 128; const q = s.getContext('2d'), G = q.createRadialGradient(64, 64, 0, 64, 64, 64); G.addColorStop(0, c + 'ff'); G.addColorStop(.35, c + '77'); G.addColorStop(1, c + '00'); q.fillStyle = G; q.fillRect(0, 0, 128, 128); } return s; }
 const lamp = (x, X, Y, r, c, a) => { x.globalAlpha = Math.max(0, Math.min(1, a)); x.drawImage(sprite(c), X - r, Y - r, r * 2, r * 2); };
 root.Fx = {
