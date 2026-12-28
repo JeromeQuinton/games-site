@@ -10,21 +10,22 @@ const paper = (k, x, y, z = 1, t = 0, lit = 1) => k.at(x, y, wave(t * 1.8 + x) *
 // ---- the bun thrower: a hedgehog with a tray, a floury apron and an excellent arm
 M.FINE['bun-baker'] = { windup: 8, shoot: 10 }; M.BOX['bun-baker'] = [280, 210, 135, 160]; M.TALL['bun-baker'] = 92;
 CAST['bun-baker'] = (k, r, o) => {
-  const p = o.p || 0, act = o.act, cast = act === 'shoot' || act === 'cast' || /^swing/.test(act), wind = act === 'windup' ? ease(p) : cast ? 1 - clamp(p / .3) : 0, let_go = cast ? bump(clamp((p - .18) / .6)) : 0;
-  const A = act === 'cheer' ? -2.6 + wave(o.t * 14) * .3 : act === 'windup' ? -.5 - 2.3 * ease(p) : cast ? p < .3 ? -2.8 + 2.3 * ease(p / .3) : -.5 + .1 * p : -.75 + wave(o.t * 2.4) * .06, held = !cast || p < .22 || p > .85;
-  k.at(r.x * .4, act === 'cheer' ? r.y : act === 'run' ? r.y * .7 : 0, r.rot, 1, () => k.at(0, 0, -.16 * wind + .22 * let_go + (act === 'run' ? .1 : 0), 1, () => {
-    for (const [x, a] of [[-9, r.ll], [10, r.rl]]) k.at(x, -10, a, 1, () => k.f('M-6 -4H5L6 4C12 4 13 10 9 10H-6Z', ['#8a5a3a', '#54301f', -4, 10], 2));
+  // fair.js holds the wind-up at a fifth of the way, so the whole pose is there by then
+  const p = o.p || 0, act = o.act, cast = act === 'shoot' || act === 'cast' || /^swing/.test(act), up = act === 'windup' ? ease(clamp(p / .2)) : 0, wind = act === 'windup' ? up : cast ? 1 - clamp(p / .3) : 0, let_go = cast ? bump(clamp((p - .18) / .6)) : 0;
+  const A = act === 'cheer' ? -2.6 + wave(o.t * 14) * .3 : act === 'windup' ? -.5 - 3.2 * up : cast ? p < .3 ? -3.7 + 3.2 * ease(p / .3) : -.5 + .1 * p : -.75 + wave(o.t * 2.4) * .06, held = !cast || p < .22 || p > .85;
+  k.at(r.x * .4, act === 'cheer' ? r.y : act === 'run' ? r.y * .7 : 0, r.rot, 1, () => k.at(0, 0, -.24 * wind + .3 * let_go + (act === 'run' ? .1 : 0), 1, () => {
+    for (const [x, a] of [[-9, r.ll], [10, r.rl - .5 * wind]]) k.at(x + (x > 0 ? 7 * wind : 0), -10 - (x > 0 ? 7 * wind : 0), a, 1, () => k.f('M-6 -4H5L6 4C12 4 13 10 9 10H-6Z', ['#8a5a3a', '#54301f', -4, 10], 2));
     // the coat of spines
     let d = 'M-8 -4'; const n = 11; for (let i = 0; i <= n; i++) { const a = 1.75 + i / n * 3.3, R = 1 + (i % 2 ? .02 : 0), x = Math.cos(a) * 37 * R, y = -44 + Math.sin(a) * 41 * R, b = a + 1.65 / n, tx = Math.cos(b) * 50, ty = -44 + Math.sin(b) * 53; d += `L${x.toFixed(1)} ${y.toFixed(1)}` + (i < n ? `L${tx.toFixed(1)} ${ty.toFixed(1)}` : ''); }
     k.f(d + 'L18 -60L14 -6Z', ['#a5795a', '#4d3230', -94, 0]); if (k.pass && !k.back) k.l('M-28 -30l-9 3M-31 -46l-10 -2M-27 -62l-9 -6M-17 -76l-5 -9M-22 -20l-8 6', '#dcb48a', 3);
     if (k.back) k.l('M-20 -22l-6 7M-6 -30l-5 8M10 -26l-5 8M-18 -46l-7 6M-2 -52l-6 8M14 -48l-6 8M-10 -68l-6 7M6 -72l-5 8', '#dcb48a', 3.2);
     else { k.f('M-15 -40C-20 -26 -19 -12 -15 -5C-4 0 14 0 21 -6C26 -18 24 -30 18 -40Z', ['#fffdf4', '#d9d3dc', -40, 0], 2.2); k.l('M-17 -22H23', '#ff8f6a', 4.5); k.f('M-4 -17H13V-7H-3Z', '#ffd6a8', 1.6); }
     k.at(3, -57 + r.bob, r.head + .06 * let_go, 1, () => { if (k.back) return; k.f(ell(-13, -14, 8), ['#e8b98a', '#a5694a', -22, -6]); k.d(ell(-13, -13, 4.5), '#ffb3a0');
-      k.f('M-18 0C-20 -20 0 -26 15 -20C24 -16 27 -8 34 -3C40 -2 41 5 35 7C26 16 8 20 -4 17C-14 14 -18 8 -18 0Z', ['#ffe6c4', '#dba878', -22, 18]); k.f(ell(36, 1, 5.5, 5), N, 1.2); k.d(ell(37.5, -.8, 1.8, 1.2), '#ffffff', .9); const wink = act === 'windup' && p > .3; if (wink) k.l('M8 -4Q13 -9 18 -4', N, 3.2); else { k.d(ell(12, -4, 4.2, 5.5), N); k.d(ell(13.5, -6, 1.6), '#ffffff'); } k.l('M9 -14Q14 -17 19 -13', '#7a4a34', 2.6); k.d(ell(4, 6, 5, 3.4), '#ff8a78', .6); k.l(act === 'windup' ? 'M19 9Q23 12 27 8' : 'M15 9Q22 15 28 8', N, 2.6);
+      k.f('M-18 0C-20 -20 0 -26 15 -20C24 -16 27 -8 34 -3C40 -2 41 5 35 7C26 16 8 20 -4 17C-14 14 -18 8 -18 0Z', ['#ffe6c4', '#dba878', -22, 18]); k.f(ell(36, 1, 5.5, 5), N, 1.2); k.d(ell(37.5, -.8, 1.8, 1.2), '#ffffff', .9); const wink = up > .5; if (wink) k.l('M8 -4Q13 -9 18 -4', N, 3.2); else { k.d(ell(12, -4, 4.2, 5.5), N); k.d(ell(13.5, -6, 1.6), '#ffffff'); } k.l('M9 -14Q14 -17 19 -13', '#7a4a34', 2.6); k.d(ell(4, 6, 5, 3.4), '#ff8a78', .6); k.l(act === 'windup' ? 'M19 9Q23 12 27 8' : 'M15 9Q22 15 28 8', N, 2.6);
       k.f('M-22 -13C-14 -32 12 -34 21 -17C8 -20 -8 -18 -22 -13Z', [RED, '#a02a4a', -32, -13], 2.2); for (const [x, y] of [[-9, -20], [1, -24], [11, -21]]) k.d(ell(x, y, 2.2), '#fff3d7'); k.f('M-20 -14L-31 -12L-24 -6ZM-20 -14L-30 -21L-21 -21Z', RED, 1.8); });
     // the tray of buns, held at the hip
     k.at(-3, -20, .04 - .12 * wind, 1, () => { if (k.back) return; for (const [x, y] of [[-13, -7], [3, -8], [18, -7], [-5, -15], [11, -16]]) bun(k, x, y, .8); k.f('M-28 -5H33L29 5H-24Z', [...WOOD, -5, 5], 2.2); k.l('M-20 0H24', '#f0c080', 2); k.f(ell(26, 0, 6), '#e8b98a', 2); });
-    k.at(14, -35, A, 1, () => { k.l('M0 0L2 21', '#fffdf4', 10, 1); k.f(ell(2, 25, 6.5), '#e8b98a', 2); if (held) bun(k, 3, 35, 1.05, -A); });
+    if (up > .5) k.light(-14, -76, 42, '#ffd062', .8); k.at(14, -35, A, 1 + .22 * wind, () => { k.l('M0 0L2 21', '#fffdf4', 10, 1); k.f(ell(2, 25, 6.5), '#e8b98a', 2); if (held) bun(k, 3, 35 + 4 * wind, 1.05 + .35 * wind, -A); });
   }, r.sq));
 };
 // ---- a skittle: straw tied in the shape of one, with a painted face that expects the worst
