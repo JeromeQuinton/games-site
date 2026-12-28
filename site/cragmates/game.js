@@ -55,20 +55,29 @@ function fit() { if (!endless || !g) tint = stage; if (view.w && (innerWidth < 1
   cv.width = w * d; cv.height = h * d; x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, cv.width, cv.height); const s = Math.min(w / 400, (h - top - tray) / (6 * H + 62 + 14), 1.7);
   view = { w, h, d, s, ox: (w - 400 * s) / 2, base: h - tray - 14 * s }; const D = Math.min(2, devicePixelRatio || 1); A.setScale(s * D); Carved.fix(x, s * D * 1.25); Carved.fix(warmer, s * D * 1.25); room();
 }
-// The tower and its valley take a slow phone half a second to paint, so they are painted when they are about to be seen, and only if something has changed.
+// The tower and its valley take a slow phone a second or more to paint. So they are painted in steps while the tower is being chosen on the map, always at full sharpness, and copied smaller when the fight is drawn with fewer pixels.
+let ahead = null; const wallKey = () => [view.w, view.h, Math.min(2, devicePixelRatio || 1), tint].join();
+function scenery() {
+  const key = wallKey(); if (key === wall || ahead && ahead.key === key) return; const d = Math.min(2, devicePixelRatio || 1), pic = document.createElement('canvas'); pic.width = view.w * d; pic.height = view.h * d;
+  const b = pic.getContext('2d', { alpha: false }); b.scale(d, d); ahead = { key, pic, steps: Scene.backdropSteps(b, view, tint) };
+}
 function backdrop() {
-  const { w, h, d } = view, key = [w, h, d, tint].join(); if (key === wall) return; wall = key; fine = null; back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height;
-  const b = back.getContext('2d', { alpha: false }); b.scale(d, d); Scene.backdrop(b, view, tint);
+  scenery(); if (ahead && ahead.key === wallKey()) { while (!ahead.steps.next().done); wall = ahead.key; fine = ahead.pic; back = ahead = null; }
+  if (back && back.width === cv.width && back.height === cv.height) return; if (fine.width === cv.width && fine.height === cv.height) { back = fine; return; }
+  back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; back.getContext('2d', { alpha: false }).drawImage(fine, 0, 0, back.width, back.height);
 }
 // Fewer pixels, or more again, without painting anything afresh: a repaint in the middle of a fight would show as a freeze.
-function lighten() {
-  const d = Math.min(Smooth.sharp, devicePixelRatio || 1); if (d === view.d) return; if (!fine || fine.key !== [view.w, view.h, tint].join()) fine = { key: [view.w, view.h, tint].join(), d: view.d, pic: back };
-  view.d = d; cv.width = view.w * d; cv.height = view.h * d; wall = [view.w, view.h, d, tint].join(); if (d >= fine.d) { back = fine.pic; fine = null; return; }
-  back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; back.getContext('2d', { alpha: false }).drawImage(fine.pic, 0, 0, back.width, back.height);
+function lighten() { const d = Math.min(Smooth.sharp, devicePixelRatio || 1); if (d === view.d) return; view.d = d; cv.width = view.w * d; cv.height = view.h * d; backdrop(); }
+// While the title or the map is up: a step of the chosen tower in each picture, then everyone who can appear there.
+let ready = '';
+function prepare() {
+  if (tint !== stage && !endless) return fit(); scenery(); if (ahead) { const t = performance.now(); for (let i = 0; i < 2 && performance.now() - t < 4; i++) if (ahead.steps.next().done) { wall = ahead.key; fine = ahead.pic; back = ahead = null; break; } return; }
+  const key = [wall, save.team, save.stone, JSON.stringify(save.wearing || {}), endless, special, heroic].join(); if (key !== ready) { ready = key; warm(R.start(stage, save.up, 1, [], special ? { special: true, team: save.team, power: save.power } : { team: save.team, power: save.power, endless, heroic: !endless && won(stage) && heroic })); }
+  if (cold.length) thaw();
 }
 // Everyone who can appear in this run is painted during the opening sweep, a little in each picture, so nobody has to be painted mid-fight.
 const warmer = Object.assign(document.createElement('canvas'), { width: 8, height: 8 }).getContext('2d'); let cold = [];
-function warm() {
+function warm(g) {
   cold = []; const kinds = new Set((g.endless ? Object.keys(R.CRITTERS) : (R.plan(g).waves.join('') + (R.herd(g, R.HERD.wave) || '') + (g.special ? '' : 'BYZW'.split('').filter(b => R.STAGES[g.stage].waves.join('').includes(b)).map(b => R.CALLS[b]).join(''))).replace(/N/g, 'n').split('')).filter(k => R.CRITTERS[k])); if (kinds.has('x') || kinds.has('i')) kinds.add('x').add('i');
   R.MATES.forEach((m, i) => { if (!R.has(g, i)) return; cold.push(() => A.statue(warmer, { x: 0, y: 0, look: i, shape: 'step' }, 'me'), () => A.figure(warmer, i, { sway: 0 }), () => A.figure(warmer, i, { sway: 0, blink: true })); for (const p of [0, 1]) cold.push(() => A.figure(warmer, i, { sway: 0 }, undefined, p)); });
   cold.push(() => { Props.pebble(warmer, 0, 0); for (const n of [0, 1, 2]) Props.rock(warmer, 9, n); }); const show = R.plan(g).show; if (show && !g.endless && !g.trial) cold.push(() => Props.show(warmer, show, 0, 0));
@@ -636,7 +645,7 @@ function begin(lesson) {
   clearTimeout(ending); resting = recall = false; $('remind').hidden = true; save.played = Date.now(); shot = due = null;
   if (lesson === true) { stage = 0; endless = false; } else save.taught = true; const guest = lesson !== true && stage > 2 && stage < 9 && !save.up.cinder; if (guest) { save.up.cinder = 1; join(5); } const crewed = guest && !save.team.includes(5) ? [...save.team, 5] : save.team; meets = []; asks = []; greeted = false; robes = []; note = null; notes = []; fresh = []; driving = false; if (lesson === true) special = false; save.last = stage; const back = lesson !== true && R.unpack(waiting()); if (back && !endless) { trial = false; heroic = back.rank; special = back.special; dares = back.dares.slice(); }
   Sound.wake(); Sound.toggle(save.sound); g = back || R.start(stage, save.up, Math.floor(Math.random() * 1e9), lesson !== true && !endless && !special && won(stage) ? dares : [], lesson === true ? {} : special && !endless && won(stage) ? { special: true, team: save.team, power: save.power } : trial && !endless && won(stage) ? { trial: true } : { team: crewed, power: save.power, endless, sore: !endless && sore(), heroic: !endless && won(stage) && Math.min(heroic, heroOf(stage) + 1) }); tint = stage; $('offer').hidden = true; Fx.clear(); Flair.clear(); Chain.clear(); wait = []; intro = calm ? 0 : INTRO; lamps = calm ? g.full : 0; freeze = 0; Sound.sync(); bits = []; words = []; warns = []; rings = []; waves = []; ropes = []; beams = []; jets = []; turns = []; flood = null; slowmo = 0; punch = null; hintQueue = []; hintUntil = 0; pick = null; close(); dock(); if (lesson === true) Lesson.start(g); else if (!back) R.rush(g); tip = null; shownCoins = g.coins; running = true; paces.fill(0); acc = 0; kept10 = g.time; save.runs++; Coach.begin(g, save); keep();
-  $('panel').hidden = $('world').hidden = $('bar').hidden = true; $('hud').hidden = $('dock').hidden = false; song = 2; Sound.follow(g, R.lastWave(g)); Sound.music(2); Smooth.fresh(); fit(); backdrop(); warm(); 
+  $('panel').hidden = $('world').hidden = $('bar').hidden = true; $('hud').hidden = $('dock').hidden = false; song = 2; Sound.follow(g, R.lastWave(g)); Sound.music(2); Smooth.fresh(); fit(); backdrop(); warm(g); 
   g.guest = guest; if (back) { const o = hanging(); if (o && o.id && o.id === g.tally.pic) shot = o;  if (g.critters.length || g.queue.length) { freeze = 1e9; resting = true; } else g.gap = Math.max(g.gap, 6); const n = Object.values(g.keep).reduce((a, b) => a + b, 0); if (g.endless) tint = stage === 9 ? 9 : R.STAGES[stage].map * 3 + n % 3; fit(); song = 3; Sound.music(3); word(200, -H * 3.35, 'Welcome back', '#fff', 42, 1.7); word(200, -H * 2.8, g.endless ? `${g.wave} ${g.wave === 1 ? 'wave' : 'waves'} behind you` : `Wave ${g.wave} of ${R.lastWave(g)}`, '#ffd23f', 24, 1.7); if (g.offer) showOffer(); if (resting) hint('Take a look round. Touch anywhere to carry on.', 1e9); }
 }
 // A run put away in the middle of a fight stays still until the first touch, which also does whatever it touches.
@@ -672,7 +681,7 @@ function go(i) { if (i !== stage) { heroic = 0; trial = special = false; dares =
 $('dares').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.dare; special = false; if (id === 'trial') { trial = !trial; heroic = 0; dares = []; for (const o of $('dares').querySelectorAll('button')) o.setAttribute('aria-pressed', o === b && trial); return; } if (trial) { trial = false; $('dares').querySelector('[data-dare=trial]').setAttribute('aria-pressed', false); } if (id.startsWith('heroic')) { const n = +id[6] || 1; heroic = heroic === n ? 0 : n; for (const o of $('dares').querySelectorAll('[data-dare^=heroic]')) o.setAttribute('aria-pressed', o === b && !!heroic); return; } dares = dares.includes(id) ? dares.filter(d => d !== id) : [...dares, id]; b.setAttribute('aria-pressed', dares.includes(id)); };
 $('shop').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const u = R.SHOP.find(u => u.id === b.dataset.up), n = save.up[u.id] || 0; if (u.cost[n] > save.amber || performance.now() - boughtAt < 350) return; boughtAt = performance.now(); save.amber -= u.cost[n]; save.up[u.id] = n + 1; keep(); Sound.wake(); Sound.play('upgrade'); const y = $('panel').scrollTop; menu('title', 'workshop'); $('panel').scrollTop = y; };
 // A phone short of memory can throw away every painted picture while the game sleeps, and hand back an empty screen. Forget them all, so each is painted again when it is next needed.
-for (const e of [cv, $('land')]) e.addEventListener('contextrestored', () => { document.dispatchEvent(new Event('repaint')); stamps.clear(); shade = pool = null; wall = ''; fine = null; if (g && running !== false) { backdrop(); warm(); } if (screen === 'title' && !running && !tale) menu('title', tab); });
+for (const e of [cv, $('land')]) e.addEventListener('contextrestored', () => { document.dispatchEvent(new Event('repaint')); stamps.clear(); shade = pool = null; wall = ready = ''; fine = back = ahead = null; if (g && running !== false) { backdrop(); warm(g); } if (screen === 'title' && !running && !tale) menu('title', tab); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running === 'ending') results(); pause(); Sound.sleep(); } });
 
 const CHANGES = ['place', 'upgrade', 'carve', 'stone', 'shove'];   // what you build between waves is saved too
@@ -687,11 +696,11 @@ function events() { let built = false; for (const e of g.events.splice(0)) { if 
 function tick(dt) { if (freeze > 0) { freeze -= dt; return; } if (slowmo > 0) { slowmo -= dt; dt *= .3; } if ((chosen || swipe && aimed(swipe)) && !g.lesson) dt *= .35; acc += dt * speed; while (acc >= R.DT) { acc -= R.DT; R.step(g); if (g.lesson) Lesson.run(g); else if (!g.told && g.coins >= R.MATES[2].cost && g.critters.some(k => k.y > .8 && !k.fall && !k.rush && !R.guarded(g, Math.round(k.x), k.type === 'm'))) { g.told = true; if ((save.hints.red || 0) < 3) hint('A red mark means nothing guards that column. Put Tuff at the top, or Pebble nearby.', 5, 'red'); } events(); if (g.over) break; } }
 function frame(t) {
   requestAnimationFrame(frame);
-  const took = (t - before) / 1000 || 0, dt = Math.min(.1, took); before = t; if (!$('cover').hidden) return;   // the title screen is up
+  const took = (t - before) / 1000 || 0, dt = Math.min(.1, took); before = t; if (!$('cover').hidden) { if (t > 1500) prepare(); return; }   // the title screen is up
   if (returned) since();
   if (running === true && dt) { paces[Math.min(99, Math.round(dt * 1000))]++; if (!intro && !cold.length && Smooth.step(Math.min(.5, took))) lighten(); }   // draw fewer pixels before dropping frames
   if (tale) paintTale(t);
-  if (running) { now = t; if (running === true) { if (note) g.hold = true; tick(dt); if (!note) say(Coach.tick(g, save, dt, hintUntil <= 0 && !hintQueue.length)); } events(); animate(dt); if (g) hud(); hints(dt); draw(); if (due && performance.now() >= due.at) click(); } else if (!$('world').hidden) ground(t); else draw();
+  if (running) { now = t; if (running === true) { if (note) g.hold = true; tick(dt); if (!note) say(Coach.tick(g, save, dt, hintUntil <= 0 && !hintQueue.length)); } events(); animate(dt); if (g) hud(); hints(dt); draw(); if (due && performance.now() >= due.at) click(); } else if (!$('world').hidden) { ground(t); if (!tale) prepare(); } else draw();
 }
 if (meets.length) askWho(); addEventListener('resize', fit); arrive(); fit(); menu('title'); if (document.fonts) document.fonts.ready.then(room); requestAnimationFrame(frame);
 self.game = { get g() { return g; }, get save() { return save; }, view: () => view, mark: c => ({ x: view.ox + px(c) * view.s, y: view.base + perch(c) * view.s }), tick, pause, frame: () => { events(); } };
