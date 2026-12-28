@@ -1,0 +1,33 @@
+// Shows where a boss's attack will land, how long is left, and which mates are safe. Drawing only; the rules are in core.js.
+(function (root) {
+const RED = '#ff3f6e', DARK = '#3a0c1c', SAFE = '#2fcf8f', DEEP = '#0c3a28';
+const ICON = {
+  B(x) { x.beginPath(); x.moveTo(-6, 5); x.lineTo(-7, -1); x.lineTo(-2, -6); x.lineTo(5, -5); x.lineTo(7, 1); x.lineTo(5, 5); x.closePath(); x.fill(); },
+  Y(x) { x.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + Math.PI / 6, c = Math.cos(a) * 7, s = Math.sin(a) * 7; x.moveTo(-c, -s); x.lineTo(c, s); } x.stroke(); },
+  Z(x) { x.beginPath(); for (const d of [-4.5, 0, 4.5]) { x.moveTo(d, 6); x.quadraticCurveTo(d - 4, 2, d, 0); x.quadraticCurveTo(d + 4, -2, d, -6); } x.stroke(); },
+  W(x) { x.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, c = Math.cos(a) * 8, s = Math.sin(a) * 8; x.moveTo(-c, -s); x.lineTo(c, s); } x.stroke(); x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(Math.cos(i * Math.PI / 3) * 4.5, Math.sin(i * Math.PI / 3) * 4.5); x.stroke(); },
+  tick(x) { x.beginPath(); x.moveTo(-6, 0); x.lineTo(-2, 5); x.lineTo(6, -5); x.stroke(); } };
+function disc(x, X, Y, fill, line, icon) { x.save(); x.translate(X, Y); x.fillStyle = fill; x.strokeStyle = line; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 13, 0, 7); x.fill(); x.stroke(); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 2.6; x.lineCap = x.lineJoin = 'round'; ICON[icon](x); x.restore(); }
+// "u" runs from 1, just announced, to 0, landing now. The ring drains with it. Brackets close in once the boss has settled on it, except on a calm screen.
+function target(x, X, Y, u, icon, calm) {
+  const R = 30; x.save(); x.translate(X, Y); x.lineCap = 'round';
+  x.strokeStyle = DARK; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); x.strokeStyle = '#ffd5de'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke();
+  x.strokeStyle = RED; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.001, u)); x.stroke();
+  if (!calm) { const d = R + 5 + u * 20; for (const [c, w] of [[DARK, 7], ['#fff', 3.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; x.moveTo(Math.cos(a - .22) * d, Math.sin(a - .22) * d); x.arc(0, 0, d, a - .22, a + .22); } x.stroke(); } }
+  x.restore(); disc(x, X + 23, Y - 23, RED, DARK, icon);
+}
+const each = (g, R, f) => { if (!g.over) for (const k of g.critters) { const at = R.foretell(g, k); if (at != null) f(k, Math.min(1, Math.max(0, k.gaze / R.TELL[k.type])), R.CRITTERS[k.type], at); } };
+// Behind the mates: Brumble's row, with the colour draining away towards the moment it lands.
+function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const y = -(at + 1) * o.H; x.fillStyle = '#6fe3ff4d'; x.fillRect(8, y, 384, o.H); x.fillStyle = '#6fe3ff59'; x.fillRect(8, y, 384 * u, o.H); x.strokeStyle = RED; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(10, y + 2, 380, o.H - 4); x.setLineDash([]); }); }
+// In front of everything on the tower.
+function over(x, g, R, o) {
+  each(g, R, (k, u, K, at) => {
+    if (K.weave) return target(x, o.px(at.c), -at.r * o.H, u, 'W', o.calm);
+    for (const { q, safe } of R.marked(g, k)) { const X = o.px(q.c), Y = -o.feet(q.r) - 25 - (q.stone ? 39 : 0);
+      if (safe) { disc(x, X + 23, Y - 23, SAFE, DEEP, 'tick'); continue; }
+      if (k.type === 'B') { const x0 = o.px(k.x), y0 = o.py(k.y) - 23; for (const [c, w] of [[DARK + '99', 7], [RED + 'cc', 2 + (1 - u) * 4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const d of [-15, 15]) { const a = Math.atan2(y0 - Y, x0 + d - X); x.moveTo(x0 + d, y0); x.lineTo(X + Math.cos(a) * 30, Y + Math.sin(a) * 30); } x.stroke(); } }
+      target(x, X, Y, u, k.type, o.calm || k.aim == null); }
+  });
+}
+root.Tells = { under, over };
+})(globalThis);

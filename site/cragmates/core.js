@@ -43,7 +43,7 @@ const CRITTERS = {
   W: { name: 'Loomlegs', grip: 840, speed: .2, bite: 50, pay: 140, ram: true, boss: true, weave: true, tell: 'Loomlegs hangs a web above itself that catches boulders. Hit it from the side, or tear the web with bigger rocks' },
   Z: { name: 'Grumblepot', grip: 860, speed: .2, bite: 52, pay: 130, ram: true, boss: true, boil: true, tell: 'Grumblepot sets off the steam in your busiest column. Plug it with stone' },
   Y: { name: 'Brumble', grip: 900, speed: .2, bite: 50, pay: 140, ram: true, boss: true, frost: true, tell: 'Brumble freezes a whole row. Mates on stone are safe' },
-  B: { name: 'Stonegaze', grip: 820, speed: .2, bite: 55, pay: 120, ram: true, boss: true, tell: 'Stonegaze turns mates to stone. Build on them' } };
+  B: { name: 'Stonegaze', grip: 820, speed: .2, bite: 55, pay: 120, ram: true, boss: true, tell: 'Stonegaze turns the marked mate to stone. Slam it yourself just before, or build on the stone' } };
 // Which mates suit which critter, best first, and which are little use. Measured by test/match.js, which also checks them.
 const BADGES = { n: { best: [0, 9, 5] }, s: { best: [5, 9, 0] }, h: { best: [9, 0, 8], poor: [2] }, r: { best: [9, 0, 8] }, m: { best: [5, 2], poor: [0, 8, 9] }, d: { best: [0, 5, 2] }, j: { best: [9, 0, 8] }, p: { best: [9, 0, 5] }, i: { best: [9, 0, 8] }, x: { best: [0, 5, 8] }, f: { best: [0, 9, 5] }, o: { best: [9, 0, 8] }, t: { best: [9, 0, 5] }, c: { best: [0, 9, 8] }, W: { best: [8, 5] }, Z: { best: [8, 5] }, Y: { best: [5] }, B: { best: [8] } };
 // Ledges are listed from the lowest row up.
@@ -465,6 +465,18 @@ function climb(g, k) {
   }
   k.y += v; if (K.pinch && Math.floor(k.y) > k.high) { k.high = Math.floor(k.y); const n = Math.min(g.coins, PINCH.take(g.wave)); if (n > 0) { g.coins -= n; k.sack += n; say(g, 'pinch', { x: k.x, y: k.y, n }); } }
 }
+// Bosses show where they will strike this many seconds ahead. Stonegaze and Brumble settle on it later, so until then this is what they would pick now.
+const TELL = { B: 2.4, Y: 2.4, Z: 2.4, W: 2 };
+const nearest = (g, k) => g.cells.flat().filter(q => q && q.mate).sort((a, b) => Math.hypot(a.c - k.x, a.r - k.y) - Math.hypot(b.c - k.x, b.r - k.y))[0], fullest = g => { const n = r => g.cells[r].filter(q => q && q.mate).length; let best = 0; for (let r = 1; r < ROWS; r++) if (n(r) > n(best)) best = r; return best; };
+// Where this boss will strike, or null. Changes nothing.
+function foretell(g, k) { if (!k.boss || k.fall || k.gaze > TELL[k.type]) return null; if (k.aim != null) return k.aim; const K = CRITTERS[k.type]; return K.frost ? fullest(g) : K.boil || K.weave ? null : nearest(g, k) || null; }
+// The mates it would hit, and whether each is safe. Loomlegs hits a place, not a mate.
+function marked(g, k) {
+  const at = foretell(g, k), K = CRITTERS[k.type]; if (at == null || K.weave) return [];
+  if (K.boil) { const plug = plugOf(g, at); return g.cells.map(row => row[at]).filter(q => q && q.mate).map(q => ({ q, safe: q.mate.kind === 5 || !!plug && q.r >= plug.r })); }
+  if (K.frost) return g.cells[at].filter(q => q && q.mate).map(q => ({ q, safe: warm(g, q) }));
+  return at.mate ? [{ q: at, safe: false }] : [];
+}
 function breath(g, k) { // Brumble picks the busiest row, warns, then freezes it
   k.gaze -= DT;
   if (k.gaze <= 1.8 && k.aim == null) { const n = r => g.cells[r].filter(q => q && q.mate).length; let best = 0; for (let r = 1; r < ROWS; r++) if (n(r) > n(best)) best = r; k.aim = best; say(g, 'aim', {}); }
@@ -550,6 +562,6 @@ const endlessPay = g => 1 + Math.floor(g.wave * .9) + 5 * Math.floor(Math.max(0,
 // What stone did in this run, in a line for the player. Empty when it did nothing.
 function deeds(g) { const n = g.tally.turned || 0, s = g.tally.slammed || 0, many = k => `${k} critter${k === 1 ? '' : 's'}`; return n && s ? `Your stone turned ${many(n)} aside, and your slams knocked off ${s}.` : n ? `Your stone turned ${many(n)} aside.` : s ? `Your slams knocked off ${many(s)}.` : ''; }
 function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
-root.Rules = { deeds, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
+root.Rules = { TELL, foretell, marked, deeds, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
 if (typeof module !== 'undefined') module.exports = root.Rules;
 })(globalThis);
