@@ -418,7 +418,7 @@ function call(g, k) {
 function earn(g, n) { g.coins += n; g.tally.coins += n; }
 
 // A boss fight always gives the player something to do. Each hit on a boss fills the power a little ("fill" is what a whole boss is worth), and a power knocks it back down by "knock" ledges, a little less each time ("tire") so that nobody can hold one there for ever. "grip" makes ordinary bosses after Dawn a little stronger, so that this help doesn't make the game easier for good players. Dawn's small boss gives half the fill ("small"). Not in score runs.
-const FIGHT = { fill: .6, knock: .8, hard: .5, tire: .75, grip: 1.05, small: .5 }, help = g => rankOf(g) > 1 ? FIGHT.hard : 1;   // Heroic 2 and 3 get only part of the help
+const FIGHT = { fill: .6, knock: .8, hard: .3, tire: .75, grip: 1.05, small: .5 }, help = g => rankOf(g) > 1 ? FIGHT.hard : 1;   // Heroic 2 and 3 get only part of the help
 function hurt(g, k, d, heavy, chain) {
   if (k.fall) return; const A = CRITTERS[k.type].armour; if (A && !heavy) d = Math.max(1, d - A);
   if (k.mark > 0) d *= 1 + k.glow; const before = k.grip, K = CRITTERS[k.type]; k.grip -= d; k.hit = 0; if (k.boss && !g.trial && !g.pouring) g.charge = Math.min(1, g.charge + FIGHT.fill * (k.small ? FIGHT.small : 1) * help(g) * Math.min(d, Math.max(0, before)) / k.max * (1 + .3 * kept(g, 'spark')));
