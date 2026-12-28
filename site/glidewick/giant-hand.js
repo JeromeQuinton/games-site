@@ -2,9 +2,9 @@
 // He is asleep and knows nothing about it. It only wants to play.
 (function (root) {
 const NOSE = 5, soft = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 14.4, far: 15, back: 14,
+root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 14.95, far: 15, back: 10,
   // Over the long gap you hang from the ceiling, so it climbs after you. On the steep hill it keeps low.
-  lift: x => 10 * soft((x - 695) / 75) * (1 - soft((x - 783) / 26)) - 3 * soft((x - 808) / 16), call: 'A giant hand is loose! Outrun it!', won: 'You outran the hand! +1 light and 40 sparks', lost: 'It has wound down. It only wanted to play' });
+  lift: x => 10 * soft((x - 695) / 75) * (1 - soft((x - 783) / 26)) - 3 * soft((x - 808) / 16), call: 'A giant hand is loose! Outrun it!', won: 'You outran the hand! +1 light and 40 sparks', hit: 'It caught you. Smooth landings outrun it', lost: 'Off it goes! No bumps next time wins a light' });
 if (!root.document) return;
 
 // ---- pictures. Inside the drawing the road is at y = 0 and the leading fingertip reaches x = 0.

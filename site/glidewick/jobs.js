@@ -28,7 +28,7 @@ const JOBS = {
   hollow: { who: 'Perrin', kind: 'show', n: 8, item: 'a wreath for his antlers', ask: 'He carried us all up here once. I would like him to see something wonderful.', thanks: 'He bowed. In all my years he has never bowed to anybody.' }
 };
 const NAME = { glass: 'Fragile', cure: 'Urgent', show: 'Showpiece', jar: 'Fireflies' };
-const rule = j => j.kind === 'glass' ? `It breaks on knock ${j.n + 1}. ${j.n > 1 ? `You can spare ${j.n}` : 'You can spare just one'}.` : j.kind === 'cure' ? `Arrive in ${j.n} seconds. Every perfect gives you one more.` : j.kind === 'show' ? `Arrive with ${j.n} perfects: leap, land or let go at the last moment.` : 'They fade as you go. Every spark feeds them.';
+const rule = j => j.kind === 'glass' ? `It breaks on knock ${j.n + 1}. ${j.n > 1 ? `You can spare ${j.n}` : 'You can spare just one'}.` : j.kind === 'cure' ? `Arrive in ${j.n} seconds. Every perfect gives you a second more.` : j.kind === 'show' ? `Arrive with ${j.n} perfects: leap, land or let go at the last moment.` : 'They fade as you go. Every spark feeds them.';
 const start = id => ({ id, j: JOBS[id], left: JOBS[id].kind === 'jar' ? JOBS[id].n : JOBS[id].kind === 'glass' ? JOBS[id].n : 0, motes: 0, lost: false });
 // Call once a step after the rules. Returns 'lost' in the step a parcel is lost, and 'full' when a showpiece has all it needs.
 function watch(q, S, dt) {

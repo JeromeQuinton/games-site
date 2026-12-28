@@ -1,4 +1,4 @@
-// The fifteen customers, drawn like the villagers but close up, and the small threads that run between their jobs.
+// The fifteen customers, drawn like the villagers but close up. Their stories are in tales.js.
 (function (root) {
 const A = root.Art, { disc, poly, CREAM, INK, LIGHT } = A, TAU = Math.PI * 2;
 const line = (g, pts, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); };
@@ -49,15 +49,5 @@ function draw(g, name, happy = true) {
   if (happy) { for (const x of [-.36, .36]) { oval(g, x, -.1, .15, .19, INK); disc(g, x + .05, -.17, .05, '#fff'); } arc(g, 0, .2, .26, .25, 2.9, INK, .1); } else { for (const x of [-.36, .36]) { oval(g, x, -.06, .14, .15, INK); line(g, [[x - .18, -.38 + (x < 0 ? .1 : -.02)], [x + .18, -.38 + (x < 0 ? -.02 : .1)]], INK, .08); } arc(g, 0, .58, .22, 3.7, 5.7, INK, .1); }
   for (const k of ['freckles', 'soot', 'tache', 'specs', 'mono', 'fly']) if (extra[k]) X[k](g, extra[k]); g.restore();
 }
-// A line added once the earlier job in the thread is done. Reading them is never needed.
-const THEN = {
-  star: ['dew', 'There is a teacup up here that nobody owns. It says Fennick underneath.'], boom: ['star', 'The Night Clerk sent me a teacup with no handle. I have made it a new one.'], deep: ['boom', 'A mended teacup came with the lamp glass. Maren drank from that one. I will send it home.'], dew: ['deep', 'Twelve! TWELVE. I always said she would bring it back.'],
-  fall: ['moth', 'Those three from the Moth Garden have drawn you. You have very long legs.'], storm: ['fall', 'The canopy crew posted me some soup. It was cold. It was wonderful.'], pale: ['storm', 'I slept too. First time since the Moth Garden.'],
-  lode: ['light', 'A girl called Marnie wrote to ask how to keep hers lit. I said sparks and jokes.'], drift: ['lode', 'There is a new girl in class. Marnie. She has stopped being brave, and started being good at it.'],
-  glass: ['fork', 'A boy named Ollo asked me how one scores a courier. I told him: generously.'], tower: ['glass', 'Ollo came all this way to hold up a ten. He had painted it at home.'],
-  serpent: ['wind', 'He only had hiccups because he drank my cold flask.'], plate: ['belt', 'The lads keep stopping it. They want another go of your tricks.'],
-  shore: ['thrum', 'My flies know half a tune. I have posted it to a clockmaker in Cinderwick.'], chime: ['shore', 'Perrin keeps asking which bell is the fifth note. I would like to know why.'], hollow: ['chime', 'Ottoline came. We played our tune all the way through. He bowed to her as well.']
-};
-const also = (id, jobs) => THEN[id] && jobs[THEN[id][0]] ? THEN[id][1] : '';
-root.Faces = { WHO, THEN, draw, also };
+root.Faces = { WHO, draw };
 })(typeof window === 'undefined' ? globalThis : window);

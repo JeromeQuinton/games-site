@@ -180,11 +180,11 @@ const pencil = () => can('sketch', 'foot pencil'), lately = () => { const c = al
 const lamps = n => `<span class="pods" role="img" aria-label="${n} of 6 lights">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function regionRight(r) {
   const c = roads(r)[sel['r' + r] || 0], q = root.Courses.regions[r], b = X.best(c.id), i = roads(r).indexOf(c), hid = isSecret(c);
-  if (!X.regOpen(r)) return head('Further on') + note('Not opened yet', `This road begins after four deliveries in ${root.Courses.regions[r - 1].name}. The map is waiting.`) + pencil();
+  if (!X.regOpen(r)) return head('Further on') + note('Not opened yet', `This road begins once four courses in ${root.Courses.regions[r - 1].name} are delivered. The map is waiting.`) + pencil();
   if (hid && !isOpen(c) && !letter(c)) return head('A secret road') + note('Folded away', `Something is drawn under the fold. It opens with ${root.Tuning ? root.Tuning.SECRET : 18} marks in ${q.name}.`) + pencil();
   if (!isOpen(c) && !letter(c)) return head('Further along') + note('Not reached yet', `Deliver ${roads(r)[i - 1].name} and the ink goes on.`) + pencil();
   const m = X.marks(c), n = clamp(Math.floor(num(b.lights)), 0, 6), moon = !hid && num(X.best(c.id + '-night').lights) >= 3;
-  return head(c.name) + `<p class="sub line">${c.line}</p>` + (did(c) ? `<ul class="seals">${['Bright<u> cargo</u>', 'Express', 'Clean'].map((t, k) => `<li class="${m[k] ? 'on' : ''}">${t}</li>`).join('')}</ul><div class="best">${lamps(n)}<span>${num(b.time) ? num(b.time).toFixed(1) + 's' : ''}</span>${moon ? '<span class="moon">Night<u> lit</u></span>' : ''}</div>` : '<div class="best"><span>Not delivered yet</span></div>') + (letter(c) ? `<div class="paper"><p>${esc(c.card)}</p></div>` : note('A letter is missing', where(c))) + (did(c) ? can('vista:' + c.id, 'foot') : pencil());
+  return head(c.name) + `<p class="sub line">${c.line}</p>` + (did(c) ? `<ul class="seals">${['Bright<u> cargo</u>', 'Express', 'Clean'].map((t, k) => `<li class="${m[k] ? 'on' : ''}">${t}</li>`).join('')}</ul><div class="best">${lamps(n)}<span>${num(b.time) && b.time !== c.swift ? num(b.time).toFixed(1) + 's' : ''}</span>${moon ? '<span class="moon">Night<u> lit</u></span>' : ''}</div>` : '<div class="best"><span>Not delivered yet</span></div>') + (letter(c) ? `<div class="paper"><p>${esc(c.card)}</p></div>` : note('A letter is missing', where(c))) + (did(c) ? can('vista:' + c.id, 'foot') : pencil());
 }
 const say = (t, cls = '') => `<p class="${cls}">${t}</p>`;
 const DETAIL = {

@@ -1,7 +1,7 @@
 // Isinglass chases the Rush run of Last Light Tower: a race, not a hunt. She winds herself round the road behind you, loops the loop round your last leap, and is gone ahead before you reach the stretch where she herself is the road.
 (function (root) {
 const { clamp } = root.Core;
-root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', lost: 'Off she goes. She thinks she won' });
+root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
 if (!root.document) return;
 const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, halo = root.GiantChase.shine, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
 const DARK = '#12324f', BACK = '#1f6f96', SHINE = '#2fa9b8', BELLY = '#ffe3a6', GLOW = '#8ff5ff', MANE = ['#ff5d8f', '#ffb52e', '#5ff0d8', '#5fd8ff', '#c07bff'], LONG = 70;

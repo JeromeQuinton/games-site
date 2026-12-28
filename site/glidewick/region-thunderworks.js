@@ -60,7 +60,7 @@ THINGS.lode = {
   },
   hint(S, C, hold, slip) { const st = C.items.find(b => b.t === 'stud' && !S.got[b.id] && b.x > S.x && b.x - S.x < 4.6 + slip * 10 && Math.abs(b.y - S.y) < 4); return !hold && !!st; }
 };
-THINGS.stud = { make: () => ({}), touch(S, C, o, n, dx) { if (!S.ride && Math.abs(dx) < 1.05 && Math.abs(S.y - 1.25 - o.y) < 1.75) { S.got[n] = 1; if (S.G.thorn) { addFlow(S, 1); S.ev.push(['thorn', n]); return; } if (S.carry) launch(S, S.s, 6); hurt(S, 'stud'); } } };
+THINGS.stud = { make: () => ({}), touch(S, C, o, n, dx) { if (!S.ride && Math.abs(dx) < 1.05 && Math.abs(S.y - 1.25 - o.y) < 1.75) { S.got[n] = 1; if (S.G.thorn) { addFlow(S, 1); S.ev.push(['thorn', n]); return; } if (S.carry && !(S.pow === 2 || S.pow === 1 && !(S.inv > 0))) /* a Rush power that takes the knock keeps you on */ launch(S, S.s, 6); hurt(S, 'stud'); } } };
 
 // ---- lightning rods: in the air, tap to become the bolt.
 const REACH = 11;

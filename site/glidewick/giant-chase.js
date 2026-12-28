@@ -4,28 +4,30 @@
 const { DT, hurt, addFlow, clamp } = root.Core;
 // from, to: the stretch. v: how fast the giant comes, before the course's own pace. far: the most it can fall behind. back: how far it drops after catching you.
 const CHASES = {
-  fall: { giant: 'mossback', region: 0, from: 340, to: 592, v: 12.8, far: 19, back: 15, call: 'Mossback is awake! Outrun her!', won: 'You outran Mossback! +1 light and 40 sparks', lost: 'Off she goes. She never even saw you' }
+  fall: { giant: 'mossback', region: 0, from: 326, to: 592, v: 12.8, far: 19, back: 15, call: 'Mossback is awake! Outrun her!', won: 'You outran Mossback! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Off she goes! No bumps next time wins a light' }
 };
 // A thrown thorn leaves the giant THROW + LAND units before you reach it, and is on the road for the last LAND of them.
 // PACE, PULL, EASE: it hurries when it is far off and tires when it is close, so one good stretch never settles the chase and one slip never ends it.
-const LAND = 15, THROW = 20, TOUCH = 1.2, NEAR = 6, SPARKS = 40, PACE = 9, PULL = .12, EASE = .04;
+const LAND = 15, THROW = 20, TOUCH = 1.2, NEAR = 6, SPARKS = 40, PACE = 9, PULL = .12, EASE = .04, STUMBLE = 4;
 const on = S => S.big === 1, busy = S => S.big > 0 && S.big < 4, gap = S => S.x - S.gx, near = S => on(S) ? clamp(1 - (gap(S) - TOUCH) / 14, 0, 1) : 0;
 function tick(S, C) {
   const Q = C.giant; if (Q.before) Q.before(S, C);
-  if (S.mode === 'back') { if (on(S)) S.gx = S.bx - Q.back; return; } if (S.mode !== 'run') return;
-  if (!S.big) { if (S.x < Q.from) return; S.big = 1; S.gx = S.x - Q.far; S.bumps = 0; S.ev.push(['giant']); }
+  if (S.mode === 'back') { S.flung = 0; if (on(S)) S.gx = S.bx - Q.back; return; } if (S.mode !== 'run') return;
+  if (!S.big) { if (S.x < Q.from) return; S.big = 1; S.gx = S.x - Q.far; if (Q.sweet) { S.gsweet = S.sweet; S.trip = 0; } S.bumps = 0; S.close = 0; S.ev.push(['giant']); }
   // One thing behind you at a time: the Hush stands aside until the giant has gone, then carries on where the course has it.
   if (busy(S)) S.hx = S.x - 60;
   if (S.big > 1 && S.big < 4 && S.x > Q.to + 58) { S.ev.push(['giantgone', S.big === 2]); S.big += 2; }
   if (!on(S)) return;
+  // sweet: on a course that sets it, every perfect moment makes the giant stumble and lose this much ground, spread over a moment so it never jumps.
+  if (Q.sweet) { S.trip += (S.sweet - S.gsweet) * Q.sweet; S.gsweet = S.sweet; const d = Math.min(S.trip, STUMBLE * DT); S.trip -= d; S.gx -= d; }
   // wait: a giant that is still out of sight stands still until you are past here, so nothing unseen ever catches you.
   const was = gap(S); S.gx = Math.max(S.gx + (S.x < (Q.wait || 0) ? 0 : Q.v + (C.rush || 0) + (was - PACE) * (was > PACE ? PULL : EASE)) * DT, S.x - Q.far);
   if (gap(S) < TOUCH) {
     // Never in the air: a knock over a drop would cost two things at once.
     if (S.on >= 0 && S.inv <= 0) { const n = S.hits; hurt(S, 'giant'); if (S.hits > n) { S.bumps++; S.ev.push(['giantbump']); } S.gx = S.x - Q.back; } else S.gx = S.x - TOUCH;
-  } else if (was > NEAR && gap(S) <= NEAR) S.ev.push(['giantnear']);
+  } else if (!S.close && gap(S) <= NEAR) { S.close = 1; S.ev.push(['giantnear']); } else if (gap(S) > NEAR + 3) S.close = 0; // said once each time it closes in, not on every step it hovers there
   for (const i of Q.thrown) { const o = C.items[i]; if (o.x > (S.flung || 0) && o.x - S.x < LAND + THROW && o.x > S.x) { S.flung = o.x; S.ev.push(['giantthrow', i]); } }
-  if (S.x > Q.to) { S.big = S.bumps ? 3 : 2; S.gapEnd = gap(S); if (!S.bumps) { if (S.lights < S.G.cap) S.lights++; S.motes += SPARKS; addFlow(S, 3); } S.ev.push([S.bumps ? 'giantaway' : 'giantpast']); }
+  if (S.x > Q.to) { S.big = S.bumps ? 3 : 2; S.gapEnd = gap(S); const full = S.lights >= S.G.cap; if (!S.bumps) { if (!full) S.lights++; S.motes += SPARKS; addFlow(S, 3); } S.ev.push([S.bumps ? 'giantaway' : 'giantpast', full]); }
 }
 // Takes a finished Rush run and adds its giant. Thorns already on that stretch stay where they are; they are only seen arriving.
 function ready(C) {
@@ -33,7 +35,7 @@ function ready(C) {
   C.items = C.items.map((o, i) => { if (o.t !== 'bramble' || o.x < q.from + LAND + THROW || o.x > q.to) return o; thrown.push(i); return Object.assign({}, o, { thrown: true, k: 0 }); }); root.Courses.index(C);
   C.giant = Object.assign({}, q, { thrown, before: C.tick }); C.tick = tick; return C;
 }
-// Other regions add theirs from their own file: GiantChase.add('course id', { giant, region, from, to, v, far, back, call, won, lost }), and in the page GiantChase.look('giant', { draw, exit, y }).
+// Other regions add theirs from their own file: GiantChase.add('course id', { giant, region, from, to, v, far, back, sweet, call, won, lost }), and in the page GiantChase.look('giant', { draw, exit, y }).
 const add = (id, q) => { CHASES[id] = q; }, look = (name, q) => { DRAW[name] = q.draw; if (q.exit) EXIT[name] = q.exit; if (q.y) NOSE[name] = q.y; }, DRAW = {}, EXIT = {}, NOSE = { mossback: 5.2 };
 root.GiantChase = { CHASES, add, look, LAND, THROW, ready, tick, on, busy, near, gap };
 if (!root.document) return;
@@ -48,6 +50,8 @@ const air = (S, o) => clamp((S.x - (o.x - LAND - THROW)) / THROW, 0, 1), hidden 
 const level = (C, x) => { if (C.giant.path) return C.giant.path(x); let y = 0; for (const d of [-15, -10, -5, 0, 5]) y += root.Core.mainY(C, Math.max(0, x + d)); return y / 5 - (C.giant.lift ? C.giant.lift(x) : 0); };
 // How far the camera eases out, and how far to the right it puts you, so the giant fits behind.
 const part = (S, C) => !C.giant || !S.big ? 0 : S.big === 1 ? ease(clamp((S.x - C.giant.from) / 14, 0, 1)) : 1 - ease(clamp((S.x - C.giant.to - 46) / 16, 0, 1));
+// The Hush drops back as the giant comes and rolls in again after she has gone, instead of blinking out and in. Pictures only.
+const aside = (S, C) => busy(S) && S.x > C.giant.from + 10, wall = (S, C) => !C.giant || !S.big ? S.hx : busy(S) ? S.x - 9 - (S.x - C.giant.from) * 2 : S.hx - 18 * (1 - ease(clamp((S.x - C.giant.to - 58) / 14, 0, 1)));
 const view = (S, C) => 14 * part(S, C), lead = (S, C) => .1 * part(S, C);
 // Where her nose is. After the last jump she dives, sweeps through under you and climbs away ahead.
 function where(S, C) {
@@ -91,13 +95,13 @@ function draw(g, S, C, time, front) {
   if (!C.giant || !S.big) return; const w = where(S, C); if (!w) return; const [x, y, tilt] = w, c = near(S);
   if (!front) { g.globalAlpha = 1; shine(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
 }
-// Thorns in the air, and a ring on the road where each will come down.
+// Thorns in the air, and a ring on the road where each will come down. One that crosses you goes over your head, never through you.
 function flying(g, S, C, time) {
   for (const i of C.giant.thrown) { const o = C.items[i], d = o.x - S.x; if (d > LAND + THROW || d < 0) continue; const u = air(S, o); if (u >= 1) continue;
-    const x0 = S.gx - 9, y0 = level(C, S.gx) - 15, x = mix(x0, o.x, u), y = mix(y0, o.y - .7, u) - Math.sin(u * Math.PI) * 7, w = o.w / 2 + .5, on = Math.sin(time * 20) > -.3;
+    const x0 = S.gx - 9, y0 = level(C, S.gx) - 15, at = u => { const x = mix(x0, o.x, u), y = mix(y0, o.y - .7, u) - Math.sin(u * Math.PI) * 7, top = S.y - 6; return [x, y > top ? mix(y, top, ease(clamp(1 - (Math.abs(x - S.x) - 3) / 7, 0, 1))) : y]; }, [x, y] = at(u), w = o.w / 2 + .5, on = Math.sin(time * 20) > -.3;
     g.strokeStyle = on ? '#e8304a' : CREAM; g.lineWidth = .32; g.globalAlpha = .5 + u * .5; g.beginPath(); g.ellipse(o.x, o.y - .1, w * (2.1 - u), .75 * (2 - u), 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
-    for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, mix(x0, o.x, q), mix(y0, o.y - .7, q) - Math.sin(q * Math.PI) * 7, 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
+    for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, ...at(q), 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
     g.save(); g.translate(x, y); g.rotate(time * 9); const r = .85 + w * .22; for (const [k, c] of [[1.75, CREAM], [1.45, '#e8304a']]) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 18; j++) { const a = j * TAU / 18, q = r * (j % 2 ? 1 : k); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } disc(g, .1, .1, r * .62, '#8f1238'); g.restore(); }
 }
-Object.assign(root.GiantChase, { shine, draw, view, lead, hidden, where, level, DRAW, EXIT });
+Object.assign(root.GiantChase, { shine, draw, view, aside, wall, lead, hidden, where, level, DRAW, EXIT });
 })(globalThis);

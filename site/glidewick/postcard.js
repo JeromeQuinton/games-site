@@ -6,14 +6,18 @@ const A = root.Art, F = root.Feel, K = root.Core, { DT, clamp, mainY } = K, { CR
 const WX = root.Weather, TR = root.Trails, BIG = "'Bowlby One', Impact, sans-serif", SMALL = 'Figtree, system-ui, sans-serif';
 
 // ---- while riding: a handful of numbers
-let C = null, first = null, log = [], n = 0, thumbWas = false, gearWas = null, endAt = null;
-function start(S, course) { C = course; first = K.copy(S); log = []; n = 0; thumbWas = !!S.down; gearWas = S.G; found = null; }
+let C = null, first = null, turns = [], log = [], n = 0, thumbWas = false, gearWas = null, endAt = null;
+function start(S, course) { C = course; turns = [{ n: -1, C }]; first = K.copy(S); log = []; n = 0; thumbWas = !!S.down; gearWas = S.G; found = null; }
 function thumb(S, down) { if (down !== thumbWas || S.down !== thumbWas || S.G !== gearWas) { log.push([n, down, S.down, S.G]); thumbWas = down; gearWas = S.G; } n++; }
+
+// The first ride can change to another road under way: see turn in quick.js.
+function turn(S, course) { C = course; turns.push({ n, C, hx: S.hx }); }
+const roadAt = k => turns.filter(q => q.n < k).pop().C;
 
 // ---- afterwards: the same ride again, step by step
 function again(upto, see) {
-  const S = K.copy(first); let i = 0, down = !!first.down; S.ev = [];
-  for (let k = 0; k < upto; k++) { while (i < log.length && log[i][0] === k) { const q = log[i++]; down = q[1]; S.down = q[2]; S.G = q[3]; } K.step(S, C, down); if (see) see(S, down, k + 1); S.ev.length = 0; if (S.mode === 'done') break; }
+  C = turns[0].C; const S = K.copy(first); let i = 0, down = !!first.down; S.ev = [];
+  for (let k = 0; k < upto; k++) { while (i < log.length && log[i][0] === k) { const q = log[i++]; down = q[1]; S.down = q[2]; S.G = q[3]; } for (const q of turns) if (q.n === k) { const got = new Uint8Array(q.C.items.length); got.set(S.got.subarray(0, got.length)); S.got = got; S.hx = q.hx; C = q.C; } K.step(S, C, down); if (see) see(S, down, k + 1); S.ev.length = 0; if (S.mode === 'done') break; }
   return S;
 }
 const GIANT = { whale: 'Mossback swam by', skin: 'The skin Isinglass shed', pipe: 'Old Thrum’s spare arm', antler: 'Hollow’s old antler' };
@@ -46,6 +50,7 @@ function moments() {
 // The weather of the ride, if it had any. A card of another hour wears the same weather, and then the ride's own is put back.
 const song = () => C.theme >= 200 && C.theme < 1000, plain = dark => Object.assign({}, C, { theme: C.theme % 100 + (dark ? 100 : 0) });
 function scene(g, W, H, m, dark) {
+  C = roadAt(m.n);
   if (!WX || !WX.on || song()) return still(g, W, H, m, song() ? C.theme : C.theme % 100 + (dark ? 100 : 0)); const [sky, hour] = WX.now;
   try { return still(g, W, H, m, WX.begin(plain(dark), `${sky} ${hour}`, { calm: false }).theme, sky); } finally { WX.begin(plain(night()), `${sky} ${hour}`, info.save); }
 }
@@ -144,7 +149,7 @@ function paint(cv, m, style) {
 function tidy() { try { A.sky(C.theme, 2, 2); F.start(C, !!C.secret); F.dome(2, 2, 0); } catch (e) { } }
 
 // ---- the screen
-const CSS = `#pcbtn{position:fixed;left:calc(10px + var(--sl));top:calc(10px + var(--st));min-height:48px;padding:7px 14px 7px 9px;display:flex;align-items:center;gap:10px;background:#fff6de;box-shadow:0 4px 0 #1c183699;transform:rotate(-2deg);font-size:15px}#pcbtn i{width:44px;height:30px;border-radius:3px;border:3px solid #fff;outline:1px solid #1c183633;background:radial-gradient(circle at 74% 30%,#fff1c4 0 4px,transparent 5px),linear-gradient(#3a92f2,#ffb7a0 62%,#23a07c 63%);position:relative}#pcbtn i::after{content:"";position:absolute;right:-7px;top:-8px;width:10px;height:12px;background:#ff5a4f;border:2px solid #fff}#card:has(>#pcbtn.tuck){position:relative}#card>#pcbtn.tuck{position:absolute;left:auto;right:calc(12px + var(--sr));top:8px;width:58px;min-width:0;padding:0;justify-content:center;font-size:0;gap:0}#card:has(>#pcbtn.tuck)>h2,#card:has(>#pcbtn.tuck)>h2+p{padding-right:64px}
+const CSS = `#pcbtn{position:fixed;left:calc(10px + var(--sl));top:calc(10px + var(--st));min-height:48px;padding:7px 14px 7px 9px;display:flex;align-items:center;gap:10px;background:#fff6de;box-shadow:0 4px 0 #1c183699;transform:rotate(-2deg);font-size:15px}#pcbtn i{width:44px;height:30px;border-radius:3px;border:3px solid #fff;outline:1px solid #1c183633;background:radial-gradient(circle at 74% 30%,#fff1c4 0 4px,transparent 5px),linear-gradient(#3a92f2,#ffb7a0 62%,#23a07c 63%);position:relative}#pcbtn i::after{content:"";position:absolute;right:-7px;top:-8px;width:10px;height:12px;background:#ff5a4f;border:2px solid #fff}#card:has(>#pcbtn.tuck){position:relative}#card>#pcbtn.tuck{position:absolute;left:auto;right:calc(12px + var(--sr));top:8px;width:58px;min-width:0;padding:0;justify-content:center;font-size:0;gap:0}#card:has(>#pcbtn.tuck)>h2,#card:has(>#pcbtn.tuck)>h2+p{padding-right:64px}#card:has(>#pcbtn.tuck)>.won{flex-wrap:wrap;row-gap:3px}
 #pcard{position:absolute;inset:0;z-index:4;background:#1c1836;color:#fff6de;display:grid;grid-template-columns:minmax(0,1fr) clamp(204px,29cqw,320px);gap:14px;align-items:center;padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl))}
 #pcard .pic{position:relative;justify-self:center;width:min(100%,calc((100cqh - 16px - var(--st) - var(--sb)) * 16 / 9));aspect-ratio:16/9;border-radius:6px;background:#2a2550;display:grid;place-items:center}#pcard .pic>*{grid-area:1/1}#pcard img,#pcard .pic canvas{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 6px 24px #0008;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto;pointer-events:auto}#pcard .pic p{margin:0;font-size:17px;z-index:1;background:#1c1836d9;padding:8px 16px;border-radius:12px}
 #pcard .side{display:flex;flex-direction:column;gap:clamp(5px,2cqh,14px)}#pcard .flip{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:4px;font-size:15px;line-height:1.15}#pcard .flip small{display:block;font-size:13px;font-weight:500;opacity:.8}#pcard .flip button{padding:0;min-height:44px;font-size:24px;background:#ffffff1f;color:#fff6de}#pcard .flip button:disabled{opacity:.35}
@@ -194,5 +199,5 @@ function send(e) {
   e.preventDefault(); tell('Opening your phone’s sharing…'); const no = err => { if (ui !== u) return; if (err && err.name === 'AbortError') return tell(`Not sent. ${HOLD}`); u.noShare = true; button(u); tell(`Sharing is not allowed here. ${HOLD}`, true); };
   try { const w = navigator.share({ files: [u.file], title: 'Glidewick', text: `Greetings from ${u.look === 'village' ? region().village : course()}` }); if (w && w.then) w.then(() => { if (ui === u) tell('On its way'); }, no); else no(); } catch (err) { no(err); }
 }
-root.Postcard = { start, thumb, offer, open, close, moments, paint, get end() { return endAt; }, get ui() { return ui; }, get notes() { return log.length; } };
+root.Postcard = { start, turn, thumb, offer, open, close, moments, paint, get end() { return endAt; }, get ui() { return ui; }, get notes() { return log.length; } };
 })(window);
