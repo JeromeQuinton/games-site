@@ -45,17 +45,17 @@ const likes = (save, hero, it, id) => { const s = L.kit(save, hero, { [it.slot]:
 const gained = n => !n ? h('b', { cls: 'bg-up' }, 'Same') : h('b', { cls: 'bg-up' + (n < 0 ? ' down' : '') }, (n < 0 ? '▼' : '▲') + Math.abs(n));
 
 // ---- offers. One chip at a time, above the thumb buttons. Play never stops.
-let chip = null, queue = [], timer = 0, held = false;
+let chip = null, queue = [], timer = 0, held = false, rest = 0;
 function dropChip() { clearTimeout(timer); if (chip) { chip.node.remove(); chip = null; } }
 // While a scene, a card or the bag covers the road, an offer goes back in the queue and starts again afterwards.
 function hold(on) { if (on && chip) { const { el, G, it, hero, on: worn, node } = chip; if (!node.classList.contains('done')) queue.unshift({ el, G, it, hero, on: worn }); dropChip(); } held = on; if (!on) nextChip(); }
-function nextChip() { while (!held && !chip && queue.length) { const o = queue.shift(); if (L.find(o.G.save, o.it.uid) && L.outfit(o.G.save, o.hero, o.it).gain > 0) showChip(o); } }
+function nextChip() { if (Date.now() < rest) return; while (!held && !chip && queue.length) { const o = queue.shift(); if (L.find(o.G.save, o.it.uid) && L.outfit(o.G.save, o.hero, o.it).gain > 0) showChip(o); } }
 function showChip(o) {
   const { el, G, it, hero } = o, first = (L.ready(G.save).wore || 0) < 3, stay = first ? 9000 : 5000, fit = L.outfit(G.save, hero, it), diff = L.changes(G.save, hero, it, fit.uids), told = (!it.set && diff.fresh.length && L.KNACKS[diff.fresh[0]].text) || it.say, wearIt = e => { e.stopPropagation(); if (node.classList.contains('done')) return; if (!L.wearAll(G.save, hero, L.outfit(G.save, hero, it).uids)) { dropChip(); nextChip(); return; } play('loot' + it.rarity); L.ready(G.save).wore = (L.ready(G.save).wore || 0) + 1; if (G.commit) G.commit(); if (o.on) o.on(hero, it); node.classList.add('done'); node.replaceChildren(face(hero, 44), h('span', { cls: 'bg-txt' }, h('b', {}, done3() ? it.set && L.setOf(it.set).name + ' complete!' : 'Wearing it!'), h('small', {}, done3() ? L.KNACKS[L.setOf(it.set).full].text : told || it.name))); clearTimeout(timer); timer = setTimeout(() => { dropChip(); nextChip(); }, done3() ? 3200 : told ? 1900 : 800); }, done3 = () => it.set && (L.sets(L.worn(G.save, hero)).find(s => s.id === it.set) || {}).n === 3;
   // Only the button takes a tap. A thumb landing anywhere else on the strip starts a walk as usual.
   const go = button('bg-wear', wearIt, { 'aria-label': `Wear ${it.name} on ${NAME[hero]}` }, face(hero, 34), fit.uids.length > 1 ? ['', '', 'Wear both', 'Wear all'][fit.uids.length] : 'Wear it'); for (const n of ['pointerdown', 'touchstart']) go.addEventListener(n, e => e.stopPropagation(), { passive: true });
-  const node = h('div', { cls: 'bg-chip r' + it.rarity, role: 'status', css: `--tone:${tone(it)};--stay:${stay}ms` }, icon(it, 48), h('span', { cls: 'bg-txt' }, h('b', {}, it.name), setLine(G.save, hero, it, fit.uids), it.set || first ? h('small', { cls: 'bg-why' }, why(G.save, hero, it, fit.uids)) : '', compare(diff, false, !!it.set, first && !it.set)), go, h('i', { cls: 'bg-time' }));
-  el.append(node); chip = { ...o, node }; timer = setTimeout(() => { dropChip(); nextChip(); }, stay);
+  const node = h('div', { cls: 'bg-chip r' + it.rarity, role: 'status', css: `--tone:${tone(it)};--stay:${stay}ms` }, icon(it, 48), h('span', { cls: 'bg-txt' }, h('b', {}, it.name), setLine(G.save, hero, it, fit.uids), it.set || first || diff.fresh.length ? h('small', { cls: 'bg-why' }, why(G.save, hero, it, fit.uids)) : '', compare(diff, false, !!it.set, (first || diff.fresh.length > 0) && !it.set)), go, h('i', { cls: 'bg-time' }));
+  el.append(node); chip = { ...o, node }; timer = setTimeout(() => { dropChip(); rest = Date.now() + 6000; timer = setTimeout(nextChip, 6050); }, stay);
 }
 // on(hero, item) is called once it is worn, so the figure on screen can change.
 function offer(el, G, it, hero, on) {
@@ -80,7 +80,8 @@ function level(el, G, done, hero, title) {
   for (const n of ['pointerdown', 'pointermove', 'touchstart']) box.addEventListener(n, e => e.stopPropagation(), { passive: true });
   box.append(h('h2', {}, title || 'Level ' + (G.save.level - Math.max(0, L.ready(G.save).owed - 1))), h('p', {}, Object.keys(G.save.perks).length ? 'Pick one' : 'Pick one. It’s yours from now on.'), cards); el.append(box); play('levelup');
   // The thumb is usually still down when a level arrives, so nothing can be picked for the first half second.
-  setTimeout(() => { open = true; box.classList.add('open'); }, 500); return box;
+  // A thumb that is still tapping Strike must not choose for you: wait until it has rested for a moment.
+  const from = Date.now(); let last = from; const on = () => { last = Date.now(); }, t = setInterval(() => { const now = Date.now(); if (box.isConnected && now - from < 5000 && (now - from < 700 || now - last < 500)) return; clearInterval(t); removeEventListener('pointerdown', on, true); open = true; box.classList.add('open'); }, 60); addEventListener('pointerdown', on, true); return box;
 }
 
 // ---- a pedlar on the road. Three pieces, all seen before paying. One tap buys and wears; another hands it back.

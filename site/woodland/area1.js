@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 /* Areas are generated: edit open-areas/specs1.js, then run node build.js 1. */
-Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,music:"camp",hint:"Drag anywhere to walk.",goals:[{do:"light",count:1,text:"Light the gate lamp"},{do:"light",count:2,text:"Cross the river to the next lamp"},{do:"light",count:3,text:"Follow the hoofprints"},{do:"beat",foe:"stag",count:1,text:"Calm Old Brambleback"}],events:[{on:"lit:gate-lamp",then:[{do:"join",hero:"purl",at:"B"},{do:"say",lines:[["purl","Sorry! I was in the tree. Are those ones mine?","worried"]]}]},{on:"lit:ford-lamp",then:[{do:"say",lines:[["kit","That’s two. It’s nearly cheerful.","happy"]]}]},{on:"lit:glade-lamp",then:[{do:"say",lines:[["kit","Something heavy walks up and down here. Every day, by the look of it.","calm"]]}]},{on:"gone:stag",then:[{do:"give",gift:{trophy:"stag",project:"sanctuary",page:"nettlecombe-name"}}]},{on:"start",if:{"quest-seed-path":true},then:[{do:"terrain",at:[[18,75],[16,76],[21,76],[17,77],[16,78],[18,78],[21,78],[17,79],[18,80]],to:"\""},{do:"say",lines:[["moss","Flowers. He’s stopped treading on them.","happy"]]}]}]},
+Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,music:"camp",hint:"Drag anywhere to walk.",goals:[{do:"light",count:1,text:"Light the gate lamp"},{do:"light",count:2,text:"Cross the river to the next lamp"},{do:"light",count:3,text:"Follow the hoofprints to the next lamp"},{do:"beat",foe:"stag",count:1,text:"Calm Old Brambleback"}],events:[{on:"lit:gate-lamp",then:[{do:"join",hero:"purl",at:"B"},{do:"say",lines:[["purl","Sorry! I was up the tree. Which ones are mine?","worried"]]}]},{on:"lit:ford-lamp",then:[{do:"say",lines:[["kit","That’s two. It’s nearly cheerful.","happy"],["kit","Big hoofprints. Something heavy walks up and down here.","calm"]]}]},{on:"gone:stag",then:[{do:"give",gift:{trophy:"stag",project:"sanctuary",page:"nettlecombe-name"}}]},{on:"start",if:{"quest-seed-path":true},then:[{do:"terrain",at:[[18,75],[16,76],[21,76],[17,77],[16,78],[18,78],[21,78],[17,79],[18,80]],to:"\""}]},{on:"start",if:{"quest-seed-path":true,"on-counting":false},then:[{do:"say",lines:[["moss","Flowers! The old stag’s stopped treading on them.","happy"]]}]},{on:"start",if:{"quest-seed-path":false},then:[{do:"say",lines:[["kit","That’s the last warm fire there is, and it’s in your shield.","worried"],["sorrel","Then let’s get it home, Kit. We’ll light the lamps as we go.","calm"]]}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -115,7 +115,7 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     "J":{crate:"oil-barrel"},
     "K":{crate:"oil-barrel"},
     "L":{pack:["mite","mite","mite","mite","mite","mite"],on:"="},
-    "M":{enter:2,then:[{do:"say",lines:[["sorrel","River ahead. In they go.","happy"]]}]},
+    "M":{enter:2,then:[{do:"say",lines:[["sorrel","River ahead. Let’s shove them in.","happy"]]}]},
     "N":{pack:["husk","husk","spitter"],on:"="},
     "O":{lantern:"ford-lamp",name:"Ford lamp",on:"="},
     "P":{pack:["spitter","spitter","spitter"]},
@@ -153,7 +153,7 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     ">":{crate:"crate"},
     "?":{crate:"water-barrel"} } });
 
-Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",level:4,music:"butterbank",hint:"Mites run in straight lines. Step aside and let them meet each other.",goals:[{do:"light",count:2,text:"Follow the flour"},{do:"use",at:"P",count:4,text:"Rescue the dropped buns"},{do:"light",count:3,text:"Keep up with the bakery"},{do:"reach",at:"U",text:"Follow the bakery to the mill"}],events:[{on:"goal:1",if:{"quest-flour-road":false},then:[{do:"spawn",pack:["beetle","mite","mite","mite","mite","mite","mite"],at:[[21,45]]}]},{on:"start",if:{"quest-flour-road":false},then:[{do:"say",lines:[["kit","Hot crumbs. Big feet. It went that way.","calm"]]}]},{on:"lit:square-lamp",if:{"quest-flour-road":false},then:[{do:"say",lines:[["sorrel","It’s got a lot faster since it left home.","worried"]]}]},{on:"start",if:{"quest-hundred-year-table":true,"quest-putting-back":false,"quest-flour-road":true},then:[{do:"say",lines:[["kit","I was unpacking, and some of it isn’t mine. We’ll put it back and walk off.","worried"],["kit","Whistle, if anybody looks.","calm"]]}]}]},
+Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",level:4,music:"butterbank",hint:"Mites run in straight lines. Step aside and let them meet each other.",goals:[{do:"light",count:2,text:"Follow the flour"},{do:"use",at:"P",count:4,text:"Rescue the dropped buns"},{do:"light",count:3,text:"Keep up with the bakery"},{do:"reach",at:"U",text:"See which way the bakery went"}],events:[{on:"goal:1",if:{"quest-flour-road":false},then:[{do:"spawn",pack:["beetle","mite","mite","mite","mite","mite","mite"],at:[[21,45]]}]},{on:"start",if:{"quest-flour-road":false},then:[{do:"say",lines:[["kit","Hot crumbs. Big feet. It went that way.","calm"]]}]},{on:"lit:gate-post",if:{"quest-flour-road":false},then:[{do:"say",lines:[["kit","It’s heading for the mill. It can’t swim. We’ll have it tomorrow.","happy"],["sorrel","Supper first. Everybody home.","calm"]]}]},{on:"lit:square-lamp",if:{"quest-flour-road":false},then:[{do:"say",lines:[["sorrel","That bakery’s got faster since it left home.","worried"]]}]},{on:"start",if:{"quest-hundred-year-table":true,"quest-putting-back":false,"quest-flour-road":true},then:[{do:"say",lines:[["kit","I was unpacking, and some of it isn’t mine. We’ll put it back and walk off.","worried"],["kit","Whistle, if anybody looks.","calm"]]}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -245,7 +245,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "0":{secret:"dry-cellar",name:"The dry cellar",loot:"small",say:[["kit","Jam. Labelled “Not jam”.","happy"]]},
     "1":{secret:"cold-oven",name:"The cold oven",loot:"small",say:[["purl","A whole oven in the trees. It must have wandered off to think.","surprised"]]},
     "2":{champion:"crust",name:"The Upper Crust",trait:"burning",loot:"big"},
-    "3":{peddler:true,name:"Mr Oddment",say:[["","You again! Or somebody very like you. Same prices.","happy"]]},
+    "3":{peddler:true,name:"Mr Oddment",say:[["","Mr Oddment, at your service. We’ve met, or we’re about to.","happy"]]},
     "4":{if:{"quest-flour-road":false},friend:"passenger",name:"Mr Tuft",then:[{do:"say",lines:[["passenger","Before you say anything, this is a different hedge.","worried"]],if:{tuft:true}},{do:"say",lines:[["passenger","Hello. I’m a hedgehog in a hedge. It felt right at the time.","worried"]],if:{tuft:false}}]},
     "5":{enter:1.4,if:{"quest-flour-road":false},then:[{do:"give",gift:{buttons:40}},{do:"flag",set:{"tuft-twice":true}},{do:"say",lines:[["passenger","Thank you. I think it’s the name. Hedge. Hog. You expect it to go well.","sad"],["kit","See you in the next one.","happy"]]}]},
     "6":{note:"signpost",say:[["","“Bakery, half a mile.” Somebody has crossed out “half”, then “a”, then “mile”.","calm"]]},
@@ -272,7 +272,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "Q":{enter:2.5,if:{"quest-flour-road":false},then:[{do:"say",lines:[["purl","There were sixty buns in there.","worried"],["sorrel","And a baker, Purl.","calm"]]}]},
     "R":{enter:2.5,then:[{do:"say",lines:[["purl","That’s oil. I’m going to try very hard not to sneeze.","worried"]]}]},
     "S":{enter:3,if:{"quest-flour-road":false},then:[{do:"say",lines:[["baker","Morning! I’d come down, but down keeps moving!","worried"],["kit","Who’s driving?","surprised"]]}]},
-    "U":{door:"village",name:"On to the mill",if:{"quest-flour-road":false}},
+    "U":{door:"village",name:"Home for supper",if:{"quest-flour-road":false}},
     "V":{prop:"sluice",name:"The old mill",use:"Let the water in",solid:true,then:[{do:"wave",from:"V",dir:"S",length:9},{do:"terrain",at:[[5,22],[6,22]],to:"."},{do:"say",lines:[["kit","It works! Mind the, oh. Never mind the mites.","surprised"]]}]},
     "X":{enter:2.6,then:[{do:"say",lines:[["sorrel","That’s the first mill. It hasn’t turned since the wood went grey.","calm"]]}]},
     "Y":{pack:["mite","mite","mite","mite","mite","mite","mite"]},
@@ -312,7 +312,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "Á":{crate:"barrel"},
     "Â":{crate:"pot"} } });
 
-Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river"},{do:"reach",at:"N",text:"Turn the river or ring the bell, then go in"},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","It goes over the weir in about four minutes.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
+Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river to the mill lamp"},{do:"reach",at:"N",text:"Turn the river or ring the bell, then into the mill yard"},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","The bakery goes over the weir in about four minutes.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -404,7 +404,7 @@ Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,
     "0":{note:"letter",say:[["","“This mill has failed on two counts: flour, and feet.”","cross"]]},
     "1":{note:"photograph",say:[["","Best Pumpkin, three years running. The pumpkin is wearing the miller’s hat.","proud"]]},
     "2":{note:"signpost",say:[["","“Weir ahead. We did warn the last mill.”","calm"]]},
-    "3":{enter:3.6,then:[{do:"say",lines:[["moss","That’s the river, that is. It’s come round the back.","surprised"],["sorrel","It’s got somebody’s hat with it.","calm"]]}]},
+    "3":{enter:3.6,then:[{do:"say",lines:[["moss","That’s the river, that is. It’s come round the back.","surprised"],["sorrel","And it’s brought somebody’s hat.","calm"]]}]},
     "4":{note:"signpost",say:[["","“Lost hats. Please take only your own.” It’s signed with a wet patch.","calm"]]},
     "5":{crate:"crate"},
     "6":{prop:"crate",name:"A box with one good hat in it",use:"Try it on",then:[{do:"say",lines:[["","It fits. “That’s MINE,” says everybody in the bushes.","cross"],["","Nobody in the bushes has got the right size of head.","calm"]]},{do:"spawn",pack:["magpie","husk","husk","husk","husk","spitter","spitter","beetle"],at:"7"}]},
@@ -420,7 +420,7 @@ Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,
     "F":{chest:"big"},
     "G":{chest:"small"},
     "H":{seed:"pumpkin"},
-    "I":{enter:3,if:{mill:null},then:[{do:"say",lines:[["moss","Turn the river, and mind his pumpkins. That’s the sluice.","calm"],["sorrel","Or ring everybody out. That’s the bell.","calm"]]}]},
+    "I":{enter:3,if:{mill:null},then:[{do:"say",lines:[["moss","The sluice would turn the river. Straight over the miller’s pumpkins.","worried"],["sorrel","Or we ring the bell, get everybody out, and let it come.","calm"]]}]},
     "J":{prop:"sluice",name:"Sluice: turn the river, lose the pumpkins",use:"Turn the river",solid:true,needs:{mill:null},then:[{do:"flag",set:{mill:"divert"}},{do:"wave",from:"J",dir:"E",length:14},{do:"say",lines:[["moss","Thank you. Mind the marrows.","happy"],["miller","Not Susan!","sad"]]},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~"}]},
     "K":{prop:"bell-rope",name:"Mill bell: get everybody out",use:"Ring",solid:true,needs:{mill:null},then:[{do:"flag",set:{mill:"evacuate"}},{do:"say",lines:[["sorrel","Back steps, everyone. No going back for hats.","calm"],["worker","What about small hats?","worried"]]},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"."}]},
     "L":{friend:"worker",name:"Small Hat",say:[["worker","Is that a building? On feet?","surprised"]]},
@@ -430,7 +430,7 @@ Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,
     "P":{door:"village",name:"Home, with the bakery"},
     "Q":{enter:3,then:[{do:"say",lines:[["apprentice","Over here! I came across at lunch, and then somebody put the bridge up!","worried"]]}]},
     "R":{prop:"lever",name:"Bridge crank",use:"Let the bridge down",solid:true,then:[{do:"terrain",at:[[36,54],[37,54],[38,54],[36,55],[37,55],[38,55],[36,56],[37,56],[38,56]],to:"="},{do:"give",gift:{buttons:50}},{do:"say",lines:[["apprentice","Oh, thank goodness. I’d started on the other half of the sandwich.","happy"],["kit","Which half is that?","calm"]]}]},
-    "S":{friend:"apprentice",name:"Mill apprentice",say:[["apprentice","It’s much bigger on this side. Everything smells of toast and worry.","calm"]]},
+    "S":{friend:"apprentice",name:"Mill apprentice",say:[["apprentice","The mill’s much bigger on this side. It all smells of toast and worry.","calm"]]},
     "U":{secret:"dry-dock",name:"The dry dock",loot:"small",say:[["kit","A boat with no river. The river’s with no boat. Somebody should introduce them.","calm"]]},
     "V":{secret:"pumpkin-shed",name:"The pumpkin hospital",loot:"small",say:[["sorrel","Eleven pumpkins in little beds. Nobody say anything to the miller.","surprised"]]},
     "X":{secret:"biscuit-reserve",name:"The biscuit reserve",loot:"big",say:[["purl","“For emergencies.” There’s a list of emergencies. Most of them are Tuesday.","happy"]]},
@@ -455,7 +455,7 @@ Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,
     "%":{crate:"crate"},
     "&":{crate:"pot"} } });
 
-Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,music:"canopy",hint:"Hedges break. Something is usually behind them.",goals:[{do:"use",at:"F",text:"Ring the willow chime"},{do:"use",at:"G",text:"Ring the stone chime"},{do:"use",at:"N",text:"Ring the school bell"},{do:"beat",foe:"husk",count:10,text:"See off everything that is late for school"}],events:[{on:"goal:1",then:[{do:"terrain",at:[[19,22],[20,22],[21,22],[22,22],[23,22]],to:"."},{do:"say",lines:[["purl","The roots let go. They were holding the gate shut.","surprised"]]}]},{on:"goal:3",then:[{do:"terrain",at:[[19,7],[20,7],[21,7],[22,7],[23,7]],to:"."},{do:"say",lines:[["","Lights come on along the lane, one after another."]]},{do:"say",lines:[["spirit","Sorry I’m late, miss. There was a stag.","happy"]],if:{late:true}}]}]},
+Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,music:"canopy",hint:"Hedges break. Something is usually behind them.",goals:[{do:"use",at:"F",text:"Ring two chimes to open the school: willow first"},{do:"use",at:"G",text:"Now ring the stone chime"},{do:"use",at:"N",text:"Ring the school bell"},{do:"beat",foe:"husk",count:10,text:"Clear the husks off the school steps"}],events:[{on:"start",if:{"quest-nettlecombe":false},then:[{do:"say",lines:[["sorrel","He wants us to open his school. Nobody’s rung the bell for a hundred years.","calm"]]}]},{on:"goal:1",then:[{do:"terrain",at:[[19,22],[20,22],[21,22],[22,22],[23,22]],to:"."},{do:"say",lines:[["purl","The roots let go. They were holding the gate shut.","surprised"]]}]},{on:"goal:3",then:[{do:"terrain",at:[[19,7],[20,7],[21,7],[22,7],[23,7]],to:"."},{do:"say",lines:[["","Lights come on along the lane, one after another."]]},{do:"say",lines:[["spirit","Sorry I’m late, miss. There was a stag.","happy"]],if:{late:true}}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -466,70 +466,70 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
     "TTTTTTTTTTTTTTTTTTT..pp.TTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTbbbbbTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTT..pp&TTTTTTTTT....TTTTT",
-    "TTTTTTTTTTTTTTTTT....pp&&.TTTTTT.....%*TTT",
-    "TTTTTTTTTTTTTTTT.....Qp....TTccT..=a=&%.TT",
+    "TTTTTTTTTTTTTTTTT....pp%%.TTTTTT.......TTT",
+    "TTTTTTTTTTTTTTTT.....Qp....TTccT..=a=...TT",
     "TTTTTTTTTTTTTTT......pp.7..TTcc&%..=....TT",
     "TTTTTTTTTTTTTTT......pp......cc&..=.=...TT",
     "TTTTTTTTTTTTTT.......ppppppppccp.8.=9...TT",
     "TTTTTTTTTTTTTT..O#...pp.*#P..cc...=.=.e.TT",
-    "TTTTTTTTTTTTTT.,,....Np.%....cc....=....TT",
+    "TTTTTTTTTTTTTT.......Np.%....cc....=....TT",
     "TTTTTTTT..TTTT%&.....pp......ccT.......TTT",
-    "TTTTTTT.X.TTTTT......pp......TTTTT.%*.TTTT",
+    "TTTTTTT.X.TTTTT......pp......TTTTT%*&.TTTT",
     "TTTTTTT...TTTT.......pp......TTTTTTTTTTTTT",
-    "TTTTTTT...TTTTT......pp,,...TTTTTTTTTTTTTT",
-    "TTTTTTcccccTTTTT.....Dp,...TTTTTTTTTTTTTTT",
+    "TTTTTTT...TTTTT......pp.....TTTTTTTTTTTTTT",
+    "TTTTTTcccccTTTTT.....Dp....TTTTTTTTTTTTTTT",
     "TTTTTTTT..TTTTTTT....pp...TTTTTTTTTTTTTTTT",
     "TTTTTTTT&&T.TTTTTTTbbbbbTTTTTTT*%...TTTTTT",
-    "TTTTTTT......TTTTTT..pp.TTTTTT.&....,TTTTT",
-    "TTTTT...!.....TTTTT*%pp.TTTTTT...U...TTTTT",
-    "TTTTT....4....%&TTT%.pp..............TTTTT",
-    "TTTTT...L.....%......pp....ppppp.....TTTTT",
-    "TTTTT......1.........yppppppp..0...6.TTTTT",
+    "TTTTTTT......TTTTTT%.pp.TTTTTT.&.....TTTTT",
+    "TTTTT...!.....TTTTT%&pp.TTTTTT...U...TTTTT",
+    "TTTTT....4....&*TTT%.pp..............TTTTT",
+    "TTTTT...L............pp....ppppp.....TTTTT",
+    "TTTTT&.....1.........yppppppp..0...6.TTTTT",
     "TTTTT%*...........~~~~~~~....TT.......TTTT",
-    "TTTTTT.^^^^^.TT..~~~~3~~~~TTTTTTTT....TTTT",
-    "TTTTTTT.....TTTTTT~z~~~~~TTTTTTTTT.....TTT",
-    "TTTTTTTT....TTTTTTT..pp..TTTTTTTTTT.....TT",
+    "TTTTTT%^^^^^.TT..~~~~3~~~~TTTTTTTT....TTTT",
+    "TTTTTTT....,TTTTTT~z~~~~~TTTTTTTTT.....TTT",
+    "TTTTTTTT...,TTTTTTT..pp..TTTTTTTTTT.....TT",
     "TTTTTTTT....TTTTTTT..pp.TTTTTTTTTTTT.....T",
     "TTTTTTTT..&TTTTTTTT..pp.TTTTTTTTTTTT..K..T",
     "TTTTTTT...&.TTTTTTT..pp.&TTTTTTTTTTT....TT",
-    "TTTTTTT....TTTTTTT...pp&%TTTTTTTTTT&%..TTT",
+    "TTTTTTT....TTTTTTT...pp&%TTTTTTTTTT%&..TTT",
     "TTTTTTTT....TTTTT....wp..%TTTTTTTTT%cccTTT",
-    "TTTTTTTT&&.TTTT.....pppH....TTTT....ccTTTT",
-    "TTTTTTT.....T.....ppp.ppppp..%%&....ccTTTT",
-    "TTTTT...........pppp.C...pppp.%.......TTTT",
+    "TTTTTTTT*&.TTTT.....pppH....TTTT....ccTTTT",
+    "TTTTTTT.&...T.....ppp.ppppp..&&&....ccTTTT",
+    "TTTTT...........pppp.C...pppp.&.......TTTT",
     "TTTTT...F...ppppp..........ppp,,,,,G,.TTTT",
-    "TTTT..Z#.up#pp....TTT%&TT....,,,,v,,,,TTTT",
+    "TTTT..Z#.up#pp....TTT%%TT....,,,,v,,,,TTTT",
     "TTTTT....ppp....TTTTTTTTTTTT,,,,,,,,,,,TTT",
     "TTTTT.....pp..TTTTTTTTTTTTTT.,,M,,,,,,.TTT",
-    "TTTTT.....ppp&&TTTTTTTTTTTTT..,,,,,,,.TTTT",
-    "TTTTT......ppp*.TTTTTTTTTTT..ppp.....TTTTT",
-    "TTTTTT.....%ppppTTTTTTTTTT...pp....%%TTTTT",
-    "TTTTTTTTT.T&%.ppp.TTTTTTT...ppp.T.TTTTTTTT",
+    "TTTTT.....ppp*&TTTTTTTTTTTTT..,,,,,,,.TTTT",
+    "TTTTT......ppp&.TTTTTTTTTTT..ppp.....TTTTT",
+    "TTTTTT.....%ppppTTTTTTTTTT...pp....**TTTTT",
+    "TTTTTTTTT,T&%.ppp.TTTTTTT...ppp.T.TTTTTTTT",
     "TTTTTTTTTTTT...ppp.TTTTT...ppp.TTTTTTTTTTT",
-    "TTTTTTTTTTTTT...pp....*&..ppp.TTTTTTTTTTTT",
+    "TTTTTTTTTTTTT...pp....*%..ppp.TTTTTTTTTTTT",
     "TTTTTTTTTTTTTT...pp...%.ppp..TTTTTTTTTTTTT",
-    "TTTTT....TTTTTT..ppp...ppp.TTTTTTTTTTTTTTT",
-    "TTTT...S.TTTTTT...ppp.ppp..TTTTTTTTTTTTTTT",
+    "TTTTT...%TTTTTT..ppp...ppp.TTTTTTTTTTTTTTT",
+    "TTTT....*TTTTTT...ppp.Spp..TTTTTTTTTTTTTTT",
     "TTTT..J..TTTTTT...5#pqp#....TTTTTTT.T..TTT",
     "TTTT.....TTTTTT......ppp....TTTTTTT..$..TT",
     "TTTT.....TTTTTTT...pppppp..TTTTTTTT..I..TT",
     "TTTTTTccc.TTTTT...ptpB.ppp.TTTTTTTT2....TT",
     "TTTTTTccc.TTTT...ppp....ppp.TTTTTT.....TTT",
-    "TTTTTTccc&TTT...ppp......ppp..TTTT....TTTT",
-    "TTTTTTT..&TTT...pp..&%%...pp&&TTT....TTTTT",
+    "TTTTTTccc&TTT...ppp..&...ppp..TTTT...,TTTT",
+    "TTTTTTT..&TTT...pp..&&&...pp&&TTT....TTTTT",
     "TTTTTTT.......ppp..TTTTTT..ppp.......TTTTT",
     "TTTTTTT......ppp..TTTTTTT...ppp.....TTTTTT",
     "TTTTTT.....pppp.TTTTTTTTTT...pppp....TTTTT",
     "TTTTT.....jpp...TTTTTTTTTTT....plp....TTTT",
     "TTTTTT....pp.&&TTTTTTTTTTTT....ppp..&%TTTT",
-    "TTTTT.&...pppp&.TTTTTTTTTTT...ppp....TTTTT",
-    "TTTTTT&.k...pppp..TTTTTTTT...pnp.....TTTTT",
+    "TTTTT.*...pppp&.TTTTTTTTTTT...ppp....TTTTT",
+    "TTTTTT%.k...pppp..TTTTTTTT...pnp.....TTTTT",
     "TTTTTTT.......ppp..TTTTT.%%.ppp......TTTTT",
-    "TTTTTT.........ppp..T.T..%pppp.......TTTTT",
-    "TTccccccT&%TT...ppp.....ppp...TT.TT..TTTTT",
-    "TTTT...TTTTTTTT.&pppp..ppp..TTTTTTcccccTTT",
-    "TTT...TTTTTTTTTT&..pphppp*.TTTTTTTTT*..TTT",
-    "TTT.V.TTTTTTTTTTT.E..ppp*&TTTTTTTTTT%...TT",
+    "TTTTTT....&....ppp..T.T..%pppp.......TTTTT",
+    "TTccccccT&&TT...ppp.....ppp...TT.TT..TTTTT",
+    "TTTT...TTTTTTTT.%pppp..ppp..TTTTTTcccccTTT",
+    "TTT...TTTTTTTTTT%..pphppp..TTTTTTTTT*..TTT",
+    "TTT.V.TTTTTTTTTTT.E..ppp&&TTTTTTTTTT%...TT",
     "TTTTTTTTTTTTTTTTTT...Ap..TTTTTTTTTTTT.YTTT",
     "TTTTTTTTTTTTTTTTTT...pp..TTTTTTTTTTTTT.TTT",
     "TTTTTTTTTTTTTTTTTTT%&pp..TTTTTTTTTTTTTTTTT",
@@ -559,7 +559,7 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
     "D":{lantern:"school-lamp",name:"School lamp"},
     "E":{friend:"stag",name:"Old Brambleback",say:[["","He walks beside you as far as the gate, and waits there."]]},
     "F":{prop:"chime",name:"Willow chime",use:"Ring",then:[{do:"say",lines:[["","Somewhere, a door remembers how to open."]]},{do:"spawn",pack:["husk","husk","husk","husk","husk","husk"],at:"F"}]},
-    "G":{prop:"chime",name:"Stone chime",use:"Ring",then:[{do:"say",lines:[["kit","That daisy again. Sorrel, isn’t it on your shield?","surprised"],["sorrel","Lots of things have flowers on.","calm"]],if:{"quest-nettlecombe":false}},{do:"spawn",pack:["spitter","spitter","spitter","husk","husk"],at:"G"}]},
+    "G":{prop:"chime",name:"Stone chime",use:"Ring",then:[{do:"say",lines:[["kit","There’s a daisy carved here. Sorrel, isn’t that on your shield?","surprised"],["sorrel","Lots of things have flowers on.","calm"]],if:{"quest-nettlecombe":false}},{do:"spawn",pack:["spitter","spitter","spitter","husk","husk"],at:"G"}]},
     "H":{friend:"spirit",name:"Lost merchant",if:{pouch:null},say:[["spirit","I’ve lost a caravan. It was right behind me.","sad"]],then:[{do:"scene",id:"lost-caravan"}]},
     "I":{chest:"small"},
     "J":{chest:"small"},
@@ -598,9 +598,9 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
     "*":{crate:"barrel"} } });
 
 Content.scene({ id:'nettlecombe-stone', place:'canopy', lines:[
-  ['','Under the moss on the stone there is a name. Nettlecombe. The old stag folds his knees and lies down.'],
+  ['','There’s a stone here with a village’s name on it: Nettlecombe. The old stag folds his knees and lies down beside it.'],
   ['purl','Does he know where he is?','worried'],
-  ['sorrel','He knows where to wait for us.','calm'] ] });
+  ['sorrel','Not yet. He can come home with us until he does.','calm'] ] });
 Content.scene({ id:'counting', place:'inn', lines:[
   ['kit','Can we go back to the Seed Path? I left something there.','worried'],
   ['sorrel','What was it?','calm'],
@@ -646,7 +646,7 @@ Content.scene({ id:'lost-caravan', place:'canopy', lines:[
     { label:'Save the seeds', sub:'A new bed in Moss’s garden.', set:{ pouch:'garden' }, give:{ seed:'nettlecombe-mint' }, lines:[ ['moss','I’ll just know where it is.','calm'] ] },
     { label:'Lend the lantern', sub:'The caravan comes to visit Kindlewick.', set:{ pouch:'merchant' }, lines:[ ['spirit','I’ll bring it back. I’m very nearly certain.','happy'] ] } ] } });
 Content.scene({ id:'guest-book', place:'inn', lines:[
-  ['','One face of the Hearthstone lights. On the inn sign, a blank line fills itself in.'],
+  ['','The old stone under the inn fire lights up on one side. On the sign outside, a blank line fills itself in: Nettlecombe.'],
   ['kit','Sorrel. The last entry in the guest book. That’s your handwriting.','surprised'],
   ['sorrel','I’ve never been here before.','sad'] ] });
 Content.scene({ id:'cold-oven', place:'village', lines:[
@@ -671,11 +671,11 @@ Content.chapter({ id:1, name:'Butterbank', theme:'butterbank', line:'The bakery 
 const Q = Content.quest;
 Q({ id:'seed-path', chapter:1, order:1, name:'The Seed Path', blurb:'Something heavy walks up and down the wood.', map:{ x:.28, y:.84 }, steps:[ {area:'seed-path'}, {moment:'relight'}, {scene:'first-campfire'}, {give:{memory:'shield-toss'}} ] });
 Q({ id:'flour-road', chapter:1, order:2, name:'The Runaway Bakery', blurb:'The bakery left at dawn. Follow the flour.', map:{ x:.62, y:.64 }, steps:[ {area:'flour-road'} ] });
-Q({ id:'millrace', chapter:1, order:3, name:'The Millrace', blurb:'Stop a building before it reaches the weir.', map:{ x:.8, y:.4 }, steps:[ {give:{hero:'moss'}}, {area:'millrace'}, {give:{memory:'long-way-round'},if:{mill:'divert'}}, {give:{memory:'everybody-out'},if:{mill:'evacuate'}} ] });
-Q({ id:'nettlecombe', chapter:1, order:4, name:'Late for School', blurb:'The old stag wants to show you a gate.', map:{ x:.38, y:.18 }, steps:[ {area:'nettlecombe'}, {scene:'guest-book'} ] });
-Q({ id:'cold-oven', chapter:1, order:5, optional:true, name:'The Cold Oven', blurb:'Purl has been practising an apology.', map:{ x:.14, y:.44 }, needs:{ 'quest-millrace':true }, steps:[ {scene:'cold-oven'}, {give:{memory:'warm-side'}} ] });
-Q({ id:'counting', chapter:1, order:7, optional:true, name:'Coming, Ready or Not', blurb:'Kit left something on the Seed Path, a long time ago.', map:{ x:.46, y:.42 }, needs:{ 'quest-nettlecombe':true }, steps:[ {scene:'counting'}, {area:'seed-path', goals:[ {do:'use',at:'u',text:'Stand where Gran used to count'}, {do:'use',at:'v',text:'Look behind the hedge by the ford'}, {do:'use',at:'w',text:'Cross the plank to Nobody’s island'}, {do:'use',at:'y',text:'Look in the best hiding place'} ]}, {give:{page:'found-you',buttons:60}} ] });
-Q({ id:'jar-of-pond', chapter:2, order:8, optional:true, name:'Pond, Some Of', blurb:'Moss has a jar with its own blanket.', map:{ x:.72, y:.68 }, needs:{ 'quest-eel-locks':true }, steps:[ {scene:'jar'}, {area:'nettlecombe', goals:[ {do:'use',at:'2',text:'Try the jar somewhere quiet'}, {do:'use',at:'3',text:'Try the jar by the brook'}, {do:'use',at:'4',text:'Find somewhere the right size'} ]}, {give:{page:'pond-label',buttons:80}} ] });
+Q({ id:'millrace', chapter:1, order:3, name:'The Millrace', blurb:'The bakery is wading for the weir, and the baker’s still inside. Stop it.', map:{ x:.8, y:.4 }, steps:[ {give:{hero:'moss'}}, {area:'millrace'}, {give:{memory:'long-way-round'},if:{mill:'divert'}}, {give:{memory:'everybody-out'},if:{mill:'evacuate'}} ] });
+Q({ id:'nettlecombe', chapter:1, order:4, name:'Late for School', blurb:'The old stag wants to show you a school gate, in a village nobody remembers.', map:{ x:.38, y:.18 }, steps:[ {area:'nettlecombe'}, {scene:'guest-book'} ] });
+Q({ id:'cold-oven', chapter:1, order:5, optional:true, name:'The Cold Oven', blurb:'Purl froze the baker’s oven last winter, and has been practising an apology.', map:{ x:.14, y:.44 }, needs:{ 'quest-millrace':true }, steps:[ {scene:'cold-oven'}, {give:{memory:'warm-side'}} ] });
+Q({ id:'counting', chapter:1, order:7, optional:true, name:'Coming, Ready or Not',  own:'kit', prize:'Kit’s own story. Kit learns a new move.', blurb:'Kit used to play hide and seek with Gran on the Seed Path. Help find what Kit left there.', map:{ x:.46, y:.42 }, needs:{ 'quest-nettlecombe':true }, steps:[ {scene:'counting'}, {area:'seed-path', goals:[ {do:'use',at:'u',text:'Stand where Gran used to count'}, {do:'use',at:'v',text:'Look behind the hedge by the ford'}, {do:'use',at:'w',text:'Cross the plank to Nobody’s island'}, {do:'use',at:'y',text:'Look in the best hiding place'} ]}, {give:{page:'found-you',buttons:60}} ] });
+Q({ id:'jar-of-pond', chapter:2, order:8, optional:true, name:'Pond, Some Of',  own:'moss', prize:'Moss’s own story. Moss learns a new move.', blurb:'Moss keeps the last of an old pond in a jar. Help find it somewhere to live.', map:{ x:.72, y:.68 }, needs:{ 'quest-eel-locks':true }, steps:[ {scene:'jar'}, {area:'nettlecombe', goals:[ {do:'use',at:'2',text:'Try the jar somewhere quiet'}, {do:'use',at:'3',text:'Try the jar by the brook'}, {do:'use',at:'4',text:'Find somewhere the right size'} ]}, {give:{page:'pond-label',buttons:80}} ] });
 Q({ id:'mite-rodeo', chapter:1, order:6, optional:true, name:'The Mite Rodeo', blurb:'Somebody left the flour store open. Again.', map:{ x:.88, y:.74 }, needs:{ 'quest-millrace':true }, steps:[ {area:'flour-road', goals:[ {do:'beat',foe:'mite',count:40,text:'Round up forty mites'} ]}, {give:{seed:'pumpkin'}} ] });
 Q({ id:'putting-back', chapter:1, order:30, optional:true, name:'Putting Things Back', blurb:'Kit has unpacked. Some of it was other people’s.', map:{ x:.44, y:.66 }, needs:{ 'quest-hundred-year-table':true }, steps:[ {area:'flour-road', goals:[ {do:'use',at:'h',text:'Give the signpost its arm back'}, {do:'use',at:'j',text:'Put the padlock back on the flour store'}, {do:'use',at:'l',text:'Find the door that goes with the doorknob'}, {do:'beat',foe:'any',count:8,text:'See off whatever was leaning on the door'} ]}, {scene:'kit-caught'}, {give:{page:'not-mine',buttons:200}} ] });
 })();
