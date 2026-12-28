@@ -14,7 +14,7 @@ Content.dares = [
   { id: 'soaked', hero: 'moss', name: 'Bath night', text: 'Get 10 foes wet.', say: 'Behind the ears as well.' },
   { id: 'sneeze4', hero: 'purl', name: 'Nobody had a hanky', text: 'Catch 4 foes in one of Purl’s sneezes.', say: 'Bless you. Bless them, too.' },
   { id: 'pepper3', hero: 'purl', name: 'All the best sneezes', text: 'Sneeze 3 different kinds of sneeze.', say: 'There’s a fourth. Purl won’t discuss it.' },
-  { id: 'clank2', hero: 'brass', name: 'A clanker for company', text: 'Have 2 of Brass’s clankers out at once.', say: 'They’ve already started a union.' },
+  { id: 'clank2', hero: 'brass', name: 'A clanker for company', text: 'Build 3 clankers with Brass.', say: 'They’ve already started a union.' },
   { id: 'overkill', hero: 'brass', name: 'Mind the furniture', text: 'Send 6 foes flying into things.', say: 'The things are fine. Brass checked.' },
   { id: 'read4', hero: 'nim', name: 'Taking the register', text: 'Read out 4 foes at once with Nim.', say: 'All present. All regretting it.' },
   { id: 'hush', hero: 'nim', name: 'No talking', text: 'Stop 4 attacks before they land.', say: 'Thank you. That’s much better.' },

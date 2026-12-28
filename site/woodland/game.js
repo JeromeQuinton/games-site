@@ -8,10 +8,11 @@ const COL = { ink: '#142E30', linen: '#FFF3D7', ember: '#FFBC62', moss: '#A8D29D
 const blank = () => ({ v: 2, flags: {}, heroes: ['sorrel', 'kit'], party: ['sorrel', 'kit'], lead: 'sorrel', level: 1, xp: 0, bag: [], worn: {}, perks: {}, areas: {}, meal: null, memories: ['shield-toss'], equipped: { 'kit+sorrel': 'shield-toss' }, outings: 0, buttons: 0, ledger: [], given: {}, projects: [], trophies: [], pages: [], seeds: {}, items: [], gear: {}, talents: {}, best: {}, seen: {}, quest: null, village: {}, settings: { sound: true, music: true, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, big: false, left: false, contrast: false, buzz: true } });
 const load = k => { try { const s = JSON.parse(localStorage.getItem(k)); return s && s.v === 2 ? s : null; } catch (e) { return null; } };
 let save = blank(); if (Q.has('fresh')) try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + 'b'); } catch (e) { }
-{ const s = load(KEY) || load(KEY + 'b'); if (s) { save = Object.assign(blank(), s); save.settings = Object.assign(blank().settings, s.settings); save.settings.auto = false; } }
+{ const s = load(KEY) || load(KEY + 'b'); if (s) { save = Object.assign(blank(), s); const z = blank(); for (const k in z) if (save[k] == null && z[k] != null) save[k] = z[k]; for (const k of ['heroes', 'party']) { save[k] = Array.isArray(save[k]) ? save[k].filter(h => Content.heroes[h]) : []; if (!save[k].length) save[k] = z[k]; } if (save.road) save.road.seen = save.road.seen || {}; save.settings = Object.assign(blank().settings, s.settings); save.settings.auto = false; } }
 let solo = Q.has('area') || Q.has('deep') || Q.has('scene') || Q.has('all'); if (solo) save = blank(); // test links never touch the real save
 const PICS = 'moss-ember-photos'; let mem = null; function photos() { if (mem) return mem; try { mem = JSON.parse(localStorage.getItem(PICS)) || []; } catch (e) { mem = []; } return mem = Array.isArray(mem) ? mem : []; } function album(l) { mem = l; if (solo) return true; try { localStorage.setItem(PICS, JSON.stringify(l)); return true; } catch (e) { l.pop(); return false; } }
-function commit() { if (solo) return; try { const now = JSON.stringify(save), old = localStorage.getItem(KEY); if (old) localStorage.setItem(KEY + 'b', old); localStorage.setItem(KEY, now); } catch (e) { } }
+// The save goes first, then the spare copy. A damaged save never replaces a good spare.
+function commit() { if (solo) return; let old = null; try { old = load(KEY) && localStorage.getItem(KEY); } catch (e) { } const now = JSON.stringify(save), put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }; if (!put(KEY, now)) { try { localStorage.removeItem(KEY + 'b'); } catch (e) { } if (!put(KEY, now)) { if (!commit.said) { commit.said = true; toast('There’s no room left on this phone, so the game can’t save.'); } return; } } if (old) put(KEY + 'b', old); }
 
 // ---- clock and helpers ----
 let sharp = 2, late = 0, W = 0, H = 0, dpr = 1, time = 0, prev = 0, waits = [], run = 0, screen = '', toastT = 0, warmth = 1, frames = [];
@@ -69,6 +70,9 @@ const host = { get save() { return save; }, commit, face, icon, icon1: true, nam
   road(A) { if (A.peace || A.yard || A.memory || A.road === false || !window.Road || !(save.outings > 0 || solo)) return null; return Q.get('road') || Road.choose(save); }, rival: () => (save.rival || {}).won || 0,
   roadDone(e) { if (rehearsal && e.kind === 'knight') return; const r = save.road = save.road || { seen: {}, last: '' }; r.last = e.kind; if (e.won) { r.seen[e.kind] = (r.seen[e.kind] || 0) + 1; if (e.kind === 'ducks') save.best.ducks = (save.best.ducks || 0) + 3; } if (e.kind === 'knight' && e.won) { const v = save.rival = save.rival || { won: 0 }; v.won = Math.min(6, v.won + 1); } commit(); },
   remembered(id, secs) { const m = save.best.remember = save.best.remember || {}, n = Math.max(1, Math.round(secs)), best = !m[id] || n < m[id], say = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; if (best) m[id] = n; commit(); return { best, text: best ? say(n) : `${say(n)}. Your best is ${say(m[id])}.` }; },
+  // troublemakers: only in places you have been before, and never in the middle of a first visit
+  wanted(A) { if (!window.Wanted || A.peace || A.yard || A.memory || A.deep) return null; const id = Q.get('wanted'); if (id) return Wanted.list().find(w => w.id === id) || null; return save.areas[A.id] && save.areas[A.id].done ? Wanted.choose(save, A.id) : null; },
+  bounty(id) { const w = save.wanted = save.wanted || {}, first = !w[id]; w[id] = (w[id] || 0) + 1; let got = null; if (first && window.Loot && Loot.bounty) try { got = Loot.bounty(save, id); } catch (e) { console.error(e); } commit(); return got && (got.kind ? got : { kind: 'item', item: got }); },
   // dares, the festival, and pictures taken at lanterns
   dare: () => Q.get('dare') || save.dare || null, dareDone(id) { (save.dares = save.dares || {})[id] = true; save.dare = null; commit(); },
   fairDone(id, n, won) { const b = save.best.fair = save.best.fair || {}, low = id === 'cheese', best = won && (!b[id] || (low ? n < b[id] : n > b[id])); if (best) { b[id] = n; commit(); } return { best, text: b[id] ? `Your best is ${b[id]}${low ? ' seconds' : ''}.` : '' }; },
@@ -78,12 +82,12 @@ async function area(id, o = {}) { let at = id; for (;;) { const st = o.fresh || 
 // ---- the Deep Wood: one depth after another, laid out afresh each time, until you fall or have had enough ----
 const deepOpen = () => solo || !!save.flags['quest-seed-path'];
 async function deep() {
-  const done = c => Content.questList().filter(q => q.chapter === c && !q.optional).every(q => save.flags['quest-' + q.id]), run = save.deep = save.deep || { depth: 1, start: Math.max(1, save.level - 1), seed: 1 + Math.floor(Math.random() * 9999), gifts: [], lands: done(3) ? 6 : done(2) ? 5 : done(1) ? 3 : 2 };
-  Object.assign(host, { run, after: 'Go deeper' }); let end = ''; $('card').hidden = true;
+  const done = c => Content.questList().filter(q => q.chapter === c && !q.optional).every(q => save.flags['quest-' + q.id]), run = save.deep = { depth: 1, start: Math.max(1, save.level - 1), seed: 1 + Math.floor(Math.random() * 9999), gifts: [], lands: done(3) ? 6 : done(2) ? 5 : done(1) ? 3 : 2, ...save.deep };
+  Object.assign(host, { run, after: 'Go deeper' }); let end = run.over ? 'fell' : ''; run.gifts = run.gifts || []; $('card').hidden = true; if (!end && run.owes && !await offerGift(run)) end = 'home'; if (!end) run.owes = false;
   while (!end) {
     commit(); host.mods = Deep.mods(run); host.kit = k => Deep.kit(k, run); Content.areas.deep = Deep.area(run); show('play'); size(); const r = await Play.enter(host, 'deep', { party: save.party.slice(0, 3), lead: save.lead }); save.best.deep = Math.max(save.best.deep || 0, run.depth); commit();
     if (r.fell) { end = 'fell'; break; } if (!r.finished) { end = 'home'; break; }
-    run.depth++; const g = await offerGift(run); if (!g) { end = 'home'; break; }
+    run.depth++; run.owes = true; commit(); if (!await offerGift(run)) { end = 'home'; break; } run.owes = false;
   }
   save.dare = null; Object.assign(host, { run: null, after: '', mods: undefined, kit: null }); const got = end === 'fell' ? run.depth : 0; if (got) { save.deep = null; save.meal = null; save.outings++; } commit();
   if (got) await new Promise(r => { show('card'); place = 'underbough'; beep('page'); panel(`<h2>You got to depth ${got}</h2><p>${got >= (save.best.deep || 0) ? 'That’s your deepest yet.' : `Your deepest is ${save.best.deep}.`} Everything you found is in the bag.</p>`, [['Home', () => { $('card').hidden = true; r(); }]]); }); village();
@@ -91,7 +95,7 @@ async function deep() {
 const offerGift = run => new Promise(r => { show('card'); place = 'underbough'; beep('memory'); const box = panel(`<h2>Depth ${run.depth}. Take one with you.</h2><div class="gifts"></div>`, []), row = box.querySelector('.gifts'); for (const q of Deep.offer(run)) { const b = document.createElement('button'), n = run.gifts.filter(x => x === q.id).length; { const c = document.createElement('canvas'); c.width = c.height = 120; b.append(Art.gift && draw('gift', c.getContext('2d'), q.id, 60, 60, 116) !== false ? c : icon(q.icon, 60, COL.ember)); } b.insertAdjacentHTML('beforeend', `<b>${esc(q.name)}${n ? ' again' : ''}</b><span>${esc(q.good)}</span><em>${esc(q.bad)}</em>`); b.onclick = () => { beep('pick'); buzz(15); run.gifts.push(q.id); $('card').hidden = true; r(q); }; row.append(b); } if (!row.children.length) { const b = document.createElement('button'); b.textContent = 'You have one of everything. Go deeper.'; b.onclick = () => { beep('pick'); $('card').hidden = true; r({}); }; row.append(b); } const h = document.createElement('button'); h.textContent = 'Go home for now'; h.onclick = () => { beep('tap'); $('card').hidden = true; r(null); }; box.append(h); });
 async function start(id, from = 0) { try { await trip(id, from); } finally { if (save.dare) { save.dare = null; commit(); } } } // a dare lasts for one trip
 async function trip(id, from) {
-  const q = Content.quests[id], first = !save.flags['quest-' + id]; if (!q) return; rehearsal = first ? null : {}; const gifts0 = given.length; let won = true; $('card').hidden = true;
+  const q = Content.quests[id], first = !save.flags['quest-' + id]; if (!q) return; rehearsal = first ? null : { ['quest-' + id]: false }; const gifts0 = given.length; let won = true; $('card').hidden = true;
   if (Village.standin && save.heroes.length > 3 && !from) { if (!await party()) return village(); }
   for (let i = from; i < q.steps.length; i++) { const s = q.steps[i]; if (!Content.has(flagsNow(), s.if)) continue; if (first) { save.quest = { id, step: i }; commit(); }
     if (s.scene) await scene(s.scene); else if (s.moment === 'relight') await relight(); else if (s.give) { if (first && give(`quest:${id}:${i}`, s.give)) await gift(s.give, 'Something new'); }
@@ -103,7 +107,7 @@ function village() { run++; place = null; $('card').hidden = true; show('village
 function settings(p) { Object.assign(save.settings, p); if ('light' in p) { save.ease = 0; ease(p.light ? 3 : 0); } apply(); commit(); }
 function apply() { const s = save.settings; snd('volume', { music: s.music ? 1 : 0, fx: s.sound ? 1 : 0, voice: s.sound ? 1 : 0 }); snd('mute', !s.music && !s.sound); document.body.classList.toggle('big', !!s.big); document.body.classList.toggle('left', !!s.left); document.body.classList.toggle('auto', !!s.auto); }
 function toast(t, secs = 2.2) { $('toast').textContent = t; $('toast').classList.remove('off'); toastT = time + secs; }
-function reset(quiet) { try { const old = localStorage.getItem(KEY); if (old) localStorage.setItem('moss-ember-old', old); localStorage.removeItem(KEY); localStorage.removeItem(KEY + 'b'); } catch (e) { } save = blank(); solo = false; given = []; if (!quiet) boot(); }
+function reset(quiet) { try { const old = localStorage.getItem(KEY); if (old) try { localStorage.setItem('moss-ember-old', old); } catch (e) { } localStorage.removeItem(KEY); localStorage.removeItem(KEY + 'b'); } catch (e) { } save = blank(); solo = false; given = []; if (!quiet) boot(); }
 
 // ---- frame ----
 function frame(ms) {

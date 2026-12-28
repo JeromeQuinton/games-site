@@ -143,3 +143,34 @@ Content.epilogue = {
 };
 void T;
 })();
+(function () {
+'use strict';
+/* What neighbours say to each other once the story is finished. Same rows as CHATS in village-data.js: [on, who, line, who, line]. */
+const E = 'quest:hundred-year-table';
+Content.afterChats = [
+  [E, 'sorrel', 'I slept until ten. On purpose.', 'baker', 'We know. We all tiptoed past.'],
+  [E, 'sorrel', 'I’ve nothing to guard today.', 'moss', 'You could guard my sandwich.'],
+  [E, 'kit', 'Somebody called me “innkeeper”.', 'brass', 'Did you look behind you?'],
+  [E, 'kit', 'It’s my inn. I can’t borrow my own spoons.', 'purl', 'You could ask yourself nicely.'],
+  [E, 'moss', 'I told Harriet how it all ended.', 'nim', 'She rippled. I’ve got it in writing.'],
+  [E, 'moss', 'The Root’s having a lie-in.', 'miller', 'After a hundred years, so would I.'],
+  [E, 'purl', 'Nothing’s gone wrong since breakfast.', 'worker', 'It’s only ten past nine.'],
+  [E, 'purl', 'It all worked out. I keep checking.', 'sorrel', 'Check again after lunch.'],
+  [E, 'brass', 'Nothing’s broken. I’ve looked everywhere.', 'kit', 'I could break something.'],
+  [E, 'brass', 'I’ve built a longer table, for visitors.', 'miller', 'I know. It’s in my field.'],
+  [E, 'nim', 'I’ve written “The End”. It looks rude.', 'purl', 'Put “for now” after it.'],
+  [E, 'nim', 'Today’s minutes say “nothing happened”.', 'sorrel', 'It’s your best one yet.'],
+  ['quest:somebodys-home', 'sorrel', 'I’ve been home. I checked every door.', 'kit', 'Were any of them open? Just asking.'],
+  ['quest:somebodys-home', 'sorrel', 'I’ve grown. It’s written on a doorframe.', 'brass', 'I’ll see about a taller door.'],
+  ['quest:putting-back', 'kit', 'I’ve put it all back. Every last thing.', 'sorrel', 'That’s my scarf you’re wearing.'],
+  ['quest:putting-back', 'kit', 'Everybody’s got their things back.', 'miller', 'My door opens! Come and watch.'],
+  ['quest:harriets-day-out', 'moss', 'Harriet’s met a marsh. They got on.', 'purl', 'How could you tell which was which?'],
+  ['quest:harriets-day-out', 'moss', 'Harriet won’t stop talking about the marsh.', 'brass', 'Is that the dripping?'],
+  ['quest:by-appointment', 'purl', 'I got BOOKED. For a sneeze.', 'nim', 'I’ve put you in for next spring.'],
+  ['quest:by-appointment', 'purl', 'Three hundred candles. One go.', 'baker', 'And one cake. It was a good cake.'],
+  ['quest:familiar-ears', 'brass', 'It was spoons. It was spoons all along.', 'kit', 'I’ve got some spoons. They’re yours.'],
+  ['quest:familiar-ears', 'brass', 'These are Gran’s ears, you know.', 'purl', 'They suit you.'],
+  ['quest:second-post', 'nim', 'That post was a hundred years late.', 'worker', 'I’m still waiting for a parcel.'],
+  ['quest:second-post', 'nim', 'They’d left a biscuit for the postman.', 'baker', 'Please tell me you didn’t eat it.'],
+];
+})();

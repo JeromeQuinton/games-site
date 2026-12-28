@@ -1,7 +1,7 @@
 /* Things met on the road: words only. Every line is [who, text], under 70 letters.
-   who is a hero id, 'knight', 'mouse' (the pie cart's driver) or '' (nobody speaking).
+   who is a hero id, 'knight', 'mouse' (the pie cart's driver), 'toller' (the very small toad), 'racer' (the snail) or '' (nobody speaking).
    Hero lines can always be dropped if that hero isn't out: the rest still makes sense without them.
-   In star, cart, ducks and hat, the first list of each key needs no hero at all. */
+   In everything but the knight, the first list of each key needs no hero at all. */
 (function (root) {
 'use strict';
 const Content = root.Content = root.Content || {};
@@ -86,6 +86,72 @@ Content.road = {
       [['', 'The hat is yours. It seems relieved.']],
       [['kit', 'It fits! It fits if I don’t look down.']],
       [['brass', 'All that, for a hat. Can I try it on?']]
+    ]
+  },
+  wash: {
+    see: [
+      [['', 'Somebody’s washing goes past. All of it. At speed.']],
+      [['purl', 'Those are bloomers. Those are FLYING bloomers.']],
+      [['brass', 'After those socks! They’re a pair!']]
+    ],
+    last: [
+      [['', 'One to go. It’s a vest. It’s enjoying itself.']],
+      [['kit', 'One left! I’m not wearing any of the others.']],
+      [['nim', 'Four recovered. One vest, at large.']]
+    ],
+    won: [
+      [['', 'All five, hardly muddy. A window opens and says bless you.']],
+      [['moss', 'All in. Shame. It looked happy out there.']],
+      [['sorrel', 'Folded, too. Don’t ask me how.']]
+    ],
+    lost: [
+      [['', 'The last of it goes over the trees, waving.']],
+      [['kit', 'Somewhere, a tree’s about to be very smart.']],
+      [['purl', 'It’s all right. It’ll come back when it’s dry.']]
+    ]
+  },
+  toll: {
+    ask: [
+      [['toller', 'Halt. This is a toll. I’m the toll.']],
+      [['toller', 'Pay up, or meet my security. He’s bigger. Most things are.']],
+      [['toller', 'New toll. Same road. I’ve put up a very small sign.']]
+    ],
+    paid: [
+      [['toller', 'Lovely. Mind how you go. Mind me, mainly.']],
+      [['toller', 'Thank you. You’re the first. Don’t tell security.']],
+      [['toller', 'Ooh, a shiny one. Would you like a receipt? It’s a leaf.']]
+    ],
+    refused: [
+      [['toller', 'I see. SECURITY! He’s coming. He’s just finding his shoes.']],
+      [['toller', 'Right. I didn’t want to do this. Yes, I did. SECURITY!']],
+      [['kit', 'It’s the principle.'], ['toller', 'It’s SECURITY!']]
+    ],
+    won: [
+      [['toller', 'You’ve beaten security. That’s my cousin. He’ll be fine.']],
+      [['toller', 'No charge, then. Have some of mine. Please go away.']],
+      [['toller', 'I’m thinking of moving into bridges.']]
+    ]
+  },
+  race: {
+    dare: [
+      [['racer', 'Bet you can’t beat me to the lantern.']],
+      [['racer', 'I’m the fastest snail on this road. Ask the other one.']],
+      [['racer', 'Rematch. I’ve been training. I’ve had a leaf.']]
+    ],
+    go: [
+      [['racer', 'I’ll have a small head start. I set off on Monday.']],
+      [['racer', 'Ready, steady, I’ve already gone.']],
+      [['purl', 'It’s halfway there! How is it halfway there?']]
+    ],
+    won: [
+      [['racer', 'You ran. Nobody said anything about running.']],
+      [['racer', 'Second! That’s nearly first. I’ll tell everyone.']],
+      [['nim', 'A photo finish. The snail has asked for a copy.']]
+    ],
+    lost: [
+      [['racer', 'Slow and steady. Mostly I cheated.']],
+      [['racer', 'I win! I’d do a lap, but I’ve got plans this month.']],
+      [['kit', 'We never speak of this.']]
     ]
   }
 };

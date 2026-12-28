@@ -10,21 +10,21 @@ F({ id:'husk', name:'Briar husk', art:'husk', hp:41, dmg:16, speed:2.5, size:.36
 F({ id:'mite', name:'Flour mite', art:'mite', hp:27, dmg:14, speed:2.9, size:.3, xp:3, sight:7,
   blurb:'Charges in a straight line and never looks where it is going.',
   attacks:[{ do:'charge', range:4.5, length:5, windup:.5, rest:1.5, push:1, text:'Charges straight ahead. Its friends are not safe either.' }] });
-F({ id:'crust', name:'Upper Crust', art:'mite', hp:150, dmg:15, speed:2.3, size:.42, xp:14, sight:6, scale:1.25, loot:2,
+F({ id:'crust', name:'Upper Crust', art:'crust', hp:150, dmg:15, speed:2.3, size:.42, xp:14, sight:6, scale:1.25, loot:2,
   blurb:'Started as a crumb. Has done very well for itself and mentions it.',
   attacks:[{ do:'charge', range:4.5, length:6, windup:.65, rest:1.8, push:1, text:'Charges straight ahead, nose in the air.' },
            { do:'slam', range:1.8, radius:1.8, windup:.8, rest:2, push:1, text:'Stamps. Crumbs everywhere.' },
            { do:'summon', range:6, foe:'mite', count:2, windup:.8, rest:6, text:'Rings for the staff.' }] });
-F({ id:'prefect', name:'Prefect', art:'husk', hp:150, dmg:19, speed:2.4, size:.42, xp:14, sight:6, scale:1.3, loot:2,
+F({ id:'prefect', name:'Prefect', art:'prefect', hp:150, dmg:19, speed:2.4, size:.42, xp:14, sight:6, scale:1.3, loot:2,
   blurb:'Has a badge. Made the badge.',
   attacks:[{ do:'swipe', range:1.5, windup:.5, rest:1.2, push:1, text:'Tells you off, with a ruler.' },
            { do:'leap', range:5.5, radius:1.5, windup:.75, rest:2.2, push:1, text:'Leaps out from behind a rule.' },
            { do:'summon', range:6, foe:'husk', count:2, windup:.8, rest:7, text:'Blows a whistle.' }] });
-F({ id:'jumper', name:'Queue-jumper', art:'eel', hp:165, dmg:20, speed:2.6, size:.42, xp:16, sight:6, scale:1.35, loot:2,
+F({ id:'jumper', name:'Queue-jumper', art:'jumper', hp:165, dmg:20, speed:2.6, size:.42, xp:16, sight:6, scale:1.35, loot:2,
   blurb:'Has never once been second.',
   attacks:[{ do:'charge', range:5, length:6, windup:.6, rest:1.6, push:1, text:'Pushes in.' },
            { do:'shoot', range:7, count:3, spread:.6, speed:5.5, windup:.6, rest:2, text:'Spits three cold remarks.' }] });
-F({ id:'wasp', name:'Wasp', art:'moth', hp:215, dmg:22, speed:3.1, size:.42, xp:18, sight:7, scale:1.4, loot:2,
+F({ id:'wasp', name:'Wasp', art:'wasp', hp:215, dmg:22, speed:3.1, size:.42, xp:18, sight:7, scale:1.4, loot:2,
   blurb:'Was invited. Has the invitation. Will show you the invitation.',
   attacks:[{ do:'swipe', range:1.4, windup:.45, rest:1.1, text:'Goes for the jam. You are in front of the jam.' },
            { do:'charge', range:5.5, length:6.5, windup:.65, rest:1.9, push:1, text:'Comes in very low and very straight.' }] });
@@ -145,12 +145,12 @@ F({ id:'engine', name:'The Orchard Engine', art:'engine', hp:5200, dmg:46, speed
       attacks:[{ do:'sweep', range:11, length:7, turn:360, windup:1, rest:1.4, leaves:'fire', text:'Swings the flame the whole way round.' },
                { do:'ring', range:14, count:16, speed:4.5, windup:.9, rest:1, dmg:.8, text:'Blows every valve at once.' }] }] });
 
-F({ id:'stoker', name:'Head Stoker', art:'clinker', hp:260, dmg:30, speed:2.3, size:.46, xp:20, sight:6, scale:1.35, loot:2,
+F({ id:'stoker', name:'Head Stoker', art:'stoker', hp:260, dmg:30, speed:2.3, size:.46, xp:20, sight:6, scale:1.35, loot:2,
   blurb:'Has never let a fire go out. Has never been asked to.',
   attacks:[{ do:'charge', range:5.5, length:7, windup:.65, rest:1.7, push:1, text:'Rolls at you with a full scuttle.' },
            { do:'lob', range:6.5, radius:1.4, windup:.7, rest:1.9, leaves:'fire', text:'Shovels some your way.' },
            { do:'summon', range:6, foe:'clinker', count:2, windup:.8, rest:8, text:'Tips out the grate.' }] });
-F({ id:'chandelier', name:'Chandelier', art:'moth', hp:230, dmg:26, speed:2.8, size:.42, xp:20, sight:7, scale:1.5, loot:2,
+F({ id:'chandelier', name:'Chandelier', art:'chandelier', hp:230, dmg:26, speed:2.8, size:.42, xp:20, sight:7, scale:1.5, loot:2,
   blurb:'Expects to be looked up at.',
   attacks:[{ do:'swipe', range:1.5, windup:.5, rest:1.2, text:'Sweeps past in a great many pieces.' },
            { do:'ring', range:6, count:9, speed:4, windup:.8, rest:2.2, dmg:.7, text:'Sheds a few crystals, for effect.' }] });
@@ -160,7 +160,7 @@ F({ id:'clerk', name:'Root clerk', art:'clerk', hp:61, dmg:26, speed:1.9, size:.
   blurb:'Files roots across your path. Deal with it first.',
   attacks:[{ do:'lob', range:7, radius:1.3, windup:.8, rest:1.9, leaves:'root', text:'Tangles the ground under you with roots.' },
            { do:'shoot', range:7, count:3, spread:.55, speed:5.5, windup:.55, rest:1.5, dmg:.7, text:'Throws three forms, in triplicate.' }] });
-F({ id:'filer', name:'Filing Clerk', art:'clerk', hp:290, dmg:32, speed:2, size:.44, xp:24, sight:8, keep:3.5, scale:1.4, loot:2,
+F({ id:'filer', name:'Filing Clerk', art:'filer', hp:290, dmg:32, speed:2, size:.44, xp:24, sight:8, keep:3.5, scale:1.4, loot:2,
   blurb:'Has put himself under Miscellaneous.',
   attacks:[{ do:'shoot', range:7, count:5, spread:.9, speed:5.2, windup:.65, rest:1.6, dmg:.7, text:'Throws the whole drawer.' },
            { do:'lob', range:7, radius:1.5, windup:.8, rest:2, leaves:'root', text:'Files the ground under you.' },

@@ -9,7 +9,7 @@ const COUNT = {
   pockets: { of: 8, see: (e, S) => e.k === 'picked' && S.add(1) }, junk: { of: 6, see: (e, S) => e.k === 'hit' && e.junk && S.add(1) },
   bloom4: { of: 4, see: (e, S, W) => S.burst(e, W, 'bloom', 'moss', .15) }, soaked: { of: 10, tick(S, W) { for (const f of W.foes) if (f.st.wet > 0 && !f.soaked) { f.soaked = true; S.add(1); } } },
   sneeze4: { of: 4, see: (e, S, W) => S.burst(e, W, 'sneeze', 'purl', .15) }, pepper3: { of: 3, see(e, S) { if (e.k === 'sneeze') { S.set.add(e.el); S.to(S.set.size); } } },
-  clank2: { of: 2, tick: (S, W) => S.to(W.zones.filter(z => z.kind === 'clank' && z.t > 0).length) }, overkill: { of: 6, see: (e, S, W) => e.k === 'wall' && W.lead === 'brass' && S.add(1) },
+  clank2: { of: 3, see: (e, S) => e.k === 'built' && S.add(1) }, overkill: { of: 6, see: (e, S, W) => e.k === 'wall' && W.lead === 'brass' && S.add(1) },
   read4: { of: 4, see: (e, S) => e.k === 'readout' && S.to(e.n) }, hush: { of: 4, see: (e, S, W) => e.k === 'interrupt' && W.lead === 'nim' && S.add(1) },
   untouched: { of: 1, see(e, S) { if (e.k === 'kill') S.kills = (S.kills || 0) + 1; if (e.k === 'ouch' && e.lead) S.hurt = true; }, tick(S, W) { if (W.heat > .06 || W.foes.some(f => f.awake && !f.duel && hypot(f.x - lead(W).x, f.y - lead(W).y) < 11)) return; if (S.kills > 3 && !S.hurt) S.add(1); S.kills = 0; S.hurt = false; } },
   ontime8: { of: 8, see: (e, S) => e.k === 'beat' && S.to(e.n) }, barrel3: { of: 3, see(e, S, W) { if (e.k === 'smash' && /barrel/.test(e.look)) { S.at = W.t; S.got = new Set; } if (S.at && W.t - S.at < .6 && (e.k === 'hit' && e.kind === 'fire' || e.k === 'steam')) S.got.add(e.u || e); }, tick(S, W) { if (!S.at) return; if (W.t - S.at < .6) for (const f of W.foes) if (f.st.wet > 4.4) S.got.add(f); S.to(S.got.size); } },
@@ -54,7 +54,7 @@ function ring(W, H, b) { // a bell has been struck
 }
 const home = c => Object.assign(c, { x: LANE.x, y: LANE.y, vx: 0, vy: 0 });
 function knock(W, H, t, by, power) {
-  if (t.kind === 'bell') return ring(W, H, t); if (W.t < t.hurtT) return; t.hurtT = W.t + .18; const F = W.fair, k = power > 2 ? 9.5 : power > 1 ? 6 : 4.4, d = by && by.x != null ? atan2(t.y - by.y, t.x - by.x) : 0, x = cos(d) + .3, y = sin(d) * .8, m = hypot(x, y) || 1;
+  if (t.kind === 'bell') return ring(W, H, t); if (W.t < t.hurtT || W.fair && W.fair.game && W.fair.t < 0) return; t.hurtT = W.t + .18; const F = W.fair, k = power > 2 ? 9.5 : power > 1 ? 6 : 4.4, d = by && by.x != null ? atan2(t.y - by.y, t.x - by.x) : 0, x = cos(d) + .3, y = sin(d) * .8, m = hypot(x, y) || 1;
   t.vx = max(t.vx, 0) * .6 + x / m * k; t.vy = t.vy * .4 + y / m * k; t.hit = 1; H.say(W, 'cheesehit', { x: t.x, y: t.y, k }); if (F && !F.game && W.t > (F.again || 0)) ring(W, H, F.bells.cheese);
 }
 function point(W, H, n, x, y, why) { const F = W.fair; F.score = max(0, F.score + n); H.say(W, 'fairpoint', { n, x, y, why, score: F.score }); }

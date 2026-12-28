@@ -109,9 +109,12 @@ const everything = save => [...save.bag, ...Object.values(save.worn).flatMap(w =
 // A special weapon is always as strong as the party's level, and shows its newest name and picture.
 function keepUp(save) { for (const it of everything(save)) if (it.heir) { const s = storied(it.storied); if (s && (it.level !== save.level || it.name !== s.name || it.look !== seen(it).look)) { it.level = save.level; refresh(it); } } }
 
+// Something built at home (VillageData.UPGRADES).
+const built = (save, id) => !!((save.village || {}).upgrades || {})[id];
+
 // ---- levels and cards
 const need = level => 60 * level;
-function xp(save, n) { const l = ready(save), levels = []; if (save.level < MAX) { save.xp += n; while (save.level < MAX && save.xp >= need(save.level)) { save.xp -= need(save.level); levels.push(++save.level); l.owed++; } if (save.level >= MAX) save.xp = 0; } return { levels }; }
+function xp(save, n) { const l = ready(save), levels = []; if (built(save, 'reading-lamp')) { l.spare = (l.spare || 0) + n * .05; const m = Math.floor(l.spare); l.spare -= m; n += m; } if (save.level < MAX) { save.xp += n; while (save.level < MAX && save.xp >= need(save.level)) { save.xp -= need(save.level); levels.push(++save.level); l.owed++; } if (save.level >= MAX) save.xp = 0; } return { levels }; }
 let only = { knacks: null, twists: true };
 // A trick for named gear or a hero's own cards waits until the fighting rules list it in World.TRICKS, so nothing is found that does not work yet.
 const works = k => (!only.knacks || only.knacks.includes(k)) && !(KNACKS[k] && KNACKS[k].named && root.World && !(root.World.TRICKS || []).includes(k)), cards = () => Object.values(C.perks || {}), perk = id => C.perks[id], rankOf = (save, id) => (save.perks || {})[id] || 0;
@@ -188,11 +191,24 @@ function drop(save, o) {
   return out;
 }
 
+// The prize for a wanted foe, caught for the first time: Rare or better, and named about one time in three. It suits somebody in the party and beats what they have on.
+// Only makes it. Dropping it, or putting it in the bag, is up to whoever asks. id is whose poster it was; every poster pays the same.
+function bounty(save, id, rng = Math.random) {
+  ready(save); const here = party(save).filter(h => HEROES.includes(h)), who = here.length ? here : HEROES.slice(0, 1), have = everything(save).map(x => x.storied);
+  const gains = it => Math.max(...who.map(h => fits(it, h) && (!it.knack || suitOf(save, h, it.knack)[0] >= .5) ? gain(save, h, it) : -999)); let top = null, most = -Infinity;
+  const attempt = o => { const it = make(save, { rng, ...o }), n = gains(it); if (n > most) { top = it; most = n; } return n > 0 && it; };
+  if (rng() < 1 / 3) for (let i = 0; i < 24; i++) { const it = attempt({ level: save.level + (i >> 3), rarity: 3 }); if (it && it.storied && !have.includes(it.storied)) return it; }
+  // Then a Rare for one hero and one place at a time. Somebody very well dressed gets a slightly higher level, up to four, and the best of those if none beats what they have.
+  const places = who.flatMap(h => SLOTS.map(s => [h, s])).map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  for (let up = 0; up < 5; up++) for (const [h, slot] of places) { const all = BASES.filter(b => b.slot === slot && (!b.hero || b.hero === h)), it = all.length && attempt({ level: save.level + up, rarity: up > 2 ? 3 : 2, base: all[Math.min(all.length - 1, Math.floor(rng() * all.length))].id }); if (it) return it; }
+  return top;
+}
+
 // What home gives you on the road: tonight's supper, the bathhouse or school, a creature at your side, and how two friends settled things.
 const TAGALONG = { stag: { hp: .08 }, mite: { magnet: 1 }, beetle: { armour: .05 }, finch: { fire: .25 } };
 function home(save, hero) {
   const out = {}, put = (o, k = 1) => { for (const s in o || {}) out[s] = (out[s] || 0) + o[s] * k; }, pr = save.projects || [], v = save.village || {}, fl = save.flags || {};
-  if (save.meal && save.meal.boost) put(save.meal.boost, save.meal.hero === hero ? 2 : 1); if (pr.includes('bathhouse')) put({ hp: .1 }); if (pr.includes('rescue-school')) put({ armour: .06 }); put(TAGALONG[v.follower]);
+  if (save.meal && save.meal.boost) put(save.meal.boost, save.meal.hero === hero ? 2 : 1); const tubs = built(save, 'tubs'); if (pr.includes('bathhouse')) put({ hp: tubs ? .15 : .1 }); if (pr.includes('rescue-school')) put({ armour: tubs ? .08 : .06 }); if (built(save, 'awning')) put({ speed: .03 }); put(TAGALONG[v.follower], built(save, 'nest-boxes') ? 1.5 : 1);
   for (const f in fl) if (f.startsWith('bond-')) { const two = f.slice(5).split('+'); if (two.includes(hero) && two.every(x => party(save).includes(x))) put(fl[f] === 'rival' ? { haste: .04 } : { armour: .03 }); }
   return out;
 }
@@ -306,14 +322,15 @@ const spare = save => (ready(save), save.bag.filter(it => !it.keep && !it.heir &
 
 // ---- the forge
 const upCost = it => Math.round((6 + it.level * 2.4) * (1 + (it.up || 0) * .6)), fitCost = it => 15 + it.level * 4, learned = save => Object.keys(ready(save).learned).filter(works);
-function improve(save, uid) { ready(save); const it = anywhere(save, uid); if (!it || (it.up || 0) >= 5 || save.buttons < upCost(it)) return false; const c = upCost(it); pay(save, -c, 'forge'); it.up = (it.up || 0) + 1; it.paid = (it.paid || 0) + Math.floor(c / 2); refresh(it); return true; }
+function improve(save, uid, due) { ready(save); const it = anywhere(save, uid), c = it && (due == null ? upCost(it) : due); if (!it || (it.up || 0) >= 5 || save.buttons < c) return false; if (c) pay(save, -c, 'forge'); it.up = (it.up || 0) + 1; it.paid = (it.paid || 0) + Math.floor(c / 2); refresh(it); return true; }
 // Selling a Rare teaches the forge its knack for good. It can then go on any Fine or Rare piece.
 function fitKnack(save, uid, k) { ready(save); const it = anywhere(save, uid); if (!it || it.storied || it.rarity < 1 || it.knack === k || !learned(save).includes(k) || save.buttons < fitCost(it)) return false; pay(save, -fitCost(it), 'forge'); it.knack = k; refresh(it); return true; }
 
 // The kiln: three pieces of one kind of rarity become one of the next. It keeps the slot if all three share it.
-function fuse(save, uids, rng = Math.random) { const l = ready(save), its = [...new Set(uids)].map(u => find(save, u)); if (its.length !== 3 || its.some(x => !x || x.keep || x.heir) || its[0].rarity > 2 || its.some(x => x.rarity !== its[0].rarity)) return null; const same = its.every(x => x.slot === its[0].slot); save.bag = save.bag.filter(x => !its.includes(x)); for (const x of its) if (x.knack) l.learned[x.knack] = true; const it = make(save, { level: Math.max(...its.map(x => x.level)), rarity: its[0].rarity + 1, rng, slot: same ? its[0].slot : '' }); it.fresh = true; save.bag.push(it); if (it.storied) l.met[it.storied] = true; return it; }
+function fuse(save, uids, rng = Math.random) { const l = ready(save), its = [...new Set(uids)].map(u => find(save, u)); if (its.length !== 3 || its.some(x => !x || x.keep || x.heir) || its[0].rarity > 2 || its.some(x => x.rarity !== its[0].rarity)) return null; const same = its.every(x => x.slot === its[0].slot); save.bag = save.bag.filter(x => !its.includes(x)); for (const x of its) if (x.knack) l.learned[x.knack] = true; const it = make(save, { level: Math.max(...its.map(x => x.level)), rarity: its[0].rarity + 1, rng, slot: same ? its[0].slot : '' }); it.up = built(save, 'chimney') ? 2 : built(save, 'log-pile') ? 1 : 0; if (it.up) refresh(it); it.fresh = true; save.bag.push(it); if (it.storied) l.met[it.storied] = true; return it; }
 // The market stall: three pieces, changed after every outing. What is there is fixed, so closing the game changes nothing.
-function stock(save) { const l = ready(save), at = save.outings || 0; if (!l.stock || l.stock.at !== at) { let x = (at + 3) * 7919 % 2147483647; const rng = () => (x = x * 16807 % 2147483647) / 2147483647; rng(); l.stock = { at, items: [1, 2, 2].map(rarity => make(save, { level: save.level + 1, rarity, rng })) }; } return l.stock.items; }
+function stock(save) { const l = ready(save), at = save.outings || 0; if (!l.stock || l.stock.at !== at) { let x = (at + 3) * 7919 % 2147483647; const rng = () => (x = x * 16807 % 2147483647) / 2147483647; rng(); l.stock = { at, items: [1, 2, 2, ...(built(save, 'second-stall') ? [2] : [])].map(rarity => make(save, { level: save.level + 1, rarity, rng })) }; } return l.stock.items; }
+const moreStock = save => { const s = stock(save); s.push(make(save, { level: save.level + 1, rarity: 2 })); return s; };
 const price = it => Math.round((2 + it.level * .8) * [3, 8, 20, 60][it.rarity]);
 function buy(save, uid) { const it = stock(save).find(x => x.uid === uid); if (!it || save.buttons < price(it) || room(save) >= BAG) return false; pay(save, -price(it), 'market'); save.loot.stock.items = save.loot.stock.items.filter(x => x !== it); it.fresh = true; save.bag.push(it); return true; }
 
@@ -329,5 +346,5 @@ function pack(save, key = 'pedlar', level) {
 function packBuy(save, key, uid) { const it = pack(save, key).find(x => x.uid === uid); if (!it || it.gone || save.buttons < price(it)) return false; makeRoom(save); const old = worn(save, it.for)[it.slot], own = { ...it, stats: { ...it.stats } }; delete own.for; own.uid = ready(save).next++; pay(save, -price(it), 'market'); save.bag.push(own); wear(save, it.for, own.uid); it.gone = { uid: own.uid, old: old ? old.uid : 0 }; return own; }
 function packBack(save, key, uid) { const it = pack(save, key).find(x => x.uid === uid); if (!it || !it.gone) return false; const w = worn(save, it.for); if (!w[it.slot] || w[it.slot].uid !== it.gone.uid) return false; const old = it.gone.old && find(save, it.gone.old); delete w[it.slot]; if (old) wear(save, it.for, old.uid); pay(save, price(it), 'market'); delete it.gone; return true; }
 
-root.Loot = Object.assign(root.Loot || {}, { learnt, carried, carry, teaches, newSkill, sawSkill, skillInfo, SETS, setOf, sets, outfit, wearAll, plan, owned, HEROES, SLOTS, RARITY, KNACKS, BASES, STORIED, MAX, BAG, base, storied, ready, need, xp, perks, perk, learn, unlearn, progress: save => (ready(save), save.level >= MAX ? 1 : save.xp / need(save.level)), rankOf, make, refresh, statsOf, home, fuse, stock, price, buy, pack, packBuy, packBack, HEIRS, heirs, heir, SCARVES, daresDone, scarves, scarfOf, tie, suitOf, drop, worn, fits, kit, score, gain, best, find, wear, off, PARTY_NAMES, parties, saveParty, nameParty, dropParty, useParty, onParty, partyNote, changes, wearBest, worth, take, sell, unsell, spare, upCost, improve, fitCost, learned, fitKnack, party, only: o => { only = { ...only, ...o }; } });
+root.Loot = Object.assign(root.Loot || {}, { moreStock, built, learnt, carried, carry, teaches, newSkill, sawSkill, skillInfo, SETS, setOf, sets, outfit, wearAll, plan, owned, HEROES, SLOTS, RARITY, KNACKS, BASES, STORIED, MAX, BAG, base, storied, ready, need, xp, perks, perk, learn, unlearn, progress: save => (ready(save), save.level >= MAX ? 1 : save.xp / need(save.level)), rankOf, make, refresh, statsOf, home, fuse, stock, price, buy, pack, packBuy, packBack, HEIRS, heirs, heir, SCARVES, daresDone, scarves, scarfOf, tie, suitOf, drop, bounty, worn, fits, kit, score, gain, best, find, wear, off, PARTY_NAMES, parties, saveParty, nameParty, dropParty, useParty, onParty, partyNote, changes, wearBest, worth, take, sell, unsell, spare, upCost, improve, fitCost, learned, fitKnack, party, only: o => { only = { ...only, ...o }; } });
 })(typeof window === 'undefined' ? globalThis : window);

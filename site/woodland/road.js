@@ -2,22 +2,24 @@
 // world.js calls Road.step every tick when W.opts.road names a moment: cart, ducks, hat, knight or star. Words come from Content.road, pictures from play.js.
 (function (root) {
 'use strict';
-const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star'];
+const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star', 'wash', 'toll', 'race'];
 // What the knight can do grows with each duel, so it's never the same one twice.
 const THRUST = { do: 'swipe', range: 1.5, windup: .5, rest: .75, push: 1 }, LUNGE = { do: 'charge', range: 5, length: 5.5, speed: 13, windup: .6, rest: 1 }, LEAP = { do: 'leap', range: 5.5, radius: 1.5, windup: .7, rest: 1.1 }, THORNS = { do: 'shoot', range: 7, count: 3, spread: .7, speed: 7, windup: .55, rest: 1 }, SPIN = { do: 'slam', range: 2, radius: 2.1, windup: .65, rest: 1.2, push: 1 }, FLOURISH = { do: 'ring', range: 6, count: 12, speed: 5, windup: .8, rest: 1.3 };
 const STYLES = [[THRUST, LUNGE], [THRUST, LUNGE, LEAP], [THRUST, LUNGE, THORNS], [THRUST, LEAP, SPIN], [LUNGE, SPIN, THORNS, THRUST], [LUNGE, LEAP, FLOURISH, THRUST, SPIN]];
 if (!C.foes.knight) C.foes.knight = { id: 'knight', name: 'The Thimble Knight', art: 'knight', hp: 215, dmg: 14, speed: 3, size: .36, xp: 26, sight: .01, attacks: STYLES[0], blurb: 'Would like a word, and then a duel.' };
+const FEE = 10, LOTS = 5;
+if (!C.foes.toller) C.foes.toller = { id: 'toller', name: 'The Toll Toad', art: 'toller', hp: 1, dmg: 0, speed: 0, size: .2, xp: 0, attacks: [] };
 const words = (W, kind, key, n) => { const l = ((C.road || {})[kind] || {})[key]; if (!l || !l.length) return []; const here = q => q.every(([who]) => !C.heroes[who] || W.units.some(u => u.id === who)), q = l[n == null ? floor(W.rng() * l.length) : min(n, l.length - 1)] || []; return n == null && !here(q) ? l[0] : q; }; // lines for a hero who stayed at home are dropped in speak
 
 // ---- choosing one ----
 // Everybody meets all five once, gentlest first. After that it is a surprise, and the knight turns up a little more often until the last duel.
-function choose(save, rng = Math.random) { const r = save.road = save.road || { seen: {}, last: '' }, all = KINDS.filter(k => k !== 'knight' || ((save.rival || {}).won || 0) < 6), first = all.find(k => !r.seen[k]); if (first) return first; if (rng() < .15) return null; const l = all.filter(k => k !== r.last); if (l.includes('knight')) l.push('knight'); return l[floor(rng() * l.length)]; }
+function choose(save, rng = Math.random) { const r = save.road = save.road || { seen: {}, last: '' }, all = KINDS.filter(k => (C.road || {})[k] && (k !== 'toll' || (save.buttons || 0) >= FEE)).filter(k => k !== 'knight' || ((save.rival || {}).won || 0) < 6), first = all.find(k => !r.seen[k]); if (first) return first; if (rng() < .15) return null; const l = all.filter(k => k !== r.last); if (l.includes('knight')) l.push('knight'); return l[floor(rng() * l.length)]; }
 
 // ---- finding a place: open ground a little way ahead, away from everything ----
-function spot(W, H, room = 1.6, from = 8, to = 15) {
+function spot(W, H, room = 1.6, from = 8, to = 15, apart = 6) {
   const L = H.lead(W), T = H.target(W), out = [], open = (x, y) => { for (let i = 0; i < 10; i++) if (H.solid(W, x + cos(i * TAU / 10) * room, y + sin(i * TAU / 10) * room)) return false; return !H.solid(W, x, y); };
   for (let y = 1; y < W.h - 1; y++) for (let x = 1; x < W.w - 1; x++) { const d = W.fld ? W.fld[y * W.w + x] : 255; if (d < from || d > to) continue; const p = { x: x + .5, y: y + .5 }; if (!open(p.x, p.y) || '~fmi^='.includes(H.tile(W, p.x, p.y))) continue;
-    if (W.things.some(t => !t.gone && H.dist(t, p) < (t.kind === 'door' || t.kind === 'enter' ? 5 : 2)) || W.foes.some(f => H.dist(f, p) < (f.guardian ? 15 : 6))) continue; out.push([p, (T ? H.dist(p, T) - H.dist(L, T) : 0) + W.rng() * 4]); }
+    if (W.things.some(t => !t.gone && H.dist(t, p) < (t.kind === 'door' || t.kind === 'enter' ? 5 : 2)) || W.foes.some(f => H.dist(f, p) < (f.guardian ? max(apart, 12) : apart))) continue; out.push([p, (T ? H.dist(p, T) - H.dist(L, T) : 0) + W.rng() * 4]); }
   return out.length ? out.sort((a, b) => a[1] - b[1])[0][0] : null;
 }
 const around = (W, H, p, r) => { for (let k = 0; k < 24; k++) { const a = W.rng() * TAU, q = { x: p.x + cos(a) * r, y: p.y + sin(a) * r }; if (!H.solid(W, q.x, q.y) && !H.solid(W, q.x + .4, q.y) && !H.solid(W, q.x - .4, q.y) && (W.fld ? W.fld[floor(q.y) * W.w + floor(q.x)] : 0) < 20) return q; r = max(2.5, r * .96); } return { x: p.x, y: p.y }; };
@@ -25,7 +27,7 @@ const locals = W => { const l = Object.values(W.area.marks || {}).flatMap(m => m
 const some = (W, n) => { const l = locals(W); return Array.from({ length: n }, () => l[floor(W.rng() * l.length)]); };
 const thing = (W, look, p, o) => { const t = { kind: 'road', look, x: p.x, y: p.y, t: 0, r: .4, m: {}, hit: 0, face: 1, act: 'idle', ...o }; W.things.push(t); return t; };
 // One line after another over the speaker's head. 'you' is the hero being steered.
-function speak(W, H, lines, u, wait = 0) { let t = wait; for (const [who, text] of lines || []) { if (C.heroes[who] && !W.units.some(h => h.id === who)) continue; H.later(W, t, () => { if (!who) return H.say(W, 'say', { lines: [[who, text]] }); const s = who === 'knight' || who === 'mouse' ? u : W.units.find(h => h.id === who && !h.down) || H.lead(W); H.say(W, 'roadsay', { u: s || u, text, who }); }); t += 1.2 + text.length * .045; } return t; }
+function speak(W, H, lines, u, wait = 0) { let t = wait; for (const [who, text] of lines || []) { if (C.heroes[who] && !W.units.some(h => h.id === who)) continue; H.later(W, t, () => { if (!who) return H.say(W, 'say', { lines: [[who, text]] }); const s = ['knight', 'mouse', 'toller', 'racer'].includes(who) ? u : W.units.find(h => h.id === who && !h.down) || H.lead(W); H.say(W, 'roadsay', { u: s || u, text, who }); }); t += 1.2 + text.length * .045; } return t; }
 const task = (W, H, text) => { W.task = text; H.say(W, 'task', { text }); };
 function prize(W, H, x, y, from, n) { H.loot(W, from, x, y); for (let i = 0; i < n; i++) H.drop(W, { kind: 'heart', n: 1 }, x, y); }
 function over(W, H, R, won) { R.done = true; task(W, H, ''); H.say(W, 'roadend', { kind: R.kind, won, x: R.x, y: R.y }); }
@@ -37,6 +39,15 @@ const BEGIN = {
   knight(W, H, R, p) { const n = min(5, R.met), f = R.o = H.foe(W, 'knight', p.x, p.y, { duel: 'wait', armour: 0 }); f.attacks = STYLES[n]; f.max = f.hp = Math.round(f.hp * (1 + n * .14)); f.speed *= 1 + n * .03; f.name = ((C.road || {}).knight || {}).name || f.name; R.end = 1e9; },
   star(W, H, R, p) { H.say(W, 'starfall', { x: p.x, y: p.y, T: 1.05 }); speak(W, H, words(W, 'star', 'fall'), H.lead(W), 1.4); H.later(W, 1.05, () => { R.o = thing(W, 'star', p, { k: 0, solid: true, r: .38 }); H.say(W, 'boom', { x: p.x, y: p.y, r: 2.6 }); H.area(W, p.x, p.y, 2.6, f => { H.shove(W, f, atan2(f.y - p.y, f.x - p.x), 9); H.stun(W, f, 1); }); }); R.end = 90; R.wave = 0; },
 };
+Object.assign(BEGIN, {
+  // five things off somebody's washing line, blowing about. Catch each by getting to it.
+  wash(W, H, R, p) { R.l = Array.from({ length: LOTS }, (_, i) => { const a = i * TAU / LOTS + W.rng(), q = around(W, H, p, 1.2 + W.rng() * 1.5); return thing(W, 'washing', q, { i, r: .3, dir: a, z: .4, wob: W.rng() * 9 }); }); R.got = 0; R.o = R.l[0]; R.end = 1e9; },
+  // a very small toad, a very large hat, and a gate you could easily walk round
+  toll(W, H, R, p) { R.o = thing(W, 'toller', { x: p.x - .15, y: p.y + .55 }, { r: .25 }); R.gate = thing(W, 'toll-gate', { x: p.x + .95, y: p.y }, { kind: 'prop', c: 'toll', r: .3, solid: true, open: 0, m: { use: `Pay ${FEE} buttons` }, name: '' }); R.end = 1e9; },
+  race(W, H, R, p) { R.o = thing(W, 'racer', p, { r: .3 }); const F = flood(W, H, p), L = H.lead(W); let best = null, m = -1e9; for (let y = 1; y < W.h - 1; y++) for (let x = 1; x < W.w - 1; x++) { const d = F[y * W.w + x]; if (d < 12 || d > 24 || H.solid(W, x + 1.5, y + .5) || H.solid(W, x - .5, y + .5) || '~fmi^='.includes(H.tile(W, x + .5, y + .5))) continue; const q = { x: x + .5, y: y + .5 }; if (W.things.some(t => !t.gone && H.dist(t, q) < 1.5)) continue; const v = -abs(d - 19) + H.dist(L, q) * .3 + W.rng(); if (v > m) { m = v; best = q; } }
+    if (!best) { R.o.gone = true; return over(W, H, R, false); } R.flag = thing(W, 'race-flag', best, { r: .3 }); R.path = []; const back = flood(W, H, best); let x = floor(p.x), y = floor(p.y); for (let k = 0; k < 60 && back[y * W.w + x] > 0; k++) { let b = null, n = back[y * W.w + x]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (back[(y + j) * W.w + x + i] < n) { n = back[(y + j) * W.w + x + i]; b = [x + i, y + j]; } if (!b) break; [x, y] = b; R.path.push({ x: x + .5, y: y + .5 }); } R.end = 1e9; },
+});
+function flood(W, H, to) { const F = new Uint8Array(W.w * W.h).fill(255), q = [floor(to.y) * W.w + floor(to.x)]; F[q[0]] = 0; for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W.w, y = (k - x) / W.w; if (F[k] > 60) break; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, j = Y * W.w + X; if (X < 0 || Y < 0 || X >= W.w || Y >= W.h || F[j] !== 255 || H.solid(W, X + .5, Y + .5)) continue; F[j] = F[k] + 1; q.push(j); } } return F; }
 const RUN = {
   cart(W, H, R, dt) { const t = R.o, L = H.lead(W); if (t.stopped) return; t.roll += dt * 9; t.hit = max(0, t.hit - dt * 5);
     // it goes where it likes, but never far from you, and turns away from walls
@@ -62,22 +73,40 @@ const RUN = {
     if (H.dist(t, L) > 22) { t.gone = true; for (const f of [...W.foes]) if (f.called) { f.dead = true; f.gone = 0; } W.foes = W.foes.filter(f => !f.dead); over(W, H, R, false); return; }
     if (t.k >= 1) { t.open = true; t.solid = false; t.leave = W.t + 2.5; R.x = t.x; R.y = t.y; H.say(W, 'staropen', { x: t.x, y: t.y }); H.area(W, t.x, t.y, 7, f => { H.hurt(W, f, 60 * W.scale, L, { full: true, heavy: true }); if (!f.dead) H.shove(W, f, atan2(f.y - t.y, f.x - t.x), 10, L); }); for (const h of H.standing(W)) h.hp = h.max; W.meter = 1; speak(W, H, words(W, 'star', 'open'), L, .6); W.big = true; prize(W, H, t.x, t.y, 'chest', 1); W.big = false; over(W, H, R, true); } },
 };
+Object.assign(RUN, {
+  wash(W, H, R, dt) { const L = H.lead(W); if (!R.found) { if (R.l.some(t => H.dist(t, L) < 6)) { R.found = true; R.t = 0; speak(W, H, words(W, 'wash', 'see'), L); task(W, H, `Catch the washing: 0 of ${LOTS}`); } }
+    for (const t of R.l) { if (t.gone) continue; t.wob += dt; const gust = R.found ? 2.5 + sin(R.t * .9 + t.i) * 1.1 : .6; if ((t.think = (t.think || 0) - dt) <= 0) { t.think = .3; const flee = atan2(t.y - L.y, t.x - L.x), far = H.dist(t, R) > 9; let b = t.dir, m = -9; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; if (H.solid(W, t.x + cos(a) * 1.1, t.y + sin(a) * 1.1)) continue; const v = cos(H.turn(t.dir, a)) + W.rng() * .9 + (far ? cos(H.turn(atan2(R.y - t.y, R.x - t.x), a)) * 2 : H.dist(t, L) < 3 ? cos(H.turn(flee, a)) * .5 : 0); if (v > m) { m = v; b = a; } } t.aim = b; }
+      t.dir += H.clamp(H.turn(t.dir, t.aim ?? t.dir), -dt * 4, dt * 4); H.slide(W, t, cos(t.dir) * gust * dt, sin(t.dir) * gust * dt); t.z = .45 + sin(t.wob * 2.3) * .25;
+      if (R.found && H.dist(t, L) < .85 && !L.down) { t.gone = true; R.got++; H.say(W, 'washcatch', { x: t.x, y: t.y, n: R.got }); task(W, H, `Catch the washing: ${R.got} of ${LOTS}`); if (R.got === LOTS - 1) speak(W, H, words(W, 'wash', 'last'), L); } }
+    R.o = R.l.filter(t => !t.gone).sort((a, b) => H.dist(a, L) - H.dist(b, L))[0] || null; if (R.found && (R.flap = (R.flap || 0) - dt) <= 0 && R.o) { R.flap = 1.1; H.say(W, 'washflap', { x: R.o.x, y: R.o.y }); }
+    if (!R.o) { R.x = L.x; R.y = L.y; speak(W, H, words(W, 'wash', 'won'), L, .4); prize(W, H, L.x, L.y, 'elite', 1); over(W, H, R, true); } else if (R.found && R.t > 45) { for (const t of R.l) if (!t.gone) t.leave = W.t; speak(W, H, words(W, 'wash', 'lost'), L); over(W, H, R, false); } },
+  toll(W, H, R, dt) { const t = R.o, g = R.gate, L = H.lead(W), d = H.dist(t, L); t.face = L.x < t.x ? -1 : 1; if (!R.found) { if (d < 3.6 && awake(W, H) < 1) { R.found = true; R.t = 0; speak(W, H, words(W, 'toll', 'ask'), t); } return; }
+    if (R.angry) { R.guard = R.guard.filter(f => !f.dead); if (!R.guard.length) { g.solid = false; g.open = 1; t.act = 'bow'; t.leave = W.t + 5; g.leave = W.t + 5; R.x = t.x; R.y = t.y; H.say(W, 'tollgate', g); speak(W, H, words(W, 'toll', 'won'), t, .5); prize(W, H, t.x - .6, t.y + .5, 'elite', 2); over(W, H, R, true); } else if (d > 22) { for (const f of R.guard) { f.dead = true; f.gone = 0; } W.foes = W.foes.filter(f => !f.dead); t.gone = g.gone = true; over(W, H, R, false); } return; }
+    if (g.used) { if (W.opts.purse && W.opts.purse() < FEE) { g.used = false; return refuse(W, H, R); } H.say(W, 'tollpaid', { n: FEE, x: t.x, y: t.y }); g.open = 1; g.solid = false; t.act = 'cheer'; t.leave = W.t + 7; g.leave = W.t + 7; W.mods.luck *= 1.6; for (const h of H.standing(W)) h.hp = h.max; R.x = t.x; R.y = t.y; speak(W, H, words(W, 'toll', 'paid'), t, .4); H.drop(W, { kind: 'heart', n: 1 }, t.x, t.y); over(W, H, R, true); return; }
+    if (g.struck || d > 9) { if (d > 9 && !g.struck) { t.leave = g.leave = W.t; g.m = {}; return over(W, H, R, false); } refuse(W, H, R); } },
+  race(W, H, R, dt) { const t = R.o, L = H.lead(W), d = H.dist(t, L); if (R.done) return; if (!R.go) { t.face = L.x < t.x ? -1 : 1; if (!R.found && d < 3.2 && awake(W, H) < 1) { R.found = true; H.say(W, 'raceready', { x: t.x, y: t.y }); R.go = W.t + min(5, speak(W, H, words(W, 'race', 'dare'), t) + .3); task(W, H, 'Race the snail to the flag'); } return; } if (W.t < R.go) return;
+    if (!R.off) { R.off = true; R.k = 0; R.t = 0; H.say(W, 'racego', { x: t.x, y: t.y }); speak(W, H, words(W, 'race', 'go'), t); } const q = R.path[R.k]; t.act = 'run';
+    if (q) { const v = (R.t < 1.6 ? 5.2 : 3.35 + sin(R.t * 1.3) * .5) * dt, m = H.dist(t, q) || 1; if (abs(q.x - t.x) > .1) t.face = q.x > t.x ? 1 : -1; if (m < v + .05) { t.x = q.x; t.y = q.y; R.k++; } else { t.x += (q.x - t.x) / m * v; t.y += (q.y - t.y) / m * v; } }
+    const me = H.dist(L, R.flag) < 1.1 && !L.down, it = R.k >= R.path.length; if (me || it) { t.act = me ? 'bow' : 'cheer'; if (me) { t.tx = R.flag; } t.leave = W.t + 5; R.flag.leave = W.t + 5; R.x = R.flag.x; R.y = R.flag.y; H.say(W, 'racedone', { won: me, x: R.x, y: R.y }); speak(W, H, words(W, 'race', me ? 'won' : 'lost'), me && H.dist(t, L) > 7 ? L : t, .4); if (me) prize(W, H, R.x, R.y, 'elite', 1); over(W, H, R, me); }
+    else if (R.t > 40 || d > 26) { t.leave = R.flag.leave = W.t; over(W, H, R, false); } },
+});
+function refuse(W, H, R) { const t = R.o; R.angry = true; R.gate.m = {}; R.guard = []; speak(W, H, words(W, 'toll', 'refused'), t); task(W, H, 'See off the toll’s security'); for (const id of some(W, 5)) { const q = around(W, H, t, 3.6), f = H.foe(W, id, q.x, q.y, { called: true }); f.awake = true; f.rest = 1; R.guard.push(f); H.say(W, 'poof', q); } }
 const awake = (W, H, not) => W.foes.filter(f => f !== not && f.awake && H.dist(f, H.lead(W)) < 9).length;
 // The knight steps out of the fight and becomes somebody standing in the road, then goes.
 function leave(W, H, R, look, act, won) { const f = R.o; f.dead = true; f.gone = 0; W.foes = W.foes.filter(g => g !== f); W.duel = null; for (const s of W.shots) if (s.by === f) s.t = 0; const t = thing(W, look, f, { act, face: f.face }); t.leave = W.t + (act === 'idle' ? .1 : 5.5); R.x = f.x; R.y = f.y; over(W, H, R, won); return t; }
 // Called by world.js when the knight has had enough, or the hero has. Nobody falls down in a duel.
 function yielded(W, H, won) { const R = W.moment; if (!R || R.kind !== 'knight' || R.done) return; const L = H.lead(W), t = leave(W, H, R, 'knight', won ? 'kneel' : 'bow', won); H.say(W, 'duelend', { x: t.x, y: t.y, won }); speak(W, H, words(W, 'knight', won ? 'lose' : 'win', won ? R.met : null), t, .7); if (won) { W.kills++; H.say(W, 'xp', { n: Math.round(26 * 4 * W.scale), x: t.x, y: t.y }); W.big = R.met > 1; prize(W, H, t.x, t.y, 'chest', 1); W.big = false; } else { L.hp = max(L.hp, Math.round(L.max * .5)); L.safe = 2; H.drop(W, { kind: 'heart', n: 1 }, t.x, t.y); } }
-function knock(W, H, t, by, power) { if (t.stopped || W.t < t.hurtT || W.t - t.born < .5) return; t.hurtT = W.t + .22; t.hp -= power > 2 ? 2 : 1; t.hit = 1; const R = W.moment; H.say(W, 'carthit', { x: t.x, y: t.y, k: t.hp / t.max }); if (by && by.x != null) t.dir = atan2(t.y - by.y, t.x - by.x); if (t.hp > 0) return; t.stopped = true; W.cart = null; t.solid = true; R.x = t.x; R.y = t.y; H.say(W, 'cartstop', { x: t.x, y: t.y }); speak(W, H, words(W, 'cart', 'stopped'), t, .3); prize(W, H, t.x, t.y + .4, 'elite', 3); over(W, H, R, true); }
+function knock(W, H, t, by, power) { if (t.look === 'toll-gate') { const R = W.moment; if (R && !R.done && R.found) { t.struck = true; t.hit = 1; } return; } if (t.stopped || W.t < t.hurtT || W.t - t.born < .5) return; t.hurtT = W.t + .22; t.hp -= power > 2 ? 2 : 1; t.hit = 1; const R = W.moment; H.say(W, 'carthit', { x: t.x, y: t.y, k: t.hp / t.max }); if (by && by.x != null) t.dir = atan2(t.y - by.y, t.x - by.x); if (t.hp > 0) return; t.stopped = true; W.cart = null; t.solid = true; R.x = t.x; R.y = t.y; H.say(W, 'cartstop', { x: t.x, y: t.y }); speak(W, H, words(W, 'cart', 'stopped'), t, .3); prize(W, H, t.x, t.y + .4, 'elite', 3); over(W, H, R, true); }
 
 const lampFor = (W, H, R) => { const L = H.lead(W), l = W.things.filter(t => t.kind === 'lantern' && (!t.lit || hypot(t.x - R.from.x, t.y - R.from.y) > 6)); return l.sort((a, b) => H.dist(a, L) - H.dist(b, L))[0] || null; };
 function begin(W, H, kind, p) { const R = W.moment = { kind, t: 0, x: p.x, y: p.y, met: W.opts.rival ? W.opts.rival() : 0 }; BEGIN[kind](W, H, R, p); H.say(W, 'road', { kind, x: p.x, y: p.y }); return R; }
 function step(W, H, dt) {
   const R = W.moment; for (const t of W.things) if (t.leave && W.t > t.leave && !t.gone) { t.gone = true; H.say(W, 'poof', t); }
-  if (R) { if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' ? null : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
+  if (R) { if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
   // wait for a quiet stretch once the area has got going
   if (W.over || W.done || W.fight || W.t < (W.opts.roadAfter ?? 22) || W.kills < 3 && W.t < 60) return; W.quiet = W.heat < .06 && W.calmT > 2 ? (W.quiet || 0) + dt : 0; if (W.quiet < 2.5) return; W.quiet = 1.5;
   const p = spot(W, H, W.opts.road === 'ducks' ? .8 : W.opts.road === 'cart' ? 1.4 : 1.7); if (p) begin(W, H, W.opts.road, p);
 }
-root.Road = { KINDS, STYLES, choose, spot, begin, step, yielded, knock };
+root.Road = { KINDS, FEE, STYLES, choose, spot, begin, step, yielded, knock };
 if (typeof module !== 'undefined') module.exports = root.Road;
 })(typeof window === 'undefined' ? globalThis : window);

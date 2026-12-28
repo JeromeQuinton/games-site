@@ -191,7 +191,7 @@ function loot(W, from, x, y, luck = 1) { if (W.area.memory) { if (from === 'crat
   for (const d of got) drop(W, d, x, y, from === 'boss' || from === 'chest' ? 5 : 3.2);
 }
 const stand = (W, from) => { const n = { foe: W.rng() < .45 ? 1 : 0, elite: 6, chest: 5, boss: 14, crate: W.rng() < .5 ? 1 : 0 }[from] || 0, a = []; for (let i = 0; i < n; i++) a.push({ kind: 'buttons', n: 1 + floor(W.rng() * 3) }); if (from !== 'foe' ? W.rng() < .3 : W.rng() < .07) a.push({ kind: 'heart', n: 1 }); return a; };
-function drop(W, d, x, y, v = 3) { const a = W.rng() * TAU, s = v * (.5 + W.rng() * .6); W.drops.push({ ...d, x, y, vx: cos(a) * s, vy: sin(a) * s, z: .3, vz: 4 + W.rng() * 2, t: 0 }); if (d.kind === 'item') { say(W, 'lootfall', { rare: d.item.rarity || 0, x, y }); if (d.item.rarity > 2) later(W, 1, () => bark(W, 'loot')); } }
+function drop(W, d, x, y, v = 3) { if (d.kind === 'buttons' && (W.area.yard || W.area.memory || W.area.fair)) return; const a = W.rng() * TAU, s = v * (.5 + W.rng() * .6); W.drops.push({ ...d, x, y, vx: cos(a) * s, vy: sin(a) * s, z: .3, vz: 4 + W.rng() * 2, t: 0 }); if (d.kind === 'item') { say(W, 'lootfall', { rare: d.item.rarity || 0, x, y }); if (d.item.rarity > 2) later(W, 1, () => bark(W, 'loot')); } }
 
 const area = (W, x, y, r, fn) => { let n = 0; for (const f of [...W.foes]) if (hypot(f.x - x, f.y - y) < r + f.r) { fn(f); n++; } return n; };
 const cone = (W, u, r, arc, fn) => area(W, u.x, u.y, r, f => { if (abs(turn(u.dir, atan2(f.y - u.y, f.x - u.x))) < arc || dist(f, u) < f.r + .35) fn(f); });
@@ -226,7 +226,7 @@ const seen = (W, c) => { const ok = new Set, q = [[floor(c.x), floor(c.y)]]; ok.
 function knock(W, t, by, power, whole) {
   W.knockT = W.t;
   if (t.kind === 'bell' || t.kind === 'cheese') return root.Fair.knock(W, KIT, t, by, power);
-  if (t.kind === 'cart') return root.Road.knock(W, KIT, t, by, whole ? 3 : power);
+  if (t.kind === 'cart' || t.look === 'toll-gate') return root.Road.knock(W, KIT, t, by, whole ? 3 : power);
   const f = t.boss; if (t.gone || W.t < t.hurtT || W.t - t.born < .5) return; t.hurtT = W.t + .16; t.hp -= whole ? 9 : power; t.hit = 1; if (t.hp > 0) { say(W, 'knothit', { x: t.x, y: t.y, look: t.look, of: OF[t.look], k: t.hp / t.max }); return; }
   t.gone = true; t.goneAt = W.t; t.solid = false; if (f.dead) return; f.knots--; const n = f.knotsMax - f.knots, last = f.knots <= 0, P = f.bound; say(W, 'knotgone', { x: t.x, y: t.y, u: f, look: t.look, mat: OF[t.look], n, of: f.knotsMax, last, name: P.names ? P.names[n - 1] : t.name, named: !!P.names });
   hurt(W, f, f.max * (P.snap || .035) * (last ? 1.7 : 1), null, { full: true, heavy: true, pierce: true }); if (f.dead) return; f.poise = 0; f.off = last ? 4 : 2; f.plan = null; f.st.stun = f.off; f.rest = .6; say(W, 'stagger', { u: f, x: f.x, y: f.y, name: f.name }); W.meter = min(1, W.meter + (last ? .4 : .15)); const L = last ? P.last : P.each && [P.each[(n - 1) % P.each.length]]; if (L && L[0]) say(W, 'say', { lines: L });
@@ -237,7 +237,7 @@ function unsaid(W, u) { const P = u.bound; if (!P || !P.names) return; const set
 function knots(W, dt) { const f = W.fight; if (!f || !f.knots) return; for (const t of W.things) if (t.kind === 'knot' && !t.gone) { t.t += dt; t.hit = max(0, (t.hit || 0) - dt * 5); if (f.bound.how === 'wet' && (W.pools.some(p => p.kind === 'wet' && dist(p, t) < p.r + .2) || W.zones.some(z => z.kind === 'wave' && dist(z, t) < z.r + .4))) knock(W, t, null, 9, true); } }
 const KNOCKED = new Set(['knot', 'cart', 'bell', 'cheese']);
 function strikeThings(W, x, y, r, by, test, power) {
-  for (const t of W.things) if (KNOCKED.has(t.kind) && !t.gone && hypot(t.x - x, t.y - y) < r + .45 && (!by || !by.kit || by.id === W.lead)) knock(W, t, by, power || 1);
+  for (const t of W.things) if ((KNOCKED.has(t.kind) || t.look === 'toll-gate') && !t.gone && hypot(t.x - x, t.y - y) < r + .45 && (!by || !by.kit || by.id === W.lead)) knock(W, t, by, power || 1);
   for (const t of W.things) if (t.kind === 'crate' && !t.gone && hypot(t.x - x, t.y - y) < r + .3 && (!test || test(t))) smash(W, t, by);
   for (let yy = floor(y - r); yy <= y + r; yy++) for (let xx = floor(x - r); xx <= x + r; xx++) { const c = tile(W, xx + .5, yy + .5), p = { x: xx + .5, y: yy + .5 }; if (BREAKS[c] && hypot(p.x - x, p.y - y) < r + .35 && (!test || test(p))) crack(W, p.x, p.y, power); }
 }
@@ -576,7 +576,7 @@ function step(W, dt, I = {}) { W.auto = !!(W.opts.auto && W.opts.auto());
   const U = W.units; for (let i = 0; i < U.length; i++) { const a = U[i]; if (a.dead || a.down) continue; for (let j = i + 1; j < U.length; j++) { const b = U[j]; if (b.dead || b.down) continue; const dx = b.x - a.x, dy = b.y - a.y, r = (a.r + b.r) * .92; if (abs(dx) > r || abs(dy) > r) continue; const d = hypot(dx, dy) || .01; if (d >= r || (a.side === 'hero' && b.side === 'hero' && (a === L || b === L)) || (L.id === 'kit' && L.dash > 0 && (a === L || b === L))) continue; const o = (r - d) * .5, A = a.guardian ? 0 : b.guardian ? 2 : a.side === 'hero' && b.side === 'foe' ? .35 : 1, B = b.guardian ? 0 : a.guardian ? 2 : b.side === 'hero' && a.side === 'foe' ? .35 : 1; slide(W, a, -dx / d * o * A, -dy / d * o * A); slide(W, b, dx / d * o * B, dy / d * o * B); } }
   for (const t of W.things) if (t.solid && !t.gone) for (const u of U) { if (u.dead || u.down || u.dash > 0) continue; const dx = u.x - t.x, dy = u.y - t.y, d = hypot(dx, dy) || .01, r = t.r + u.r * .7; if (d < r) { const w = u.want || [0, 0], c = (dx * w[1] - dy * w[0]) >= 0 ? 1 : -1, v = hypot(w[0], w[1]) * dt * .8; slide(W, u, dx / d * (r - d) - dy / d * c * v, dy / d * (r - d) + dx / d * c * v); if (t.kind === 'crate' && (hypot(u.kx, u.ky) > 5 || (u === L && v > 0 && -(dx * w[0] + dy * w[1]) > 0 && (t.lean = (t.lean || 0) + dt) > .16))) smash(W, t, u.pushed); } }
   W.units = U.filter(u => !u.dead || u.gone > 0);
-  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt);
+  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt); if (W.opts.wanted && root.Wanted) root.Wanted.step(W, KIT, dt);
 }
 function dodge(W, u, [x, y]) { const m = hypot(x, y) || 1; u.dash = .2; u.dashCd = .62; u.dashV = [x / m * 13.5, y / m * 13.5]; u.dir = atan2(y, x); u.act = 'dodge'; u.actT = 0; u.actD = .26; u.cool = max(0, u.cool * .3); u.charge = 0; u.dodged = false; u.st.held = 0; if (u.knack.toadDash && W.heat > .06) { const l = W.zones.filter(z => z.kind === 'toad' && z.own); if (l.length > 4) l[0].t = 0; toad(W, u, u.x, u.y, u.kit.power * .7 * u.knack.toadDash, 7, null, true); } if (u.knack.dashShield) u.safe = max(u.safe, .5); say(W, 'dodge', { u, x: u.x, y: u.y, dir: u.dir }); }
 function shots(W, dt) { for (const s of W.shots) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; const c = tile(W, s.x, s.y); if (SOLID.has(c) && c !== 'W') { s.t = 0; if (s.side === 'hero') crack(W, s.x, s.y, 1); say(W, 'spat', { x: s.x, y: s.y, kind: s.kind }); continue; }
@@ -594,7 +594,7 @@ function drops(W, dt, L) { const R = 1.7 * (L.kit.magnet || 1) + (L.knack.magnet
   if (d.t < .45) continue; const q = dist(d, L), all = awakeNone(W) && q < 9 && d.kind !== 'item'; if (q < R || all) { const a = atan2(L.y - d.y, L.x - d.x), v = 5 + d.t * 6; d.x += cos(a) * v * dt; d.y += sin(a) * v * dt; } if (q < .55 && !L.down) { d.got = true; if (d.kind === 'heart') for (const h of standing(W)) { h.hp = min(h.max, h.hp + h.max * .18 * W.mods.hearts); } if (d.kind === 'buttons' && L.knack.coinHeal) { L.hp = min(L.max, L.hp + L.max * .006 * L.knack.coinHeal * min(4, d.n || 1)); } say(W, 'take', { d, x: d.x, y: d.y }); } } W.drops = W.drops.filter(d => !d.got); }
 const st0 = u => u.st.slow > 0, awakeNone = W => W.heat < .08;
 
-const KIT = { say, later, drop, loot, shove, stun, area, hurt, foe, lead, standing, target, solid, tile, dist, turn, clamp, slide, way }; // what road.js may use
+const KIT = { say, elite, later, drop, loot, shove, stun, area, hurt, foe, lead, standing, target, solid, tile, dist, turn, clamp, slide, way }; // what road.js may use
 root.World = { KIT, DUO, beatOf, HEROES, SKILLS, SOLID, create, step, refresh, lead, heroes, standing, target, duoOf, foe, hero, elite, tile, solid, dist, effects, swap, revive, hurt, wake, pool, knock, SIGNATURE, sneezeOf, parryFor, bark, TRICKS: ['leapGong', 'switchCrit', 'toadDash', 'ballHit', 'kettleTea', 'stringShare', 'coinHeal', 'mirrorDash', 'sigParry', 'sigFire', 'sigPocket', 'sigThrow', 'sigSoil', 'sigBloom', 'sigSniff', 'sigTwice', 'sigParts', 'sigClank', 'sigNotes', 'sigCopy', 'heirSorrel', 'heirKit', 'heirMoss', 'heirPurl', 'heirBrass', 'heirNim'] };
 if (typeof module !== 'undefined') module.exports = root.World;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -9,11 +9,13 @@ for (const id of ['stag', 'starter', 'bell', 'engine', 'root']) BIG[id + '-calm'
 const kept = new Map(); let px = 0; const LIMIT = 26e6;
 // One kept picture. BOX is width, height, and where the feet are, in figure units.
 const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag: [460, 420, 200, 350], bell: [340, 340, 170, 285], engine: [360, 340, 170, 285], root: [380, 360, 190, 300], starter: [320, 280, 160, 225] }, MID = [204, 186, 90, 152], LYING = [250, 170, 172, 130], boxOf = (type, act) => BOX[type] || (act === 'fall' ? LYING : MID);
-function picture(type, act, f, back, d, white, carry = false) {
-  const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + d; let c = kept.get(key); if (c) { return c; }
+// A named foe wears something, so its picture has more room round it: left, above, right, below.
+const wide = new Map(), MORE = [42, 78, 64, 14], FELL = [92, 104, 56, 40]; function roomOf(type, act) { const key = type + (act === 'fall' ? '/' : ''); let b = wide.get(key); if (!b) { const [w, h, x, y] = boxOf(type, act), q = act === 'fall' ? FELL : MORE; wide.set(key, b = [w + q[0] + q[2], h + q[1] + q[3], x + q[0], y + q[1]]); } return b; }
+function picture(type, act, f, back, d, white, carry = false, named = -1) {
+  const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d; let c = kept.get(key); if (c) { return c; }
   const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false;
-  const B = boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]);
-  draw(g, k => { k.back = back; fig(k, { ...r }, { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry }); k.back = false; }, white ? '#fff8e8' : null, 9);
+  const B = named >= 0 ? roomOf(type, act) : boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]); const args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry };
+  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9);
   px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
 }
 // The sweep a weapon leaves behind it, brightest at the blade.
@@ -50,9 +52,9 @@ function actor(g, type, x, y, size, o = {}) {
   } else {
     const n = count(type, act), loop = LOOPS[act], f = loop ? Math.floor(((t + (o.seed || 0) * .37) / loop % 1 + 1) % 1 * n) : Math.min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = Math.min(3, Math.max(.4, Math.ceil(Math.hypot(m.a, m.b) * 5) / 5)), back = !!o.back; g.save(); g.scale(face, 1);
     if (act === 'windup') { halo(g, 6, -tall * .55, tall * .8, '#ff4a3a', .75 * p); }
-    const B = boxOf(type, act); g.drawImage(picture(type, act, f, back, d, false, carry), -B[2], -B[3], B[0], B[1]); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; g.drawImage(picture(type, act, f, back, d, true, carry), -B[2], -B[3], B[0], B[1]); } g.restore();
+    const nm = root.ArtWild ? root.ArtWild.kind(o.named) : -1, B = nm >= 0 ? roomOf(type, act) : boxOf(type, act); g.drawImage(picture(type, act, f, back, d, false, carry, nm), -B[2], -B[3], B[0], B[1]); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; g.drawImage(picture(type, act, f, back, d, true, carry, nm), -B[2], -B[3], B[0], B[1]); } g.restore();
   }
   if (under > 0 && under < 1) g.restore(); g.globalAlpha = a; if (live) { if (under) live.mole(g, t, under); if (act === 'drum') live.drummer(g, t); if (type === 'snail' && o.domed) live.snail(g, t, (o.domed === true ? 2.3 : o.domed) * 52 / z); } for (const s of o.status || []) if (STATUS[s]) { g.save(); STATUS[s](g, t, tall); g.restore(); } g.restore();
 }
-Object.assign(root.Art = root.Art || {}, { actor }); root.ArtMove = { picture, STATUS, kept, TALL, BOX, BIG, COUNT, OLD, FINE };
+Object.assign(root.Art = root.Art || {}, { actor }); root.ArtMove = { picture, STATUS, kept, TALL, BOX, BIG, COUNT, OLD, FINE, roomOf };
 })(typeof window === 'undefined' ? globalThis : window);
