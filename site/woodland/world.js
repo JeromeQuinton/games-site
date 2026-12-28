@@ -171,10 +171,12 @@ function shatter(W, u, by) { if (u.deepIce) { u.deepIce = null; let b = null, m 
 const TOLD = (W, id, by, who) => { if (!by || by === who) return; const k = id + by + who; if (W.told.has(k)) return; W.told.add(k); say(W, 'tale', { id, by, who: who || '', area: W.area.name }); };
 const react = (W, name, x, y) => { W.reacts = W.reacts || {}; if (W.reacts[name] > W.t) return; W.reacts[name] = W.t + 1.5; W.meter = min(1, W.meter + .04); bark(W, 'reaction', name.toLowerCase()); say(W, 'react', { name, x, y }); };
 function bait(W, x, y, t, by) { const d = { kind: 'decoy', x, y, t, r: .3, side: 'bait', id: 'bait' + W.uid++, by }; W.zones.push(d); for (const f of W.foes) if (dist(f, d) < 6) { f.after = d.id; f.afterT = t; } return d; }
+// A foe beaten under the song passes it on: the nearest small foe that isn't singing yet joins in for a moment, so it only counts, and is only named, when somebody does.
+function encore(W, u) { let b = null, m = 4.5; for (const f of W.foes) { if (f === u || f.dead || f.guardian || f.charm > W.t || f.feud || f.duel) continue; const d = dist(f, u); if (d < m && clear(W, u, f)) { m = d; b = f; } } if (!b) return; b.charm = W.t + 2.5; b.plan = null; b.rest = min(b.rest || 0, .2); wake(W, b); react(W, 'Encore', b.x, b.y); }
 function steam(W, x, y) { if (W.zones.filter(z => z.kind === 'steam').length > 2 || W.zones.some(z => z.kind === 'steam' && hypot(z.x - x, z.y - y) < 2)) return; W.zones.push({ kind: 'steam', x, y, r: 2.4, t: 4.5 }); react(W, 'Steam', x, y); }
 function spikes(W, u) { if (!(u.icicle > W.t)) return; const b = u.icicleBy, x = u.x, y = u.y; u.icicle = 0; say(W, 'shatter', { x, y }); later(W, .05, () => area(W, x, y, 2.2, f => { if (f !== u) { hurt(W, f, b.kit.power * 2 * b.kit.frost, b, { kind: 'frost', full: true }); f.st.chill = 2; } })); }
 function beat(W, u, by, o = {}) {
-  if (u.dead) return; if (u.st.frozen > 0) spikes(W, u); if (u.charm > W.t) react(W, 'Encore', u.x, u.y); u.dead = true; u.hp = 0; W.foes = W.foes.filter(f => f !== u); u.act = 'fall'; u.actT = 0; u.gone = u.guardian ? 5 : .55; W.kills++; ways(W, lead(W), 'beaten', u);
+  if (u.dead) return; if (u.st.frozen > 0) spikes(W, u); if (u.charm > W.t) encore(W, u); u.dead = true; u.hp = 0; W.foes = W.foes.filter(f => f !== u); u.act = 'fall'; u.actT = 0; u.gone = u.guardian ? 5 : .55; W.kills++; ways(W, lead(W), 'beaten', u);
   W.streak++; W.streakT = 2.6; W.meter = min(1, W.meter + .035);
   if (u.carry) { for (let i = 0; i < 6; i++) drop(W, { kind: 'buttons', n: Math.ceil(u.carry / 3) }, u.x, u.y, 4); say(W, 'caught', { x: u.x, y: u.y, n: u.carry }); }
   if (W.t - (W.rushT || -9) > 3) { W.rushT = W.t; W.rush = 0; } if (++W.rush === 6) bark(W, 'crowd');
