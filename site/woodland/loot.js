@@ -317,7 +317,7 @@ function tie(save, hero, id) { if (id && !scarves(save).some(s => s.id === id)) 
 
 // ---- buttons
 const worth = it => Math.round((2 + it.level * .8) * [1, 2, 5, 14][it.rarity]) + (it.paid || 0);
-const pay = (save, n, key) => { save.buttons = (save.buttons || 0) + n; const g = save.ledger || (save.ledger = []), last = g[g.length - 1]; if (last && last.key === key) last.n += n; else g.push({ key, n }); };
+const pay = (save, n, key) => { save.buttons = (save.buttons || 0) + n; const g = save.ledger || (save.ledger = []), was = g.find(l => l.key === key && !l.back); if (was) was.n += n; else g.push({ key, n }); }; // one line for each kind, or the saved game grows for ever
 // The bag never blocks a find: the weakest piece that is not Storied or kept is sold to make room.
 // better is only true when it is worth a tap: at least 2% stronger.
 const makeRoom = save => { if (room(save) < BAG) return null; const it = save.bag.filter(x => (x.rarity < 3 || outdone(save, x)) && !x.keep && !x.heir && !packed(save, x)).sort((a, b) => outdone(save, b) - outdone(save, a) || a.rarity - b.rarity || a.level - b.level)[0]; if (it) sell(save, it.uid); return it; };
