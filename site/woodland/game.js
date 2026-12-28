@@ -32,8 +32,9 @@ let saved = 0, sharp = 2, late = 0, W = 0, H = 0, dpr = 1, time = 0, prev = 0, w
 const wait = ms => new Promise(r => waits.push({ at: time + ms / 1000, r }));
 // Lighter drawing. Each step changes only how things look: [sharpness, how much decoration goes]. Rules, warnings, foes and buttons never change.
 // A phone that keeps missing frames moves down a step by itself, and starts one step up from there next time in case it was only busy.
-const EASE = [[2, 0], [2, 1], [1.6, 1], [1.6, 2], [1.2, 2]]; let step = 0, first = 0, count = 0, settled = /[?&]ease=/.test(location.search);
+const EASE = [[2, 0], [2, 1], [1.6, 1], [1.6, 2], [1.2, 2]]; let step = 0, first = 0, count = 0, stuck = 0, settled = /[?&]ease=/.test(location.search);
 function ease(n) { step = n; [sharp, Art.lite] = EASE[n]; late = count = 0; if (!save.settings.light) save.ease = n; size(); }
+// One long picture is loading, so it is not counted. Several in a row mean a phone too slow for five a second, which needs this most; it is not made to wait for eighty of them.
 // A phone saving its battery holds every game to 30 pictures a second. If drawing less has not helped, put the full picture back and leave it.
 function slower(each) { if (!step || !first) first = each; if (step < EASE.length - 1) return ease(step + 1); settled = true; if (each > first * .85 && !save.settings.light) ease(0); }
 function size() { dpr = Math.min(sharp, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); document.body.classList.toggle('low', H < 340); }
@@ -167,7 +168,7 @@ function reset(quiet) { if (!solo && elsewhere()) return moved(); try { const ol
 
 // ---- frame ----
 function frame(ms) {
-  requestAnimationFrame(frame); if (prev && ms - prev < 200 && ms > 3000 && !settled) { late += ms - prev; if (++count >= 80) { const each = late / count; late = count = 0; if (each > 22) slower(each); } } const dt = Math.min(.05, (ms - prev) / 1000 || 0); prev = ms; time += dt; if (screen === 'play' && !Play.paused && !lent && ms - saved > 15e3) commit(); if (waits.length) { const now = waits.filter(w => w.at <= time); if (now.length) { waits = waits.filter(w => w.at > time); now.forEach(w => w.r()); } } if (toastT && time > toastT) { $('toast').classList.add('off'); toastT = 0; }
+  requestAnimationFrame(frame); const gap = ms - prev; stuck = gap < 200 ? 0 : stuck + 1; if (prev && (gap < 200 || stuck > 3 && gap < 1500) && ms > 3000 && !settled) { late += gap; if (++count >= 80 || late > 4000) { const each = late / count; late = count = 0; if (each > 22) slower(each); } } const dt = Math.min(.05, (ms - prev) / 1000 || 0); prev = ms; time += dt; if (screen === 'play' && !Play.paused && !lent && ms - saved > 15e3) commit(); if (waits.length) { const now = waits.filter(w => w.at <= time); if (now.length) { waits = waits.filter(w => w.at > time); now.forEach(w => w.r()); } } if (toastT && time > toastT) { $('toast').classList.add('off'); toastT = 0; }
   Notes.tick(ms, screen === 'play' && !Play.paused && !document.hidden && !!Play.W, Play.W && Play.W.area.id); if (screen === 'village') return; const t0 = performance.now(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screen === 'play') Play.frame(g, dt, W, H); else if (screen === 'title') titlePicture(); else if (place === 'relight') draw('scene', g, 'village', W, H, { t: time, flags: save.flags, calm: calm(), warmth }); else draw('scene', g, place || 'village', W, H, { t: time, flags: flagsNow(), calm: calm(), warmth: 1 });
   frames.push(performance.now() - t0); if (frames.length > 600) frames.shift();
@@ -203,6 +204,6 @@ function boot() {
   title();
 }
 try { if (window.Loot && Loot.only) Loot.only({ twists: true }); } catch (e) { }
-Notes.wire({ get save() { return save; } }); $('menu').onclick = menu; addEventListener('fullscreen-left', () => { commit(); if (screen === 'play' && !Play.paused) menu(); }); Play.wire(cv); addEventListener('resize', () => { size(); Play.refit(); }); document.addEventListener('visibilitychange', () => { snd(document.hidden ? 'sleep' : 'wake'); if (document.hidden) { commit(); if (screen === 'play' && !Play.paused) menu(); } }); addEventListener('pagehide', commit); addEventListener('pointerdown', () => snd('wake'), { passive: true });
+Notes.wire({ get save() { return save; } }); $('menu').onclick = menu; addEventListener('fullscreen-left', () => { commit(); if (screen === 'play' && !Play.paused) menu(); }); Play.wire(cv); addEventListener('resize', () => { size(); Play.refit(); }); document.addEventListener('visibilitychange', () => { snd(document.hidden ? 'sleep' : 'wake'); if (document.hidden) { commit(); if (screen === 'play' && !Play.paused) menu(); } }); addEventListener('pagehide', commit); for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => snd('wake'), { passive: true, capture: true }); // after a call, some phones only let sound start again as the finger lifts
 size(); boot(); ease(settled ? +new URLSearchParams(location.search).get('ease') : save.settings.light ? 3 : Math.max(0, (save.ease || 0) - 1)); requestAnimationFrame(frame);
 })();
