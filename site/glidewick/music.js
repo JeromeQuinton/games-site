@@ -1,0 +1,326 @@
+// All music and sound, made from plain waves. Every tune is original.
+// Seven songs a region: six courses, then its village. Each song has two eight-bar halves, A and B, played A B A B, in layers that join as flow builds.
+// The music listens to the run: gliding lifts the drums away, the Hush muffles everything, and most effects are tuned to the chord and timed to the beat.
+(function (root) {
+const hz = m => 440 * 2 ** ((m - 69) / 12), lim = (v, a, b) => v < a ? a : v > b ? b : v;
+const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10], MIX = [0, 2, 4, 5, 7, 9, 10], LYD = [0, 2, 4, 6, 7, 9, 11], HAR = [0, 2, 3, 5, 7, 8, 11];
+
+// --- Songs ---
+// Leads are scale steps, one character per half beat: 0-9 then a-e for 10-14; "." rests. Chords (ch) are scale steps, one per bar.
+// up: semitones added to the lead. bar: sixteenths in a bar (16, or 12 for a waltz). swing: how late the off beats fall, in sixteenths.
+const SONGS = [
+  // Sunleaf. The A halves are settled: do not change them.
+  { bpm: 118, key: 62, sc: MAJ, ch: [0, 4, 5, 3, 0, 4, 3, 4], arp: [0, 2, 4, 7, 4, 2, 4, 9], lead: '4..2..4.7..6..4.5..4..2.3...4...4..2..4.7..9..8.7..5..4.6.......', kit: 0,
+    chB: [5, 3, 0, 4, 5, 3, 1, 4], leadB: '7.9.7.5.7.5.3...4.7.9.7.8.6.4...9.7.9.a.a.7.5...8.a.8.5.6.8.b...' },
+  { bpm: 126, key: 67, sc: MAJ, ch: [0, 3, 0, 4, 5, 3, 1, 4], arp: [0, 4, 7, 4, 2, 4, 9, 4], lead: '7.7.4...5.5.3...7.7.9...8...6...9.9.7...5.5.7...3.4.5.8.6.......', kit: 1,
+    chB: [5, 3, 0, 4, 5, 3, 4, 4], leadB: '9.7.9...a.9.7.5.7.4.7.9.b.8.6...9.7.9...a.c.a.7.8.b.8.6.b...8...' },
+  { bpm: 112, key: 57, sc: DOR, ch: [0, 0, 3, 0, 6, 3, 0, 4], arp: [0, 2, 4, 6, 7, 6, 4, 2], lead: '0..2..4...6.4...3..5..7...5.3...6..8..6...5.3...4.3.2.0.4.......', kit: 2,
+    chB: [3, 0, 6, 0, 3, 0, 6, 4], leadB: '7.a.7.5.4...2...6.8.a.8.7...4...a.c.a.7.9...7...8.a.8.6.4.6.8...' },
+  { bpm: 104, key: 61, sc: MIN, ch: [0, 5, 2, 6, 0, 5, 3, 4], arp: [0, 4, 7, 9, 11, 9, 7, 4], lead: '7...4..2......4.5...7..9....8...7...9..b......9.8...7..5....4...', kit: 3,
+    chB: [3, 6, 2, 5, 3, 4, 0, 4], leadB: 'a...7.5.8...6...9...6.4.7...5...7.a.c...b...8...9.7.4...6...8...' },
+  { bpm: 132, key: 64, sc: MIX, ch: [0, 6, 3, 0, 0, 6, 3, 4], arp: [0, 7, 4, 7, 2, 7, 4, 9], lead: '4.5.7...9.7.5...3.5.7...4.......4.5.7...9.a.9...7.5.3...8...6...', kit: 1,
+    chB: [3, 0, 6, 0, 3, 0, 6, 4], leadB: 'a.9.7.5.7.4.7.9.8.6.8.a.9...7...a.c.a.9.b.9.7...a.8.6.8.b...8...' },
+  { bpm: 140, key: 60, sc: MIN, ch: [0, 0, 5, 6, 0, 0, 3, 4], arp: [0, 0, 7, 0, 4, 0, 8, 7], lead: '7..7..6.7...4...5..5..7.8...6...7..7..9.b...9...a.9.7.5.8.......', kit: 4,
+    chB: [5, 6, 0, 0, 5, 6, 3, 4], leadB: '7.7.9.7.8.8.a.8.9.b.9.7.4.7.9.b.c.a.9.7.d.b.a.8.a.7.5.7.8.b.d.b.' },
+  { bpm: 84, key: 62, sc: MAJ, ch: [0, 5, 3, 4, 0, 2, 3, 4], arp: [0, 4, 7, 9, 7, 4, 2, 4], lead: '4...7...9..7..4.5...3...4.......4...6...9..8..7.5...3...4.......', kit: 5,
+    chB: [3, 4, 0, 5, 3, 4, 0, 0], leadB: '5...7...8...6...9..7..4.7...5...a...9.7.8...6.8.7...........4...' },
+
+  // Glasswind: bells and glass.
+  // Lantern Lines: rosy dawn, a gentle swing.
+  { bpm: 116, key: 65, sc: LYD, voice: 'glass', swing: .34, ch: [0, 1, 0, 4, 5, 1, 0, 4], arp: [0, 4, 7, 9, 7, 4, 2, 4], lead: '4.7.b.9.8...a.8.7.9.b.e.b...8...9.c.9.7.a...8.5.7.4.7.9.8.......', kit: 6,
+    chB: [5, 4, 1, 0, 5, 4, 1, 4], leadB: 'c...9.7.b...8.6.a.8.a.c.b...9...c.e.c.9.b.d.b.8.a...c...b.d.....' },
+  // Crosswind: high blue, wide open.
+  { bpm: 126, key: 69, sc: MAJ, voice: 'glass', ch: [0, 2, 3, 4, 0, 2, 1, 4], arp: [0, 7, 4, 9, 7, 4, 2, 7], lead: '7..4..7.9..6..4.a..7..5.8...6...7..9..b.d..b..9.a..8..5.6...8...', kit: 7,
+    chB: [5, 3, 0, 4, 5, 3, 4, 4], leadB: 'c.9.7...a.7.5...b.9.7.9.8.6.4...9.c.e...c.a.7...b.8.6.8.b.......' },
+  // The Long Glass: brittle and urgent.
+  { bpm: 134, key: 64, sc: MIN, voice: 'glass', ch: [0, 5, 2, 6, 0, 5, 3, 6], arp: [0, 7, 9, 7, 4, 7, 11, 7], lead: '7..9..b.9..a..9.9..b..d.d..b..8.e..d..b.c..9..7.a..9..7.8.......', kit: 8,
+    chB: [3, 6, 2, 5, 3, 4, 5, 6], leadB: 'a.a.9.7.8.8.a.d.b.b.9.6.9...7...a.c.e.c.b.d.b.8.c.9.c.e.d...a...' },
+  // Star Posts: a waltz, for turning round a star.
+  { bpm: 142, key: 65, sc: MAJ, voice: 'glass', bar: 12, ch: [0, 5, 3, 4, 0, 2, 3, 4], arp: [0, 4, 7, 9, 7, 4], lead: '7.9.b.c.b.9.a.7.5.6.8...7.9.b.d.b.9.a.c.a.8.....', kit: 9,
+    chB: [5, 4, 3, 0, 5, 4, 3, 4], leadB: 'c...9.b...8.a.9.7.9..7..c.e.c.d.b.8.a.c.e.d.....' },
+  // Isinglass: northern lights, half time.
+  { bpm: 98, key: 59, sc: MIN, voice: 'glass', ch: [0, 2, 5, 6, 0, 2, 3, 4], arp: [0, 4, 7, 11, 9, 7, 4, 2], lead: '4...9.7.6...4...7...9...8.a.8.6.7...b...d..b..9.a...7.9.8.......', up: 12, kit: 10,
+    chB: [5, 6, 0, 0, 5, 6, 3, 4], leadB: 'c...9...d...a.8.b.9.7.4.7.......9..c..e.d..a..8.7.a.c...b...8...' },
+  // Last Light Tower: the chase.
+  { bpm: 146, key: 57, sc: MIN, voice: 'glass', ch: [0, 0, 5, 6, 0, 2, 3, 4], arp: [0, 7, 4, 7, 9, 7, 4, 7], lead: '7.7.b.7.9.7.4.7.c.9.7.9.d.a.8.a.e.b.9.b.d.b.9.6.a.7.a.c.b...8...', up: 12, kit: 11,
+    chB: [5, 6, 0, 2, 5, 6, 4, 4], leadB: 'c.c.9.c.d.d.a.d.e.b.9.7.b.9.6.9.7.9.c.e.8.a.d.a.b.8.6.8.b.b.d.d.' },
+  // Highglass: an old observatory waking up.
+  { bpm: 88, key: 65, sc: LYD, voice: 'glass', ch: [0, 1, 5, 4, 0, 1, 4, 0], arp: [0, 4, 7, 11, 9, 7, 4, 7], lead: '4...7...8...5...9..7..5.6...4...b...9...a..8..5.6...8...7.......', kit: 5,
+    chB: [5, 1, 0, 4, 5, 1, 4, 0], leadB: 'c...9...a...8...9..b..7.8.......c..9..7.8...a...b..8..6.7.......' },
+
+  // Thunderworks: brass, engines and sparks.
+  { bpm: 128, key: 61, sc: MIN, voice: 'thunder', ch: [0, 0, 5, 6, 0, 0, 3, 4], arp: [0, 7, 0, 4, 0, 7, 2, 4], lead: '7.7.4.7.9...7...7.5.7.9.8...6...7.7.b.9.7...4...5.7.a.7.8.......', up: 12, kit: 12,
+    chB: [5, 6, 0, 0, 5, 6, 4, 4], leadB: '9.9.7.9.a.a.8.a.b...9.7.4...7...c.9.7.9.d.a.8.a.b.8.6.8.b.......' },
+  { bpm: 116, key: 61, sc: DOR, voice: 'thunder', swing: .3, ch: [0, 0, 3, 0, 6, 3, 0, 4], arp: [0, 4, 0, 7, 0, 6, 4, 2], lead: '4..4..7.4..2..0.5..5..7.4.......6..8..a.a..7..5.7..4..2.4.6.8...', up: 12, kit: 13,
+    chB: [3, 0, 3, 6, 3, 0, 6, 4], leadB: 'a.7.5.7.9...7...a.7.5.7.8...6...c.a.7.a.b.9.7...8.6.8.a.b...8...' },
+  { bpm: 138, key: 65, sc: MIN, voice: 'thunder', ch: [0, 5, 3, 4, 0, 5, 6, 4], arp: [0, 4, 7, 4, 9, 4, 7, 4], lead: '7.b.9.7.c.9.7.9.a.7.5.7.8.b.8.6.7.9.b.e.c.e.c.9.d.a.8.a.b...8...', kit: 14,
+    chB: [3, 3, 0, 0, 5, 6, 0, 4], leadB: 'a.a.c.a.7.a.c.e.b.9.b.9.7.4.7.9.c.9.c.e.d.a.d.a.b.e.b.9.b.8.d.b.' },
+  { bpm: 104, key: 58, sc: MIN, voice: 'thunder', ch: [0, 0, 5, 5, 3, 3, 4, 4], arp: [0, 7, 4, 7, 2, 7, 4, 9], lead: '7...4...2..4..7.9...7...5.7.9...a...7...5..7..a.b...8...6.8.b...', up: 12, kit: 15,
+    chB: [5, 6, 0, 2, 5, 6, 4, 4], leadB: 'c...9.7.d...a.8.b..9..7.d...b...c..9..7.a..8..6.b...d...b.......' },
+  { bpm: 150, key: 67, sc: MIX, voice: 'thunder', ch: [0, 6, 3, 0, 0, 6, 3, 4], arp: [0, 4, 7, 4, 0, 4, 9, 4], lead: '7.7.9.b.a.8.6.8.7.a.c.a.b...9...e.b.9.b.d.a.8.a.c.a.7.a.b.8.....', kit: 16,
+    chB: [3, 0, 3, 0, 6, 6, 4, 4], leadB: 'c.c.a.c.b...9...c.c.a.7.9...7...a.d.a.8.a.8.6.8.b.8.b.d.b.......' },
+  { bpm: 152, key: 62, sc: HAR, voice: 'thunder', ch: [0, 5, 3, 4, 0, 5, 3, 4], arp: [0, 7, 4, 7, 9, 7, 4, 7], lead: '7.7.b.7.9.7.5.7.a.7.5.7.8.6.4.6.e.b.9.b.c.9.7.9.a.c.e.c.d...b...', up: 0, kit: 17,
+    chB: [5, 3, 0, 4, 5, 3, 4, 4], leadB: 'c.9.c.e.c.a.7.a.b.9.7.9.b.8.6.8.e.c.9.c.e.c.a.c.d.b.8.b.d.d.d.d.' },
+  { bpm: 92, key: 60, sc: DOR, voice: 'thunder', ch: [0, 3, 0, 6, 0, 3, 4, 0], arp: [0, 4, 7, 4, 9, 7, 4, 2], lead: '4..2..4.5...3...7..4..2.3...1...4..7..9.a..7..5.8...6...7.......', up: 12, kit: 5,
+    chB: [3, 0, 6, 4, 3, 0, 4, 0], leadB: 'a...7...9..7..4.8...6...4...6...c..a..7.9...b...8..6..4.7.......' },
+
+  // Silent Reach: a hollow flute and small bells, very quiet at first.
+  { bpm: 112, key: 62, sc: DOR, voice: 'still', ch: [0, 3, 0, 4, 0, 6, 3, 4], arp: [0, 4, 7, 9, 7, 4, 2, 4], lead: '4...7.6.5...3...4.6.7.9.8...6...9...7.6.8...6.4.5.7.a.9.8.......', kit: 21,
+    chB: [3, 0, 6, 4, 3, 6, 0, 4], leadB: 'a...c.a.9...7...8.a.8.6.b...8...a.c.a.9.8.6.8.a.9.7.4.7.8.6.8...' },
+  // Chime Bridge: every bar a peal.
+  { bpm: 124, key: 64, sc: MAJ, voice: 'still', ch: [0, 4, 5, 3, 0, 4, 3, 4], arp: [0, 4, 7, 11, 9, 7, 4, 7], lead: '7.9.b.9.8...b...9.c.9.7.a...7...7.9.b.e.d...b.8.a.c.a.7.8.......', kit: 22,
+    chB: [5, 3, 0, 4, 5, 3, 1, 4], leadB: 'c.e.c.9.a...c...b.9.7.9.b...8...c.9.c.e.c.a.7.a.a.8.5.8.b.d.b...' },
+  // Firefly Drift: a slow waltz, for floating.
+  { bpm: 108, key: 65, sc: LYD, voice: 'still', bar: 12, ch: [0, 4, 1, 0, 5, 4, 1, 4], arp: [0, 4, 7, 9, 7, 4], lead: '4.7.9.8...6.a.8.5.7.....9.c.9.b...8.a.c.a.8.....', kit: 18,
+    chB: [5, 1, 0, 4, 5, 1, 4, 0], leadB: 'c...9.a.8.a.b...9.8.6.8.c.e.c.a...8.b.d.b.9.....' },
+  // The Pale Orchard: three trees humming.
+  { bpm: 120, key: 57, sc: MIN, voice: 'still', ch: [0, 5, 2, 6, 3, 0, 5, 4], arp: [0, 7, 4, 9, 7, 4, 2, 7], lead: 'b...9.7.c...9...b.d.b.9.8...a...c.a.7.a.b...7...9.7.5.7.8.......', kit: 23,
+    chB: [5, 6, 0, 2, 5, 6, 3, 4], leadB: 'c.c.e.c.d...a...b.9.7.9.b.d.9...e.c.9.c.d.a.8.a.c.a.c.e.d...b...' },
+  // The Deep Quiet: something heard you.
+  { bpm: 144, key: 59, sc: MIN, voice: 'still', ch: [0, 0, 5, 6, 0, 0, 3, 4], arp: [0, 7, 0, 4, 7, 0, 9, 7], lead: '7.7.9.7.b.9.7.4.9.9.c.9.8.a.8.6.7.9.b.9.e.b.9.7.a.c.a.7.8.b.8...', kit: 24,
+    chB: [5, 6, 0, 0, 5, 6, 4, 4], leadB: 'c.9.c.e.d.a.d.8.b.9.b.e.b.9.7.9.c.c.e.c.d.d.a.8.b.8.b.d.b.d.b...' },
+  // Hollow: he stands up.
+  { bpm: 132, key: 57, sc: MIX, voice: 'still', ch: [0, 6, 3, 0, 0, 6, 3, 4], arp: [0, 4, 7, 11, 7, 4, 9, 7], lead: '4.7...9.8...a.8.a...c.a.b...9...7.9.b.c.d...a...c.a.7.a.b...8...', kit: 25,
+    chB: [3, 0, 6, 0, 3, 0, 6, 4], leadB: 'a.c.e.c.b...e...d.c.a.8.9...b...c.a.c.e.e.b.9.7.a.8.a.d.b.d.b...' },
+  // Candlemere: a town finding its voice.
+  { bpm: 80, key: 60, sc: MAJ, voice: 'still', ch: [0, 2, 3, 0, 5, 3, 4, 0], arp: [0, 4, 7, 9, 7, 4, 2, 4], lead: '4...7.5.6...4...5..7..a.9...7...9..7..5.a...7.5.6..8..4.7.......', kit: 5,
+    chB: [3, 4, 2, 5, 3, 1, 4, 0], leadB: 'c...a.7.b...8...9..b..6.7...9...a..c..a.8...5...6.8.b.8.7.......' }
+];
+const borrowed = {}, get = i => SONGS[i] || borrowed[i] || (borrowed[i] = Object.assign({}, SONGS[i % 7], { key: SONGS[i % 7].key + (i / 7 | 0) % 3 * 2 - 1, voice: 'glass' }));
+let dark = 0; // night runs sound three semitones lower
+let lifted = 0; // a played song can climb to a new key part way through
+const deg = (s, d) => s.key - dark + lifted + s.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7), top = s => s.up != null ? s.up : s.key > 63 ? 0 : 12, at = c => c === '.' || !c ? -1 : parseInt(c, 36);
+
+// Drum patterns, one character a sixteenth, 0-9 for strength. k kick, s snare, c clap, h hat, o open hat, x wood (glass) or anvil (thunder).
+const KITS = {
+  6: { k: '8.....5.8.......', c: '....6.......6...', h: '4.6.4.6.4.6.4.63', x: '...5......5.....' },
+  7: { k: '9...9...9...9...', c: '....7.......7...', h: '3.3.3.3.3.3.3.33', o: '..6...6...6...6.', x: '.......4.....4..' },
+  8: { k: '9..6..9...6.....', s: '....8.......8..3', h: '6363636363636363', x: '..5..5....5..5..' },
+  9: { k: '9.......5...', c: '....5...6...', h: '4.5.4.5.4.5.', x: '......4.....' },
+  10: { k: '9.........7.....', s: '........9.......', h: '..4...4...4...43', x: '.....4.......4..' },
+  11: { k: '9...9...9...9.6.', s: '....9.......9...', h: '6464646464646464', o: '..5...5...5...5.' },
+  12: { k: '9..69...9..69...', s: '....9.......9...', h: '5.545.545.545.54', x: '6.....4.6.....4.' },
+  13: { k: '9.....7.9.......', s: '....9.......9..4', h: '5.6.5.6.5.6.5.6.', x: '..6......6..6...' },
+  14: { k: '9..7..7.9.7..7..', s: '....9.......9...', h: '6363636363636363', x: '...5.......5..5.' },
+  15: { k: '9.....6...9.....', s: '........9.......', h: '4...4...4...4.4.', x: '6.......4..6....' },
+  16: { k: '9...9...9...9...', s: '....8..4....8.4.', h: '7447744774477447', o: '..5...5...5...5.' },
+  18: { k: '9.....6.....', c: '....4...4...', h: '..3...3...3.', x: '6...5...4...' },
+  21: { k: '9.......7.......', c: '........6.......', h: '..3...3...3...34', x: '...6.....4....5.' },
+  22: { k: '9...9...9...9...', c: '....7.......7...', h: '4.5.4.5.4.5.4.55', x: '7..6..5...6..5..' },
+  23: { k: '9.....7.9.......', s: '....8.......8...', h: '3.4.3.4.3.4.3.44', x: '..5.......5.....' },
+  24: { k: '9..9..9.9..9..9.', s: '....9.......9..4', h: '5454545454545454', x: '....4.......4.4.' },
+  25: { k: '9...9...9...9...', s: '....9.......9.9.', h: '5.7.5.7.5.7.5.75', o: '..5...5...5...5.', x: '6.....5...6.....' },
+  // A played ride: a big, open beat that leaves room for the notes you catch.
+  20: { k: '9...9...9...9..5', c: '....8.......8...', h: '4.5.4.5.4.5.4.55', o: '..6...6...6...6.' },
+  17: { k: '9.6.9...9.6.9.6.', s: '....9.......9..5', h: '6464646464646464', x: '6...4...6...4...', o: '..4...4...4...4.' }
+};
+
+// --- Machinery ---
+let ac, out, bus, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, run = 0, last = 0, rush = 1;
+let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
+const now = () => ac.currentTime, ready = () => ac && ac.state === 'running' && on;
+function tone(to, type, f, t, len, vol, f2, cut, att = .005) {
+  const o = ac.createOscillator(), a = ac.createGain(); if (live > 70 && vol < .06) return a; live++; o.onended = () => { live--; o.disconnect(); a.disconnect(); };
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  a.gain.value = 0; a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + att); a.gain.exponentialRampToValueAtTime(.0001, t + len);
+  if (cut) { const q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(120, cut * .35), t + len); o.connect(q); q.connect(a); } else o.connect(a);
+  a.connect(to); o.start(t); o.stop(t + len + .02); return a;
+}
+function hiss(to, t, len, vol, cut, type = 'highpass', cut2) { const s = ac.createBufferSource(), a = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = type; q.frequency.setValueAtTime(cut, t); if (cut2) q.frequency.exponentialRampToValueAtTime(cut2, t + len); a.gain.value = 0; a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + .002); a.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(q); q.connect(a); a.connect(to); s.start(t, Math.random() * .3, len + .05); }
+// Drums are worked out once and replayed, which costs a phone far less than building each hit.
+function bake() {
+  const sr = ac.sampleRate, make = (len, f) => { const b = ac.createBuffer(1, Math.ceil(sr * len), sr), d = b.getChannelData(0); let hp = 0, px = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, r = Math.random() * 2 - 1; hp = .72 * (hp + r - px); px = r; d[i] = f(t, r, hp) * Math.min(1, (len - t) / .006); } return b; };
+  const sweep = (a, b, T, t) => { const k = Math.log(b / a) / T, u = Math.min(t, T); return 6.283 * (a * (Math.exp(k * u) - 1) / k + b * (t - u)); }, S = Math.sin, fade = (t, T) => 10 ** (-4 * t / T);
+  drum = {
+    kick: make(.24, (t, r) => Math.min(1, t / .003) * (S(sweep(150, 44, .2, t)) * fade(t, .24) + .5 * S(sweep(520, 190, .05, t)) * fade(t, .09)) + r * .12 * fade(t, .012)),
+    snare: make(.2, (t, r, h) => h * .9 * fade(t, .19) + .8 * S(sweep(230, 140, .08, t)) * fade(t, .12)),
+    clap: make(.2, (t, r, h) => h * 1.1 * (t < .024 ? fade(t % .012, .03) : fade(t - .024, .2))),
+    hat: make(.05, (t, r, h) => h * fade(t, .05)), open: make(.2, (t, r, h) => h * fade(t, .24)), crash: make(1.3, (t, r, h) => h * fade(t, 1.9)),
+    wood: make(.1, t => S(sweep(1, .7, .09, t) * 620) * fade(t, .1)),
+    glass: make(.3, t => (S(t * 6.283 * 2093) + .6 * S(t * 6.283 * 5274) + .3 * S(t * 6.283 * 7902)) * .5 * fade(t, .3)),
+    anvil: make(.28, (t, r) => (S(t * 6.283 * 811) + .8 * S(t * 6.283 * 1373) + .6 * S(t * 6.283 * 2217) + .5 * S(t * 6.283 * 3491)) * .35 * fade(t, .28) + r * .3 * fade(t, .02))
+  };
+}
+function hit(name, t, vol, rate = 1, to = drumG) { const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = drum[name]; s.playbackRate.value = rate; a.gain.value = vol; s.connect(a); a.connect(to); s.start(t); }
+// Each kick pushes the chords down for a moment, so the whole song breathes with the beat.
+const kick = (t, v = .55) => { hit('kick', t, v); if (level > 1) { padG.gain.setTargetAtTime(.5, t, .008); padG.gain.setTargetAtTime(1, t + .05, .07); } };
+const snare = (t, v = .17) => hit('snare', t, v * 1.5), hat = (t, v = .06) => hit('hat', t, v * 1.5, .96 + Math.random() * .08), wood = (t, f) => hit('wood', t, .18, f / 620);
+function drums(g, s, bar, t) {
+  const kit = g.kit;
+  if (kit === 0) { if (s % 4 === 0) kick(t); if (s === 4 || s === 12) snare(t, .12); if (s % 2 === 0) hat(t, s % 4 === 2 ? .08 : .035); if (s === 7 || s === 10) wood(t, 620); }
+  else if (kit === 1) { if (s === 0 || s === 6 || s === 8 || s === 14) kick(t, .5); if (s === 4 || s === 12) snare(t); hat(t, s % 4 === 2 ? .08 : .03); if (s % 8 === 3) wood(t, 880); }
+  else if (kit === 2) { if (s === 0 || s === 7 || s === 10) kick(t); if (s === 4 || s === 12) snare(t, .13); if (s % 3 === 0) wood(t, 380 + s * 22); if (s % 2) hat(t, .035); }
+  else if (kit === 3) { if (s === 0 || s === 10) kick(t, .5); if (s === 8) snare(t, .16); if (s % 4 === 2) hat(t, .05); if (s === 5 || s === 13) wood(t, 1100); }
+  else if (kit === 4) { if (s % 4 === 0) kick(t, .62); if (s === 4 || s === 12) snare(t, .22); hat(t, s % 2 ? .035 : .07); if (bar % 4 === 3 && s > 11) snare(t, .08 + (s - 11) * .03); }
+  const K = KITS[kit]; if (K) {
+    const v = c => c ? (+c[s] || 0) / 9 : 0; let a;
+    if (a = v(K.k)) kick(t, a * .58); if (a = v(K.s)) snare(t, a * .2); if (a = v(K.c)) hit('clap', t, a * .3); if (a = v(K.h)) hat(t, a * .09); if (a = v(K.o)) hit('open', t, a * .13);
+    if (a = v(K.x)) g.voice === 'thunder' ? hit('anvil', t, a * .2, [1, 1.12, .89][bar % 3]) : hit('glass', t, a * .1, hz(deg(g, g.ch[bar] % 7) + 24) / 2093);
+  }
+  const L = g.bar || 16; if (kit !== 5 && level > 2 && bar === 7 && s >= L - 4) snare(t, .07 + (s - L + 4) * .035);
+}
+function bass(g, s, c, d, t) {
+  const f = hz(deg(g, c) - 24), up = f < 62 ? 2 : 1, L = g.bar || 16; let hit, oct = 0, len = 2.4, vol = .2;
+  if (!g.voice) { hit = g.kit === 4 ? s % 2 === 0 : g.kit === 3 ? s % 8 === 0 || s === 6 : s % 4 === 0 || s % 8 === 6 || s === 11; oct = s % 8 === 6 ? 1 : 0; }
+  else if (g.voice !== 'thunder') { hit = L === 12 ? s % 4 === 0 : g.kit === 10 ? s === 0 || s === 6 || s === 10 : s % 4 === 2 || s === 0 || s === 11; oct = L === 12 ? s ? 1 : 0 : s % 8 === 6 ? 1 : 0; vol = .19; }
+  else { hit = g.kit === 15 ? s % 8 === 0 || s % 8 === 3 || s === 14 : s % 4 !== 1; oct = s % 8 === 7 ? 1 : 0; len = 1.5; vol = .13; }
+  if (!hit) return; tone(musG, 'sawtooth', f * up * 2 ** oct, t, d * len, vol, 0, g.voice === 'thunder' ? 1500 : 620);
+}
+const LEAD = {
+  leaf(g, f, t, len) { tone(musG, 'triangle', f, t, len, .16).connect(echo); if (level > 2) tone(musG, 'square', f, t, len * .6, .035, 0, 2600).connect(echo); if (level > 3) tone(musG, 'sawtooth', f * 2, t, len * .5, .03, 0, 3200).connect(echo); },
+  glass(g, f, t, len) { tone(musG, 'triangle', f, t, len, .125).connect(echo); tone(musG, 'sine', f * 3.01, t, .22, .05, 0, 0, .002).connect(echo); if (level > 2) tone(musG, 'triangle', f * 1.004, t, len * .8, .06); if (level > 3) tone(musG, 'sine', f * 2, t, len * .6, .05).connect(echo); },
+  // Hollow and breathy, with a tiny bell on top of each note.
+  still(g, f, t, len) { tone(musG, 'sine', f, t, len * 1.15, .155, 0, 0, .02).connect(echo); tone(musG, 'triangle', f * 2, t, .3, .05, 0, 0, .002).connect(echo); hiss(musG, t, .07, .02, 2400, 'bandpass'); if (level > 2) tone(musG, 'triangle', f, t, len, .08); if (level > 3) tone(musG, 'sawtooth', f * 1.004, t, len * .7, .035, 0, 3000).connect(echo); },
+  thunder(g, f, t, len) { tone(musG, 'sawtooth', f, t, len * .8, .125, 0, 3600, .012).connect(echo); tone(musG, 'triangle', f, t, len, .13); if (level > 2) tone(musG, 'square', f / 2, t, len * .6, .045, 0, 2000); if (level > 3) tone(musG, 'sawtooth', f * 1.006, t, len * .7, .05, 0, 4200).connect(echo); }
+};
+function step(g, s, bar, half, t, d, L, abs) {
+  const Q = g.plan && g.plan[Math.min(abs, g.plan.length - 1)]; if (Q) { lifted = Q.up || 0; level = want > 1 ? Q.lv : Math.min(Q.lv, want); if (Q.call && s === 0) call(t); } else lifted = 0;
+  const c = Q ? Q.ch : (half ? g.chB || g.ch : g.ch)[bar], v = g.voice || 'leaf', lead = half && g.leadB || g.lead;
+  if (s === 0) { bars.push([t, c]); if (bars.length > 4) bars.shift(); }
+  if (s % 4 === 0) { beats.push(t); if (beats.length > 4) beats.shift(); beatLen = d * 4; }
+  if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(out, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(out, t, .07, .06 * heart * q, 420, 'lowpass'); }
+  if (level <= 0) return;
+  // High up, a thin airy layer opens above the tune.
+  if (wide > .25 && s % 8 === 0) for (const q of [4, 7]) tone(padG, 'sine', hz(deg(g, c + q)) * 2, t, d * 9, .05 * Math.min(1, wide), 0, 0, .12).connect(echo);
+  if (s === 0) for (const k of [0, 2, 4]) tone(padG, v === 'glass' ? 'triangle' : 'sawtooth', hz(deg(g, c + k)) * (1 + (k - 2) * .0015), t, d * (L + .5), v === 'glass' ? .07 : v === 'thunder' ? .058 : .054, 0, 700 + level * 220, .25);
+  const fast = level > 1 && L === 16; if (fast || s % 2 === 0) {
+    const f = hz(deg(g, c + g.arp[(fast ? s : s >> 1) % g.arp.length]) + (level > 2 ? 12 : 0)); tone(padG, v === 'thunder' ? 'square' : v === 'glass' ? 'sine' : 'triangle', f, t, v === 'glass' ? .3 : .22, v === 'thunder' ? .04 : .1, 0, v === 'thunder' ? 1800 : 0).connect(echo);
+    if (held) tone(musG, 'triangle', f * 2, t, .16, .07).connect(echo);
+  }
+  if (s % 2 === 0) { const q = Q ? -1 : at(lead[bar * L / 2 + (s >> 1)]); if (Q && Q.lv > 3) { const e = at(Q.lead[s >> 1]); if (e >= 0) tone(musG, 'triangle', hz(deg(g, e) + top(g) - 12), t, d * 3, .07).connect(echo); } if (q >= 0) { LEAD[v](g, hz(deg(g, q) + top(g)), t, d * 5, d); if (t < shine) { tone(musG, 'sine', hz(deg(g, q + 2) + top(g)) * 2, t, d * 4, .05, 0, 0, .004).connect(echo); tone(musG, 'triangle', hz(deg(g, q + 4) + top(g)), t, d * 3, .05).connect(echo); } } }
+  if (Q && Q.roll && s >= 8) snare(t, .04 + (s - 8) * .022);
+  if (level > 1) { bass(g, s, c, d, t); drums(g, s, bar, t); }
+  if (level > 3 && s % 2 === 1) hat(t, .05);
+}
+// The great whale's voice: two long low slides with a high answer, far away.
+function call(t) { for (const [w, a, b, len, v] of [[0, 98, 147, 1.5, .2], [1.25, 147, 82, 1.9, .2], [2.4, 392, 587, 1.1, .05]]) { const f = 2 ** (lifted / 12), x = tone(out, 'sine', a * f, t + w, len, v, b * f, 0, .35); x.connect(echo); tone(out, 'triangle', a * f * 2, t + w, len, v * .3, b * f * 2, 0, .4).connect(echo); } }
+// Keeps a played song and its road together. beat: where the runner is in the tune, in beats. Small gaps close gently; after a fall it jumps to the right bar.
+// How long a sound takes to reach the ear, in seconds. Measured by the player if they have, otherwise what the browser says.
+let set1 = null; const lag = () => set1 != null ? set1 : ac ? Math.min(.2, ac.outputLatency || 0) : 0;
+function tie(beat) { const g = get(song); if (!g.plan || !next) return; const T = now(), B = 60 / g.bpm, D = beat + lag() / B, e = D - (n / 4 - (next - T) / B); if (Math.abs(e) > .6) { const k = Math.max(0, Math.ceil((D + .05 / B) * 4)); n = k; next = T + (k / 4 - D) * B; bendN = 0; bars = []; } else { bend = 1 - lim(e / 3, -.06, .06); bendN = 2; } }
+const s4 = v => v % 4 === 0;
+function schedule() {
+  if (!ac || ac.state !== 'running') return; const T = now(), g = get(song), L = g.bar || 16, d = 60 / (g.bpm * rush) / 4;
+  // If the phone stalled, skip the missed steps so the beat never drifts, and look further ahead from then on.
+  if (next < T) { const k = Math.ceil((T + .03 - next) / d); if (!next || k > 64) next = T + .06; else { n += k; next += k * d; if (++late > 2) ahead = .34; } }
+  while (next < T + ahead) {
+    if (endAt && next > endAt - .01) { if (s4(n)) { beats.push(next); if (beats.length > 4) beats.shift(); } n++; next += d; continue; }
+    const s = n % L, b = Math.floor(n / L); if (s === 0) level = want; else if (want > level && s % 4 === 0) level = want;
+    const q = bendN > 0 ? d * bend : d; if (bendN > 0) bendN--; step(g, s, b % 8, (b >> 3) % 2, next + (s % 4 === 2 ? (g.swing || 0) * q : 0), q, L, b); n++; next += q;
+  }
+}
+// Moves a volume or filter smoothly, and only when it really changes, because phones choke on sixty changes a second.
+function set(p, v, tau, t = now()) { if (!isFinite(v)) return; const o = sets.get(p); if (o != null && Math.abs(v - o) <= Math.max(Math.abs(o), Math.abs(v)) * .05) return; sets.set(p, v); p.setTargetAtTime(v, t, tau); }
+
+// --- Effects that know the music ---
+const chord = t => { let c = 0; for (const b of bars) if (b[0] <= t + .03) c = b[1]; return c > 3 ? c - 7 : c; };
+// The i-th note of the chord sounding now, in the tune's register.
+const cn = (i, t) => { const g = get(song); return hz(deg(g, chord(t) + [0, 2, 4][((i % 3) + 3) % 3] + 7 * Math.floor(i / 3)) + top(g)); };
+const k = d => hz(deg(get(song), d) + top(get(song)));
+// The next slot on the beat grid: sixteenths split by `cut`.
+const grid = (t, cut = 1) => { const q = 15 / (get(song).bpm * rush) / cut; if (!next) return t; const u = next - Math.floor((next - t - .004) / q) * q; return u - t > q ? t : u; };
+const six = () => 15 / (get(song).bpm * rush);
+// Good moves in a row climb the chord; a slip starts again at the bottom.
+const combo = t => { chain = t - chainT < 3 ? Math.min(chain + 1, 6) : 0; chainT = t; return chain; };
+const duck = (t, v = .55, hold = .16) => { musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
+const ping = (f, t, len, vol, type = 'triangle') => { const a = tone(out, type, f, t, len, vol); const v = get(song).voice; if (v === 'glass') tone(out, 'sine', f * 3.01, t, len * .4, vol * .3, 0, 0, .002); else if (v === 'thunder') tone(out, 'sawtooth', f, t, len * .6, vol * .25, 0, 2600); return a; };
+const run4 = (t, from, count, cut, vol, len) => { const u = grid(t, cut), q = six() / cut; for (let i = 0; i < count; i++) ping(cn(from + i, t), i ? u + i * q : Math.min(u, t + .06), len, vol); };
+// Each named move has its own short tune, always in the chord of the moment: steps up the chord, and lengths in half-sixteenths. It is shaped like the move.
+const MOVE = { needle: [[6, 1], [1, 1], [6, 3]], silk: [[1, 1], [4, 3], [3, 1], [2, 1]], song: [[1, 1], [3, 1], [1, 1], [4, 1], [1, 1], [5, 2]], gold: [[3, 2], [4, 2], [6, 3]], cloud: [[1, 1], [2, 1], [4, 1], [5, 1], [7, 3]], star: [[3, 1], [5, 1], [3, 1], [1, 1], [3, 1], [6, 2]], chase: [[1, 1], [1, 1], [4, 1], [4, 1], [7, 3]], weave: [[1, 1], [3, 1], [2, 1], [4, 1], [3, 1], [5, 1], [7, 3]] }; let tune = '';
+const phrase = (P, t) => { const q = six() / 2, u = grid(t, 2); let at = 0; P.forEach(([d, len], i) => { ping(cn(d, t), i ? u + at * q : Math.min(u, t + .06), .16 + len * .1, .16); at += len; }); };
+const FX = {
+  jump: t => { tone(out, 'triangle', 330, t, .13, .15, 620); hiss(out, t, .08, .05, 2500); ping(cn(2, t) / 2, t, .16, .08); },
+  hop: t => { tone(out, 'triangle', 520, t, .14, .17, 980); ping(cn(4, t), t + .02, .16, .08, 'sine'); },
+  dash: t => { hiss(out, t, .26, .26, 900, 'bandpass', 4200); tone(out, 'sawtooth', 220, t, .2, .1, 1200, 3000); ping(cn(5, t), grid(t, 2), .2, .12); },
+  land: t => { tone(out, 'sine', 170, t, .1, .26, 70); hiss(out, t, .06, .08, 900, 'lowpass'); },
+  clean: t => { const c = combo(t), u = grid(t, 2); hiss(out, t, .25, .11, 3000); tone(out, 'sine', 220, t, .1, .18, 90); ping(cn(c, t), t, .2, .14); ping(cn(c + 1, t), u, .22, .12); ping(cn(c + 2, t), u + six() / 2, .28, .11); },
+  vault: t => { hiss(out, t, .1, .12, 1200, 'bandpass'); tone(out, 'triangle', 240, t, .09, .1, 330); },
+  bounce: t => { const c = combo(t); tone(out, 'triangle', 200, t, .26, .3, 760); ping(cn(c + 1, t), t + .02, .25, .13); ping(cn(c + 3, t), grid(t + .04), .3, .1); },
+  stomp: t => { const c = combo(t); tone(out, 'triangle', 400, t, .18, .22, 900); hiss(out, t, .16, .1, 4000); ping(cn(c + 2, t), t, .22, .14); ping(cn(c + 4, t), grid(t + .04), .24, .09); },
+  // Last-moment timing rings a bell that climbs, and brings a second voice into the tune for a while.
+  perfect: t => { sweet = t - sweetT < 5 ? Math.min(sweet + 1, 6) : 0; sweetT = t; shine = t + 32 * six(); const f = cn(3 + sweet, t); tone(out, 'sine', f * 2, t, .5, .13, 0, 0, .002); tone(out, 'sine', f * 5.4, t, .12, .03, 0, 0, .002); ping(cn(5 + sweet, t), grid(t + .03, 2), .4, .1, 'sine'); },
+  move: t => { duck(t, .5, .3); const u = grid(t); shine = t + 48 * six(); phrase(MOVE[tune] || MOVE.weave, t); [0, 1, 2].forEach(i => tone(out, 'sawtooth', cn(i, t), u + 2 * six(), .8, .05, 0, 2800).connect(echo)); hit('crash', u + 2 * six(), .14, 1, out); },
+  tick: t => { tone(out, 'square', 990, t, .05, .05); }, lost: t => { [5, 3, 1].forEach((d, i) => ping(k(d), t + i * .11, .3, .13)); },
+  gust: t => { duck(t, .6, .25); hiss(out, t, .55, .35, 700, 'bandpass', 2200); tone(out, 'triangle', 170, t, .6, .2, 700); },
+  launch: t => { hiss(out, t, .3, .16, 900, 'bandpass', 2400); tone(out, 'triangle', 260, t, .25, .12, 520); ping(cn(1, t), grid(t, 2), .3, .09); },
+  draft: t => { hiss(out, t, .6, .17, 700, 'bandpass', 2600); ping(cn(2, t), grid(t), .5, .07, 'sine'); },
+  tail: t => { duck(t, .7, .2); hiss(out, t, .8, .24, 500, 'bandpass', 3600); run4(t, 1, 4, 2, .09, .3); },
+  hook: t => { const c = combo(t); hiss(out, t, .05, .16, 5200); tone(out, 'square', 1240, t, .05, .05, 980); ping(cn(c + 1, t), t, .4, .15); ping(cn(c + 2, t), grid(t, 2), .3, .1); },
+  off: t => { hiss(out, t, .3, .15, 1000, 'bandpass', 3000); tone(out, 'triangle', cn(1, t) / 2, t, .22, .14, cn(1, t)); },
+  ring: t => { combo(t); duck(t, .4, .2); tone(out, 'sawtooth', 200, t, .4, .1, 1400, 2400); hiss(out, t, .35, .14, 1200, 'bandpass', 5000); run4(t, 0, 6, 2, .18, .3); },
+  light: t => { [7, 9, 11].forEach((d, i) => ping(k(d), t + i * .05, .4, .18)); tone(out, 'sine', k(14), t + .15, .6, .1); },
+  wick: t => { duck(t, .5, .25); [4, 7, 9, 11, 14].forEach((d, i) => ping(k(d), t + i * .055, .5, .17)); tone(out, 'sine', k(16), t + .28, .7, .09); },
+  card: t => [7, 11, 9, 14].forEach((d, i) => ping(k(d), t + i * .09, .4, .17)),
+  hoop: t => { combo(t); run4(t, 2, 4, 2, .17, .4); },
+  skim: t => { combo(t); hiss(out, t, .16, .17, 5200, 'bandpass', 1500); ping(cn(6, t), t + .02, .14, .1); },
+  close: t => { hiss(out, t, .2, .17, 4200, 'bandpass', 1100); tone(out, 'triangle', 620, t, .16, .07, 400); },
+  chime: t => { duck(t, .6, .2); const u = grid(t, 2), q = six() / 2; [7, 5, 6, 4, 3, 2].forEach((c, i) => { const f = cn(c, t); tone(out, 'sine', f, i ? u + i * q : t, 1.1, .1, 0, 0, .002).connect(echo); tone(out, 'sine', f * 2.76, i ? u + i * q : t, .3, .03, 0, 0, .002); }); },
+  rouse: t => ping(cn(combo(t) + 1, t), grid(t, 2), .35, .08, 'sine'),
+  swarm: t => { hiss(out, t, .7, .1, 1800, 'bandpass', 5200); run4(t, 2, 6, 2, .1, .35); }, unswarm: t => { hiss(out, t, .35, .13, 4200, 'bandpass', 1500); run4(t, 4, 3, 2, .11, .3); },
+  thorn: t => { combo(t); tone(out, 'sawtooth', 150, t, .22, .16, 520, 1800); hiss(out, t, .06, .14, 3000); ping(cn(3, t), t + .03, .2, .13); },
+  hit: t => { chain = 0; chainT = -9; duck(t, .3, .22); hiss(out, t, .2, .3, 700, 'lowpass'); tone(out, 'square', 240, t, .2, .1, 90, 1200); tone(out, 'triangle', 330, t, .18, .16, 150); },
+  fall: t => { chain = 0; chainT = -9; tone(out, 'triangle', 520, t, .5, .22, 110); hiss(out, t, .4, .12, 800, 'bandpass'); },
+  again: t => { ping(cn(0, t), t, .2, .13); ping(cn(2, t), grid(t, 2), .3, .11); }, saved: t => FX.gust(t), noring: t => tone(out, 'square', 220, t, .1, .06, 150),
+  crack: t => { hiss(out, t, .07, .16, 2200, 'bandpass'); hiss(out, t + .09, .05, .12, 1800, 'bandpass'); },
+  beacon: t => { const u = grid(t); ping(cn(1, t), t, .5, .1, 'sine'); ping(cn(3, t), u, .7, .12, 'sine'); ping(cn(5, t), u + six(), .7, .09, 'sine'); },
+  level: t => { const u = grid(t); hit('crash', u, .13, 1, out); run4(t, 0, 4, 2, .1, .25); },
+  rival: t => { duck(t, .5, .35); const u = grid(t); [0, 0, 1, 2, 4].forEach((c, i) => ping(cn(c + 1, t), u + [0, 1, 2, 3, 5][i] * six(), i > 3 ? .7 : .18, .17)); hit('crash', u + 5 * six(), .12, 1, out); },
+  done: t => { duck(t, .5, .4); [0, 4, 7, 9, 11, 14].forEach((d, i) => ping(k(d), t + i * .1, .7, .18)); hit('crash', t, .14, 1, out); },
+  deliver: t => ping(k([7, 8, 9, 11, 13, 14][FX.i++ % 6]), t, .5, .2), i: 0,
+  tap: t => tone(out, 'triangle', 700, t, .05, .1, 500), buy: t => [2, 4, 7, 9].forEach((d, i) => ping(k(d), t + i * .06, .25, .16)), grow: t => [0, 2, 4, 7, 9, 11, 14].forEach((d, i) => ping(k(d), t + i * .08, .8, .14))
+};
+const recent = {};
+function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(drumG.gain, 1, .05); set(echo.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
+function build(ctx) {
+  ac = ctx; const guard = ac.createDynamicsCompressor(), G = v => { const a = ac.createGain(); a.gain.value = v; return a; };
+  out = G(on ? 1.05 : 0); out.connect(guard); guard.connect(ac.destination); bus = G(.6); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; bus.connect(veil); veil.connect(out);
+  drumG = G(1); padG = G(1); musG = G(1); drumG.connect(bus); padG.connect(musG); musG.connect(bus);
+  echo = G(.35); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; echo.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
+  noise = ac.createBuffer(1, ac.sampleRate * 1.3, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
+  const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); w.start(); bake();
+}
+root.Sound = { SONGS, FX, KITS, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
+  wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
+  sleep() { if (ac) ac.suspend().catch(() => {}); },
+  // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.
+  lead(T) { if (!ready() || !next || endAt || !(T > .3 && T < 3)) return 0; const d = six(), at = now() + T; let m = Math.round((at - next) / d), best = 0, gap = 9; for (let j = m - 3; j <= m + 3; j++) if (j > 1 && (n + j) % 2 === 0) { const e = Math.abs(next + j * d - at) + ((n + j) % 4 ? .05 : 0); if (e < gap) { gap = e; best = j; } } if (!best) return 0; bend = lim((at - next) / (best * d), .875, 1.125); bendN = best; return next + best * d * bend - now(); },
+  move(id) { tune = id; this.play('move'); },
+  // The end of a delivery: the tune walks up to a beat, lands on its home chord and stops. Returns the seconds until it lands.
+  finale() {
+    if (!ready() || !next) return 1.3; const t = now(), q = six(); let u = next + ((4 - n % 4) % 4) * q; while (u < t + 1.15) u += 4 * q; endAt = u; bars.push([u, 0]); if (bars.length > 4) bars.shift();
+    [[4, 4], [5, 3], [6, 2], [8, 1]].forEach(([d, b]) => { ping(k(d), u - b * q, .2, .16); snare(u - b * q, .1 + (4 - b) * .03); });
+    musG.gain.setTargetAtTime(0, u - .03, .025); [-7, -3, 0, 2, 4, 7].forEach((d, i) => { const a = tone(out, 'sawtooth', k(d), u, 4.6, .045, 0, 3000, .012); a.connect(echo); tone(out, 'triangle', k(d), u + i * .012, 5, .08); });
+    tone(out, 'sine', k(0) / 4, u, 2.6, .22, k(0) / 8 * 1.98); hit('kick', u, .55, 1, out); hit('crash', u, .18, 1, out); [7, 9, 11, 14].forEach((d, i) => ping(k(d), u + (i + 1) * q, 1.1, .13)); return u - t;
+  },
+  song(i, v, night) { if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; want = v; rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { want = v; if (v < 2) calm(); }, get state() { return ac ? ac.state : 'none'; },
+  wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1), .1); },
+  toggle(v) { on = v; if (out) out.gain.value = on ? 1.05 : 0; },
+  add(id, g) { SONGS[id] = g; }, tie(beat) { if (ready() && !endAt) tie(beat); },
+  // A caught note of a played ride: the tune itself, loud and clear.
+  tune(q, up) { if (!ready()) return; const g = get(song), was = lifted; lifted = up || 0; const f = hz(deg(g, q) + top(g)), t = now(); lifted = was; tone(out, 'triangle', f, t, .62, .2, 0, 0, .004).connect(echo); tone(out, 'sine', f * 2, t, .34, .07).connect(echo); tone(out, 'sine', f * 3.01, t, .16, .035, 0, 0, .002); tone(out, 'sawtooth', f, t, .3, .035, 0, 2600).connect(echo); },
+  get lag() { return lag(); }, set lag(v) { set1 = v == null ? null : lim(v, 0, .5); }, get clock() { return ac ? ac.currentTime : 0; },
+  quiet(v) { if (ac) bus.gain.setTargetAtTime(v ? 0 : .6, now(), .05); },
+  click(at, high) { if (!ready()) return; tone(out, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(out, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
+  play(name) { if (!ready() || !FX[name] || name === 'i') return; const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; FX[name](t); },
+  mote() { if (!ready()) return; const t = now(); run = t - last > .9 ? 0 : run + 1; last = t; const p = [0, 1, 2, 4, 5][run % 5] + 7 * Math.min(2, Math.floor(run / 5) % 3); ping(k(p), t, .16, .12); tone(out, 'sine', k(p) * 2, t, .1, .05); },
+  // Called once a frame during a run. Reads the courier and never changes anything. True when something was only just missed.
+  follow(S, C, view) {
+    if (!ready()) return false; const px = seen === S ? seenX : S.x; seen = S; seenX = S.x; rush = C.night ? 1.05 : 1; dark = C.night ? 3 : 0;
+    const back = S.mode === 'back', hang = S.rope >= 0 || !!S.swing || !!S.carry, free = S.on < 0 && !hang && !S.ride, glide = free && S.down && S.vy > 0 && S.vy < 8 && S.airT > .25;
+    const near = C.hush && S.x > C.hush.from && S.x < C.hush.to && S.mode === 'run' ? lim((8 - (S.x - S.hx)) / 7, 0, 1) : 0, lost = back && S.why === 'hush';
+    // view: how far the camera is pulled out (up to 1) or in (down to -1). Without it, height above the road stands in.
+    held = hang && !back; heart = near; wide = back ? 0 : lim(view != null ? view : (root.Core.mainY(C, S.x) - S.y - 5) / 10, -1, 1); if (!isFinite(wide) || (view == null && wide < 0)) wide = 0;
+    set(drumG.gain, back ? .2 : glide ? .4 : 1, glide ? .12 : .03); set(echo.gain, wide < 0 ? .35 + wide * .2 : Math.max(glide || hang ? .55 : .35, .35 + wide * .3), .15);
+    set(veil.frequency, lost ? 160 : back ? 500 : 18000 * (520 / 18000) ** near, back ? .05 : .09); set(hushG.gain, lost ? .5 : near * .45, .1);
+    let close = false; if (S.mode === 'run' && !S.ride && S.x > px && S.x - px < 3) for (const i of root.Core.near(C, S.x).items) {
+      const o = C.items[i]; if (!o || S.got[i] || o.x <= px || o.x > S.x) continue; const cy = S.y - .8; let gap = 9;
+      if (o.t === 'bell') gap = cy < o.y ? o.y - 1.6 - cy : cy - o.y - 1.4; else if (o.t === 'burr') gap = Math.abs(cy - .2 - o.y) - o.r - .55; else if (o.t === 'moth') gap = Math.abs(cy - root.Core.mothY(o, S.x)) - 1.15;
+      if (gap > 0 && gap < .9) close = true;
+    }
+    if (close) root.Sound.play('close'); return close;
+  },
+  // 1 on the beat, fading to 0 before the next. For lights that glow in time; never for rules.
+  pulse() { if (!ready() || !beats.length) return 0; const t = now(); let b = 0; for (const q of beats) if (q <= t) b = q; return b ? lim(1 - (t - b) / beatLen, 0, 1) : 0; }
+};
+})(globalThis);

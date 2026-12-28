@@ -1,0 +1,111 @@
+/* Things met on the road: words only. Every line is [who, text], under 70 letters.
+   who is a hero id, 'knight', 'mouse' (the pie cart's driver) or '' (nobody speaking).
+   Hero lines can always be dropped if that hero isn't out: the rest still makes sense without them.
+   In star, cart, ducks and hat, the first list of each key needs no hero at all. */
+(function (root) {
+'use strict';
+const Content = root.Content = root.Content || {};
+
+Content.road = {
+  knight: {
+    name: 'Prickle',
+    meet: [
+      [['knight', 'Halt! Please. Prickle, Knight of the Small Hedge.'], ['knight', 'I’d like a duel, if you’re not busy.'], ['kit', 'We’re always busy. Go on, then.']],
+      [['knight', 'Hello! I’ve practised. On a fence.'], ['knight', 'The fence won. It was very good about it.']],
+      [['knight', 'Me again. Mind the puddle, it’s slippery.'], ['knight', 'A knight can’t go off duty until beaten fairly.'], ['nim', 'By whom? How often? Is there a form?']],
+      [['knight', 'I’ve been on duty a while. What year is it?'], ['knight', 'Goodness. No, no. Swords first.'], ['purl', 'Has nobody told them they can sit down?']],
+      [['knight', 'I went to look at my hedge. It’s gone.'], ['knight', 'It was only small. Shall we?'], ['moss', 'I could grow you another. Any size.']],
+      [['knight', 'Last one, I think. I’ve polished everything.'], ['knight', 'Do your best. I’d like it to count.'], ['sorrel', 'It’ll count.']]
+    ],
+    lose: [
+      [['knight', 'Oh, well struck! May I do that again sometime?']],
+      [['knight', 'Beaten! I sneezed, though. It may not count.']],
+      [['knight', 'Lovely. My helmet was on backwards. Best of five?']],
+      [['knight', 'That was fair. I just wasn’t ready to stop.']],
+      [['knight', 'Thank you. It’s nice to be expected somewhere.']],
+      [['knight', 'Fair and square. So I’m off duty.'], ['knight', 'I don’t know what people do next.'], ['', 'There’s a chair at the inn. Prickle asks if it’s for sitting on.']]
+    ],
+    win: [
+      [['knight', 'Oh no. Are you all right? I’m so sorry. Have a biscuit.']],
+      [['knight', 'I won? That’s never happened. What do I do with my arms?']]
+    ]
+  },
+  star: {
+    fall: [
+      [['', 'A star comes down. It says “ow”.']],
+      [['purl', 'That wasn’t me! That one wasn’t me!']],
+      [['kit', 'Nobody touch it. I’ll touch it.']]
+    ],
+    hold: [
+      [['', 'The star needs a minute. It’ll settle for twenty seconds.']],
+      [['sorrel', 'Stay behind me, little one. Twinkle later.']],
+      [['brass', 'Everybody off the star! It’s still hot!']]
+    ],
+    open: [
+      [['', 'The star gets its breath back, and leaves you a tip.']],
+      [['moss', 'It winked at me. I think we’re friends.']],
+      [['nim', 'One star, returned. I’ll need a taller shelf.']]
+    ]
+  },
+  cart: {
+    roll: [
+      [['mouse', 'Runaway pies! Hit the cart! Not the pies!']],
+      [['mouse', 'No brakes! I was told there’d be brakes!']],
+      [['mouse', 'It’s me again! It’s the same cart!'], ['kit', 'Follow that gravy!']]
+    ],
+    stopped: [
+      [['mouse', 'Stopped! Have a pie. Have the wheel. I don’t want it.']],
+      [['mouse', 'Not one pie lost! Well, one. I was nervous.']],
+      [['mouse', 'Thank you! Same time tomorrow, I expect.'], ['brass', 'Let me look at those brakes. Oh. A carrot.']]
+    ],
+    lost: [
+      [['', 'Far away, there’s a splat. Then a small voice: “I’m fine!”']],
+      [['mouse', 'Never mind! They’ll be soup by the bottom!']],
+      [['sorrel', 'Leave it. Somebody downhill is about to be very happy.']]
+    ]
+  },
+  ducks: {
+    find: [
+      [['', 'Three ducklings look at you. That’s it. You’re their mother now.']],
+      [['moss', 'They’re lost. Walk slowly. No, slower. Waddle.']],
+      [['purl', 'They’re so SMALL. What if I sneeze on one?']]
+    ],
+    home: [
+      [['', 'The ducklings have seen the light. They’ll take the pond, please.']],
+      [['moss', 'There’s room on our pond. Harriet’s budging up.']],
+      [['nim', 'Names? “Quack”, “Quack” and “Susan”. Thank you.']]
+    ]
+  },
+  hat: {
+    see: [
+      [['', 'They’re fighting each other. Over a hat. It’s a very fine hat.']],
+      [['kit', 'I don’t want it. I just don’t want THEM to have it.']],
+      [['nim', 'Two owners, one hat. I’ll hold it while they argue.']]
+    ],
+    won: [
+      [['', 'The hat is yours. It seems relieved.']],
+      [['kit', 'It fits! It fits if I don’t look down.']],
+      [['brass', 'All that, for a hat. Can I try it on?']]
+    ]
+  }
+};
+
+/* The Deep Wood: one line as you arrive among each family. */
+Content.deepFamilies = {
+  crust:   { name: 'The Upper Crust', line: 'It smells wonderful. It’s coming this way.' },
+  feather: { name: 'Bits and Feathers', line: 'Hold on to your buttons.' },
+  wet:     { name: 'The Damp Relations', line: 'Something down here is wetter than Moss.' },
+  brass:   { name: 'Wound Too Tight', line: 'Tick. Tick. That isn’t a clock.' },
+  paper:   { name: 'Lost Paperwork', line: 'Everything rustles. Nobody’s signed for it.' }
+};
+
+/* One for each hero, from that hero's own story. quest is the story that earns it. */
+Content.heirlooms = [
+  { hero: 'sorrel', quest: 'last-round', name: 'Last One Up', line: 'All the doors are checked. You can sit down now.', look: 'round shield made like a little front door, brass knocker, warm light through the letterbox' },
+  { hero: 'kit', quest: 'counting', name: 'Ninety-Nine, a Hundred', line: 'Found you.', look: 'lantern hook, tally marks scratched all down the handle, Gran’s old key hanging from it' },
+  { hero: 'moss', quest: 'jar-of-pond', name: 'Pond, All Of It', line: 'Topped up. Please don’t shake it.', look: 'reed staff with a round glass jar of glowing pond on top, one lily, one small bubble' },
+  { hero: 'purl', quest: 'stand-back', name: 'Bless You', line: 'Say it before, to be on the safe side.', look: 'star wand caught mid-sneeze, points blown back, spotted hanky tied round the handle' },
+  { hero: 'brass', quest: 'one-leg-short', name: 'The Spare Leg', line: 'There’s always one left over.', look: 'mallet made from a turned chair leg, polished brass cap, felt pad on the end' },
+  { hero: 'nim', quest: 'errors-omissions', name: 'The Small Print', line: 'They really should have read it.', look: 'long silver quill, a ribbon of tiny writing curling off the nib, violet ink' }
+];
+})(typeof window === 'undefined' ? globalThis : window);

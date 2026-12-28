@@ -1,0 +1,71 @@
+// The Craglands: one painted map with ten towers on it. Lost land is grey; winning a tower brings the colour back.
+(function (root) {
+const A = root.Art, { SKIES, critter } = root.Scene, TAU = Math.PI * 2;
+// x and y are shares of the map. "road" is the tower you come from. "builds" are the two things you can put there.
+const PLACES = [
+  { x: .19, y: .85, road: null, cost: 4, builds: [['bakery', 'Bakery', 'Fresh bread every morning'], ['kites', 'Kite hill', 'The wind finally has a job']] },
+  { x: .53, y: .775, road: 0, cost: 6, builds: [['market', 'Lantern market', 'Open until the lanterns go out'], ['stage', 'Music stage', 'Thrum is already practising']] },
+  { x: .83, y: .87, road: 1, cost: 8, builds: [['garden', 'Night garden', 'Flowers that open after dark'], ['stars', 'Star tower', 'A very long telescope']] },
+  { x: .16, y: .57, road: 0, cost: 6, builds: [['cabin', 'Snow cabin', 'Smoke from the chimney, boots by the door'], ['rink', 'Ice rink', 'Tuff keeps falling through']] },
+  { x: .36, y: .39, side: -1, road: 3, cost: 8, builds: [['mill', 'Windmill', 'Puts all those gusts to use'], ['bell', 'Bell house', 'Toll says it’s slightly flat']] },
+  { x: .16, y: .24, road: 4, cost: 10, builds: [['beacon', 'Beacon', 'You can see it from the temple'], ['sledge', 'Sledge run', 'Fast down, slow back up']] },
+  { x: .84, y: .59, road: 3, cost: 8, builds: [['baths', 'Hot baths', 'The steam is behaving itself'], ['fruit', 'Fruit terrace', 'Everything grows in warm soil']] },
+  { x: .65, y: .43, side: 1, road: 6, cost: 10, builds: [['forge', 'Forge', 'Cinder runs it'], ['glass', 'Glassworks', 'Mind the shelves']] },
+  { x: .84, y: .25, road: 7, cost: 12, builds: [['balloon', 'Balloon dock', 'Next stop, anywhere'], ['fountain', 'Fire fountain', 'Perfectly safe from over there']] },
+  { x: .54, y: .575, side: 1, road: 1, cost: 8, builds: [['scarves', 'Scarf shop', 'Loomlegs runs it now. Eight sleeves cost extra'], ['tree', 'Tree house', 'The ladder is optional for owls']] }];
+const LANDMARK = ['The great tree is in bloom', 'The mountain lights are back', 'Balloons are flying again'];
+let c;
+const blob = (x, y, rx, ry, col, turn = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); c.fill(); };
+const poly = (p, col) => { c.fillStyle = col; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
+const box = (x, y, w, h, col, r = 1.5) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+const line = (x0, y0, x1, y1, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+const star = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .6283 - 1.571, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); };
+const glow = (x, y, r, col) => { const G = c.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, col); G.addColorStop(1, col.slice(0, 7) + '00'); c.fillStyle = G; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const lamp = (x, y, t) => { glow(x, y, 9 + Math.sin(t * 3 + x) * 1.5, '#ffd86a99'); blob(x, y, 2.4, 2.8, '#fff0a8'); };
+
+const BUILD = {};   // town.js paints the buildings, the towers and the land
+const fitTo = (w, h) => Math.max(.72, Math.min(1.45, w / 360, h / 400));
+let paint = null, dull = null, size = '';
+const seed = n => () => (n = n * 48271 % 2147483647) / 2147483647;
+const xy = (i, w, h) => [PLACES[i].x * w, PLACES[i].y * h];
+// A road bends a little, so the map doesn't look like a wiring plan.
+const roadTo = (i, w, h) => { const [x0, y0] = xy(PLACES[i].road, w, h), [x1, y1] = xy(i, w, h), k = i % 2 ? 1 : -1; return [x0, y0, (x0 + x1) / 2 + (y1 - y0) * .16 * k, (y0 + y1) / 2 - (x1 - x0) * .16 * k, x1, y1]; };
+const at = ([a, b, p, q, e, f], k) => { const m = 1 - k; return [m * m * a + 2 * m * k * p + k * k * e, m * m * b + 2 * m * k * q + k * k * f]; };
+
+const land = (w, h) => root.World.land(c, w, h, fitTo(w, h), { PLACES, roadTo, at, seed });
+function prepare(w, h, d) {
+  if (size === [w, h, d].join()) return; size = [w, h, d].join();
+  const make = f => { const e = document.createElement('canvas'); e.width = w * d; e.height = h * d; c = e.getContext('2d'); c.scale(d, d); f(); return e; };
+  paint = make(() => land(w, h)); dull = make(() => { c.drawImage(paint, 0, 0, w, h); c.globalCompositeOperation = 'saturation'; c.fillStyle = '#777'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#24395a94'; c.fillRect(0, 0, w, h); });
+}
+const POSE = t => ({ sway: t * 2, blink: Math.sin(t * .7) > .97 });
+// state: { won: [], open: [], built: {}, hero: {}, grow: [0 to 1 for each place], pick, folk: [mate numbers], calm }
+function draw(ctx, w, h, d, st, t) {
+  prepare(w, h, d); c = ctx; const s = fitTo(w, h), T = st.calm ? 0 : t, reach = i => st.grow[i] * (st.done[root.Rules.STAGES[i].map] ? 1.25 : 1) * Math.min(w * .34, h * .27);
+  const whole = st.grow.every(k => k === 1); c.drawImage(whole ? paint : dull, 0, 0, w, h);
+  PLACES.forEach((p, i) => { const r = reach(i); if (whole || r < 2) return; const x = p.x * w, y = p.y * h - 14 * s; c.save(); c.beginPath(); for (let a = 0; a <= 40; a++) { const q = a / 40 * TAU, k = r * (1 + .07 * Math.sin(q * 5 + i) + .05 * Math.sin(q * 9 + T * .8)); c.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } c.clip(); c.drawImage(paint, 0, 0, w, h); c.restore(); if (st.grow[i] < 1) { c.strokeStyle = '#fff3a8'; c.lineWidth = 5 * (1 - st.grow[i]); c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); } });
+  // the next place to go: gold footsteps along its road
+  for (let i = 1; i < PLACES.length; i++) if (st.open[i] && !st.won[i]) { const R = roadTo(i, w, h); for (let k = 0; k < 9; k++) { const u = ((k + T * .8) / 9) % 1, [x, y] = at(R, u); blob(x, y, 2.4 * s, 2.4 * s, '#ffd23f'); } }
+  const order = PLACES.map((p, i) => i).sort((a, b) => PLACES[a].y - PLACES[b].y);
+  for (const i of order) { const [x, y] = xy(i, w, h), lit = st.won[i] && st.grow[i] > .3; c.save(); c.translate(x, y); c.scale(s, s); const side = PLACES[i].side || (PLACES[i].x > .5 ? -1 : 1);
+    if (st.pick === i) { c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 1, 29 + Math.sin(T * 4) * 1.5, 10, 0, 0, TAU); c.stroke(); glow(0, -26, 48, '#ffe27a66'); }
+    if (lit && st.built[i] !== undefined) { c.save(); c.translate(side * 40, 5); const k = st.pop === i ? Math.max(.01, 1 - Math.pow(1 - Math.min(1, st.popped), 3) * 1) * (1 + .25 * Math.sin(Math.min(1, st.popped) * Math.PI)) : 1; c.scale(k, k); blob(0, 1, 24, 6, '#0b3b3338'); BUILD[PLACES[i].builds[st.built[i]][0]](c, T + i); c.restore(); }
+    root.World.tower(c, i, T, lit);
+    if (st.hero[i]) { line(0, -56, 0, -76, 1.8, '#fff3dc'); poly([[1, -76], [15, -71], [1, -66]], '#ffc21a'); star(6, -71, 3.2, '#fff8d6'); }
+    if (st.open[i] && !st.won[i]) { const kinds = i === 9 ? 'tnt' : i > 5 ? 'fon' : i > 2 ? 'pin' : 'nsh'; for (let k = 0; k < 3; k++) { const u = (T * .16 + k / 3) % 1; c.save(); c.globalAlpha = Math.min(1, u * 6, (1 - u) * 6); c.translate(-12 + k * 12, 2 - u * 52); c.scale(.34, .34); critter(c, kinds[k], T * 6 + k * 2); c.restore(); } }
+    if (lit) { const who = st.folk[i % st.folk.length], hop = Math.abs(Math.sin(T * 2.4 + i)) * 3; c.save(); c.translate(-side * 25, 6 - hop); c.scale(.42 * side, .42); A.figure(c, who, POSE(T + i)); c.restore(); }
+    if (i === 9 && !st.won[9]) { c.strokeStyle = '#ffffffb0'; c.lineWidth = 1; for (const [X, Y] of [[-19, -52], [19, -30]]) { for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + X; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(a) * 19, Y + Math.sin(a) * 19); c.stroke(); } for (const q of [6, 11, 16]) { c.beginPath(); for (let k = 0; k < 7; k++) { const a = k * TAU / 6 + X; c.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } c.stroke(); } } if (st.open[9]) { const y = -26 + Math.sin(T) * 9; line(0, -58, 0, y - 12, 1, '#fff'); c.save(); c.translate(0, y); c.scale(.42, .42); critter(c, 'W', T * 3); c.restore(); } }
+    const boss = { 2: 'B', 5: 'Y', 8: 'Z', 9: 'W' }[i]; if (boss && lit && (st.told || {})[boss]) { c.save(); c.translate(side * (i === 9 ? -52 : 6), i === 9 ? -4 : 15); c.scale(.3, .3 + Math.sin(T * 1.6 + i) * .006); root.Story.asleep(c, boss, boss === 'Z' ? 'n' : 'u'); c.restore(); }   // at peace, beside the tower they used to climb
+    if (!st.open[i]) { c.fillStyle = '#c9d8e066'; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(Math.sin(T * .5 + k * 2 + i) * 9 - 6 + k * 7, -8 - k * 15, 27, 9, 0, 0, TAU); c.fill(); } }
+    c.restore(); }
+  // The Webwood's landmark is a web of lamps, and winning every tower hangs lamps along every road
+  if (st.won[9] && st.grow[9] === 1 && (st.told || {}).W) { const [x, y] = xy(9, w, h); c.save(); c.translate(x, y); c.scale(s, s); for (const [a, b, p, q] of [[-46, -34, 0, -70], [0, -70, 46, -34]]) { c.strokeStyle = '#ffffffb0'; c.lineWidth = 1; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + p) / 2, (b + q) / 2 + 14, p, q); c.stroke(); for (const u of [.25, .5, .75]) { const [X, Y] = at([a, b, (a + p) / 2, (b + q) / 2 + 14, p, q], u); lamp(X, Y + 4, T + X); } } c.restore(); }
+  if (whole) for (let i = 1; i < PLACES.length; i++) { const R = roadTo(i, w, h); for (const u of [.3, .42, .54, .66]) { const [x, y] = at(R, u); lamp(x, y - 5 * s, T + i + u * 9); } }
+  // a region with all three buildings gets its landmark
+  if (st.done[0]) { const x = w * .5, y = h * .9; c.save(); c.translate(w * .62, h * .97); c.scale(s, s); root.Carved.scale(c); root.Carved.set(c, root.World.bits.bloom); for (let i = 0; i < 14; i++) { const u = (T * .12 + i / 14) % 1; blob(-24 + i * 3.7 + Math.sin(T + i) * 4, -44 + u * 46, 1.8, 1.3, '#ffd0e2'); } c.restore(); }
+  if (st.done[1]) for (let i = 0; i < 3; i++) { const G = c.createLinearGradient(0, h * (.0 + i * .02), 0, h * .16); G.addColorStop(0, ['#5dffc400', '#7ad1ff00', '#ff7ad100'][i]); G.addColorStop(.6, ['#5dffc499', '#7ad1ff88', '#ff7ad177'][i]); G.addColorStop(1, '#ffffff00'); c.fillStyle = G; c.beginPath(); c.moveTo(0, h * .17); for (let x = 0; x <= w * .46; x += 8) { const k = 1 - (x / w / .46) ** 3; c.lineTo(x, h * (.17 - (.15 - i * .025) * k) + Math.sin(x * .03 + T * .7 + i * 2) * 7 * k); }; c.lineTo(w * .46, h * .17); c.fill(); }
+  if (st.done[2]) for (let i = 0; i < 3; i++) { const x = w * (.6 + .16 * i) + Math.sin(T * .3 + i * 2) * 12, y = h * (.1 + .035 * (i % 2)) + Math.cos(T * .5 + i) * 5; c.save(); c.translate(x, y); c.scale(.58 * s, .58 * s); root.Carved.scale(c); root.Carved.set(c, root.World.bits.airship); c.restore(); }
+}
+const picture = (ctx, id, scale = 1.7) => { c = ctx; c.save(); c.scale(scale, scale); BUILD[id](c, 1.2); c.restore(); };
+root.World = { fitTo, PLACES, LANDMARK, draw, picture, BUILD };
+})(typeof self !== 'undefined' ? self : globalThis);

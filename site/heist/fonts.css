@@ -1,0 +1,9 @@
+/* from https://fonts.googleapis.com/css2?family=Lilita+One&family=Limelight&family=Alegreya:ital,wght@0,800;0,900;1,700;1,900&family=Nunito+Sans:wght@600;800&display=swap */
+@font-face { font-family: 'Alegreya'; font-style: italic; font-weight: 700; font-display: swap; src: url(fonts/f1.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: italic; font-weight: 900; font-display: swap; src: url(fonts/f1.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/f2.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 900; font-display: swap; src: url(fonts/f2.woff2) format('woff2'); }
+@font-face { font-family: 'Lilita One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/f3.woff2) format('woff2'); }
+@font-face { font-family: 'Limelight'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/f4.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-style: normal; font-weight: 600; font-stretch: 100%; font-display: swap; src: url(fonts/f5.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-style: normal; font-weight: 800; font-stretch: 100%; font-display: swap; src: url(fonts/f5.woff2) format('woff2'); }

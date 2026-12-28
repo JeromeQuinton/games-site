@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "games-site",
+  "compatibility_date": "2026-12-01",
+  // Files only, no code runs on the server, so visits are free.
+  "assets": { "directory": "./site", "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  "workers_dev": false,
+  "preview_urls": false
+}

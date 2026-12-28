@@ -1,0 +1,6 @@
+{
+  "glidewick": { "slug": "glidewick", "short": "Glidewick", "orientation": "landscape", "colour": "#1c1836", "line": "Run, glide and race lanterns between floating islands." },
+  "moss": { "slug": "woodland", "short": "Moss & Ember", "orientation": "landscape", "colour": "#142E30", "line": "A woodland adventure with a fox, a raccoon and a rabbit." },
+  "cragmates": { "slug": "cragmates", "short": "Cragmates", "orientation": "portrait", "colour": "#10292f", "line": "Knock the climbers off your tower before they reach the top." },
+  "heist": { "slug": "heist", "short": "Stairway to Heist", "orientation": "portrait", "colour": "#3d0f22", "line": "Rob one more floor, or get out while you can." }
+}

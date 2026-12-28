@@ -1,0 +1,225 @@
+// Village rules. No drawing and no storage. Works on the shared save; its own things live in save.village.
+(function (root) {
+const D = root.VillageData;
+const by = (list, id) => list.find(x => x.id === id);
+function own(save) {
+  const v = save.village || (save.village = {});
+  for (const [k, d] of Object.entries({ beds: [], bag: {}, fish: {}, dishes: {}, errands: {}, met: {}, traded: {}, together: {}, look: {}, upgrades: {}, shown: null, back: 0, follower: '', caravan: null }))
+    if (v[k] === undefined) v[k] = d;
+  if (!v.cast) v.cast = { at: save.outings || 0, used: 0 };
+  return v;
+}
+// Progress is counted from finished quests, so the names of the quests do not matter here.
+function progress(save, quests) {
+  const main = quests.filter(q => !q.optional), done = q => !!(save.flags || {})['quest-' + q.id];
+  const n = quests.filter(done).length; let ch = 0;
+  for (let c = 1; c <= 4; c++) { const qs = main.filter(q => q.chapter === c); if (qs.length && qs.every(done)) ch = c; else break; }
+  return { n, ch };
+}
+const wetFish = v => Object.keys(v.fish).length;
+function met(save, p, when) {
+  const v = own(save);
+  return Object.entries(when).every(([k, x]) => ({
+    n: () => p.n >= x, ch: () => p.ch >= x, trophy: () => (save.trophies || []).includes(x), fish: () => !!v.fish[x], memories: () => (save.memories || []).length >= x,
+    dishes: () => Object.keys(v.dishes).length >= x, errands: () => Object.keys(v.errands).length >= x, hero: () => (save.heroes || []).includes(x), met: () => Object.keys(v.met).length >= x })[k]());
+}
+// 'plot' = overgrown, 'ruined' = there but cold, 'active', 'personal' = improved by the player.
+function lot(save, p, id) {
+  const v = own(save), h = save.heroes || [], pr = save.projects || [], fl = save.flags || {};
+  const up = u => v.upgrades[u];
+  if (id === 'inn') return p.n < 1 ? 'ruined' : v.look.paint || up('big-basket') ? 'personal' : 'active';
+  if (id === 'board') return 'active';
+  if (id === 'forge') return !forgeLit(save) ? 'ruined' : h.includes('brass') ? 'personal' : 'active';
+  if (id === 'garden') return !h.includes('moss') ? 'plot' : up('big-can') ? 'personal' : 'active';
+  if (id === 'pool') return p.n < 2 ? 'plot' : up('good-rod') ? 'personal' : 'active';
+  if (id === 'mill') return pr.includes('bathhouse') || pr.includes('rescue-school') ? 'active' : 'plot';
+  if (id === 'sanctuary') return p.ch >= 1 || pr.includes('sanctuary') ? Object.keys(v.met).length >= 3 ? 'personal' : 'active' : 'plot';
+  if (id === 'archive') return pr.includes('bell-archive') || h.includes('nim') ? 'active' : 'plot';
+  if (id === 'kiln') return pr.includes('kiln-hall') || p.ch >= 3 ? 'active' : 'plot';
+  if (id === 'market') return pr.includes('ferry-market') || p.ch >= 2 ? 'active' : 'plot';
+  return 'plot';
+}
+// The last warm spark goes to the owl or the forge. The other one follows after the next outing.
+const sparkDone = (save, who) => { const w = (save.flags || {}).warm, v = own(save); if (!w) return false; if (v.warmAt === undefined) v.warmAt = save.outings || 0; return w === who || (save.outings || 0) > v.warmAt; };
+const forgeLit = save => sparkDone(save, 'forge') || (save.heroes || []).includes('brass');
+const owlHome = save => sparkDone(save, 'owl');
+const open = (save, p, id) => !['plot', 'ruined'].includes(lot(save, p, id));
+const millKind = save => (save.projects || []).includes('rescue-school') ? 'school' : 'bathhouse';
+// The Hearthstone counts first times only.
+function warmth(save, p) {
+  const v = own(save), size = o => Object.keys(o).length;
+  const count = p.n + (save.memories || []).length + (save.projects || []).length + (save.trophies || []).length + size(v.dishes) + wetFish(v) + size(v.errands) + size(v.met) + legends(save, p).filter(l => l.done).length;
+  const next = D.WARMTH.find(w => w.at > count), prev = D.WARMTH.filter(w => w.at <= count);
+  return { count, next, reached: prev, from: prev.length ? prev[prev.length - 1].at : 0 };
+}
+const has = (save, p, id) => warmth(save, p).reached.some(w => w.id === id);
+
+// ---- garden
+const beds = (save, p) => 1 + ((save.flags || {}).pouch === 'garden' ? 1 : 0) + (has(save, p, 'bed2') ? 1 : 0) + (has(save, p, 'bed3') ? 1 : 0);
+const seeds = (save, p) => D.SEEDS.filter(s => (save.seeds || {})[s.id] || met(save, p, s.n !== undefined ? { n: s.n } : { ch: s.ch })).map(s => s.id);
+const ripe = (save, i) => { const b = own(save).beds[i]; return !!b && (save.outings || 0) > b.at; };
+function sow(save, p, i, seed) { const v = own(save); if (i >= beds(save, p) || v.beds[i] || !seeds(save, p).includes(seed)) return false; v.beds[i] = { seed, at: save.outings || 0 }; return true; }
+function add(save, bag) { const b = own(save).bag; for (const k in bag) b[k] = (b[k] || 0) + bag[k]; }
+const holds = (save, need) => Object.entries(need).every(([k, n]) => (own(save).bag[k] || 0) >= n);
+function take(save, need) { if (!holds(save, need)) return false; const b = own(save).bag; for (const k in need) if (!(b[k] -= need[k])) delete b[k]; return true; }
+function pick(save, i) { if (!ripe(save, i)) return null; const v = own(save), seed = v.beds[i].seed, d = by(D.SEEDS, seed) || {}, as = d.as || seed, n = 2 + (d.more || 0) + (v.upgrades['big-can'] ? 1 : 0); v.beds[i] = null; add(save, { [as]: n }); return { seed: as, n }; }
+
+// ---- pool: three spots, each with rings that say what is under them. The order is fixed by outing and cast, never by luck in the moment.
+const castsAll = (save, p) => 2 + (has(save, p, 'cast') ? 1 : 0) + (own(save).upgrades['good-rod'] ? 2 : 0);
+function casts(save, p) { const c = own(save).cast; if (c.at !== (save.outings || 0)) { c.at = save.outings || 0; c.used = 0; } return castsAll(save, p) - c.used; }
+function spots(save, p) {
+  const c = own(save).cast, k = c.at * 3 + c.used, sets = [['minnow', 'trout', 'minnow'], ['trout', 'boot', 'minnow'], ['minnow', 'trout', p.ch >= 1 ? 'eel' : 'minnow'], ['trout', 'minnow', p.ch >= 1 ? 'eel' : 'boot']];
+  const s = sets[k % sets.length], r = k % 3; return [s[r], s[(r + 1) % 3], s[(r + 2) % 3]];
+}
+function cast(save, p, spot, good) {
+  if (casts(save, p) < 1) return null;
+  const id = spots(save, p)[spot], v = own(save); v.cast.used++;
+  if (!good) return { id: null };
+  const first = !v.fish[id]; v.fish[id] = (v.fish[id] || 0) + 1; return { id, first };
+}
+const keep = (save, id) => id !== 'boot' && add(save, { [id]: 1 });
+// Letting one go makes the next cast free. Two casts for one fish.
+const letGo = save => { const c = own(save).cast; if (c.freed === c.at) return false; c.freed = c.at; c.used = Math.max(0, c.used - 1); return true; };
+
+// ---- kitchen
+const dishFor = (a, b) => { const k = [a, b].sort().join(); return D.DISHES.find(d => d.of.slice().sort().join() === k) || null; };
+function cook(save, a, b) {
+  const need = a === b ? { [a]: 2 } : { [a]: 1, [b]: 1 }; if (!take(save, need)) return null;
+  const dish = dishFor(a, b), v = own(save); if (!dish) return { dish: null };
+  const first = !v.dishes[dish.id]; v.dishes[dish.id] = (v.dishes[dish.id] || 0) + 1;
+  const meal = (save.heroes || []).includes(dish.fav); save.meal = { dish: dish.id, hero: dish.fav, boost: dish.boost };
+  return { dish, first, meal };
+}
+// ---- notice board jobs, three pinned up at a time
+const jobs = (save, p) => D.ERRANDS.filter(e => !own(save).errands[e.id] && met(save, p, e.ch !== undefined ? { ch: e.ch } : { n: e.n })).slice(0, 3);
+const jobReady = (save, e) => e.dish ? !!own(save).dishes[e.dish] : holds(save, e.need);
+function finishJob(save, e) { const v = own(save); if (v.errands[e.id] || !jobReady(save, e) || e.need && !take(save, e.need)) return false; v.errands[e.id] = true; return true; }
+
+// ---- creatures and legends
+const creatures = (save, p) => D.CREATURES.map(c => ({ ...c, seen: met(save, p, c.when), home: !!own(save).met[c.id] }));
+function welcome(save, p, id) { const c = by(creatures(save, p), id); if (!c || !c.seen || c.home || !take(save, c.need)) return false; own(save).met[id] = true; return true; }
+const legends = (save, p) => D.LEGENDS.map(l => { const bits = l.bits.map(([name, when]) => ({ name, got: met(save, p, when) })); return { ...l, bits, done: bits.every(b => b.got) }; });
+
+// ---- market
+function trade(save, id) { const t = by(D.TRADES, id), v = own(save); if (!t || t.get.seed && v.traded[id] || !take(save, t.give)) return false; v.traded[id] = (v.traded[id] || 0) + 1; if (t.get.bag) add(save, t.get.bag); if (t.get.seed) (save.seeds || (save.seeds = {}))[t.get.seed] = true; return true; }
+function sendCaravan(save, route, item) { const v = own(save); if (v.caravan || !take(save, { [item]: 1 })) return false; v.caravan = { route, at: save.outings || 0 }; return true; }
+const caravanBack = save => { const c = own(save).caravan; return !!c && (save.outings || 0) > c.at; };
+function unload(save, i) { if (!caravanBack(save)) return null; const v = own(save), o = by(D.ROUTES, v.caravan.route).options[i]; add(save, o.bag); v.caravan = null; return o; }
+
+// ---- forge: a worn piece you can afford to improve, the weakest first
+function improvable(save) { const L = root.Loot; if (!L) return null; L.ready(save); return L.party(save).flatMap(hero => Object.values(L.worn(save, hero)).filter(Boolean).map(it => ({ hero, it, cost: L.upCost(it) }))).filter(x => (x.it.up || 0) < 5).sort((x, y) => x.cost - y.cost)[0] || null; }
+const better = save => { const L = root.Loot; return L && L.ready(save) && (save.bag.find(it => L.gain(save, L.best(save, it).hero, it) > 0) || null); };
+
+// ---- camp. One fresh conversation each time you come home.
+const pairKey = (a, b) => [a, b].sort().join('+');
+function talks(save) { const v = own(save), h = save.heroes || []; return D.TALKS.filter(t => !(save.seen || {})[t.id] && t.pair.split('+').every(x => h.includes(x)) && (v.together[t.pair] || 0) >= t.need); }
+const talkNow = save => own(save).talked === (save.outings || 0) ? null : talks(save)[0] || null;
+const talked = save => { own(save).talked = save.outings || 0; };
+
+// ---- coming home. Safe to call twice for the same outing.
+function came(save, result) {
+  const v = own(save), at = save.outings || 0;
+  if (!result || !result.won || result.rehearsal || v.back >= at) return null;
+  v.back = at; save.meal = null;
+  const party = (save.party && save.party.length ? save.party : save.heroes || []).slice(0, 3);
+  for (let i = 0; i < party.length; i++) for (let j = i + 1; j < party.length; j++) { const k = pairKey(party[i], party[j]); v.together[k] = (v.together[k] || 0) + 1; }
+  const wild = ['mushroom', 'honey', 'acorn'], n = 2 + (v.upgrades['big-basket'] ? 1 : 0), found = {};
+  for (let i = 0; i < n; i++) { const k = wild[(at + i) % 3]; found[k] = (found[k] || 0) + 1; }
+  add(save, found); v.found = found; return found;
+}
+// What has changed since the player last looked at the village. Worked out from the save, so nothing is lost if the game closes.
+const marks = save => D.MARKS.filter(m => (save.flags || {})[m.flag] === m.is);
+// Houses on the hill come from finished quests, and a lantern goes up for every three depths of the Deep Wood. There is always room for another.
+const homes = save => D.HOMES.filter(x => (save.flags || {})['quest-' + x.after]);
+const lanterns = save => Math.floor(((save.best || {}).deep || 0) / 3);
+// The evening still to be held: the newest guardian. Anyone who calmed several before evenings existed gets one, not five.
+function evening(save, p) { const v = own(save), due = D.CALMED.filter(c => calmed(save, p, c.id) && !(v.evenings || []).includes(c.id)); return due.length ? due[due.length - 1].id : ''; }
+const held = (save, p) => { own(save).evenings = D.CALMED.filter(c => calmed(save, p, c.id)).map(c => c.id); };
+// ---- dares. One small one is offered for a trip: somebody in the party's own, or one for anyone, and not one already done while others are left. It stays the same until the next outing.
+const dareList = () => (root.Content.dares || []).filter(d => d && d.id && d.name && !(root.World && Array.isArray(root.World.DARES) && !root.World.DARES.includes(d.id)));
+function dare(save, party) {
+  const v = own(save), all = dareList(), fits = d => !d.hero || party.includes(d.hero), done = save.dares || {}, at = save.outings || 0; if (!all.length || !at) return null;
+  const was = v.dare && v.dare.at === at && all.find(d => d.id === v.dare.id); if (was && fits(was)) return was;
+  const can = all.filter(fits), fresh = can.filter(d => !done[d.id]), theirs = fresh.filter(d => d.hero), from = at % 3 && theirs.length ? theirs : fresh.length ? fresh : can; if (!from.length) return null;
+  const d = from[(at * 7 + 3 + Math.floor(at / 3)) % from.length]; v.dare = { at, id: d.id }; return d;
+}
+// Written down as the party leaves. Turned off stays off until it is turned on again.
+const takeDare = (save, party) => { const d = dare(save, party); save.dare = d && !own(save).noDare ? d.id : null; return save.dare; };
+
+// ---- the festival. A game counts once it has a score: points for skittles and buns, and seconds for the cheese, where less is better.
+const FAIR = ['skittles', 'buns', 'cheese'], fair = save => { const f = (save.best || {}).fair || {}; return Object.fromEntries(FAIR.map(k => [k, f[k] != null && isFinite(f[k]) ? k === 'cheese' ? Math.round(f[k] * 10) / 10 : Math.round(+f[k]) : null])); }, faired = save => Object.values(fair(save)).every(x => x != null);
+// Ducklings brought home from the road live on the mill pool, up to twelve of them.
+const POND = 12, ducks = (save, p) => open(save, p, 'pool') ? Math.max(0, Math.min(POND, Math.floor(+(save.best || {}).ducks) || 0)) : 0, knighted = save => (+(save.rival || {}).won || 0) >= D.KNIGHT.after;
+// Guardians for the inn wall: every one calmed, with the best time from fighting it again, in seconds.
+const guardians = (save, p) => [...new Set([...(save.trophies || []), ...D.CALMED.filter(c => calmed(save, p, c.id)).map(c => c.id)])].map(id => { const n = +(((save.best || {}).remember || {})[id]); return { id, best: n > 0 && isFinite(n) ? n : 0 }; });
+const clock = n => { const s = Math.max(1, Math.round(n)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function snapshot(save, p) {
+  const s = { lots: {}, warm: warmth(save, p).reached.map(w => w.id), trophies: (save.trophies || []).slice(), pages: [], heroes: (save.heroes || []).slice(), mems: (save.memories || []).slice(), chance: (save.flags || {}).warm || '', owl: owlHome(save), marks: marks(save).map(m => m.id), homes: homes(save).map(x => x.id), lanterns: lanterns(save), heirs: Object.keys((save.loot || {}).heirs || {}), ducks: ducks(save, p), knight: knighted(save), fair: faired(save), dares: Object.keys(save.dares || {}).filter(k => save.dares[k]), ch: p.ch };
+  for (const l of D.LOTS) s.lots[l.id] = open(save, p, l.id) ? (l.id === 'mill' ? millKind(save) : 'open') : '';
+  for (const l of legends(save, p)) l.bits.forEach((b, i) => b.got && s.pages.push(l.id + i));
+  return s;
+}
+function news(save, p) {
+  const v = own(save), now = snapshot(save, p), old = v.shown, out = [];
+  if (!old) { v.shown = now; return out; }
+  const fresh = (a, b) => a.filter(x => !(b || []).includes(x));
+  const heirs = fresh(now.heirs, old.heirs); if (heirs.length) out.push({ kind: 'heir', heroes: heirs });
+  if (now.owl && !old.owl) out.push({ kind: 'owl' });
+  for (const l of D.LOTS) if (now.lots[l.id] && now.lots[l.id] !== (old.lots || {})[l.id]) out.push({ kind: 'lot', id: l.id, as: now.lots[l.id] });
+  for (const id of fresh(now.marks, old.marks)) out.push({ kind: 'mark', id });
+  if (old.homes) for (const id of fresh(now.homes, old.homes)) out.push({ kind: 'home', id }); else if (now.homes.length) out.push({ kind: 'homes', n: now.homes.length });
+  if (now.lanterns > (old.lanterns || 0)) out.push({ kind: 'lantern', n: now.lanterns, more: now.lanterns - (old.lanterns || 0) });
+  if (now.ducks && (!old.ducks || (now.ducks === POND && old.ducks < POND))) out.push({ kind: 'ducks', n: now.ducks, full: now.ducks === POND });
+  if (now.knight && !old.knight) out.push({ kind: 'knight' });
+  const did = fresh(now.dares, old.dares); if (did.length) out.push({ kind: 'dare', id: did[did.length - 1], n: did.length, was: (old.dares || []).length, now: now.dares.length });
+  if (now.fair && !old.fair) out.push({ kind: 'fair' });
+  if (now.ch > (old.ch || 0)) out.push({ kind: 'name', id: D.NAMES[now.ch - 1] });
+  for (const id of fresh(now.trophies, old.trophies)) out.push({ kind: 'trophy', id });
+  for (const id of fresh(now.warm, old.warm)) out.push({ kind: 'warmth', id });
+  const pages = fresh(now.pages, old.pages); if (pages.length) out.push({ kind: 'page', id: pages[0].slice(0, -1), n: pages.length });
+  if (v.found) out.push({ kind: 'basket', found: v.found });
+  return out;
+}
+const seenNews = (save, p) => { const v = own(save); v.shown = snapshot(save, p); v.found = null; };
+
+// The one thing most worth doing next, always with somewhere to tap.
+function aims(save, p) {
+  const v = own(save), out = [], b = save.buttons || 0, push = (go, text, have, need, ready) => out.push({ go, text, have, need, ready });
+  if (open(save, p, 'garden')) { for (let i = 0; i < beds(save, p); i++) { if (ripe(save, i)) { push('garden', 'The garden is ready to pick', 1, 1, true); break; } if (!v.beds[i]) { push('garden', 'Sow something before you go', 0, 1, true); break; } } }
+  if (talkNow(save)) push('camp', 'Someone wants a word by the fire', 1, 1, true);
+  if (better(save)) push('bag', 'Something better in the bag', 1, 1, true);
+  if (open(save, p, 'market') && caravanBack(save)) push('market', 'The caravan is back', 1, 1, true);
+  for (const e of jobs(save, p)) if (jobReady(save, e)) push('board', 'Hand in a job for ' + e.pay + ' buttons', 1, 1, true);
+  for (const c of creatures(save, p)) if (open(save, p, 'sanctuary') && c.seen && !c.home && holds(save, c.need)) push('sanctuary', c.name + ' can come home', 1, 1, true);
+  const im = forgeLit(save) && improvable(save); if (im) push('forge', 'Improve ' + im.it.name, Math.min(b, im.cost), im.cost, b >= im.cost);
+  const w = warmth(save, p); if (w.next) push('camp', w.next.name, w.count - w.from, w.next.at - w.from, false);
+  return out;
+}
+// ---- memories of what really happened. The road writes save.tales; the words are in Content.tales. One new one a homecoming, newest first, each told once.
+const taleKey = t => [t.id, t.by || '', t.who || ''].join(':');
+function wordsFor(t, all) { const set = all && all[t.id]; if (!set) return null; const pair = [t.by, t.who].filter(Boolean), from = set[pair.join('+')] || set[pair.slice().sort().join('+')] || set[t.by] || set.any; if (!from || !from.length) return null; const ok = from.map((x, i) => i).filter(i => { const w = JSON.stringify(from[i]); return !(w.includes('{who}') && !t.who) && !(w.includes('{by}') && !t.by) && !(w.includes('{area}') && !t.area); }); return ok.length ? { from, ok } : null; }
+function nextTale(save, all) {
+  const v = own(save); v.told = v.told || {}; v.tales = v.tales || []; if (v.tale) return v.tale; const list = (save.tales || []).slice().reverse();
+  for (const t of list) { const k = taleKey(t); if (v.told[k]) continue; const w = wordsFor(t, all); if (!w) continue; const used = v.tales.filter(x => x.id === t.id).length; v.told[k] = true; v.tale = { id: t.id, by: t.by, who: t.who, area: t.area, say: w.ok[used % w.ok.length] }; v.tales.unshift(v.tale); v.tales = v.tales.slice(0, 40); return v.tale; }
+  return null;
+}
+// The lines of a told tale, with the names put in.
+function taleLines(t, all, nameOf, areaOf) { const w = wordsFor(t, all); if (!w) return []; const fill = x => typeof x === 'string' ? x.replace(/\{by\}/g, nameOf(t.by)).replace(/\{who\}/g, nameOf(t.who)).replace(/\{area\}/g, areaOf(t.area)) : x; return (w.from[t.say] || w.from[w.ok[0]]).map(([who, text, mood]) => [who === '{by}' ? t.by : who === '{who}' ? t.who : who, fill(text), mood]); }
+
+// ---- what neighbours are talking about. done: finished quests, oldest first. Whatever is new since last time is the talk of the village until the next one.
+function lately(save, done) { const v = own(save), l = v.life || (v.life = { done: null, last: '', at: -1, heard: [] }), fresh = done.filter(id => !(l.done || []).includes(id)); if (fresh.length) l.last = fresh[fresh.length - 1]; l.done = done.slice(); if (l.at !== (save.outings || 0)) { l.at = save.outings || 0; l.heard = []; } return l; }
+// here: who is about today. Newest things first, then ordinary talk; each once until the next outing.
+const calmed = (save, p, id) => (save.trophies || []).includes(id) || (id === 'stag' && p.ch >= 1) || (id === 'starter' && !!(save.flags || {})['quest-millrace']);
+function chats(save, p, here, set) {
+  const l = own(save).life || { heard: [] }, t = (save.tales || [])[(save.tales || []).length - 1], out = [];
+  const true_ = { quest: x => l.last === x, tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, set: () => !!set };
+  for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, x] = c.on.split(':'); if (k && !true_[k](x)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? 0 : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
+  return out.sort((a, b) => a.rank - b.rank);
+}
+const heard = (save, id) => { const l = own(save).life; if (l && !l.heard.includes(id)) l.heard.push(id); };
+// The way from one spot to another, along the paths.
+const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
+function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
+
+root.VillageRules = { dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+})(globalThis);

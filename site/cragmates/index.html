@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<script src="home-screen.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#10292f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cragmates">
+<title>Cragmates Defence</title>
+<meta name="description" content="A tower defence game for phones, played upright with one thumb. Waves of critters climb a mossy temple tower; you place a golem, knight, hare, flowerpot robot, bell, fire bowl, rope spool, drum and frog on its ledges, choosing a team of six and one power, to knock them off, earn coins and upgrade. Beaten defenders turn into stone walls that keep part of their job and that you can build on. Bright colours, music, a guided first lesson, ten towers across four lands, bosses, a short story, an endless mode, score runs, goals and permanent upgrades. It can fill the whole screen. Also known as a lane defence or wave survival game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#fff8e4;--night:#10292f;--card:#fff3d1;--cardink:#20312f;--hot:#ff6b4a;--gold:#ffd23f;--mint:#4fe0b0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:600 16px/1.35 Grandstander,'Trebuchet MS',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:800 16px/1.1 Grandstander,'Trebuchet MS',system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;cursor:pointer;color:var(--cardink);background:var(--card);padding:4px 14px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hud{position:fixed;inset:calc(6px + env(safe-area-inset-top)) 0 auto;margin:auto;width:min(100%,520px);padding:0 8px;display:flex;gap:6px;align-items:center;pointer-events:none}
+#hud button{pointer-events:auto;background:#10292fd9;color:var(--ink);padding:4px 10px;min-width:48px;font-size:15px}
+#purse{display:flex;align-items:center;gap:6px;background:#10292fd9;border-radius:12px;height:44px;padding:4px 12px 0 8px;font-weight:800;font-size:23px;font-variant-numeric:tabular-nums}
+#purse i{width:22px;height:22px;border-radius:50%;background:var(--gold);border:3px solid #c98312;margin-top:-4px}
+#purse.bump{animation:bump .18s}
+@keyframes bump{50%{transform:scale(1.12)}}
+#wave{flex:1;text-align:center;font-weight:800;font-size:16px;background:#10292fd9;border-radius:12px;align-self:stretch;display:grid;place-items:center}#wave[hidden]{display:none}
+#hud #send{flex:1;background:var(--hot);color:#2b0c08}
+#dock{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,520px);padding:0 6px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:stretch}
+#dock .mate{flex:1;height:98px;overflow:hidden;padding:2px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;border:3px solid transparent;font-size:min(15px,3.7vw);touch-action:none}
+#dock canvas{width:48px;height:46px;flex:none;pointer-events:none}
+#dock small{font-weight:800;font-size:15px;color:#8a5200}
+#dock .mate[aria-pressed=true]{border-color:var(--hot);background:#fff;transform:translateY(-8px)}
+#dock .mate.poor{background:#a9b5a5;}#dock .mate.poor small{color:#4a2b12}
+#powers{flex:1.2;height:98px;display:flex;flex-direction:column;gap:5px}#powers [hidden]{display:none}
+#quake,#drive{flex:1;min-height:0;padding:3px 1px;position:relative;overflow:hidden;background:#28474d;color:var(--ink);font-size:14px}
+#quake i,#drive i{position:absolute;inset:auto 0 0;height:var(--f,0%);background:#c4452d}#drive i{background:#c98312}
+#quake b,#drive b{position:relative;display:block;font-size:18px}#quake span,#drive span{position:relative;font-size:min(13px,3vw);white-space:nowrap}#drive b{color:var(--gold);font-size:16px}#drive.ready{background:#6a3fc4}#drive.on b{color:#fff}#extra{padding-top:10px}
+#quake.ready{background:var(--hot);animation:pulse .9375s infinite}
+#quake.rush{animation:rush .28s infinite alternate;overflow:visible;z-index:2;background:var(--gold);color:#3a1c00}#quake.rush i{display:none}@keyframes rush{to{transform:scale(1.13) translateY(-6px);box-shadow:0 0 26px 8px #ffd23f}}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+#mate{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,520px);padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);color:var(--cardink);border-radius:18px 18px 0 0}
+#mate p{margin:4px 2px 8px;font-size:16px;line-height:1.25}
+#mate div{display:flex;gap:7px}#mate button{flex:1;padding:4px 6px;font-size:15px;color:#fff;background:#3d5a59}#mate #up{background:var(--gold);color:var(--cardink)}#mate button:disabled{opacity:.45}#mate #shut{flex:none;padding:4px 10px}#mate #carve{background:#0d6b60}
+#dock .mate em{font-style:normal;font-weight:600;font-size:min(13px,3.2vw);line-height:1}
+#dock .point,#quake.point{animation:point .7s infinite;box-shadow:0 0 0 4px var(--gold)}
+@keyframes point{50%{transform:translateY(-10px)}}
+#teach{position:fixed;left:0;right:0;margin:auto;width:min(calc(100% - 28px),380px);padding:13px 16px 11px;border-radius:16px;background:var(--card);color:var(--cardink);text-align:center;font-size:17px;line-height:1.25;box-shadow:0 5px 0 #0005;pointer-events:none}
+#teach p{margin:0}#teach b{display:block;margin-top:6px;color:#b3341a;font-size:18px}#teach b:empty{display:none}
+#teach button{pointer-events:auto;margin-top:9px;background:var(--hot);min-width:130px}
+#teach.quiet{background:#10292fee;color:var(--ink);font-size:16px;padding:9px 14px 7px}
+#why{background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 14px 8px}
+#rules{text-align:left;margin:16px 0 0;padding:0;list-style:none;display:grid;gap:7px}#rules b{color:var(--gold)}
+#second{background:#ffffff24;color:var(--ink);margin-top:14px;width:100%}
+#hint{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,400px);margin:0;padding:8px 14px 5px;border-radius:12px;background:#10292fee;text-align:center;font-size:16px;transition:opacity .2s;pointer-events:none}
+#hint.off{opacity:0}
+#show{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));margin-left:-92px;width:184px;height:52px;padding:0 8px;font-size:19px;color:#3a1c04;background:linear-gradient(#ffe48a,#f2a92c);border:3px solid #241527;box-shadow:0 4px 0 #7a3c0a;animation:pulse .9375s infinite}#show[hidden]{display:none}#show:not([hidden])~#hint{top:calc(122px + env(safe-area-inset-top))}
+#beasts .fit{display:flex;gap:18px;justify-content:center;margin:0 0 12px}#beasts .fit div{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;text-align:left;line-height:1.1}#beasts .fit span{text-align:center;font-size:13px}#beasts .fit canvas{width:42px;height:42px;margin:0 auto}#beasts .fit .bad canvas{filter:grayscale(.8);opacity:.75}
+#panel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:linear-gradient(#10292f66,#10292ff2 46%);padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + var(--bar,0px))}
+#panel.dark{background:#10292fe6}#card #smooth{margin:14px auto;padding:9px 14px 7px;width:max-content;max-width:100%;border-radius:12px;background:#10292fe6;box-shadow:0 0 0 2px #ffffff38;font-size:16px;font-weight:700}
+#card{width:min(430px,100%);margin:auto;text-align:center}
+h1{margin:0;font-weight:800;font-size:clamp(38px,11vw,52px);line-height:1;text-shadow:0 4px 0 #0007;text-wrap:balance}
+h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
+#card p{margin:6px 0 12px;text-wrap:pretty}
+#card #next{margin:16px 0 8px}
+#dock.many{gap:4px}#dock.many .mate{font-size:min(14px,3vw);letter-spacing:-.03em;border-width:2px}#dock.many .mate em{font-size:min(13px,3vw)}#dock.many #powers{flex:1.3}#dock.many #powers span{font-size:min(12px,2.75vw)}
+#dares button{background:#ffffff24;color:var(--ink);border:3px solid transparent;min-height:52px;padding:6px 4px}#dares small{display:block;font-weight:600;font-size:14px;margin-top:3px}
+#dares{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0 0}#dares p{grid-column:1/-1;margin:0}
+#dares button[aria-pressed=true]{border-color:var(--hot);background:#ff6b4a4d}
+#aims ul,#done{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+#aims li,#done li{display:flex;justify-content:space-between;gap:12px;background:#ffffff1f;border-radius:10px;padding:9px 12px 7px}#aims b,#done b{color:var(--gold);white-space:nowrap}
+#done{margin-bottom:12px}#done li{background:var(--mint);color:#0b2b24}#done b{color:#0b2b24}
+#play{background:var(--hot);color:#2b0c08;font-size:24px;min-height:60px;width:100%;box-shadow:0 5px 0 #a33a22;padding-top:9px}
+#play:active{transform:translateY(4px);box-shadow:none}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 14px}
+#stats div{display:flex;flex-direction:column-reverse}#stats dd{margin:0;font-weight:800;font-size:28px;line-height:1}#stats dt{font-size:14px;line-height:1.15}
+#shop{display:grid;gap:7px;text-align:left}
+#shop button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;padding:9px 12px 7px;background:var(--card)}
+#shop small{font-weight:600;font-size:14px;grid-column:1}#shop b{grid-row:1/3;grid-column:2;background:var(--gold);border-radius:9px;padding:9px 10px 6px;white-space:nowrap}
+#shop button:disabled{background:#a9b5a5}#shop button:disabled b{background:#ffffff66}
+.amber{color:var(--gold)}
+.fine{font-size:14px;opacity:.9}
+@media(prefers-reduced-motion:reduce){#quake.ready,#quake.rush,#purse.bump,#dock .point,#quake.point{animation:none}}
+#quake[data-power=flood].ready{background:#2f8fe8;color:#fff}#quake[data-power=flood] i{background:#2467b0}#quake[data-power=song].ready{background:#e8b13f;color:#3a1c00}#quake[data-power=song] i{background:#8f6a1f}
+#dock.many #powers #quake span{font-size:min(12px,2.7vw)}
+#mate #paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}#mate #paths button{background:var(--gold);color:var(--cardink);min-height:62px;padding:7px 8px 5px}#mate #paths button+button{background:#ff9fdf}#paths small{display:block;font-weight:600;font-size:14px;margin-top:3px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.row button{background:#ffffff24;color:var(--ink);border:3px solid transparent;padding:7px 4px 5px;font-size:15px}.row button[aria-pressed=true]{border-color:var(--gold);background:#ffffff40}.row button:disabled{opacity:.7}
+.row small{display:block;font-weight:600;font-size:14px;line-height:1.15;margin-top:3px}.faces canvas{display:block;width:60px;height:60px;margin:0 auto 2px}.faces button[aria-pressed=false]:not(:disabled) canvas{opacity:.55}#card #tell{min-height:38px;margin:8px 0 0}
+#meet{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#meet li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:8px 12px 6px 8px}#meet canvas,#meet i{width:62px;height:62px;flex:none}#meet i{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f 35%,#ff6b4a 75%)}#meet b{display:block;font-weight:800;font-size:18px;color:#a3321a}
+#world{position:fixed;inset:0 0 var(--bar,200px);overflow:hidden;background:#1c2f45}#land{width:100%;height:100%;display:block}#stages{position:absolute;inset:0;max-width:640px;margin:auto}
+#stages button{position:absolute;width:80px;height:calc(62px*var(--k,1) + 27px);margin:calc(-62px*var(--k,1)) 0 0 -40px;padding:0;background:none;border:0;display:flex;align-items:flex-end;justify-content:center;color:var(--ink)}#stages span{font-size:13px;font-weight:800;line-height:1;background:#10292fd9;border-radius:9px;padding:5px 7px 3px;white-space:nowrap;margin-bottom:-1px}#stages button[aria-pressed=true] span{background:var(--gold);color:#3a1c00}#stages button[data-shut=true] span{opacity:.75;background:#10292f99}#stages .new span{background:var(--hot);color:#2b0c08}
+#saved,#purse2{position:absolute;top:calc(8px + env(safe-area-inset-top));margin:0;background:#10292fd9;border-radius:11px;padding:7px 11px 5px;font-weight:800;font-size:15px;line-height:1}#saved{left:10px}#purse2{right:10px}
+#news{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:max-content;max-width:88vw;margin:0;padding:10px 16px 7px;border-radius:14px;background:var(--gold);color:#3a1c00;font-weight:800;font-size:18px;text-align:center;transition:opacity .25s;pointer-events:none}#news.off{opacity:0}
+#bar{position:fixed;inset:auto 0 0;background:#10292f;border-radius:18px 18px 0 0;padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0006}#bar[hidden]{display:none}#place{width:min(520px,100%);margin:auto;padding:10px 12px 8px;text-align:center}#place h2{margin:0;font-size:21px}#place p{margin:3px 0 7px;min-height:2.5em;font-size:15px;line-height:1.25;text-wrap:pretty}#place #play{min-height:54px;padding:7px 4px 4px}#place{padding-top:8px}@media(max-height:620px){#place h2{font-size:18px}#place p{font-size:14px;margin-bottom:5px}#place #play{min-height:48px}#chips{margin-bottom:6px}#chips button:not([hidden]){min-height:46px}#tabs button{min-height:44px}#stages span{font-size:12px;padding:4px 6px 2px}#news{font-size:16px}}#place #second{margin-top:7px;min-height:44px}
+#chips{display:flex;gap:7px;margin-bottom:8px}#chips:not([hidden]) button:not([hidden]){flex:1;background:#ffffff24;color:var(--ink);border:3px solid transparent;padding:5px 2px 3px;font-size:16px;line-height:1.1;min-height:50px}#chips small{display:block;font-weight:600;font-size:13px;white-space:nowrap;margin-top:2px}#chips button[aria-pressed=true]{border-color:var(--gold)!important;background:#ffffff40!important}#chips .can{background:var(--mint)!important;color:#0b2b24!important}
+#tabs{display:flex;border-top:2px solid #ffffff1f;width:min(520px,100%);margin:auto}#tabs[hidden],#chips[hidden],#place[hidden]{display:none}#tabs button{flex:1;background:none;color:var(--ink);border-radius:0;min-height:48px;font-size:16px;padding:6px 2px 4px;position:relative}#tabs button[aria-current=page]{color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}#tabs .dot::after{content:'';position:absolute;top:8px;right:14%;width:10px;height:10px;border-radius:50%;background:var(--hot)}
+#sheet{position:fixed;inset:0;display:grid;place-content:center;padding:14px;background:#10292ff7;overflow:auto}#sheet[hidden]{display:none}#sheet>div{width:min(400px,calc(100vw - 28px))}#sheet h2{text-align:center;margin:0 0 6px;font-size:26px}#sheet p{text-align:center;margin:0 0 10px}#sheet #dares{margin:0}#done2{width:100%;margin-top:12px;background:#3d5a59;color:#fff}
+#plots{display:grid;grid-template-columns:1fr 1fr;gap:9px}#plots[hidden],#dares[hidden]{display:none}#plots p{grid-column:1/-1;margin:0}#plots button{padding:8px 8px 9px;font-size:18px;border:4px solid transparent;line-height:1.15}#plots button[aria-pressed=true]{border-color:var(--hot)}#plots canvas{display:block;width:100%;height:112px;border-radius:9px;margin-bottom:7px}#plots small{display:block;font-weight:600;font-size:14px;margin-top:3px}#plots button:disabled{background:#a9b5a5}
+#beasts .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#beasts button{background:#ffffff24;color:var(--ink);padding:4px 2px 5px;font-size:13px;border:3px solid transparent;line-height:1.1}#beasts button[aria-pressed=true]{border-color:var(--gold)}#beasts canvas{display:block;width:60px;height:60px;margin:0 auto}#beasts small{display:block;font-weight:600;font-size:13px}#beast{min-height:62px;background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 13px 8px;text-align:left}
+#offer{position:fixed;inset:0;display:grid;place-content:center;padding:16px;background:#10292fb8;text-align:center}#offer h2{margin:0 0 4px;font-size:30px;text-shadow:0 3px 0 #0007}#offer p{margin:0 0 14px}
+#cards{display:grid;gap:10px;width:min(360px,calc(100vw - 32px))}#cards button{display:flex;gap:12px;align-items:center;text-align:left;min-height:84px;padding:10px 14px 8px;font-weight:600;font-size:16px;line-height:1.2;box-shadow:0 5px 0 #0005}#cards button:active{transform:translateY(3px);box-shadow:none}#cards b{display:block;font-weight:800;font-size:20px;margin-bottom:2px}#cards em{display:block;font-style:normal;color:#8a5200;font-size:14px}
+#cards i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--gold);display:grid;place-items:center}#cards svg{width:32px;height:32px;fill:none;stroke:#3a1c00;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#cards button:nth-child(2) i{background:var(--mint)}#cards button:nth-child(3) i{background:#ff9fdf}
+#styles{grid-template-columns:repeat(4,minmax(0,1fr))}#styles canvas{display:block;width:60px;height:38px;margin:0 auto 4px}#styles button{font-size:14px}
+#dares .hero{grid-column:1/-1;background:linear-gradient(90deg,#c2264a90,#ff7a2e90)}
+#pairs ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;text-align:left}#pairs li{background:var(--paper,#fff3d0);color:#1b3330;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px}#pairs li b{display:block;font-weight:800;font-size:17px}#pairs .hid{background:#ffffff24;color:var(--ink)}
+.calm #quake.ready,.calm #quake.rush,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready,.calm #quake.rush{box-shadow:0 0 0 3px #fff}
+#send{white-space:pre-line;line-height:1.05}#hud #send{font-size:14px}
+#mate #paths button{display:flex;gap:4px;align-items:center;text-align:left;padding:5px 6px 4px 2px}#paths canvas{width:52px;height:58px;flex:none}#paths span{display:block}
+#extra button{margin-bottom:6px}
+#story{position:fixed;inset:0;display:grid;place-content:center;padding:14px;background:#0a1c22e8;overflow:auto;text-align:center;cursor:pointer}#story[hidden]{display:none}#story>div{width:min(420px,calc(100vw - 28px))}#story canvas{display:block;width:100%;aspect-ratio:360/250;border-radius:18px;box-shadow:0 0 0 4px var(--card)}#story h2{margin:18px 0 6px;font-size:27px;text-wrap:balance}#story p{margin:0 4px 16px;font-size:18px;text-wrap:pretty}#onward{background:var(--hot);color:#2b0c08;min-width:190px;font-size:20px;min-height:54px}
+#tales .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#tales button{background:#ffffff24;color:var(--ink);padding:4px 4px 6px;font-size:14px;line-height:1.1}#tales canvas{display:block;width:100%;border-radius:8px;margin-bottom:5px}#tales button:disabled{opacity:.7}#tales small{display:block;font-weight:600;font-size:13px}
+#wave.two{white-space:pre-line;font-size:16px;line-height:1.15;text-align:center}
+#wide{position:absolute;left:calc(50% + 12px);top:calc(2px + env(safe-area-inset-top));width:46px;height:44px;padding:0;display:grid;place-items:center;background:#10292fd9;color:var(--ink)}
+#cover{position:fixed;inset:0;z-index:50;border:0;padding:0;margin:0;background:#0f86a8;border-radius:0;width:100%;height:100%;display:block;overflow:hidden;cursor:pointer}
+#cover[hidden]{display:none}#cover canvas{position:absolute;inset:0;width:100%;height:100%}
+#cover b{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 34px;border-radius:18px;font-size:24px;color:#3a1c04;background:linear-gradient(#ffe48a,#f2a92c);border:3px solid #241527;box-shadow:0 5px 0 #7a3c0a,inset 0 2px 0 #fff6c8;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The temple tower. Choose a mate below, then a ledge."></canvas>
+<div id="hud" hidden><span id="purse"><i></i><span id="coins">0</span></span><span id="wave"></span><button id="send" hidden></button><button id="fast" aria-label="Game speed">1×</button><button id="pause">Pause</button></div>
+<button id="show" hidden></button>
+<p id="hint" class="off" role="status"></p>
+<div id="teach" role="status" hidden><p></p><b></b><button id="gotit" hidden></button></div>
+<div id="dock" hidden></div>
+<div id="mate" hidden><p id="about"></p><div id="paths" hidden><button data-path="0"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button><button data-path="1"><canvas width="104" height="116"></canvas><b><span></span><small></small></b></button></div><div><button id="up"></button><button id="petrify"></button><button id="left" hidden aria-label="Shove left">◀ Shove</button><button id="right" hidden aria-label="Shove right">Shove ▶</button><button id="carve" hidden></button><button id="shut">Close</button></div></div>
+<div id="offer" role="dialog" aria-label="Choose a keepsake" hidden><h2>Pick a keepsake</h2><p>It stays with you for the rest of this run.</p><div id="cards"></div></div>
+<div id="panel"><div id="card">
+<h1 id="title">Cragmates Defence</h1>
+<p id="lead">Knock the critters off your tower. Beaten mates turn to stone, and you can build on them.</p>
+<p id="why" hidden></p>
+<dl id="stats" hidden></dl>
+<p id="smooth" hidden></p>
+<ul id="done" hidden></ul>
+<ul id="meet" hidden></ul>
+<p id="next" class="amber"></p>
+<div id="kit" hidden></div>
+<p id="extra"><button id="quit" hidden>End this run</button> <button id="leave" hidden>Save and leave</button> <button id="sound"></button> <button class="whole" hidden><span>Full screen</span></button> <button id="calm"></button> <button id="again">Replay the lesson</button></p>
+<ul id="rules" hidden><li><b>Tuff</b> drops boulders down one column when high. On the two lowest rows it also rumbles sideways.</li><li><b>Pebble</b> shoots in every direction, up to two columns away.</li><li><b>Fern</b> blocks. Put it low, under Tuff.</li><li><b>Pip</b> grows coins and never fights. Two for each fighter.</li><li><b>Newer mates:</b> Toll shoves critters down, Cinder burns, Twine pulls them into its column, Thrum speeds up the mates around it, Lob kicks one at a time and Marl rolls rocks and shoves stone.</li><li><b>At level 3</b> every mate offers a choice of two upgrades, and wears its choice.</li><li><b>Stone</b> is a beaten mate. Critters climb around it, and a mate on top hits 40% harder.</li><li><b>Badges</b> show what each stone still does: grow coins, prick, shoot, slow, tie up, spring, hurry or split boulders.</li><li><b>Turning a mate to stone yourself</b> slams critters nearby and leaves tougher stone. Tap a stone to carve it stronger.</li><li><b>Gusts</b> on Frozen Summit freeze mates that aren’t on stone or beside Cinder. Tap a frozen mate to free it.</li><li><b>Goldbugs</b> can’t be hit by mates. Tap one five times to catch it for coins.</li><li><b>Endless</b> offers a keepsake every third wave, and a boss every fifth. It saves itself after each wave, so you can stop and carry on later.</li><li><b>Red marks</b> show a column that nothing guards.</li></ul>
+<div id="aims"></div>
+<div id="tales" hidden></div>
+<div id="pairs" hidden></div>
+<div id="beasts" hidden></div>
+<div id="workshop"><h2>Workshop: <span class="amber"><span id="amber">0</span> amber</span></h2>
+<div id="shop"></div><h2>Stone looks</h2><p class="fine">Just for show. They don’t change how stone works.</p><div id="styles" class="row"></div></div>
+<p class="fine" id="small">Rough test version. Progress is saved only in this browser.</p>
+</div></div>
+<div id="world" hidden><canvas id="land" aria-hidden="true"></canvas><div id="stages" role="group" aria-label="Towers of the Craglands"></div><p id="saved"></p><button id="wide" class="whole" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><p id="purse2" class="amber"></p><p id="news" role="status" class="off"></p></div>
+<div id="bar"><div id="place"><h2 id="where"></h2><p id="what"></p><div id="chips"><button id="endless">Endless<small></small></button><button id="more">Challenges<small></small></button><button id="build">Build<small></small></button></div><button id="play">Play</button><button id="second">Skip the lesson</button></div>
+<nav id="tabs" aria-label="Menu"><button data-tab="map">Map</button><button data-tab="team">Team</button><button data-tab="workshop">Workshop</button><button data-tab="book">Book</button></nav></div>
+<div id="story" role="dialog" aria-modal="true" aria-labelledby="storyname" hidden><div><canvas aria-hidden="true"></canvas><h2 id="storyname"></h2><p></p><button id="onward">Carry on</button></div></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden><div><h2 id="sheetname"></h2><div id="dares" role="group" aria-label="Challenges"></div><div id="plots"></div><button id="done2">Done</button></div></div>
+<button id="cover" aria-label="Cragmates Defence. Tap to play"><canvas></canvas><canvas></canvas><b>Tap to play</b></button>
+<script src="core.js"></script>
+<script src="figures.js"></script>
+<script src="lesson.js"></script>
+<script src="scene.js"></script>
+<script src="carved.js"></script>
+<script src="troupe.js"></script>
+<script src="beasts.js"></script>
+<script src="brood.js"></script>
+<script src="valley.js"></script>
+<script src="story.js"></script>
+<script src="world.js"></script>
+<script src="town.js"></script>
+<script src="props.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+<script src="screen.js"></script>
+<script src="cover.js"></script>
+</body>
+</html>
