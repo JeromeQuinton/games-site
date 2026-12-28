@@ -113,7 +113,7 @@ courses: [
   .gap(29, 6, [['hoop', 13, 9.5], ['light', 24, 7.5]]).g(20, 5, .2, [['beacon', 9]]).g(14, 1, 0, [['line', 12.6, .9]]).gap(0, 0, [], BACK).g(9, 0, 0).gap(5, 0, [], BACK).g(8, 0, 0, [['row', 1, 3, 4.4]]).gap(0, 0).g(16, 3, .2, [['row', 7, 5]])
   .g(20, 10, .55, [['beacon', 3], ['row', 4, 9]]).g(10, 1, -.55, [['free', 8, 9, 16]]).shot(-6, 44, { zoom: 8, up: 3 }).gap(27, 8, [['hoop', 12, 8.8]]).g(18, 4, 0, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'boom', name: 'Cannon Row', line: 'Drop in the barrel. Wait for the light. Tap.', theme: 1, dark: 0.9, swift: 43, rush: .7, spice: { gap: 20, room: 8.5, mix: [2, 'duck', 1, 'wide'], wide: 5 }, card: 'We used the cannons for the post, before the Hush. Nobody ever complained that a letter came too fast. Ottoline.' }, w => { w
+[{ id: 'boom', name: 'Cannon Row', line: 'Drop in the barrel. Wait for the light. Tap.', theme: 1, dark: 0.9, swift: 48, rush: .7, spice: { gap: 20, room: 8.5, mix: [2, 'duck', 1, 'wide'], wide: 5 }, card: 'We used the cannons for the post, before the Hush. Nobody ever complained that a letter came too fast. Ottoline.' }, w => { w
   .g(10, 1).g(20, 8, .3, [['row', 4, 9]]).g(12, 1, 0, [['line', 10.4, .14]]).say('Tap when the arrow lights up', -10)
   .gap(44, -4, [['cannon', 6, -.4, 'bank', { T: 1.5, win: .5 }], ['light', 26, 15.5]]).g(22, 5, .2, [['beacon', 8], ['row', 10, 7]])
   .g(16, 2, 0, [['bramble', 9, 1.6, 1.3, 1], ['line', 5.8, .14]]).g(12, 0, 0, [['line', 10.4, .14]])
@@ -128,7 +128,7 @@ courses: [
   .shot(62, 92, { zoom: 15, up: 6 }).gap(150, -20, [['cannon', 6, -.4, 'next', { T: .95, auto: 1 }], ['cannon', 26, 4, 'next', { T: .95, auto: 1 }], ['cannon', 46, 9.3, 'next', { T: .95, auto: 1 }], ['cannon', 66, 14.7, 'bank', { T: 2.4, win: .5, per: 2.2, big: 1 }], ['hoop', 86, 31], ['hoop', 106, 37], ['hoop', 126, 32], ['light', 96, 35.5]]).g(24, 8, .3, [['beacon', 9], ['row', 11, 6]])
   .g(18, 4, 0, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'plate', name: 'The Clock Stairs', line: 'Every jump swaps the plates. Keep the beat.', theme: 2, dark: -0.35, swift: 60, rush: .4, spice: { gap: 22, room: 9, mix: [1, 'duck', 2], wide: 5 }, card: 'Orange on the tick, blue on the tock. I built it so the children could cross to school in time. Ottoline.' }, w => { w
+[{ id: 'plate', name: 'The Clock Stairs', line: 'Every jump swaps the plates. Keep the beat.', theme: 2, dark: -0.35, swift: 64, rush: .4, spice: { gap: 22, room: 9, mix: [1, 'duck', 2], wide: 5 }, card: 'Orange on the tick, blue on the tock. I built it so the children could cross to school in time. Ottoline.' }, w => { w
   .g(10, 1).g(18, 7, .3, [['row', 4, 8]]).g(12, 1, 0, [['line', 10.6, .14]]).say('Every jump swaps the plates', -10);
   plates(w, [[6, 0, 11, 1, [['line', 9.4, .14]]], [6, 0, 11, 0, [['line', 9.4, .14]]], [6, 0, 10, 1, [['line', 8.4, .14]]]]).gap(6, 1).g(20, 5, .2, [['beacon', 7], ['row', 9, 6]])
   .g(16, 1, 0, [['bramble', 9, 1.2, 1.3, 2], ['line', 5.8, .14]]).g(10, 0, 0, [['line', 8.6, .14]]);
@@ -143,7 +143,7 @@ courses: [
   w.shot(0, 135, { zoom: 9, up: 4 }); plates(w, up).gap(6, 0).g(16, 1, 0, [['beacon', 5], ['light', 10, 1.4]])
   .g(28, 17, .7, [['row', 1, 13]]).g(10, 1.2, -.6, [['free', 8, 9, 16]]).gap(34, 14, [['hoop', 14, 11.5]]).g(20, 5, .1, [['light', 10, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'lode', name: 'Lodestone Hall', line: 'Jump, and the ceiling catches you.', theme: 3, dark: -0.1, swift: 68, rush: .8, spice: { gap: 17, room: 8, mix: [2, 'wide', 'duck', 1], wide: 5.5 }, card: 'I dropped a spanner in 1912. It fell up. I moved my bed the same evening. Ottoline.' }, w => { w
+[{ id: 'lode', name: 'Lodestone Hall', line: 'Jump, and the ceiling catches you.', theme: 3, dark: -0.1, swift: 73, rush: .8, spice: { gap: 17, room: 8, mix: [2, 'wide', 'duck', 1], wide: 5.5 }, card: 'I dropped a spanner in 1912. It fell up. I moved my bed the same evening. Ottoline.' }, w => { w
   .g(10, 1).g(18, 7, .3, [['row', 4, 8]]).g(8, 1, 0).say('Jump. The ceiling will catch you', -5).g(34, 0, 0, [['lode', 4, 8.4, 30], ['line', 7, .14], ['bramble', 18, 1.6, 1.3, 1], ['bramble', 26, 1.6, 1.3, 1], ['light', 22, 6.8]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
   .g(8, 1, 0).say('Tap to drop back down', -4).g(52, 0, 0, [['lode', 3, 8.4, 46], ['line', 5, .14], ['bramble', 15, 1.6, 1.3, 1], ['stud', 25, 7.4], ['light', 26, 1.4], ['bramble', 38, 1.6, 1.3, 1], ['light', 44, 6.8]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
   .g(12, 0, 0, [['line', 9.4, .14]]).say('No floor. Stay up there', -8).gap(24, 0, [['lode', -5, 8.4, 22, { kick: 3 }]]).g(16, 1, 0, [['light', 6, 1.4], ['line', 13.4, .14]]).gap(30, 1, [['lode', -5, 8.4, 28, { kick: 6 }]]).g(24, 2, 0, [['beacon', 8], ['row', 10, 6], ['calm', 17, 0], ['calm', 24, 0]])
@@ -170,7 +170,7 @@ courses: [
   .shot(0, 150, { zoom: 11, up: 5 }).gap(150, -44, [['rod', 11, 5], ['rod', 24, 10], ['rod', 37, 15.5], ['rod', 50, 21], ['rod', 63, 27], ['rod', 76, 33], ['rod', 89, 40, { up: 13 }], ['light', 43, 20], ['light', 70, 31.5], ['burr', 31, 6.6, 1.2], ['burr', 57, 17.4, 1.2], ['burr', 83, 29.6, 1.2], ['rod', 102, 42, { up: 17, vx: 15 }], ['hoop', 118, 46.5]]).g(26, 9, .3, [['beacon', 12], ['row', 14, 5]])
   .g(22, 11, .55, [['row', 1, 11]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(28, 9, [['hoop', 12, 9]]).g(18, 4, 0, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'thrum', name: 'Old Thrum', line: 'The Hush stopped his heart. Go and start it.', theme: 5, dark: -0.05, swift: 68, rush: 1, spice: { gap: 16, room: 8, mix: [2, 'wide', 'duck', 1], wide: 6 }, hush: { from: 24, to: 790, v: 10.8 }, card: 'He was never a monster. He was the clock, and the forge, and the weather. He was only waiting for somebody to knock. Ottoline.' }, w => { w
+[{ id: 'thrum', name: 'Old Thrum', line: 'The Hush stopped his heart. Go and start it.', theme: 5, dark: -0.05, swift: 69, rush: 1, spice: { gap: 16, room: 8, mix: [2, 'wide', 'duck', 1], wide: 6 }, hush: { from: 24, to: 790, v: 10.8 }, card: 'He was never a monster. He was the clock, and the forge, and the weather. He was only waiting for somebody to knock. Ottoline.' }, w => { w
   .g(10, 1).g(22, 10, .5, [['row', 4, 9]]).say('The Hush is behind you. Run!', -14).g(9, 1, -.45, [['free', 7, .8, 15]]).gap(16, 2, [['light', 8, 6.4]]).g(18, 5, 0, [['beacon', 8]])
   .g(10, 0, 0).gap(0, 0, [], GO).g(20, 0, 0, [['row', 2, 5], ['bramble', 11, 1.4, 1.2, 1], ['line', 18.4, .9, 15]]).gap(19, 1).g(16, 3, 0, [['beacon', 8]])
   .g(10, 0, 0, [['line', 8.6, .14]]);

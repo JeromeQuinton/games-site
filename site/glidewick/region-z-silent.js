@@ -75,7 +75,7 @@ root.Courses.add({ name: 'Silent Reach', village: 'Candlemere', after,
   .g(12, 0, 0, [['chime', 4, 0], hop(12)]); for (let i = 0; i < 7; i++) span(w, [[6, i % 2 ? 2.2 : -.8, i === 3 ? 13 : 8, [hop(i === 3 ? 13 : 8)].concat(i === 3 ? [['light', 5, 3.6]] : [])]]);
   w.gap(7, 1).g(22, 8, .5, [['row', 1, 8]]).g(10, 1.2, -.6, [['free', 7, 9, 16]]).gap(34, 12, [['hoop', 14, 11]]).g(24, 5, .1, [['light', 10, 1.4]]).g(46, 0, 0); }],
 courses: [
-[{ id: 'shore', name: 'The Quiet Shore', line: 'The stones are asleep. Your lights wake them.', theme: 0, dark: .9, swift: 45, rush: .6, spice: { gap: 22, room: 9, mix: [0, 2, 'wide'], wide: 4.5 }, card: 'To whoever is making that noise. Please do not stop. It is the first thing we have heard in nine years. Perrin, lamplighter.' }, w => { w
+[{ id: 'shore', name: 'The Quiet Shore', line: 'The stones are asleep. Your lights wake them.', theme: 0, dark: .9, swift: 47, rush: .6, spice: { gap: 22, room: 9, mix: [0, 2, 'wide'], wide: 4.5 }, card: 'To whoever is making that noise. Please do not stop. It is the first thing we have heard in nine years. Perrin, lamplighter.' }, w => { w
   .g(10, 1, 0, [DREAM]).g(18, 7, .3, [['row', 4, 8]]).g(12, 1, 0).say('Sleeping stones wake for your lights', -10);
   stones(w, 2, 5, -2.8, [[0, 0, 10, [['row', 2, 4]]], [5, 2, 9, [['row', 1, 4]]], [5, 2, 16, [['light', 5, 1.4], ['row', 7, 5]]]]).g(12, 0, 0, [hop(5)]).g(42, 1, 0, [['bramble', 17, 1.6], ['bramble', 31, 1.6, 1.3, 2]]).g(18, 5, .2, [['beacon', 8], ['row', 10, 5]])
   .g(14, 1, 0, [['line', 12.2, .5]]).gap(11, 1).g(20, 2, 0, [['light', 14, 1.4], ['calm', 9, 0], ['calm', 17, 0]]).g(16, 6, .4, [['row', 2, 7]]).g(10, 1, -.5, [['free', 8, 1.4, 15]]).gap(17, 1, [['light', 9, 6.8]]).g(18, 4, 0, [['beacon', 7]])
@@ -110,7 +110,7 @@ courses: [
   ride(w, 94, 6, 15, 5, { len: 64, up: -4, amp: 5, n: 2 }, [0, 1, 2, 3], [0, 1, 2]).g(26, 2, 0, [['calm', 14, 0]]).g(20, 5, .2, [['beacon', 6]])
   .g(24, 12, .55, [['row', 1, 10]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(30, 9, [['hoop', 13, 9.6]]).g(20, 5, .2, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'pale', name: 'The Pale Orchard', line: 'Pick well, and the whole orchard lights up.', theme: 3, dark: .95, swift: 52, rush: .8, spice: { gap: 18, room: 8, mix: ['wide', 2, 'duck', 'moth'], wide: 5 }, card: 'We planted one tree for every voice we lost. Tonight three of them are humming. I counted twice. Perrin.' }, w => { w
+[{ id: 'pale', name: 'The Pale Orchard', line: 'Pick well, and the whole orchard lights up.', theme: 3, dark: .95, swift: 55, rush: .8, spice: { gap: 18, room: 8, mix: ['wide', 2, 'duck', 'moth'], wide: 5 }, card: 'We planted one tree for every voice we lost. Tonight three of them are humming. I counted twice. Perrin.' }, w => { w
   .g(10, 1, 0, [DREAM]).g(18, 7, .3, [['row', 4, 8]]).g(8, 0, 0);
   stones(w, 3, 3, -2.8, [[0, 0, 9, [['row', 1, 4]]], [5, 2.2, 8, [['row', 1, 3]]], [5, 2.2, 22, [['row', 1, 5], ['light', 12, 1.4], ['row', 14, 4]]]]).g(52, 1, 0, [hop(4), ['bell', 14, 3.4], ['bramble', 26, 1.6, 1.3, 2], ['bramble', 40, 5]]).g(18, 5, .2, [['beacon', 7], ['row', 9, 5]])
   .g(12, 0, 0, [far(12)]).gap(38, -4, [['moth', 6, 1, .5], ['flower', 15, 16.6, -1], ['moth', 26, 4.4, .4], ['light', 20, 9]]).g(20, 5, .3, [['beacon', 7], ['row', 9, 5]])
@@ -121,7 +121,7 @@ courses: [
   .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'fast']]).ledge(9, -7.4, 40, 2, [['row', 3, 19]], SWIFT).g(32, 1, 0, [['bramble', 20, 1.6, 1.3, 1], ['light', 26, 1.4]]).gap(7, 1).g(18, 4, .2, [['beacon', 7]])
   .g(24, 13, .6, [['row', 1, 10]]).g(10, 1, -.6, [['free', 8, 9, 16]]).shot(-6, 46, { zoom: 8, up: 3 }).gap(32, 11, [['hoop', 13, 10.6]]).g(20, 5, .2, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'deep', name: 'The Deep Quiet', line: 'This is where the Hush sleeps. Do not let it catch you.', theme: 4, dark: .4, swift: 54, rush: .8, hush: { from: 26, to: 640, v: 11.45 }, spice: { gap: 19, room: 8.5, mix: ['duck', 2, 'wide', 1], wide: 5 }, card: 'It is not chasing you. It has never heard anyone laugh before, and it wants to know where the sound goes. Perrin.' }, w => { w
+[{ id: 'deep', name: 'The Deep Quiet', line: 'This is where the Hush sleeps. Do not let it catch you.', theme: 4, dark: .4, swift: 56, rush: .8, hush: { from: 26, to: 640, v: 11.45 }, spice: { gap: 19, room: 8.5, mix: ['duck', 2, 'wide', 1], wide: 5 }, card: 'It is not chasing you. It has never heard anyone laugh before, and it wants to know where the sound goes. Perrin.' }, w => { w
   .g(10, 1, 0, [DREAM]).g(24, 11, .5, [['row', 5, 8]]).say('Something heard you. Run!', -14).g(10, 1, -.45, [['free', 8, .8, 15]]).gap(16, 2, [['light', 8, 6.4]]).g(18, 4, 0, [['beacon', 8]])
   .g(12, 0, 0, [['chime', 3, 0], hop(12)]); span(w, [[6, 1, 9, [hop(9)]], [6, 1, 9, [hop(9)]], [6, 1, 9, [['light', 4, 3.6], hop(9)]], [6, 1, 10, [far(10)]]]).gap(11, 2).g(20, 5, .3, [['beacon', 6], ['row', 8, 6], ['calm', 16, 0], ['calm', 24, 0]])
   .g(12, 0, 0, [far(12)]); ride(w, 74, -4, 8, 3, { len: 52, up: 5, amp: 4, n: 2 }, [1, 2, 3], [2]).g(26, 2, 0, [['calm', 14, 0]]).g(18, 5, .2, [['beacon', 6], ['row', 8, 5]])
@@ -131,7 +131,7 @@ courses: [
   .g(12, 0, 0, [['chime', 2, 0], hop(12)]).shot(0, 110, { zoom: 6, up: 3 }); for (let i = 0; i < 7; i++) span(w, [[6, [1.8, 1.8, -1.2, 1.8, 1.8, -1.2, 1.8][i], i === 3 ? 14 : 8.5, [hop(i === 3 ? 14 : 8.5)].concat(i === 3 ? [['beacon', 2], ['light', 6, 3.6]] : [])]]);
   w.gap(7, 1).g(24, 13, .6, [['row', 1, 11]]).g(10, 1.2, -.6, [['gust', 8, 19, 15], ['free', 7, 9, 16]]).shot(-4, 52, { zoom: 9, up: 3 }).gap(38, 12, [['hoop', 16, 14], ['light', 28, 9]]).g(24, 5, .1).g(48, 1, 0); }],
 
-[{ id: 'hollow', name: 'Hollow', line: 'He carried the light up here once. He is only sleeping.', theme: 5, dark: .1, swift: 62, rush: .8, spice: { gap: 17, room: 8.2, mix: [2, 'duck', 'wide', 1], wide: 5 }, card: 'He stood up. He stood up! You could hear it from every window in the Reach. We are all awake now. Come and see. Perrin.' }, w => { w
+[{ id: 'hollow', name: 'Hollow', line: 'He carried the light up here once. He is only sleeping.', theme: 5, dark: .1, swift: 63, rush: .8, spice: { gap: 17, room: 8.2, mix: [2, 'duck', 'wide', 1], wide: 5 }, card: 'He stood up. He stood up! You could hear it from every window in the Reach. We are all awake now. Come and see. Perrin.' }, w => { w
   .g(10, 1, 0, [DREAM]).g(20, 8, .3, [['row', 4, 9]]).g(12, 0, 0, [['chime', 3, 0], hop(12)]);
   span(w, [[6, 1.6, 9, [hop(9)]], [6, 1.6, 15, [['bell', 8, 3.4], hop(15)]], [6, 1.6, 10, [far(10)]]]).gap(12, 2, [['light', 6, 6]]).g(20, 5, .2, [['beacon', 7], ['row', 9, 6]])
   .g(10, 0, 0); stones(w, 3, 3, -2.8, [[0, 0, 9, [['row', 1, 4]]], [5, 2.2, 8, [['row', 1, 3]]], [5, 2.2, 20, [['row', 1, 5], ['light', 12, 1.4]]]]).g(48, 1, 0, [hop(4), ['bramble', 23, 1.6, 1.3, 1], ['bramble', 37, 5]])

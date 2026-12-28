@@ -39,7 +39,7 @@ root.Courses.add({ name: 'Glasswind Pass', village: 'Highglass', after: isinglas
   .shot(6, 96, { zoom: 9, up: 1 }).gap(110, 12, [['wind', 3, 96, 30, 1, 10], ['hoop', 22, 7.5], ['burr', 36, 11, 1.4], ['hoop', 50, 6], ['burr', 64, 3, 1.4], ['burr', 64, 12.5, 1.4], ['hoop', 78, 6.5], ['light', 88, 5.5], ['row', 24, 6, 7.2]])
   .g(24, 7, .2, [['beacon', 8], ['row', 10, 7]]).g(46, 1, 0); }],
 
-[{ id: 'glass', dark: -0.15, rush: 0.8, name: 'The Long Glass', line: 'The bridge is breaking. Stay ahead of it.', theme: 2, swift: 53, card: 'It was the longest bridge in the world. I crossed it once at a walk, just to hear it ring. Vesper.', spice: { gap: 16, room: 7.5, mix: ['wide', 'duck', 1], wide: 6 } }, w => { const F = { frail: 1.1, look: 'pane' };
+[{ id: 'glass', dark: -0.15, rush: 0.8, name: 'The Long Glass', line: 'The bridge is breaking. Stay ahead of it.', theme: 2, swift: 54, card: 'It was the longest bridge in the world. I crossed it once at a walk, just to hear it ring. Vesper.', spice: { gap: 16, room: 7.5, mix: ['wide', 'duck', 1], wide: 6 } }, w => { const F = { frail: 1.1, look: 'pane' };
   const panes = (n, len = 6, dy = 0, list = {}, end = 1) => { for (let i = 0; i < n; i++) w.gap(0, 0, [], F).g(len, dy, 0, list[i] || (i % 2 ? [['row', 1, 2]] : [])); if (end) w.gap(0, 0); return w; };
   w.g(10, 1).g(18, 6, .3, [['row', 4, 8]]).g(12, 1, 0).say('It breaks behind you. Keep running', -8); panes(7).g(14, 2, 0, [['beacon', 5]])
   .g(10, 0, 0, [['line', 8.4, .14]]).gap(5, 0, [], F).g(8, 0, 0, [['line', 6.3, .14]]).gap(5, .5, [], F).g(8, 0, 0, [['line', 6.3, .14]]).gap(5, .5, [], F).g(8, 0, 0, [['line', 6.3, .5]]).gap(8, 1).g(20, 5, .2, [['beacon', 6], ['row', 8, 6]])
@@ -51,7 +51,7 @@ root.Courses.add({ name: 'Glasswind Pass', village: 'Highglass', after: isinglas
   w.rope(-1, -5.2, 26, 5, .5, -.6, [['row', 3, 11, -1.8]]).gap(32, 5).g(20, 5, .2, [['beacon', 7]]).g(12, 0, 0, [['line', 10.4, .14]]).gap(24, -2, [['flower', 6, 16, -1], ['flower', 16.5, 17, 0], ['light', 11.5, 6.6]]).g(20, 6, .3, [['beacon', 7]])
   .g(24, 13, .6, [['row', 2, 11]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(28, 9, [['hoop', 12, 9]]).g(20, 5, .1, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'star', dark: -0.3, rush: 0.8, name: 'Star Posts', line: 'Swing round a star. Let go when it feels right.', theme: 3, swift: 51, card: 'The keeper lit one post for every courier who came home. Mine is still dark. Vesper.', spice: { gap: 16, room: 8.5, mix: ['duck', 'moth', 'wide', 2], wide: 6 } }, w => { w
+[{ id: 'star', dark: -0.3, rush: 0.8, name: 'Star Posts', line: 'Swing round a star. Let go when it feels right.', theme: 3, swift: 55, card: 'The keeper lit one post for every courier who came home. Mine is still dark. Vesper.', spice: { gap: 16, room: 8.5, mix: ['duck', 'moth', 'wide', 2], wide: 6 } }, w => { w
   .g(10, 1).g(18, 7, .3, [['row', 4, 8]]).g(12, 1, 0, [['line', 10, .5]]).say('Hold near a star post to swing', -11)
   .gap(24, 0, [['post', 8, 5.2]]).g(20, 5, .2, [['beacon', 7], ['row', 9, 6]]).g(16, 2, 0, [['bramble', 9], ['line', 5.8, .14]]).g(10, 0, 0, [['line', 8, .5]])
   .gap(42, -2, [['post', 8, 5], ['post', 25, 6.5], ['light', 17, 10]]).g(20, 6, .3, [['beacon', 6], ['row', 8, 7]])
@@ -72,7 +72,7 @@ root.Courses.add({ name: 'Glasswind Pass', village: 'Highglass', after: isinglas
   .g(12, 1, 0, [['line', 10, 9]]).rope(-1, -5.2, 24, 7, .6, -.6, [['row', 3, 11, -1.8]]).gap(48, 14, [['light', 31, 9]], { serpent: 2 }).g(56, -2, 0, [['row', 8, 7], ['bell', 28, 3.6], ['row', 34, 6]])
   .gap(20, 6).g(20, 5, .2, [['beacon', 8]]).g(24, 13, .6, [['row', 2, 11]]).g(10, 1, -.6, [['free', 8, 9, 16]]).gap(30, 10, [['hoop', 13, 10]]).g(20, 5, .1, [['light', 10, 1.4]]).g(46, 0, 0); }],
 
-[{ id: 'tower', dark: 0.2, rush: 1.0, name: 'Last Light Tower', line: 'The Hush has reached the observatory. Light it.', theme: 5, swift: 65, hush: { from: 24, to: 755, v: 11.15 }, card: 'You came. I had my speech ready and everything. Thank you. My post is lit. Vesper.', spice: { gap: 16, room: 8.5, mix: ['duck', 'wide', 2], wide: 6.5 } }, w => { const F = { frail: 1.05, look: 'pane' }; w
+[{ id: 'tower', dark: 0.2, rush: 1.0, name: 'Last Light Tower', line: 'The Hush has reached the observatory. Light it.', theme: 5, swift: 67, hush: { from: 24, to: 755, v: 11.15 }, card: 'You came. I had my speech ready and everything. Thank you. My post is lit. Vesper.', spice: { gap: 16, room: 8.5, mix: ['duck', 'wide', 2], wide: 6.5 } }, w => { const F = { frail: 1.05, look: 'pane' }; w
   .g(10, 1).g(22, 10, .5, [['row', 4, 9]]).say('The Hush is behind you. Run!', -14).g(9, 1, -.45, [['free', 7, .8, 15]]).gap(16, 2, [['light', 8, 6.4]]).g(18, 5, 0, [['beacon', 8]])
   .g(12, 0, 0, [['line', 10, 9]]).rope(-1, -5.2, 24, 6, .6, -.5, [['row', 3, 11, -1.8]]).gap(30, 6).g(18, 4, .1, [['bramble', 13, 1.2, 1.3, 2]]).g(14, 1, 0, [['beacon', 6], ['line', 12, .5]])
   .gap(40, 0, [['post', 8, 5], ['post', 25, 5.5], ['light', 16.5, 9]]).g(18, 4, 0, [['beacon', 8]]).g(8, 0, 0)
