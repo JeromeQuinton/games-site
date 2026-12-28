@@ -1,6 +1,6 @@
 # games-site
 
-The four games as web pages at https://games.ruzlo.app, for testing. A push to `main` publishes the `site` folder through Cloudflare (Worker `games-site`). Search engines are told to stay away.
+The four games as web pages at https://games.ruzlo.app, for testing. A push to `main` publishes: the Cloudflare Worker `games-site` (`worker/index.js`) serves the `site` folder of the newest commit, which it looks up about once a minute. Search engines are told to stay away.
 
 | Game | Key | Page |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ The four games as web pages at https://games.ruzlo.app, for testing. A push to `
 
     tools/publish.sh <key> <folder with the finished files> "what changed"
 
-It builds that game's page only, checks it in a phone-sized browser, commits and pushes. It is live about a minute later. Run it from an up-to-date clone.
+It builds that game's page only, checks it in a phone-sized browser, commits and pushes. It is live within about two minutes. Run it from an up-to-date clone.
 
 - Give it the exact files that were just put live, never a working copy.
 - Only files that `index.html` loads are taken. It stops if a file holds a private name or an address on claude.ai, or if a game's fonts changed (then run `node tools/get-fonts.mjs <key> <folder>/index.html`).
@@ -22,5 +22,8 @@ It builds that game's page only, checks it in a phone-sized browser, commits and
 
 ## Keep
 
+- This repository is public because the Worker reads it without a password. Put nothing private in files, commit messages or branches.
+- A change to `worker/index.js` does nothing by itself: the Worker has to be updated in Cloudflare too.
+
 - Page addresses and each game's save names. Progress lives in the player's browser under this address, and all four games share that store, so save names must stay different between games.
-- To move a page, change `slug` in `tools/games.json`, build, and add a line to `site/_redirects`, such as `/woodland/* /new-name/:splat 302`. Progress survives, because the address before the slash is the same.
+- To move a page, change `slug` in `tools/games.json`, build, and teach `worker/index.js` to send the old address to the new one. Progress survives, because the address before the slash is the same.
