@@ -111,7 +111,8 @@ function unload(save, i) { if (!caravanBack(save)) return null; const v = own(sa
 // ---- making buildings better, and what stands on the green
 const steps = (save, at) => D.UPGRADES.filter(u => u.at === at && own(save).upgrades[u.id]).length;
 // What is offered at a building now: everything done, and the next step only.
-const offered = (save, at) => { const done = own(save).upgrades; return D.UPGRADES.filter(u => u.at === at).sort((a, b) => a.step - b.step).filter((u, i, all) => done[u.id] || i === 0 || done[all[i - 1].id]); };
+// Somebody with nothing left to learn is not sold a lamp for learning faster.
+const offered = (save, at) => { const done = own(save).upgrades, idle = u => u.id === 'reading-lamp' && !done[u.id] && !!root.Loot && (save.level || 1) >= root.Loot.MAX; return D.UPGRADES.filter(u => u.at === at).sort((a, b) => a.step - b.step).filter((u, i, all) => !idle(u) && (done[u.id] || i === 0 || done[all[i - 1].id] || idle(all[i - 1]))); };
 const worded = (save, x) => typeof x === 'string' ? x : x[millKind(save)];
 function build(save, id) { const u = by(D.UPGRADES, id), v = own(save); if (!u || v.upgrades[id] || !offered(save, u.at).includes(u) || (u.need && !take(save, u.need))) return false; v.upgrades[id] = true; if (id === 'second-stall' && root.Loot && root.Loot.moreStock) root.Loot.moreStock(save); return true; }
 // Handed back: the things that went into it come home too. The last step goes first.
@@ -138,15 +139,19 @@ const better = save => { const L = root.Loot; return L && L.ready(save) && (save
 const pairKey = (a, b) => [a, b].sort().join('+');
 function talks(save) { const v = own(save), h = save.heroes || []; return D.TALKS.filter(t => !(save.seen || {})[t.id] && t.pair.split('+').every(x => h.includes(x)) && (v.together[t.pair] || 0) >= t.need); }
 const talkNow = save => own(save).talked === (save.outings || 0) ? null : talks(save)[0] || null;
+// Two who have more to say to each other, once they have been out together a little more.
+const quiet = save => { const v = own(save), h = save.heroes || [], t = D.TALKS.filter(t => !(save.seen || {})[t.id] && t.pair.split('+').every(x => h.includes(x)) && (v.together[t.pair] || 0) < t.need).sort((a, b) => (a.need - (v.together[a.pair] || 0)) - (b.need - (v.together[b.pair] || 0)))[0]; return t ? t.pair.split('+') : null; };
 const talked = save => { own(save).talked = save.outings || 0; };
 
 // ---- coming home. Safe to call twice for the same outing.
 function came(save, result) {
   const v = own(save), at = save.outings || 0;
-  if (!result || !result.won || result.rehearsal || v.back >= at) return null;
-  v.back = at; save.meal = null;
+  if (!result || !result.won || v.back >= at) return null;
+  v.back = at;
   const party = (save.party && save.party.length ? save.party : save.heroes || []).slice(0, 3);
   for (let i = 0; i < party.length; i++) for (let j = i + 1; j < party.length; j++) { const k = pairKey(party[i], party[j]); v.together[k] = (v.together[k] || 0) + 1; }
+  // Going again brings no basket and leaves supper warm, but an outing together is still an outing together.
+  if (result.rehearsal) return null; save.meal = null;
   const wild = ['mushroom', 'honey', 'acorn'], n = 2 + (v.upgrades['big-basket'] ? 1 : 0), found = {};
   for (let i = 0; i < n; i++) { const k = wild[(at + i) % 3]; found[k] = (found[k] || 0) + 1; }
   if (v.upgrades['stepping-stones']) found.minnow = (found.minnow || 0) + 1;
@@ -237,10 +242,12 @@ function aims(save, p) {
 }
 // ---- memories of what really happened. The road writes save.tales; the words are in Content.tales. One new one a homecoming, newest first, each told once.
 const taleKey = t => [t.id, t.by || '', t.who || ''].join(':');
-function wordsFor(t, all) { const set = all && all[t.id]; if (!set) return null; const pair = [t.by, t.who].filter(Boolean), from = set[pair.join('+')] || set[pair.slice().sort().join('+')] || set[t.by] || set.any; if (!from || !from.length) return null; const ok = from.map((x, i) => i).filter(i => { const w = JSON.stringify(from[i]); return !(w.includes('{who}') && !t.who) && !(w.includes('{by}') && !t.by) && !(w.includes('{area}') && !t.area); }); return ok.length ? { from, ok } : null; }
+function wordsFor(t, all) { const set = all && all[t.id]; if (!set) return null; const pair = [t.by, t.who].filter(Boolean), from = t.any ? set.any : set[pair.join('+')] || set[pair.slice().sort().join('+')] || set[t.by] || set.any; if (!from || !from.length) return null; const ok = from.map((x, i) => i).filter(i => { const w = JSON.stringify(from[i]); return !(w.includes('{who}') && !t.who) && !(w.includes('{by}') && !t.by) && !(w.includes('{area}') && !t.area); }); return ok.length ? { from, ok } : null; }
+// The same words are never told twice: lines already heard are passed over, then the ones anybody could say are tried.
+const wordsAt = (t, all) => { const w = wordsFor(t, all); return w && w.from[t.say] ? JSON.stringify(w.from[t.say]) : ''; };
 function nextTale(save, all) {
-  const v = own(save); v.told = v.told || {}; v.tales = v.tales || []; if (v.tale) return v.tale; const list = (save.tales || []).slice().reverse();
-  for (const t of list) { const k = taleKey(t); if (v.told[k]) continue; const w = wordsFor(t, all); if (!w) continue; const used = v.tales.filter(x => x.id === t.id).length; v.told[k] = true; v.tale = { id: t.id, by: t.by, who: t.who, area: t.area, say: w.ok[used % w.ok.length] }; v.tales.unshift(v.tale); v.tales = v.tales.slice(0, 40); return v.tale; }
+  const v = own(save); v.told = v.told || {}; v.tales = v.tales || []; if (v.tale) return v.tale; const list = (save.tales || []).slice().reverse(), heard = v.tales.map(x => wordsAt(x, all));
+  for (const t of list) { const k = taleKey(t); if (v.told[k]) continue; let tale = null; for (const any of [false, true]) { const w = tale ? null : wordsFor({ ...t, any }, all); if (!w) continue; const used = v.tales.filter(x => x.id === t.id).length, turn = w.ok.map((_, i) => w.ok[(used + i) % w.ok.length]), say = turn.find(i => !heard.includes(JSON.stringify(w.from[i]))); if (say !== undefined) tale = { id: t.id, by: t.by, who: t.who, area: t.area, say, ...(any ? { any } : {}) }; } if (!tale) continue; v.told[k] = true; v.tale = tale; v.tales.unshift(v.tale); v.tales = v.tales.slice(0, 40); return v.tale; }
   return null;
 }
 // The lines of a told tale, with the names put in.
@@ -252,14 +259,16 @@ function lately(save, done) { const v = own(save), l = v.life || (v.life = { don
 const calmed = (save, p, id) => (save.trophies || []).includes(id) || (id === 'stag' && p.ch >= 1) || (id === 'starter' && !!(save.flags || {})['quest-millrace']);
 function chats(save, p, here, set) {
   const l = own(save).life || { heard: [] }, t = (save.tales || [])[(save.tales || []).length - 1], out = [];
-  const true_ = { quest: x => l.last === x || (l.recent || []).includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, set: () => !!set };
-  for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, both = ''] = c.on.split(':'), [x, need] = both.split('&'); if (k && !true_[k](x) || need && !true_.flag(need)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : .5) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
-  return out.sort((a, b) => a.rank - b.rank);
+  const true_ = { quest: x => l.last === x || (l.recent || []).includes(x) || (l.done || []).includes('hundred-year-table') && l.done.includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, set: () => !!set };
+  for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, both = ''] = c.on.split(':'), [x, need] = both.split('&'); if (k && !true_[k](x) || need && !true_.flag(need)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : (l.recent || []).includes(x) ? .5 : 2) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
+  // Nothing is said a second time while anything is still unsaid. After that, whatever was said longest ago comes round first.
+  const said = l.said || [], fresh = out.filter(c => !said.includes(c.id));
+  return fresh.length ? fresh.sort((a, b) => a.rank - b.rank) : out.sort((a, b) => said.indexOf(a.id) - said.indexOf(b.id)).slice(0, 6).map(c => ({ ...c, rank: 3 }));
 }
-const heard = (save, id) => { const l = own(save).life; if (l && !l.heard.includes(id)) l.heard.push(id); };
+const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.heard.includes(id)) l.heard.push(id); l.said = [...(l.said || []).filter(x => x !== id), id]; };
 // The way from one spot to another, along the paths.
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+root.VillageRules = { quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);

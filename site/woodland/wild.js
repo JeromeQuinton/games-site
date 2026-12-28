@@ -4,10 +4,10 @@
 const C = root.Content, { min, max, floor, sin } = Math;
 // ---- a troublemaker: an ordinary foe grown big, with a name. One at most on a visit, well away from the path you came in by. ----
 const list = () => C.wanted || [];
-// Who might be about today. New faces come first; ones already seen off come back now and then.
+// Who might be about today. Somebody whose poster is up and who hasn't been caught is always there to be found; ones already seen off come back now and then.
 function choose(save, area, rng = Math.random) {
   const W = save.wanted || {}, l = list().filter(w => w.areas.includes(area) && C.foes[w.foe]), fresh = l.filter(w => !W[w.id]); if (!l.length) return null;
-  const pick = a => a[floor(rng() * a.length)]; if (fresh.length) return rng() < .6 ? pick(fresh) : null; return rng() < .22 ? pick(l) : null;
+  const pick = a => a[floor(rng() * a.length)]; if (fresh.length) return pick(fresh); return rng() < .22 ? pick(l) : null;
 }
 function step(W, H, dt) {
   const w = W.opts.wanted; if (!w || W.over) return; const q = W.wanted; if (!q) { if (W.t < 1.5 || !W.fld || (W.wantedT = (W.wantedT || 0) - dt) > 0) return; W.wantedT = 2; const near = W.opts.wantedNear, R = root.Road, p = R && (near ? R.spot(W, H, 1.1, 5, 12, 2) : R.spot(W, H, 1.3, 16, 60) || R.spot(W, H, 1.1, 11, 60, 3)); if (!p) return; // no room yet: look again once more of the place is open

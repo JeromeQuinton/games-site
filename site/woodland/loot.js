@@ -206,7 +206,7 @@ function drop(save, o) {
 function bounty(save, id, rng = Math.random) {
   ready(save); const here = party(save).filter(h => HEROES.includes(h)), who = here.length ? here : HEROES.slice(0, 1), have = everything(save).map(x => x.storied);
   const gains = it => Math.max(...who.map(h => fits(it, h) && (!it.knack || suitOf(save, h, it.knack)[0] >= .5) ? gain(save, h, it) : -999)); let top = null, most = -Infinity;
-  const attempt = o => { const it = make(save, { rng, ...o }), n = gains(it); if (n > most) { top = it; most = n; } return n > 0 && it; };
+  const attempt = o => { const it = make(save, { rng, ...o }), n = gains(it); it.prize = true; if (n > most) { top = it; most = n; } return n > 0 && it; };
   if (rng() < 1 / 3) for (let i = 0; i < 24; i++) { const it = attempt({ level: save.level + (i >> 3), rarity: 3 }); if (it && it.storied && !have.includes(it.storied)) return it; }
   // Then a Rare for one hero and one place at a time. Somebody very well dressed gets a slightly higher level, up to four, and the best of those if none beats what they have.
   const places = who.flatMap(h => SLOTS.map(s => [h, s])).map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -323,14 +323,15 @@ const pay = (save, n, key) => { save.buttons = (save.buttons || 0) + n; const g 
 const makeRoom = save => { if (room(save) < BAG) return null; const it = save.bag.filter(x => (x.rarity < 3 || outdone(save, x)) && !x.keep && !x.heir && !packed(save, x)).sort((a, b) => outdone(save, b) - outdone(save, a) || a.rarity - b.rarity || a.level - b.level)[0]; if (it) sell(save, it.uid); return it; };
 function take(save, d) {
   const l = ready(save), it = d.item || d; if (d.kind === 'buttons') { pay(save, d.n, 'found'); return { better: false }; } if (!it.uid) return { better: false }; const sold = makeRoom(save);
-  it.fresh = true; it.uid = l.next++; save.bag.push(it); if (it.storied) l.met[it.storied] = true; const b = best(save, it); const on = worn(save, b.hero)[it.slot], worthIt = score(kit(save, b.hero)) * ((it.set ? 0 : .02) + .01 * ((on && on.up) || 0)); return { item: it, better: b.gain > worthIt && party(save).includes(b.hero), hero: b.hero, gain: b.gain, uids: b.uids, ...(sold ? { sold } : {}) };
+  it.fresh = true; it.uid = l.next++; save.bag.push(it); if (it.storied) l.met[it.storied] = true; const b = best(save, it), prize = it.prize; delete it.prize; const on = worn(save, b.hero)[it.slot], worthIt = prize ? 0 : score(kit(save, b.hero)) * ((it.set ? 0 : .02) + .01 * ((on && on.up) || 0)); return { item: it, better: b.gain > worthIt && party(save).includes(b.hero), hero: b.hero, gain: b.gain, uids: b.uids, ...(sold ? { sold } : {}) };
 }
 function sell(save, uid) { const l = ready(save), it = find(save, uid); if (!it || it.keep || it.heir) return 0; save.bag = save.bag.filter(x => x !== it); const n = worth(it); pay(save, n, 'sold'); if (it.knack) l.learned[it.knack] = true; l.sold = [it, ...l.sold].slice(0, BAG); return n; }
 // Undoes one whole sale, dearest first, as far as the purse and the bag allow. Returns how many came back.
 const unsellAll = (save, uids) => ready(save).sold.filter(x => uids.includes(x.uid)).sort((a, b) => worth(b) - worth(a)).filter(x => unsell(save, x.uid, true)).length;
 function unsell(save, uid, back) { const l = ready(save), it = l.sold.find(x => x.uid === uid); if (!it || save.buttons < worth(it) || (!back && room(save) >= BAG)) return false; pay(save, -worth(it), 'sold'); l.sold = l.sold.filter(x => x !== it); save.bag.push(it); return true; }
-// Plain and Fine pieces that would help nobody.
-const spare = save => (ready(save), save.bag.filter(it => !it.keep && !it.heir && !packed(save, it) && (outdone(save, it) || it.rarity < 2) && !(save.heroes || party(save)).some(h => gain(save, h, it) > 0)));
+// Plain and Fine pieces that would help nobody, and Rare ones left far behind: a fifth weaker than what everybody wears.
+const behind = (save, it) => it.rarity === 2 && !it.set && !it.storied && (save.heroes || party(save)).every(h => gain(save, h, it) < -.2 * score(kit(save, h)));
+const spare = save => (ready(save), save.bag.filter(it => !it.keep && !it.heir && !packed(save, it) && (outdone(save, it) || it.rarity < 2 || behind(save, it)) && !(save.heroes || party(save)).some(h => gain(save, h, it) > 0)));
 
 // ---- the forge
 const upCost = it => Math.round((6 + it.level * 2.4) * (1 + (it.up || 0) * .6)), fitCost = it => 15 + it.level * 4, learned = save => Object.keys(ready(save).learned).filter(works);

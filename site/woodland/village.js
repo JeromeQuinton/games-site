@@ -212,10 +212,10 @@ function gather() {
   if (talk && !talk.who.every(w => walkers.includes(w))) hush();
 }
 const person_ = id => walkers.find(w => w.id === id), walkingFolk = () => walkers.filter(w => !w.still);
-function hush() { if (talk) for (const w of talk.who) if (!w.still) w.wait = T() + 1 + w.i % 3; talk = null; ui.talk.hidden = true; nextTalk = T() + 6; }
+function hush() { if (talk) for (const w of talk.who) if (!w.still) { w.wait = T() + 1 + w.i % 3; w.nudge = false; } talk = null; ui.talk.hidden = true; nextTalk = T() + 6; }
 const dressed = () => !!L && (S().heroes || []).some(x => L.sets && L.sets(L.worn(S(), x)).some(k => k.n === 3));
 // Two people walk to the same spot, face each other and say a line each. Nothing waits for it, and nothing stops for it.
-function meet(c, now) { const who = c.say.map(l => person_(l[0])); if (talk) hush(); talk = { c, who, line: -1, at: 0, by: T() + 16, now }; R.heard(S(), c.id); if (now) for (const w of who) w.path = []; else { const spot = ['p', 'q', 'd', 'e', 'h', 'i', 'b', 'k'].filter(n => !walkingFolk().some(w => w.at === n && !who.includes(w))).sort((m, n) => far(who[0], m) + far(who[1], m) - far(who[0], n) - far(who[1], n))[0] || 'q'; who.forEach(w => { w.path = R.way(w.at, spot); w.side = 0; }); who[0].side = who[0].x <= who[1].x ? -.034 : .034; who[1].side = -who[0].side; for (const w of who) w.nudge = !w.path.length; talk.spot = spot; } }
+function meet(c, now) { const who = c.say.map(l => person_(l[0])); if (talk) hush(); talk = { c, who, line: -1, at: 0, by: T() + 16, now }; R.heard(S(), c.id); if (now) for (const w of who) { w.path = []; w.nudge = false; } else { const spot = ['p', 'q', 'd', 'e', 'h', 'i', 'b', 'k'].filter(n => !walkingFolk().some(w => w.at === n && !who.includes(w))).sort((m, n) => far(who[0], m) + far(who[1], m) - far(who[0], n) - far(who[1], n))[0] || 'q'; who.forEach(w => { w.path = R.way(w.at, spot); w.side = 0; }); who[0].side = who[0].x <= who[1].x ? -.034 : .034; who[1].side = -who[0].side; for (const w of who) w.nudge = !w.path.length; talk.spot = spot; } }
 const far = (w, n) => Math.hypot((w.x - D.SPOTS[n][0]) * 2, w.y - D.SPOTS[n][1]);
 function live(t) {
   const dt = Math.min(.05, Math.max(0, t - last)); last = t; if (G.calm || ui.news || night) return; const k = scaleOf(), step = 34 * k * dt, folk = walkingFolk();
@@ -369,7 +369,7 @@ const needs = n => h('p', {}, Object.entries(n).map(([k, x]) => D.ITEMS[k][0] + 
 function buy(key, n, then) { if ((S().buttons || 0) < n || G.spend(key, n) === false) { play('lift'); G.toast('That needs ' + n + ' buttons.'); return; } play('button'); then(); G.commit(); }
 
 // The bag opens over the village. Cards can be handed back here, by the fire.
-function bag(hero, tab, then) { if (!Bag) return; Bag.open(el, G, { hero, home: true, tab, yard: G.yard && yard, done: () => { G.commit(); dress(); if (then) then(); } }); }
+function bag(hero, tab, then) { if (!Bag) return; if (!hero && !tab) { const it = R.better(S()); if (it) hero = L.best(S(), it).hero; } Bag.open(el, G, { hero, home: true, tab, yard: G.yard && yard, done: () => { G.commit(); dress(); if (then) then(); } }); }
 function yard() { if (ui.news || night || !G.yard) return; shutQuiet(); G.commit(); G.yard(); }
 const gear = (it, size) => Bag ? Bag.icon(it, size) : null;
 
@@ -381,14 +381,15 @@ function camp(tab) {
     talk: () => {
       const out = H < 330 && t ? [] : [h('div', { cls: 'vl-talk' }, (s.heroes || []).map(x => face(x, Math.min(H < 360 ? 50 : 76, 360 / s.heroes.length), 'happy')))];
       if (t) { const [a, b] = t.pair.split('+'); out.push(card({ pic: h('div', { cls: 'vl-talk' }, face(a, 44, 'calm'), face(b, 44, 'calm')), name: NAME[a] + ' and ' + NAME[b], text: 'They’ve gone quiet in a talkative way.' }), btn('vl-main', 'Sit with them', () => { R.talked(s); s.seen = s.seen || {}; s.seen[t.id] = true; reward(t.pair); G.commit(); G.scene(t.id, () => G.refresh()); })); }
-      else out.push(h('p', { css: 'text-align:center;padding:14px' }, (s.heroes || []).length < 2 ? 'The fire is glad of the company.' : 'Everyone is comfortably silent. They’ll have more to say after the next outing.'));
+      else out.push(h('p', { css: 'text-align:center;padding:14px' }, (s.heroes || []).length < 2 ? 'The fire is glad of the company.' : 'Everyone is comfortably silent.' + (R.talks(s).length ? ' They’ll have more to say after the next outing.' : R.quiet(s) ? ' ' + R.quiet(s).map(x => NAME[x]).join(' and ') + ' would talk more after an outing together.' : '')));
       const old = D.TALKS.filter(x => (s.seen || {})[x.id]); if (old.length) out.push(label('Heard before'), ...old.map(x => card({ on: () => G.scene(x.id, () => G.refresh()), name: x.pair.split('+').map(k => NAME[k]).join(' and '), text: ((s.flags || {})['bond-' + x.pair] === 'rival') ? 'Friendly rivals' : 'Looking out for each other' }))); return out;
     },
     duo: () => { const mine = memories().filter(m => (s.memories || []).includes(m.id)); if (!mine.length) return h('p', {}, 'Two friends who solve something together remember how. It shows up here.');
       return mine.map(m => { const k = R.pairKey(...m.pair), on = (s.equipped || {})[k] === m.id; return card({ cls: on ? 'on' : '', pic: h('div', { cls: 'vl-talk' }, face(m.pair[0], 40), face(m.pair[1], 40)), name: m.name, text: m.text, more: m.home && h('p', { cls: 'plus' }, m.home) }, on ? h('b', {}, 'Ready') : btn('buy', 'Use', () => { (s.equipped = s.equipped || {})[k] = m.id; camp('duo'); })); }); },
-    wall: () => { const list = s.trophies || []; if (!list.length) return h('p', {}, 'An empty wall and one very hopeful nail.'); return list.map(id => { const q = G.quests().find(x => (x.quest.steps || []).some(st => st.give && st.give.trophy === id)) || {}, q2 = q.quest || {}, c = D.CALMED.find(x => x.id === id), b = c && typeof G.remember === 'function'; return card({ pic: face(id + '-calm', 60, 'calm'), name: D.TROPHY[id] || q2.name || id, text: c ? c.say[0] : 'Carved by the party. Nobody admits to the ears.' }, b && btn('buy', 'Fight again', () => { shutQuiet(); G.commit(); G.remember(id); })); }); },
+    wall: () => { const list = R.guardians(s, p).map(x => x.id); if (!list.length) return h('p', {}, 'An empty wall and one very hopeful nail.'); return list.map(id => { const q = G.quests().find(x => (x.quest.steps || []).some(st => st.give && st.give.trophy === id)) || {}, q2 = q.quest || {}, c = D.CALMED.find(x => x.id === id), b = c && typeof G.remember === 'function'; return card({ pic: face(id + '-calm', 60, 'calm'), name: D.TROPHY[id] || q2.name || id, text: c ? c.say[0] : 'Carved by the party. Nobody admits to the ears.', more: bestTime(id) || (b && h('p', { cls: 'plus' }, 'Win it for a gold frame.')) }, b && btn('buy', 'Fight again', () => { shutQuiet(); G.commit(); G.remember(id); })); }); },
     stone: () => { const w = R.warmth(s, p), l = R.legends(s, p); return [h('p', { css: 'margin-bottom:10px' }, w.count + ' firsts so far: outings, memories, suppers, fish, jobs and friends.'), ...D.WARMTH.map(x => card({ cls: x.at <= w.count ? 'on' : 'wash', name: x.name, text: x.at <= w.count ? x.say : (x.at - w.count) + ' more' })), label('Torn pages'), ...l.map(legend), ...found()]; } }[tab]()), tabs, tab);
 }
+const bestTime = id => { const n = ((S().best || {}).remember || {})[id]; return n ? h('p', { cls: 'plus' }, `Your best is ${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}.`) : null; };
 const found = () => (S().pages || []).map(id => root.Content.pages[id]).filter(Boolean).map(x => card({ cls: 'on', name: x.title, text: x.text }));
 const legend = l => card({ cls: l.done ? 'on' : '', name: l.done ? l.name : 'A torn page', text: l.done ? l.tale : l.bits.map(b => b.got ? b.name : 'missing piece').join(' · ') });
 function reward(pair) { const s = S(), m = fireside().find(x => R.pairKey(...x.pair) === pair && !(s.memories || []).includes(x.id)); if (m) { G.give('camp:' + pair, { memory: m.id }); (s.equipped = s.equipped || {})[pair] = s.equipped[pair] || m.id; } }
@@ -419,7 +420,7 @@ function board(tab) {
   const s = S(), v = V(), p = prog(); if (v.intro === 1) v.intro = 2; tab = young() ? 'out' : tab || 'out'; const all = G.quests(), jobs = R.jobs(s, p);
   if ((tab === 'deep' && !deepOpen()) || (tab === 'fair' && !fairOpen()) || (!['out', 'deep', 'fair', 'jobs'].includes(tab) && !more('board').some(t => t.id === tab))) tab = 'out';
   open('Notice board', '', () => moreFill('board', tab) || (tab === 'deep' ? deep(s) : tab === 'fair' ? festival(s) : tab === 'jobs' ? (jobs.length ? h('div', { cls: W < 800 ? '' : 'vl-pairs' }, jobs.map(e => { const ok = R.jobReady(s, e); return card({ pic: face(e.who === 'owl' ? 'owlet' : e.who, 52), name: NAME[e.who], text: e.ask, more: e.dish ? null : needs(e.need) }, btn('buy' + (ok ? ' gold' : ''), ['+', ...price(e.pay)], () => { if (!R.finishJob(s, e)) { G.toast(e.dish ? 'Cook it at the inn first.' : 'Not quite enough yet.'); return; } G.give('job:' + e.id, { buttons: e.pay }); play('button'); G.toast(e.done); board('jobs'); })); })) : h('p', {}, p.n < 2 ? 'No jobs pinned up yet. Word hasn’t got round.' : 'All done. Somebody has drawn a moustache on the notice.')) : outings(all, s, p)),
-    [['out', 'Outings', () => board('out')], ...(deepOpen() ? [['deep', 'Deep Wood', () => board('deep'), !(s.best || {}).deep]] : []), ...moreTabs('board', board), ...(fairOpen() ? [['fair', 'Festival', () => board('fair'), Object.values(R.fair(s)).every(x => x == null)]] : []), ['jobs', 'Jobs', () => board('jobs'), jobs.some(e => R.jobReady(s, e))]].filter(t => !young(4) || t[0] === 'out' || !young() && t[0] === 'jobs').filter((t, i, all) => all.length > 1).map((t, i, all) => [t[0], t[1], t[2], t[3] && all.findIndex(o => o[3]) === i]), tab, true);
+    [['out', 'Outings', () => board('out')], ...(deepOpen() ? [['deep', 'Deep Wood', () => board('deep'), !(s.best || {}).deep]] : []), ...moreTabs('board', board), ...(fairOpen() ? [['fair', 'Festival', () => board('fair'), Object.values(R.fair(s)).every(x => x == null)]] : []), ...(jobs.length || tab === 'jobs' || p.n < 2 ? [['jobs', 'Jobs', () => board('jobs'), jobs.some(e => R.jobReady(s, e))]] : [])].filter(t => !young(4) || t[0] === 'out' || !young() && t[0] === 'jobs').filter((t, i, all) => all.length > 1).map((t, i, all) => [t[0], t[1], t[2], t[3] && all.findIndex(o => o[3]) === i]), tab, true);
 }
 let picked = null, joined = '';
 function outings(all, s, p) {
@@ -428,7 +429,7 @@ function outings(all, s, p) {
   const goTo = k => { const f = road.filter(q => q.quest.chapter === k && q.state !== 'locked'); picked = (f.find(q => q.state === 'open') || f[0]).quest.id; board(); const l = sheet.querySelector('.vl-side'); if (l) l.scrollTop = 0; }, at = chapters.indexOf(ch), PLACES = ['', 'Butterbank', 'Reedwater', 'Cinder Orchard', 'Underbough'], where = k => PLACES[k] || 'Beyond';
   const step = (d, sign) => { const k = chapters[at + d]; return btn('', [sign], () => goTo(k), { disabled: k == null, 'aria-label': k == null ? 'Nowhere further' : 'Go to ' + where(k) }); };
   if (chapters.length > 1) left.push(h('div', { cls: 'vl-step' }, step(-1, '‹'), h('b', {}, where(ch)), step(1, '›')));
-  left.push(c); { const d = !young(4) && !shown.quest.own && dared(s, () => board()); if (d) left.push(d); } new ResizeObserver(() => map(c, here, shown)).observe(c);
+  left.push(c); { const d = !young(4) && !shown.quest.own && fights(shown.quest) && dared(s, () => board()); if (d) left.push(d); } new ResizeObserver(() => map(c, here, shown)).observe(c);
   const extras = extraOf(shown.quest, s);
   const rest = here.filter(q => q !== shown && q.state === 'open'), trips = all.filter(q => trip(q) && q !== shown && q.state === 'open'), others = rest.length + trips.length;
   out.push(h('div', { cls: 'vl-title' }, h('h2', { css: 'font-size:23px' }, shown.quest.name), others ? btn('vl-more', others + ' more ↓', e => { const l = sheet.querySelector('.vl-go + .vl-label'); l.scrollIntoView({ block: 'start' }); }) : null), h('p', { cls: 'plus' }, [trip(shown) ? 'Expedition' : !shown.quest.optional ? 'The main story' : shown.quest.prize ? '' : 'A side story', shown.quest.prize || ''].filter(Boolean).join('. ')), h('p', { cls: 'vl-blurb' }, shown.quest.blurb || ''), extras && (shown.state === 'done' || V().upgrades.telescope) ? card({ name: 'Still dark out there', text: extras }) : null);
@@ -436,7 +437,7 @@ function outings(all, s, p) {
   out.push(...crew(s, () => board()));
   if (s.meal) out.push(h('p', { css: 'margin-bottom:10px' }, 'Well fed: ' + fed(s.meal)));
   const short = (s.heroes || []).length > 3 && s.party.length < 3;
-  out.push(btn('vl-main vl-go', short ? 'Pick ' + (3 - s.party.length) + ' more' : shown.state === 'done' ? 'Go again' : 'Set off', () => { if (s.heroes.length <= 3) s.party = s.heroes.slice(); if (!young() && !shown.quest.own) R.takeDare(s, s.party); G.commit(); shutQuiet(); G.start(shown.quest.id); }, { disabled: short }));
+  out.push(btn('vl-main vl-go', short ? 'Pick ' + (3 - s.party.length) + ' more' : shown.state === 'done' ? 'Go again' : 'Set off', () => { if (s.heroes.length <= 3) s.party = s.heroes.slice(); if (!young() && !shown.quest.own && fights(shown.quest)) R.takeDare(s, s.party); G.commit(); shutQuiet(); G.start(shown.quest.id); }, { disabled: short }));
   // Everything else worth doing, as rows that are easier to tap than the map: this road's other stories, then expeditions from anywhere.
   const row = q => card({ on: () => { picked = q.quest.id; play('pick'); board(); sheet.querySelector('.vl-side').scrollTop = 0; }, name: q.quest.name, text: q.quest.blurb || '', more: h('p', { cls: 'plus' }, q.quest.prize || (q.quest.optional ? 'A side story' : 'The main story')) });
   if (rest.length) out.push(label('Also on this road'), ...rest.map(row)); if (trips.length) out.push(label('Expeditions'), ...trips.map(row));
@@ -445,6 +446,8 @@ function outings(all, s, p) {
 const shutQuiet = () => { if (sheet) sheet.remove(); sheet = null; loop = null; };
 const fed = m => 'everyone ' + D.BOOST[Object.keys(m.boost)[0]] + '.';
 // What is still out there, so going back always has a reason.
+// A dare needs somebody to fight, so an outing that is all talk doesn't offer one.
+const fights = q => areasOf(q).some(a => Object.values(a.marks || {}).some(m => m.pack || m.elite || m.guardian));
 function extraOf(q, s) { for (const a of areasOf(q)) { const marks = Object.entries(a.marks || {}), n = f => marks.filter(([k, m]) => f(m)).reduce((t, [k]) => t + (a.map || []).join('').split(k).length - 1, 0), got = (s.areas || {})[a.id] || {}, big = n(m => m.chest === 'big') - (got.opened || []).filter(x => /big/.test(String(x))).length, lamps = n(m => m.lantern) - (got.lit || []).length; if (lamps > 0 && got.lit) return lamps === 1 ? 'One lantern is still out.' : lamps + ' lanterns are still out.'; } return ''; }
 function map(c, here, shown) {
   const w = c.clientWidth, hh = c.clientHeight, r = Math.min(3, devicePixelRatio || 1); if (!w) return; c.width = w * r; c.height = hh * r; const x = c.getContext('2d'); x.scale(r, r);

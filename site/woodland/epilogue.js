@@ -17,8 +17,8 @@ function build() {
   homes.forEach((id, i) => { const x = 8 + i * 6, y = Math.max(4, road(x) - 2), walks = V.walk === true || V.walk && i % 2 === 0; put('abcdef'[i], x, y, { house: id, walk: walks ? .55 + (i % 3) * .12 : 0 }); });
   const lines = ((C.epilogue || {})[way] || []).filter(l => C.has(save.flags, l[3])).slice(0, 9);
   lines.forEach(([who, text, mood], i) => { const x = 9 + Math.round(i * (w - 21) / Math.max(1, lines.length - 1)), up = i % 2, y = road(x) + (up ? 2 : 3), say = [[who, text, mood]]; put('ABCDEFGHI'[i], x, y, !who || (save.party || []).slice(0, 3).includes(who) ? { enter: 2.4, then: [{ do: 'say', lines: say }] } : { friend: who, name: NAMES[who] || '', say }); });
-  put('1', 14, road(14) - 1, { lantern: 'spring-1', name: 'First lamp' }); put('2', 31, road(31) - 1, { lantern: 'spring-2', name: 'Last lamp' });
-  const x = w - 7, y = road(x); put('t', x, y - 1, { prop: 'table', name: '', use: 'Sit down', solid: true }); put('u', x - 1, y - 1, { prop: 'chair', name: '' }); put('v', x + 1, y - 1, { prop: 'chair', name: '' }); put('h', x + 2, y - 3, { prop: 'hearth', name: '' });
+  put('1', 17, road(17) - 1, { lantern: 'spring-1', name: 'First lamp' }); put('2', 29, road(29) - 1, { lantern: 'spring-2', name: 'Last lamp' }); // between the houses, never behind one
+  const x = w - 7, y = road(x); put('t', x, y - 1, { prop: 'table', name: 'The long table', use: 'Sit down', solid: true }); /* art: the long table is wide, so its two end chairs stand further out */ put('u', x - 3, y - 1, { prop: 'chair', name: '' }); put('v', x + 3, y - 1, { prop: 'chair', name: '' }); put('h', x + 2, y - 3, { prop: 'hearth', name: '' });
   return { id: 'epilogue', wide: true, name: V.name, theme: V.theme, level: 1, music: 'ending', peace: true, bright: true, map: M.map(r => r.join('')), marks, goals: [{ do: 'light', count: 2, text: V.text }, { do: 'use', at: 't', text: V.end }], events: [] };
 }
 Object.defineProperty(C.areas, 'epilogue', { get: build, enumerable: false, configurable: true });

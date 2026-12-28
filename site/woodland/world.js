@@ -154,7 +154,7 @@ function hurt(W, u, n, by, o = {}) {
     if (!o.quiet) { landed(W, by, u, o); ways(W, by, 'hits', u, o); } }
   if (u.st.frozen > 0) { n *= 1.5; if (o.heavy) { n *= 1.5; u.st.frozen = 0; shatter(W, u, by); } }
   if (k === 'spark' && u.st.wet > 0) n *= 1.6;
-  if (u.st.stun > 0 || u.st.frozen > 0) n *= 1.1; else if (u.armour && !o.pierce && by && abs(turn(u.dir, atan2(by.y - u.y, by.x - u.x))) < 1) { n *= 1 - u.armour; if (!o.quiet) say(W, 'clang', { x: u.x, y: u.y }); }
+  if (u.st.stun > 0 || u.st.frozen > 0) n *= 1.1; else if (u.armour && !o.pierce && by && abs(turn(u.dir, atan2(by.y - u.y, by.x - u.x))) < 1) { n *= 1 - u.armour; if (!o.quiet) say(W, 'clang', { u, x: u.x, y: u.y, by: by.id, dir: atan2(by.y - u.y, by.x - u.x) }); }
   if (by && by.knack) { const K = by.knack; if (K.stormCall && k === 'spark' && u.st.wet > 0 && !(by.stormT > W.t)) { by.stormT = W.t + 1.2; const x = u.x, y = u.y; later(W, .12, () => { say(W, 'bolt', { x, y: y - 6, x2: x, y2: y }); say(W, 'ring', { x, y, r: 1.8, kind: 'slam' }); area(W, x, y, 1.8, g => { hurt(W, g, by.kit.power * 2, by, { full: true, heavy: true }); stun(W, g, .5); }); }); }
     if (K.deepFreeze && !u.guardian && u.st.chill > 0 && !(u.st.frozen > 0) && !(u.iceT > W.t)) { u.iceT = W.t + 4; u.st.chill = 0; u.st.frozen = u.elite ? 1 : 1.8; u.plan = null; u.deepIce = by; say(W, 'freeze', { x: u.x, y: u.y }); } }
   if (u.off > 0) n *= 1.35; else if (u.knots > 0 && !o.pierce) n *= 1 - .08 * u.knots; if (u.st.slow > 0) n *= 1.2; if (u.st.sleep > 0) { if (u.st.sleep > 1e6) for (const f of W.foes) if (f.pack === u.pack && f.st.sleep > 1e6) f.st.sleep = .3 + W.rng() * .5; u.st.sleep = 0; };

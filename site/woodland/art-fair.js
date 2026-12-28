@@ -89,5 +89,85 @@ const fx0 = root.Art.fx; root.Art.fx = (g, kind, x, y, s, k, o = {}) => { if (ki
   if (o.img) { g.fillStyle = 'rgba(8,18,24,.35)'; g.save(); g.translate(4 * z, 7 * z); g.fill(card); g.restore(); g.drawImage(o.img, -w / 2, -h / 2, w, h); }
   g.lineJoin = 'round'; const q = g.createLinearGradient(0, top, 0, h / 2 + foot); q.addColorStop(0, '#fffaf0'); q.addColorStop(1, '#f0dfc0'); g.fillStyle = q; g.fill(hole, 'evenodd'); g.strokeStyle = INK; g.lineWidth = 3 * z; g.stroke(card); g.strokeStyle = 'rgba(90,60,40,.45)'; g.lineWidth = 1.6 * z; g.strokeRect(-w / 2, -h / 2, w, h); g.fillStyle = '#e6cfa6'; const cx = w / 2 + e, cy = h / 2 + foot; g.beginPath(); g.moveTo(cx - 16 * z, cy); g.lineTo(cx, cy - 16 * z); g.lineTo(cx - 13 * z, cy - 13 * z); g.closePath(); g.fill(); g.lineWidth = 2 * z; g.strokeStyle = INK; g.stroke();
   g.translate(0, top - 3 * z); g.rotate(.06); g.scale(z, z); draw(g, k => { k.f('M-6 -20H6L7 16H2L0 4L-2 16H-7Z', ['#f0bd80', '#a8683c', -20, 16], 2); k.l('M-7 -5H7', '#8a9ab0', 3.4); k.l('M-3 -16V-9', '#ffe0b0', 2); }, null, 5); g.restore(); };
-root.ArtFair = { FLAG, GOODS, SCARVES: Object.keys(SCARF) };
+// ---- the neighbours who come to watch, and the flags on strings. Looks only: they read the fair and never change it, nothing can bump into them or aim at them, and they take no numbers from the rules.
+// Every figure is a handful of kept pictures, so a neighbour costs one drawImage. play.js hands over events with see(), asks near() who is in view, and draws each in its turn with Art.fairgoer.
+const { rig, arm } = root.ArtHeroes;
+const HATS = {
+  boater(k, [a, b]) { k.f(ell(2, -16, 35, 7), ['#ffe9a8', '#d9a23c', -23, -9], 2.2); k.f('M-18 -17V-35C-8 -39 12 -39 22 -35V-17C12 -13 -8 -13 -18 -17Z', ['#fff0b8', '#dca84a', -38, -14], 2.2); k.f('M-18 -25C-8 -21 12 -21 22 -25V-17C12 -13 -8 -13 -18 -17Z', [a, b, -25, -13], 1.6); },
+  bobble(k, [a, b]) { k.f('M-26 -11C-29 -46 33 -46 30 -11Z', [a, b, -40, -10], 2.2); k.l('M-14 -14C-16 -26 -10 -34 -4 -38M2 -14V-38M18 -14C20 -26 14 -34 8 -38', '#ffffff', 2.4); k.f('M-29 -16C-10 -23 14 -23 33 -16V-7C14 -14 -10 -14 -29 -7Z', '#fff6e2', 2); k.f(ell(2, -42, 9), '#fff6e2', 2.2); },
+  kerchief(k, [a, b]) { k.f('M-29 -4C-31 -36 33 -38 32 -5C20 -20 -14 -21 -29 -4Z', [a, b, -34, -6], 2.2); for (const [x, y] of [[-14, -20], [0, -26], [16, -22], [-22, -12], [25, -13]]) k.d(ell(x, y, 2.6), '#fff3d7'); k.f('M-27 -8L-41 -2L-34 6ZM-27 -8L-39 -18L-28 -18Z', a, 1.8); },
+  flat(k, [a, b]) { k.f('M-29 -11C-33 -35 22 -42 33 -17L45 -12C40 -8 34 -8 28 -9C10 -16 -10 -15 -29 -11Z', [a, b, -38, -8], 2.2); k.l('M-20 -20C-6 -28 14 -29 28 -20', b, 2.4); k.d(ell(0, -33, 4, 2.6), b); },
+  posies(k) { k.l('M-27 -13C-14 -25 18 -25 31 -13', '#4f9a4a', 6, 1); [[-23, -17, '#ff8fb0'], [-11, -23, '#fff3d7'], [2, -26, '#ffd35a'], [15, -23, '#c78cf0'], [27, -17, '#ff8fb0']].forEach(([x, y, c]) => { k.f(ell(x, y, 7), c, 1.8); k.d(ell(x, y, 2.8), c === '#ffd35a' ? '#d9702a' : '#ffb02f'); }); },
+  crown(k) { k.f('M-24 -10L-30 -36L-13 -25L3 -44L18 -25L35 -36L30 -10C14 -16 -8 -16 -24 -10Z', ['#ffe78a', '#e09a2c', -42, -10], 2.2); for (const [x, y, c] of [[-13, -18, RED], [3, -21, '#5fc0b8'], [20, -18, RED]]) k.d(ell(x, y, 3.4), c); },
+  feather(k, [a, b]) { k.f('M-24 -13C-20 -34 0 -46 20 -40C26 -32 30 -22 31 -13Z', [a, b, -42, -13], 2.2); k.f(ell(3, -13, 35, 6), b, 2.2); k.f('M-14 -20C-34 -30 -36 -48 -30 -58C-18 -50 -8 -36 -8 -20Z', ['#fff6e2', '#ff9a4a', -56, -20], 1.8); },
+};
+const TEAL = ['#5fc0b8', '#22707a'], PLUM = ['#c78cf0', '#6a35a5'], ROSE = ['#ff8f9a', '#a8324e'], LEAF = ['#9ad06a', '#3f7f3c'], SKY = ['#7fc4f0', '#2f6aa8'], GOLD = ['#ffd35a', '#c98a2c'];
+// Four neighbourly shapes the game already has, in other coats: the colours each is drawn in, and how to change them. null leaves a piece out.
+const COAT = {
+  miller: { z: 1.12, paw: '#f4f4f4', own: '#6f9fe0', as: (c, hat) => ({ '#6f9fe0#34569a': c, '#6f9fe0': c[0], ...hat && { '#fff8e6#d3bfa0': null } }) },
+  worker: { z: 1, paw: '#8a86a4', own: '#ffbe4a', as: (c, hat) => ({ '#ffbe4a#c96a24': c, '#ffbe4a': c[0], ...hat && { '#fff8e6#d3bfa0': null } }) },
+  baker: { z: 1, paw: '#f3c48a', own: '#ffffff', as: (c, hat) => ({ '#ffffff#c9d4e4': c, 'l#ffffff': c[0], ...hat && { '#ffffff#dfe4ee': null } }) },
+  passenger: { z: 1, paw: '#e8bd8f', own: '#4fbf9a', as: c => ({ '#4fbf9a#1f6f66': c, '#4fbf9a': c[0], '#e09a5a#8a4a24': null, '#5a3418': null }) },
+  apprentice: { z: .9, paw: '#c98a6a', own: '#ff8a5a', as: (c, hat) => ({ '#ff8a5a#a83a4a': c, '#ff8a5a': c[0], ...hat && { '#ffcf5e': null, '#9ff0ff': null, '#4a2a1e': null } }) },
+};
+// Where each stands. The cheese folk stand among the trees below the lane, at the very end of where anybody can walk; the rest keep a square and more clear of every ring, bell, stall and gap.
+const FOLK = [
+  { x: 5.4, y: 8, at: 'skittles', fig: 'miller', coat: PLUM, hat: 'boater', trim: PLUM }, { x: 4.1, y: 7.1, at: 'skittles', fig: 'apprentice', coat: LEAF, hat: 'bobble', trim: ROSE, wool: 'stripe', s: 50 },
+  { x: 14.7, y: 5.4, at: 'skittles', fig: 'baker', coat: TEAL, hat: 'kerchief', trim: ROSE }, { x: 15.8, y: 6.1, at: 'skittles', fig: 'duckling', s: 62 },
+  { x: 19.4, y: 5.7, at: 'buns', fig: 'worker', coat: SKY, hat: 'flat', trim: ['#c98a5a', '#6a4030'], wool: 'ember' }, { x: 18.5, y: 6.9, at: 'buns', fig: 'passenger', coat: ROSE, hat: 'posies' },
+  { x: 32.4, y: 5, at: 'buns', fig: 'miller' }, { x: 33.6, y: 5.9, at: 'buns', fig: 'apprentice', coat: GOLD, hat: 'feather', trim: TEAL },
+  { x: 13.2, y: 16.78, at: 'cheese', fig: 'passenger', coat: SKY, hat: 'crown', wool: 'plum' }, { x: 14.4, y: 16.82, at: 'cheese', fig: 'worker', coat: LEAF, hat: 'bobble', trim: TEAL },
+  { x: 34.4, y: 16.82, at: 'cheese', fig: 'baker', wool: 'moss' }, { x: 35.7, y: 16.78, at: 'cheese', fig: 'miller', coat: ROSE, hat: 'feather', trim: GOLD, wool: 'gold' },
+];
+const LINES = [{ x: 17, y: 3.35, w: 6, h: 2.25 }, { x: 37.5, y: 4.35, w: 6, h: 2.25 }, { x: 26, y: 2.9, w: 6, h: 2.25 }, { x: 17, y: 12.56, w: 6, h: 1.5 }, { x: 28.5, y: 12.56, w: 6, h: 1.5 }, { x: 40, y: 12.56, w: 6, h: 1.5 }];
+const POSE = ['idle', 'blink', 'up0', 'up1', 'up2', 'wince', 'clap0', 'clap1'], SWAY = 6, ROOM = [150, 178, 74, 164]; // width, height, and where the feet are
+// The pen, handing over other colours than it is asked for.
+const dyed = (k, m, fn) => { const P0 = Object.getPrototypeOf(k); for (const n of ['f', 'd', 'l']) k[n] = (d, c, ...a) => { const key = Array.isArray(c) ? c[0] + c[1] : c, v = m[n + key] !== undefined ? m[n + key] : m[key]; if (v === null) return; P0[n].call(k, d, v === undefined ? c : Array.isArray(c) && Array.isArray(v) ? [...v, ...c.slice(2)] : v, ...a); }; try { fn(); } finally { delete k.f; delete k.d; delete k.l; } };
+function person(k, o, pose) {
+  const up = pose.startsWith('up') ? +pose[2] : -1, B = COAT[o.fig], r = rig({ pose: 'idle', p: 0, t: 0, off: 0, mood: up >= 0 ? 'laugh' : pose === 'wince' ? 'shock' : pose.startsWith('clap') ? 'happy' : 'calm' }); r.blink = pose === 'blink'; r.bob = r.head = r.lean = 0; r.sq = up === 0 ? .95 : up === 2 ? 1.04 : 1;
+  if (up >= 0) { r.y = [0, -9, -17][up]; r.ll = up * .16; r.rl = -up * .16; } if (pose === 'wince') { r.lean = -.13; r.head = -.1; r.hy = 3; r.sq = .96; } if (pose === 'clap1') r.head = .05;
+  if (!B) { CAST[o.fig](k, r, { t: up >= 0 ? up * .11 : .4, act: up >= 0 || pose === 'clap1' ? 'cheer' : 'idle', p: 0, type: o.fig }); return; }
+  // When the arms are doing something, their own two are left out and drawn again in front.
+  const raise = up >= 0 ? [2.5 + up * .12, -2.5 - up * .12] : pose === 'wince' ? [-2.8, 2.86] : pose === 'clap0' ? [-1.86, 1.9] : pose === 'clap1' ? [1.85, -1.85] : null, sleeve = o.coat ? o.coat[0] : B.own;
+  dyed(k, { ...o.coat && B.as(o.coat, o.hat), ...raise && { ['l' + B.own]: null, [B.paw]: null } }, () => CAST[o.fig](k, r, { t: 0, pose: 'idle', p: 0, type: o.fig }));
+  k.at(r.x, r.y, 0, 1, () => k.at(0, 0, r.lean, 1, () => {
+    if (o.wool) { const [a, b, c] = SCARF[o.wool]; k.at(-9, -36, .16 - (up > 0 ? .5 : 0), 1, () => { k.f('M-6 0L6 0L8 22L-7 23Z', [a, b, 0, 22], 1.8); k.l('M-7 16H7', c, 3); }); k.f('M-19 -44C-8 -36 14 -36 23 -44C28 -40 27 -33 22 -31C8 -25 -8 -25 -18 -31C-23 -34 -23 -40 -19 -44Z', [a, b, -44, -26], 2); }
+    if (o.hat) k.at(2, -62 + r.hy, r.head, 1, () => HATS[o.hat](k, o.trim || ROSE));
+    if (raise) { arm(k, -17, -36, raise[0], sleeve, B.paw, 15); arm(k, 18, -35, raise[1], sleeve, B.paw, 15); }
+  }, r.sq * B.z));
+}
+// What the crowd of one fair remembers: how each feels, where they have stepped to, and their pictures. It goes when the fair does.
+const states = new WeakMap(); let last = null;
+function crowd(W) { let S = states.get(W); if (!S) { S = { t: 0, d: 0, flags: 0, pics: new Map, todo: [], folk: FOLK.map((f, i) => ({ ...f, i, bx: f.x, by: f.y, r: 0, face: f.at === 'skittles' && f.x > 10 || f.at === 'buns' && f.x > 26 ? -1 : 1, off: i * 2.399 % 1 })), lines: LINES.map((l, i) => ({ ...l, i, line: true })) }; states.set(W, S); } return last = S; }
+function keep(S, key, w, h, d, fn) { const c = root.ArtKit.canvas(w * d, h * d), g = c.getContext('2d'); g.scale(d, d); fn(g); S.pics.set(key, c); return c; }
+const makePerson = (S, o, n) => keep(S, o.i + POSE[n], ROOM[0], ROOM[1], S.d, g => { g.translate(ROOM[2], ROOM[3]); oval(g, 0, 1, o.fig === 'duckling' ? 17 : 30, o.fig === 'duckling' ? 5 : 9, 'rgba(6,16,24,.36)'); draw(g, k => person(k, o, POSE[n]), null, 9); });
+const makeLine = (S, h, n) => keep(S, 'line' + h + n, 640, 290, S.d * .93, g => { g.translate(320, 274); draw(g, k => PROP.bunting(k, { w: 6, h, t: n / SWAY * TAU / 3, lamps: h > 2 })); });
+// An event from the rules, after play.js has shown it.
+const LIKE = { fairgo: ['up', .7], cheesehome: ['up', 1.9], bunback: ['up', .55], bunhit: ['wince', .8] };
+function see(e, W) {
+  if (!/^(fair|cheese|bun)/.test(e.k)) return; const S = crowd(W), F = W.fair; let how = LIKE[e.k]; if (e.k === 'fairpoint') { if (!(e.n > 0)) return; how = ['up', e.n > 2 ? 1.5 : .95]; } else if (e.k === 'cheesehit' && F && F.game === 'cheese') how = ['up', .5]; else if (e.k === 'fairend') how = !e.won ? ['wince', .9, 'clap', 1.6] : e.best ? ['up', 2.4, 'clap', 1.6] : ['clap', 2.8]; if (!how) return;
+  for (const o of S.folk) { if (F && F.game && o.at !== F.game || o.x > 0 && e.x != null && abs(o.x - e.x) > 14) continue; if (e.k === 'cheesehit' && abs(o.x - e.x) > 5) continue; const wait = o.off * .22; if (o.act && o.act.how === how[0] && o.act.to > S.t) o.act.to = Math.max(o.act.to, S.t + wait + how[1]); else o.act = { how: how[0], from: S.t + wait, to: S.t + wait + how[1] }; o.act.then = how[2]; o.act.more = how[3]; }
+}
+const abs = Math.abs, away = (x, y, c, r) => Math.hypot(x - c.x, y - c.y) >= r;
+// Who is in view, looking the right way and stepping aside for anybody who walks up to them.
+function near(W, inV, t) {
+  const S = crowd(W), F = W.fair, dt = clamp(t - S.t, 0, .1), few = lite() > 1, L = W.units.find(u => u.id === W.lead), G = root.Fair, out = []; S.t = t; if (!F || !L) return out;
+  for (const o of S.folk) { if (few && o.i % 2 && o.i !== 9 || !inV(o)) continue; let bx = o.bx, by = o.by; const verge = o.by > 12;
+    for (const h of W.units) if (h.side === 'hero') { const dx = bx - h.x, dy = by - h.y; if (abs(dx) < 1.05 && dy > -.5 && dy < 1.5) { for (const q of dx < 0 ? [-1.15, 1.15] : [1.15, -1.15]) { const x = h.x + q, y = verge ? by : by - .2; if (verge ? x > 4 && x < 41 : away(x, y, G.RING, G.RING.r + .9) && away(x, y, G.GREEN, G.GREEN.r + .7)) { bx = x; by = y; break; } } } }
+    const k = Math.min(1, dt * 5); o.x += (bx - o.x) * k; o.y += (by - o.y) * k; const at = F.game === 'skittles' ? G.RING : F.game === 'cheese' ? F.cheese : abs(L.x - o.x) < 9 || F.game ? L : null, dx = at ? at.x - o.x : 0; if (abs(dx) > .5) o.face = dx < 0 ? -1 : 1; else if (!at) o.face = wave(t * .5 + o.i * 2.4) < 0 ? -1 : 1; out.push(o); }
+  for (const l of S.lines) if (inV(l, 4)) out.push(l); for (const o of out) { let hid = false; for (const h of W.units) if (h.side === 'hero' && h.y < o.y && o.y - h.y < (o.line ? o.h + .1 : 1.25) && abs(h.x - o.x) < (o.line ? o.w / 2 + .4 : .75)) hid = true; o.a = (o.a ?? 1) + ((hid ? .4 : 1) - (o.a ?? 1)) * Math.min(1, dt * 8); }
+  return out;
+}
+function fairgoer(g, o, t, calm) {
+  const S = last; if (!S) return; const need = g.getTransform().a * .56; if (!S.d || need > S.d * 1.2) { S.d = clamp(Math.ceil(need * 8) / 8, .25, 2); S.pics.clear(); S.todo = []; for (const h of [2.25, 1.5]) for (let n = 0; n < SWAY; n++) S.todo.push(['line', h, n]); for (const n of [2, 3, 4, 5, 6, 7, 1]) for (const q of S.folk) S.todo.push(['who', q, n]); }
+  if (S.made !== t && S.todo.length) { S.made = t; const [w, a, n] = S.todo.shift(); if (w === 'line') S.pics.has('line' + a + n) || makeLine(S, a, n); else S.pics.has(a.i + POSE[n]) || makePerson(S, a, n); } // one new picture a frame, so nothing stutters
+  const X = o.x * 52, Y = o.y * 48; if (o.a < 1) g.globalAlpha = o.a;
+  if (o.line) { const n = calm || lite() > 1 ? 0 : Math.floor(t * 3 / TAU * SWAY + o.i * 2) % SWAY, c = S.pics.get('line' + o.h + n) || S.pics.get('line' + o.h + 0) || makeLine(S, o.h, 0), z = .52; g.drawImage(c, X - 320 * z, Y - 274 * z, 640 * z, 290 * z); }
+  else { let n = 0, q = o.act; if (q && t >= q.to) { if (q.then) q = o.act = { how: q.then, from: q.to, to: q.to + q.more }; else q = o.act = null; }
+    if (q && t >= q.from) { const u = t - q.from; n = q.how === 'wince' ? 5 : q.how === 'clap' ? calm ? 6 : 6 + (Math.floor(u * 7) & 1) : calm ? 2 : [2, 3, 4, 3][Math.floor(u * 9) & 3]; } else if ((t * .31 + o.off) % 1 < .045) n = 1;
+    const c = S.pics.get(o.i + POSE[n]) || S.pics.get(o.i + POSE[0]) || makePerson(S, o, 0), z = (o.s || 56) / 100, sq = calm || n > 1 ? 1 : 1 + wave(t * 2.4 + o.i * 1.7) * .012, w = ROOM[0] * z; if (o.face < 0) { g.save(); g.translate(X, Y); g.scale(-1, sq); g.drawImage(c, -ROOM[2] * z, -ROOM[3] * z, w, ROOM[1] * z); g.restore(); } else g.drawImage(c, X - ROOM[2] * z, Y - ROOM[3] * z * sq, w, ROOM[1] * z * sq); }
+  g.globalAlpha = 1;
+}
+root.Art.fairgoer = fairgoer;
+root.ArtFair = { FLAG, GOODS, SCARVES: Object.keys(SCARF), FOLK, LINES, POSE, HATS, person, see, near };
 })(typeof window === 'undefined' ? globalThis : window);
