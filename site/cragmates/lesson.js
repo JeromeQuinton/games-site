@@ -9,8 +9,8 @@ const STEPS = [
   { after: all, send: ['1nn'], when: low(-.2), say: 'Fern blocks the way and holds critters under Tuff’s boulders.', card: 1, cell: [1, 1], cheer: 'Critters bite mates that block them.' },
   { after: all, send: ['1nnnn'], when: g => g.critters.filter(k => !k.fall && k.y > -.4).length > 2, say: 'A beaten mate isn’t gone. It holds on to the tower as stone. Do it yourself and it slams everything nearby. It’s free!', tap: [1, 1], stone: true, cheer: 'Slam! And now there’s a wall in the way.' },
   { after: all, send: ['1nn'], text: 'Watch. They have to climb around stone, and Fern’s thorns still prick them.', when: all },
-  { send: ['2nn'], when: low(-.3), say: 'You can build on stone, and a mate up there hits 40% harder. Pebble shoots in every direction, so put it on Fern’s stone.', card: 2, cell: [1, 1], cheer: 'Raised! Losing a mate can make your tower stronger.' },
-  { after: all, when: all, say: 'Now you’re defended, grow some coins. Pip never fights, so always place Tuff or Pebble first.', card: 3, cell: [0, 1], cheer: 'Every stone keeps part of its mate’s job. Pip’s would still grow a few coins.' },
+  { send: ['2nn'], when: low(-.3), say: 'You can build on stone, and a mate up there hits much harder. Pebble shoots in every direction, so put it on Fern’s stone.', card: 2, cell: [1, 1], cheer: 'Raised! Losing a mate can make your tower stronger.' },
+  { after: all, when: all, say: 'Now you’re defended, grow some coins. Pip never fights, so always place Tuff or Pebble first.', card: 3, cell: [0, 1] },
   { when: all, say: 'Spend spare coins on upgrades.', tap: [1, 5], cheer: 'Upgraded mates hit much harder.' },
   { send: ['0nn', '2nn', '4nn', '3ss'], when: g => g.queue.length === 0 && low(.9)(g), say: 'Too many at once? Knocking critters off fills Rockfall, which hits the whole tower.', quake: true, cheer: 'Knock several off together and each one pays more.' },
   { after: all, free: true, text: 'Your turn. Guard the columns with a red mark, then spend the rest.', send: ['4nn', '2nn', '3ss', '1nnn', '4nn'], slow: 3.2, when: all }];
