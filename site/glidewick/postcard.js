@@ -223,7 +223,7 @@ function settle() {
 }
 function label() {
   const b = $('pcbtn'), q = b && b.querySelector('span'); if (!q || !news) return; const N = news, X = N.extra || { news: [], prizes: [] }, k = N.news.length + X.news.length, p = !N.seen && (N.prizes[N.prizes.length - 1] || X.prizes[X.prizes.length - 1]); b.classList.toggle('first', !N.was); b.classList.toggle('new', !!(k || p || !N.was));
-  const say = !N.was ? had.size ? ['Your postcards are kept now', `${N.n} in your album already${N.prizes.length ? `, and ${N.prizes.length} ${N.prizes.length > 1 ? 'prizes' : 'prize'} won` : ''}`] : ['Your first postcard', 'A picture of your ride. Each new road gives you one. Collect them to win prizes.'] : p ? [`You won: ${p.name}`, `${k > 1 ? `${k} new postcards` : 'A new postcard'}. See your prizes`] : k ? N.news.length ? [k > 1 ? `${k} new postcards` : 'New postcard', `${N.n} in your album`] : [k > 1 ? `${k} special postcards` : 'A special postcard', `${X.n} of ${X.total} on their own page`] : ['Postcard'];
+  const say = !N.was ? had.size && !held ? ['Your postcards are kept now', `${N.n} in your album already${N.prizes.length ? `, and ${N.prizes.length} ${N.prizes.length > 1 ? 'prizes' : 'prize'} won` : ''}`] : [N.n > 1 ? 'Your first postcards' : 'Your first postcard', 'A picture of your ride. Each new road gives you one. Collect them to win prizes.'] : p ? [`You won: ${p.name}`, `${k > 1 ? `${k} new postcards` : 'A new postcard'}. See your prizes`] : k ? N.news.length ? [k > 1 ? `${k} new postcards` : 'New postcard', `${N.n} in your album`] : [k > 1 ? `${k} special postcards` : 'A special postcard', `${X.n} of ${X.total} on their own page`] : ['Postcard'];
   q.innerHTML = `<b>${say[0]}</b>${say[1] ? `<small>${say[1]}</small>` : ''}`; b.setAttribute('aria-label', say.join('. '));
 }
 
@@ -242,6 +242,9 @@ function offer(o) {
   if (!C || !n || !$('card')) return; info = Object.assign({ air: WX && WX.on ? WX.now.slice() : null, worn: { scarf: o.save.scarf, trail: o.save.trail, pod: o.save.pod } }, o); cols = o.cols; if (!$('pcstyle')) { const s = document.createElement('style'); s.id = 'pcstyle'; s.textContent = CSS; document.head.append(s); }
   const b = document.createElement('button'); b.id = 'pcbtn'; b.innerHTML = '<i></i><span><b>Postcard</b></span>'; b.setAttribute('aria-label', 'Postcard'); b.onclick = () => { if (root.Sound) { Sound.wake(); Sound.play('tap'); } settle(); const more = news && !news.prizes.length && news.extra && news.extra.prizes.length; if (news && news.was && (news.prizes.length || more) && !news.seen) { news.seen = true; label(); AL().open(() => b.focus({ preventScroll: true }), true, more ? 5 : undefined); } else open(); }; $('card').prepend(b); tuck(); if (AL()) { due = setTimeout(went, 450); told = true; }
 }
+// Kept, but not mentioned: the very first card has enough on it. A prize is always told.
+let held = false;
+function later() { settle(); const b = $('pcbtn'); if (!b || !news || news.was || news.prizes.length) return; b.remove(); held = true; AL().x.save().taught.pc = 0; AL().x.store(); }
 // On the smallest screens the news can fill the whole left side. Then the button is a small picture in the corner of the results.
 function tuck() {
   const b = $('pcbtn'), p = $('pride'); if (!b) return; b.classList.remove('tuck'); const side = $('card').offsetLeft; b.style.maxWidth = side > 140 ? Math.min(310, side - 22) + 'px' : ''; if (p && !p.hidden && [...p.children].some(q => q.offsetHeight && p.offsetTop + q.offsetTop - (q.offsetParent === p ? 0 : p.offsetTop) < b.offsetTop + b.offsetHeight + 4)) b.classList.add('tuck');
@@ -294,5 +297,5 @@ function send(e) {
   e.preventDefault(); tell('Opening your phone’s sharing…'); const no = err => { if (ui !== u) return; if (err && err.name === 'AbortError') return tell(`Not sent. ${HOLD}`); u.noShare = true; button(u); tell(`Sharing is not allowed here. ${HOLD}`, true); };
   try { const w = navigator.share({ files: [u.file], title: 'Glidewick', text: `Greetings from ${u.place}` }); if (w && w.then) w.then(() => { if (ui === u) tell('On its way'); }, no); else no(); } catch (err) { no(err); }
 }
-root.Postcard = { get every() { moments(); return every; }, kept, small, settle, snap, get news() { return news; }, again, start, turn, thumb, offer, open, close, moments, paint, get end() { return endAt; }, get ui() { return ui; }, get notes() { return log.length; } };
+root.Postcard = { get every() { moments(); return every; }, kept, small, settle, snap, get news() { return news; }, again, start, turn, thumb, offer, later, open, close, moments, paint, get end() { return endAt; }, get ui() { return ui; }, get notes() { return log.length; } };
 })(window);
