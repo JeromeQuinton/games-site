@@ -149,8 +149,10 @@ const KITS = {
 };
 
 // --- Machinery ---
-let ac, out, soft, softEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, run = 0, last = 0, rush = 1;
+let ac, master, out, send, band, songOut, songEcho, fxOut, fxEcho, warnOut, soft, softEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, run = 0, last = 0, rush = 1;
 let tellG = null, tellEnd = 0, tellO = [], tellQ = [], duckEnd = 0; let secret = false, dim = 0, dimWas = 0; let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
+// Two volumes, music and effects, each off, low, middle or full. A warning never drops as far as the other effects, and the click that sets the sound timing ignores both.
+const STEPS = [0, .28, .58, 1], WARN = [0, .75, .9, 1], volumes = [3, 3], WARNS = new Set(['rocketwarn', 'giantthrow']);
 const now = () => ac.currentTime, ready = () => ac && ac.state === 'running' && on;
 function tone(to, type, f, t, len, vol, f2, cut, att = .005) {
   const o = ac.createOscillator(), a = ac.createGain(); const kept = tellG && to === tellG; if (!kept && live > 70 && vol < .06) return a; if (kept) tellO.push(o); else live++; o.onended = () => { if (!kept) live--; o.disconnect(); a.disconnect(); };
@@ -161,18 +163,27 @@ function tone(to, type, f, t, len, vol, f2, cut, att = .005) {
 }
 function hiss(to, t, len, vol, cut, type = 'highpass', cut2) { const s = ac.createBufferSource(), a = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = type; q.frequency.setValueAtTime(cut, t); if (cut2) q.frequency.exponentialRampToValueAtTime(cut2, t + len); a.gain.value = 0; a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + .002); a.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(q); q.connect(a); a.connect(to); s.start(t, Math.random() * .3, len + .05); }
 // Drums are worked out once and replayed, which costs a phone far less than building each hit.
+const S = Math.sin, fade = (t, T) => 10 ** (-4 * t / T), sweep = (a, b, T, t) => { const k = Math.log(b / a) / T, u = Math.min(t, T); return 6.283 * (a * (Math.exp(k * u) - 1) / k + b * (t - u)); };
+const DRUMS = {
+  kick: [.24, (t, r) => Math.min(1, t / .003) * (S(sweep(150, 44, .2, t)) * fade(t, .24) + .5 * S(sweep(520, 190, .05, t)) * fade(t, .09)) + r * .12 * fade(t, .012)],
+  snare: [.2, (t, r, h) => h * .9 * fade(t, .19) + .8 * S(sweep(230, 140, .08, t)) * fade(t, .12)],
+  clap: [.2, (t, r, h) => h * 1.1 * (t < .024 ? fade(t % .012, .03) : fade(t - .024, .2))],
+  hat: [.05, (t, r, h) => h * fade(t, .05)], open: [.2, (t, r, h) => h * fade(t, .24)], crash: [1.3, (t, r, h) => h * fade(t, 1.9)],
+  wood: [.1, t => S(sweep(1, .7, .09, t) * 620) * fade(t, .1)],
+  glass: [.3, t => (S(t * 6.283 * 2093) + .6 * S(t * 6.283 * 5274) + .3 * S(t * 6.283 * 7902)) * .5 * fade(t, .3)],
+  anvil: [.28, (t, r) => (S(t * 6.283 * 811) + .8 * S(t * 6.283 * 1373) + .6 * S(t * 6.283 * 2217) + .5 * S(t * 6.283 * 3491)) * .35 * fade(t, .28) + r * .3 * fade(t, .02)]
+};
+// Working these out was the heaviest moment the sound had, and it all came at the first touch. Now it is done a little at a time while the first screen is up, for the two usual rates, because a phone only says which it uses once the sound is awake.
+// Whatever is left is finished then.
+function* make(sr, kit) {
+  const d = kit.noise = new Float32Array(sr * 1.3); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; yield;
+  for (const name in DRUMS) { const [len, f] = DRUMS[name], d = new Float32Array(Math.ceil(sr * len)); let hp = 0, px = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, r = Math.random() * 2 - 1; hp = .72 * (hp + r - px); px = r; d[i] = f(t, r, hp) * Math.min(1, (len - t) / .006); if (i % 6000 === 5999) yield; } kit[name] = d; }
+}
+const begin = sr => { const kit = {}; return { sr, kit, it: make(sr, kit) }; }; let jobs = [begin(48000), begin(44100)];
+{ const some = () => { if (jobs.some(q => !q.it.next().done)) setTimeout(some, 30); }; if (root.document) setTimeout(some, 300); }
 function bake() {
-  const sr = ac.sampleRate, make = (len, f) => { const b = ac.createBuffer(1, Math.ceil(sr * len), sr), d = b.getChannelData(0); let hp = 0, px = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, r = Math.random() * 2 - 1; hp = .72 * (hp + r - px); px = r; d[i] = f(t, r, hp) * Math.min(1, (len - t) / .006); } return b; };
-  const sweep = (a, b, T, t) => { const k = Math.log(b / a) / T, u = Math.min(t, T); return 6.283 * (a * (Math.exp(k * u) - 1) / k + b * (t - u)); }, S = Math.sin, fade = (t, T) => 10 ** (-4 * t / T);
-  drum = {
-    kick: make(.24, (t, r) => Math.min(1, t / .003) * (S(sweep(150, 44, .2, t)) * fade(t, .24) + .5 * S(sweep(520, 190, .05, t)) * fade(t, .09)) + r * .12 * fade(t, .012)),
-    snare: make(.2, (t, r, h) => h * .9 * fade(t, .19) + .8 * S(sweep(230, 140, .08, t)) * fade(t, .12)),
-    clap: make(.2, (t, r, h) => h * 1.1 * (t < .024 ? fade(t % .012, .03) : fade(t - .024, .2))),
-    hat: make(.05, (t, r, h) => h * fade(t, .05)), open: make(.2, (t, r, h) => h * fade(t, .24)), crash: make(1.3, (t, r, h) => h * fade(t, 1.9)),
-    wood: make(.1, t => S(sweep(1, .7, .09, t) * 620) * fade(t, .1)),
-    glass: make(.3, t => (S(t * 6.283 * 2093) + .6 * S(t * 6.283 * 5274) + .3 * S(t * 6.283 * 7902)) * .5 * fade(t, .3)),
-    anvil: make(.28, (t, r) => (S(t * 6.283 * 811) + .8 * S(t * 6.283 * 1373) + .6 * S(t * 6.283 * 2217) + .5 * S(t * 6.283 * 3491)) * .35 * fade(t, .28) + r * .3 * fade(t, .02))
-  };
+  const sr = ac.sampleRate, { kit, it } = jobs.find(q => q.sr === sr) || begin(sr); while (!it.next().done); jobs = [];
+  for (const name in kit) { const b = ac.createBuffer(1, kit[name].length, sr); b.getChannelData(0).set(kit[name]); if (name === 'noise') noise = b; else drum[name] = b; }
 }
 function hit(name, t, vol, rate = 1, to = drumG) { const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = drum[name]; s.playbackRate.value = rate; a.gain.value = vol; s.connect(a); a.connect(to); s.start(t); }
 // Each kick pushes the chords down for a moment, so the whole song breathes with the beat.
@@ -258,9 +269,10 @@ const SECOND = [
   { k: '9...9...9...9...', s: '....7.......7..3', o: '..6...6...6...6.', b: '0.0.7.0.0.0.4.7.', arp: [2, .09] },
   { k: '9..9....9..9....', s: '....9..3....9.35', h: '6464646464646464', b: '0.000.0.0.004.7.', arp: [5, .08] }
 ];
+// A giant's feet, heard before anything else and heavier as it gains. The knock above 300 Hz is what a phone can play. They tell you how near it is, so they are an effect, not music.
+function feet(s, t) { if (s === 0 || s === 8) { const w = .35 + near2 * .65, m = s ? .6 : 1; hit('kick', t, .5 * w * m, .72, fxOut); tone(fxOut, 'triangle', 390, t, .17, .2 * w * m, 110); hiss(fxOut, t, .14, .07 * w * m, 900, 'lowpass', 240); } }
 function second(B, g, s, c, d, t) {
-  // A giant's feet, heard before anything else and heavier as it gains. The knock above 300 Hz is what a phone can play.
-  if (g.giant) { if (s === 0 || s === 8) { const w = .35 + near2 * .65, m = s ? .6 : 1; hit('kick', t, .5 * w * m, .72, out); tone(out, 'triangle', 390, t, .17, .2 * w * m, 110); hiss(out, t, .14, .07 * w * m, 900, 'lowpass', 240); } if (near2 < .12) return; }
+  if (g.giant) { feet(s, t); if (near2 < .12) return; }
   const v = p => p ? (+p[s] || 0) / 9 : 0; let a; if (a = v(B.k)) kick(t, a * .58); if (a = v(B.s)) snare(t, a * .2); if (a = v(B.c)) hit('clap', t, a * .3); if (a = v(B.h)) hat(t, a * .09); if (a = v(B.o)) hit('open', t, a * .13); if (a = v(B.x)) hit('anvil', t, a * .2); if (a = v(B.w)) hit('wood', t, a * .24, [1, 1.32, .8][s % 3]);
   const q = at(B.b[s]); if (q >= 0) { const f = hz(deg(g, c + q) - 24); tone(musG, 'sawtooth', f < 62 ? f * 2 : f, t, d * (B.b.length > 8 && s % 8 === 0 && B.b[s + 2] === '.' ? 3.4 : 2.2), .2, 0, 640); }
 }
@@ -272,7 +284,9 @@ function step(g, s, bar, half, t, d, L, abs) {
   const c = Q ? Q.ch : part(g, abs)[0][bar], v = secret ? (g.voice === 'still' ? 'glass' : 'still') : g.voice || 'leaf', lead = Q ? g.lead : part(g, abs)[1];
   if (s === 0) { bars.push([t, c]); if (bars.length > 4) bars.shift(); }
   if (s % 4 === 0) { beats.push(t); if (beats.length > 4) beats.shift(); beatLen = d * 4; }
-  if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(out, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(out, t, .07, .06 * heart * q, 420, 'lowpass'); }
+  if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(fxOut, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(fxOut, t, .07, .06 * heart * q, 420, 'lowpass'); }
+  // With the music off the beat is still counted, for the lights and the effects that follow it, but no notes are made.
+  if (!volumes[0]) { if (g.giant && level > 1) feet(s, t); return; }
   if (level <= 0) return; if (sky && skyV > 0 && want > 1) SKY[sky].fall(g, s, t, d, skyV, bar);
   if (push > .1 && want > 1 && !Q && !quietNow) { hat(t, s % 2 ? .055 * push : .03); if (s % 4 === 2) hit('open', t, .08 * push); if (s % 2 === 0) tone(musG, 'sawtooth', hz(deg(g, c + (s % 4 ? 7 : 0))) , t, d * 1.5, .06 * push, 0, 2400); }
   // High up, a thin airy layer opens above the tune.
@@ -315,8 +329,9 @@ function tie(beat) { const g = get(song); if (!g.plan || !next) return; const T 
 const s4 = v => v % 4 === 0;
 // The giant is gone: back to the road's song, at the start of the part it was in.
 function shake() { if (!before) return; [song, base, mate] = before; n = before[3] - before[3] % ((get(song).bar || 16) * 8); before = null; near2 = 0; bars = []; bendN = 0; heat = 0; lifted = base; }
-function schedule() {
-  if (!ac || ac.state !== 'running') return; const T = now(), g = get(song), L = g.bar || 16, d = 60 / (g.bpm * rush) / 4; while (tellQ.length && tellQ[0][0] < T + 1) tellQ.shift()[1]();
+function schedule() { if (ac && ac.state === 'running') via(songOut, songEcho, count); }
+function count() {
+  const T = now(), g = get(song), L = g.bar || 16, d = 60 / (g.bpm * rush) / 4; while (tellQ.length && tellQ[0][0] < T + 1) tellQ.shift()[1]();
   // If the phone stalled, skip the missed steps so the beat never drifts, and look further ahead from then on.
   if (next < T) { const k = Math.ceil((T + .03 - next) / d); if (!next || k > 64) next = T + .06; else { n += k; next += k * d; if (++late > 2) ahead = .34; } }
   while (next < T + ahead) {
@@ -342,7 +357,7 @@ const six = () => 15 / (get(song).bpm * rush);
 // Good moves in a row climb the chord; a slip starts again at the bottom.
 const combo = t => { chain = t - chainT < 3 ? Math.min(chain + 1, 6) : 0; chainT = t; return chain; };
 // A short dip never cuts a long one short, and nothing brings the song back over a tune that has the stage.
-const duck = (t, v = .55, hold = .16) => { if (small) v = 1 - (1 - v) * .4; if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
+const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
 const ping = (f, t, len, vol, type = 'triangle') => { const a = tone(out, type, f, t, len, vol); const v = get(song).voice; if (v === 'glass') tone(out, 'sine', f * 3.01, t, len * .4, vol * .3, 0, 0, .002); else if (v === 'thunder') tone(out, 'sawtooth', f, t, len * .6, vol * .25, 0, 2600); return a; };
 const run4 = (t, from, count, cut, vol, len) => { const u = grid(t, cut), q = six() / cut; for (let i = 0; i < count; i++) { const w = i ? u + i * q : Math.min(u, t + .06); ping(cn(from + i, w), w, len, vol); } };
 // Each named move has its own short tune, always in the chord of the moment: steps up the chord, and lengths in half-sixteenths. It is shaped like the move.
@@ -506,7 +521,7 @@ const SCENES = {
 const RUN = ['brisk', 'mallow', 'wren', 'friend'], RELAY = [[[7, 1], [9, 1], [8, 1], [9, 1], [11, 2]], [[12, 2], [11, 1], [9, 1], [8, 2]], [[9, 2], [11, 2], [8, 2]], [[8, 1], [9, 1], [11, 1], [9, 1], [7, 2]]]; let carry = 0, given = 0, gone = 0, ahead2 = null;
 const line = (who, f, t, v, to) => { let at = 0; for (const [d, len] of RELAY[who]) { RIVALS[RUN[who]].sing(f(d), t + at * .125, len * .125 + .08, v, to); at += len; } return at * .125; };
 // A quiet moment for a tune of its own: the song steps back, and comes back when the tune is over. Anything that starts a new song ends it.
-function tell(secs, dip = .06) { hush(); tellG = ac.createGain(); tellG.gain.value = 1; tellG.connect(out); tellG.connect(echo); duckEnd = 0; const t = now(); tellEnd = t + secs; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(dip, t, .12); drumG.gain.setTargetAtTime(0, t, .05); musG.gain.setTargetAtTime(1, tellEnd, .5); drumG.gain.setTargetAtTime(1, tellEnd, .5); return tellG; }
+function tell(secs, dip = .06) { hush(); tellG = ac.createGain(); tellG.gain.value = 1; tellG.connect(songOut); tellG.connect(songEcho); duckEnd = 0; const t = now(); tellEnd = t + secs; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(dip, t, .12); drumG.gain.setTargetAtTime(0, t, .05); musG.gain.setTargetAtTime(1, tellEnd, .5); drumG.gain.setTargetAtTime(1, tellEnd, .5); return tellG; }
 function hush() { if (!tellG) return; const g = tellG, t = now(); tellG = null; tellQ = []; duckEnd = 0; g.gain.setTargetAtTime(0, t, .04); for (const o of tellO) try { o.stop(t + .3); } catch (e) { } tellO = []; setTimeout(() => g.disconnect(), 4000); if (t < tellEnd) { for (const p of [musG.gain, drumG.gain]) { p.cancelScheduledValues(t); p.setTargetAtTime(1, t, .05); sets.delete(p); } } tellEnd = 0; }
 // The six job stories. Each has a tune in four lines, one for each part, so a story and its tune are finished together. No line but the last comes to rest.
 // lines: scale steps and lengths, like Maren's. ch and part: the chords under a line, and how long each lasts. sig: a small sound of its own, given its start; at the end it says how the story turned out.
@@ -534,20 +549,20 @@ const TALES = {
 };
 // In a Rush the everyday sounds step back, so the big ones and the band can be heard. They still play, more quietly, and dip the music less.
 const SMALL = new Set('jump land skim clean perfect move bounce stomp hop hoop vault launch draft gust crack hook off tail beacon close old whale'.split(' '));
-const via = (a, e, f) => { const full = out, ring = echo; out = a; echo = e; try { f(); } finally { out = full; echo = ring; } }, quieter = f => { small = true; try { via(soft, softEcho, f); } finally { small = false; } };
+const via = (a, e, f) => { const full = out, ring = echo; out = a; echo = e; try { return f(); } finally { out = full; echo = ring; } }, quieter = f => { small = true; try { via(soft, softEcho, f); } finally { small = false; } };
 // What happens on the doorstep has a volume of its own, so a card opened early can fade it.
-let porch = null; const atEnd = f => { if (!porch) { porch = [ac.createGain(), ac.createGain()]; porch[0].connect(out); porch[1].connect(echo); } via(porch[0], porch[1], f); };
+let porch = null; const atEnd = (f, music) => { if (!porch) { porch = [fxOut, fxEcho, songOut, songEcho].map(to => { const g = ac.createGain(); g.connect(to); return g; }); } via(porch[music ? 2 : 0], porch[music ? 3 : 1], f); };
 const leave = () => { if (!porch) return; const p = porch; porch = null; for (const g of p) g.gain.setTargetAtTime(0, now(), .04); setTimeout(() => p.forEach(g => g.disconnect()), 5000); };
 const recent = {};
-function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(echo.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
+function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(send.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
 function build(ctx) {
-  ac = ctx; const guard = ac.createDynamicsCompressor(), G = v => { const a = ac.createGain(); a.gain.value = v; return a; };
-  out = G(on ? 1.05 : 0); out.connect(guard); guard.connect(ac.destination); bus = G(.6); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; soft = G(SOFT); soft.connect(out); softEcho = G(SOFT); room = G(1); bus.connect(room); room.connect(veil); veil.connect(out);
-  drumG = G(1); padG = G(1); musG = G(1); drumG.connect(bus); padG.connect(musG); musG.connect(bus);
-  echo = G(.35); softEcho.connect(echo); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; echo.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
-  noise = ac.createBuffer(1, ac.sampleRate * 1.3, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ac = ctx; const guard = ac.createDynamicsCompressor(), G = v => { const a = ac.createGain(); a.gain.value = v; return a; }, [m, f] = volumes;
+  master = G(on ? 1.05 : 0); master.connect(guard); guard.connect(ac.destination); out = fxOut = G(STEPS[f]); songOut = G(STEPS[m]); warnOut = G(WARN[f]); for (const q of [fxOut, songOut, warnOut]) q.connect(master); bus = G(.6); band = G(STEPS[m]); band.connect(bus); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; soft = G(SOFT); soft.connect(out); softEcho = G(SOFT); room = G(1); bus.connect(room); room.connect(veil); veil.connect(master);
+  drumG = G(1); padG = G(1); musG = G(1); drumG.connect(band); padG.connect(musG); musG.connect(band);
+  send = G(.35); echo = fxEcho = G(STEPS[f]); songEcho = G(STEPS[m]); fxEcho.connect(send); songEcho.connect(send); softEcho.connect(echo); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
+  bake();
   const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
-  const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bake(); bed();
+  const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bed();
 }
 root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
@@ -574,13 +589,13 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
     if (what === 'go') { if (!leg) this.rival('brisk', 'go'); return 0; }
     if (what === 'near') { if (leg > 2) return 0; const V = RIVALS[RUN[leg + 1]], q = six() / 2, u = grid(t, 2); let at = 0; duck(t, .7, .3); for (const [c, len] of V.up) { V.sing(cn(c, u + at * q), u + at * q, len * q + .08, leg > 1 ? 1.2 : .8); at += len; } return at * q; }
     if (what === 'hand') {
-      if (leg > 2) return 0; const n = get(own(SONGS, to) ? to : song), up = n.key - dark + top(n), next = d => hz(up + n.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)), G = tell(8, .3); given = 0; gone = t + 1.1; ahead2 = next; line(leg, f, t + .04, 1, G);
+      if (leg > 2) return 0; const n = get(own(SONGS, to) ? to : song), up = n.key - dark + top(n), next = d => hz(up + n.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)), G = tell(8, .3); given = 0; gone = t + 1.1; ahead2 = next; via(songOut, songEcho, () => line(leg, f, t + .04, 1, G));
       // The old road is gone before the new key is heard, so the two never rub.
-      musG.gain.setTargetAtTime(0, t + 1.1, .07); for (const d of [4, 6, 8]) tone(G, 'triangle', next(d - 7), t + 1.45, 1.05, .06, 0, 1800, .05); line(leg + 1, next, t + 1.45, 1, G); return 2.4;
+      musG.gain.setTargetAtTime(0, t + 1.1, .07); for (const d of [4, 6, 8]) tone(G, 'triangle', next(d - 7), t + 1.45, 1.05, .06, 0, 1800, .05); via(songOut, songEcho, () => line(leg + 1, next, t + 1.45, 1, G)); return 2.4;
     }
-    if (what === 'light' || what === 'last') { const w = [4, 5, 7, 8, 9, 11][Math.min(given++, 5)], G = tellG && t < tellEnd ? tellG : out, f = d => gone && t > gone + .28 ? ahead2(d) : k(d); tone(G, 'sine', f(w), t, .26, .13, 0, 0, .002); tone(G, 'sine', f(w) * 2, t, .16, .05, 0, 0, .002); if (what === 'last') tone(G, 'sine', f(11) * 2, t + .06, .3, .07, 0, 0, .002); return 0; }
+    if (what === 'light' || what === 'last') { const w = [4, 5, 7, 8, 9, 11][Math.min(given++, 5)], wet = tellG && t < tellEnd, f = d => gone && t > gone + .28 ? ahead2(d) : k(d), one = (f, t, len, v) => { const a = tone(out, 'sine', f, t, len, v, 0, 0, .002); if (wet) a.connect(echo); }; one(f(w), t, .26, .13); one(f(w) * 2, t, .16, .05); if (what === 'last') one(f(11) * 2, t + .06, .3, .07); return 0; }
     // Home: two notes from each friend in turn, then all four together on the last chord.
-    if (what === 'home') { let end = 0; atEnd(() => { const u = (endAt > t ? endAt : t) + 6 * six(), q = .16; [[0, 7], [0, 9], [1, 12], [1, 11], [2, 9], [2, 8]].forEach(([w, d], i) => RIVALS[RUN[w]].sing(f(d), u + i * q, q + .08, i < 2 ? 1.5 : 1)); [[0, 11], [1, 9], [2, 7], [3, 14]].forEach(([w, d]) => RIVALS[RUN[w]].sing(f(d), u + 6 * q, 1, .75)); end = u + 6 * q + 1 - t; }); return end; } return 0;
+    if (what === 'home') { let end = 0; atEnd(() => { const u = (endAt > t ? endAt : t) + 6 * six(), q = .16; [[0, 7], [0, 9], [1, 12], [1, 11], [2, 9], [2, 8]].forEach(([w, d], i) => RIVALS[RUN[w]].sing(f(d), u + i * q, q + .08, i < 2 ? 1.5 : 1)); [[0, 11], [1, 9], [2, 7], [3, 14]].forEach(([w, d]) => RIVALS[RUN[w]].sing(f(d), u + 6 * q, 1, .75)); end = u + 6 * q + 1 - t; }, true); return end; } return 0;
   },
   // The lead over the Hush in seconds, once a step if you like. Without it, 'close' and 'clear' do the same in one move.
   chase(gap) { if (chasing && isFinite(gap)) pull = lim((2.6 - gap) / 2.4, 0, 1) * .8; },
@@ -591,14 +606,14 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
   // A giant behind you. near: 0 far off, 1 right behind. zone: the region, 0 to 3. Once a step. Its song breaks in, and a third of a second after the last call the road's own song comes back.
   giant(near, zone) {
     if (!ready() || endAt || !SONGS['giant-' + zone]) return; const s = 'giant-' + zone, t = now(); near2 = lim(+near || 0, 0, 1); giantT = t;
-    if (song !== s) { if (!get(song).giant) before = [song, base, mate, n]; song = s; n = 0; bars = []; bendN = 0; next = Math.max(next, t + .05); base = lifted = 0; heat = 0; arc = ''; mate = SONGS[s].mate; hit('crash', t, .1, .8, out); }
+    if (song !== s) { if (!get(song).giant) before = [song, base, mate, n]; song = s; n = 0; bars = []; bendN = 0; next = Math.max(next, t + .05); base = lifted = 0; heat = 0; arc = ''; mate = SONGS[s].mate; hit('crash', t, .1, .8, songOut); }
     want = near2 > .5 ? 4 : near2 > .25 ? 3 : 2;
   },
   // level: 0 to 1, once a step while a comet or a thief chase is on. Fades out by itself a third of a second after the last call.
   rush(level) { if (!ready() || endAt) return; push = lim(+level || 0, 0, 1); pushT = now(); },
   // Something in a village is put right. i: which of its eight changes, 0 to 7. Each brings back one bar of that village's own tune; the last plays the end of it and comes home.
   grow(i, zone) {
-    if (!ready()) return 0; const at0 = lim(i | 0, 0, 7), s = zone == null ? song : zone * 7 + 6, g = get(s); if (at0 !== i || g.plan) { this.play('grow'); return 0; }
+    if (!ready()) return 0; const at0 = lim(i | 0, 0, 7), s = zone == null ? song : zone * 7 + 6, g = get(s); if (at0 !== i || g.plan || !volumes[0]) { this.play('grow'); return 0; }
     const from = i === 7 ? 6 : i, L = (g.bar || 16) / 2, q = 30 / g.bpm, bars = i - from + 1, was = dark; dark = 0; const f = d => hz(deg(g, d) + top(g)), G = tell(bars * L * q + (i === 7 ? 1.4 : .5)), t = now() + .16;
     for (let b = 0; b < bars; b++) { const c = g.ch[from + b]; for (const e of [0, 2, 4]) tone(G, 'triangle', hz(deg(g, c + e)), t + b * L * q, L * q * 1.1, .07, 0, 1800, .05);
       for (let j = 0; j < L; j++) { const d = at(g.lead[(from + b) * L + j]); if (d < 0) continue; const w = t + (b * L + j) * q; tone(G, 'triangle', f(d), w, q * 3, .2); tone(G, 'sine', f(d) * 2, w, q * 2, .07, 0, 0, .002); } }
@@ -630,7 +645,8 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
   // The first ride begins by one lamp. v: 1 in the dark, 0 when the road has opened out.
   dawn(v) { if (!ready()) return; dim = lim(v, 0, 1); if (dim && !dimWas) this.play('lamp'); if (dimWas > .35 && dim <= .35) this.play('morning'); dimWas = dim; },
   // The end of a delivery: the tune walks up to a beat, lands on its home chord and stops. Returns the seconds until it lands.
-  finale() {
+  finale() { return via(songOut, songEcho, () => this.land()); },
+  land() {
     if (room) set(room.gain, 1, .1);
     if (before) shake();
     pull = push = pushTempo = 0; if (ac) { set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
@@ -643,15 +659,21 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
   // mood: true or 'night' for a night run, 'secret' for a secret course.
   song(i, v, mood) { const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; moon = !!night; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
   wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.min(.16, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1)), .1); },
-  toggle(v) { on = v; if (out) out.gain.value = on ? 1.05 : 0; },
+  toggle(v) { on = v; if (master) master.gain.value = on ? 1.05 : 0; },
+  // How loud the music and the effects are: 0 off, 1 low, 2 middle, 3 full. Anything else counts as full. Can be called before the first touch.
+  mix(music, effects) {
+    [music, effects].forEach((v, i) => { volumes[i] = typeof v === 'number' && isFinite(v) ? lim(Math.round(v), 0, 3) : 3; }); if (!ac) return; const [m, f] = volumes, t = now();
+    for (const [g, v] of [[band, STEPS[m]], [songOut, STEPS[m]], [songEcho, STEPS[m]], [fxOut, STEPS[f]], [fxEcho, STEPS[f]], [warnOut, WARN[f]]]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, .03); }
+  },
   add(id, g) { SONGS[id] = g; }, tie(beat) { if (ready() && !endAt) tie(beat); },
-  // A caught note of a played ride: the tune itself, loud and clear.
-  tune(q, up) { if (!ready()) return; const g = get(song), was = lifted; lifted = up || 0; const f = hz(deg(g, q) + top(g)), t = now(); lifted = was; tone(out, 'triangle', f, t, .62, .2, 0, 0, .004).connect(echo); tone(out, 'sine', f * 2, t, .34, .07).connect(echo); tone(out, 'sine', f * 3.01, t, .16, .035, 0, 0, .002); tone(out, 'sawtooth', f, t, .3, .035, 0, 2600).connect(echo); },
+  // A caught note of a played ride: the tune itself, loud and clear. It is both music and effect, so it takes the louder of the two.
+  tune(q, up) { if (!ready()) return; if (volumes[0] > volumes[1]) return via(songOut, songEcho, () => this.note(q, up)); this.note(q, up); },
+  note(q, up) { const g = get(song), was = lifted; lifted = up || 0; const f = hz(deg(g, q) + top(g)), t = now(); lifted = was; tone(out, 'triangle', f, t, .62, .2, 0, 0, .004).connect(echo); tone(out, 'sine', f * 2, t, .34, .07).connect(echo); tone(out, 'sine', f * 3.01, t, .16, .035, 0, 0, .002); tone(out, 'sawtooth', f, t, .3, .035, 0, 2600).connect(echo); },
   get lag() { return lag(); }, set lag(v) { set1 = v == null ? null : lim(v, 0, .5); }, get clock() { return ac ? ac.currentTime : 0; },
   quiet(v) { if (ac) bus.gain.setTargetAtTime(v ? 0 : .6, now(), .05); },
-  click(at, high) { if (!ready()) return; tone(out, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(out, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
+  click(at, high) { if (!ready()) return; tone(master, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(master, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
   play(name) { if (!ready() || typeof FX[name] !== 'function' || name === 'done' && carry && carry < 4) return; // a relay's stretch ends with the runner's own line
-    const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t)); else FX[name](t); if (racing && name === 'rocketwarn') { soft.gain.setTargetAtTime(SOFT * .2, t, .008); soft.gain.setTargetAtTime(SOFT, t + .36, .08); } },
+    const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t)); else if (WARNS.has(name)) via(warnOut, echo, () => FX[name](t)); else FX[name](t); if (racing && name === 'rocketwarn') { soft.gain.setTargetAtTime(SOFT * .2, t, .008); soft.gain.setTargetAtTime(SOFT, t + .36, .08); } },
   mote() { if (!ready()) return; const t = now(); run = t - last > .9 ? 0 : run + 1; last = t; const p = [0, 1, 2, 4, 5][run % 5] + 7 * Math.min(2, Math.floor(run / 5) % 3); const ring = () => { ping(k(p), t, .16, .12); tone(out, 'sine', k(p) * 2, t, .1, .05); }; if (racing) quieter(ring); else ring(); },
   // Called once a frame during a run. Reads the courier and never changes anything. True when something was only just missed.
   follow(S, C, view) {
@@ -660,7 +682,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
     const near = C.hush && S.x > C.hush.from && S.x < C.hush.to && S.mode === 'run' ? lim((8 - (S.x - S.hx)) / 7, 0, 1) : 0, lost = back && S.why === 'hush';
     // view: how far the camera is pulled out (up to 1) or in (down to -1). Without it, height above the road stands in.
     held = hang && !back; heart = Math.max(near, pull * .8); wide = back ? 0 : lim(view != null ? view : (root.Core.mainY(C, S.x) - S.y - 5) / 10, -1, 1); if (!isFinite(wide) || (view == null && wide < 0)) wide = 0;
-    set(drumG.gain, (back ? .2 : glide ? .4 : 1) * (1 - pull * .75), glide ? .12 : .03); set(echo.gain, wide < 0 ? .35 + wide * .2 : Math.max(glide || hang ? .55 : .35, .35 + wide * .3), .15);
+    set(drumG.gain, (back ? .2 : glide ? .4 : 1) * (1 - pull * .75), glide ? .12 : .03); set(send.gain, wide < 0 ? .35 + wide * .2 : Math.max(glide || hang ? .55 : .35, .35 + wide * .3), .15);
     set(room.gain, before ? .8 + near2 * .8 : racing && !quietNow ? push < .1 ? CALM : LIFT : 1, before ? .15 : push > .1 ? .04 : .45);
     set(veil.frequency, lost ? 160 : back ? 500 : (moon ? 9000 : 18000) * (520 / 18000) ** Math.max(near, dim, pull * .75), back ? .05 : .09); set(hushG.gain, lost ? .5 : Math.max(near, pull * .7) * .45, .1);
     const giant = !C.daily && root.Giants && root.Giants.find && root.Giants.find(C); if (giant && S.mode === 'run' && S.x - px < 3) { const x = giant[1] - 5.4; if (px <= x && S.x > x) root.Sound.play(giant[0]); }

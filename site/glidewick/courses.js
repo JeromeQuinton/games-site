@@ -195,8 +195,12 @@ function secret(q) { const R = regions[q]; if (!R || !R.secret) return null; if 
 // The course of the day: one road, one piece of gear and one twist, the same for everyone on that date. day counts days since 1970.
 const TWIST = [['Double time', 'Everything is faster.', { rush: 1 }], ['Bramble day', 'Thorns everywhere.', { spice: { gap: 13, room: 7, mix: ['duck', 2, 'wide', 1, 'moth'], wide: 5 } }], ['The Hush is out', 'It is behind you all the way.', { chase: 1 }], ['Lamps out', 'Only one lamp post, halfway.', { lamps: 1 }], ['Tumbling thorns', 'Every thorn is on the move.', { spice: { gap: 15, room: 7.5, mix: [2, 1], wide: 4 } }]], DAYGEAR = ['scarf', 'silk', 'boots', 'stone', 'magnet', 'thistle', 'hook', 'comet'], days = {};
 function daily(day) {
-  if (days[day]) return days[day]; const mixUp = (a, b) => ((day * a + b) % 9973 * 7 + (day >> 3)) >>> 0, n = 18, i = (day * 5 + Math.floor(day / n)) % n, [m, f, after] = sources[i], k0 = mixUp(31, 7) % TWIST.length, kind = k0 === 2 && m.hush ? 4 : k0, [name, text, o] = TWIST[kind], gear = DAYGEAR[mixUp(17, 3) % DAYGEAR.length], base = Object.assign({}, m, { id: m.id + '-day', day: m.id, daily: day, gear, twist: name, text, show: null, theme: m.theme });
-  if (o.rush) base.rush = (m.rush || 0) + o.rush; if (o.spice) base.spice = o.spice; if (o.chase && !m.hush) base.hush = { from: 24, to: list[i].end - 30, v: 9.95 + (m.rush || 0) }; const C = Course(base, f); if (after) after(C); const mid = C.items.filter(q => q.t === 'beacon').sort((a, b) => Math.abs(a.x - C.end / 2) - Math.abs(b.x - C.end / 2))[0]; C.items = C.items.filter(q => !(q.t === 'beacon' && o.lamps && q !== mid) && q.t !== 'card' && q.t !== 'tap' && q.t !== 'hold'); C.items.forEach((q, k) => q.id = k); index(C); C.says = []; C.from = i; return days[day] = C;
+  if (days[day]) return days[day]; const mixUp = (a, b) => ((day * a + b) % 9973 * 7 + (day >> 3)) >>> 0, n = 18, i = (day * 5 + Math.floor(day / n)) % n, k0 = mixUp(31, 7) % TWIST.length; return days[day] = twisted(day, i, k0 === 2 && sources[i][0].hush ? 4 : k0, DAYGEAR[mixUp(17, 3) % DAYGEAR.length]);
+}
+// One course with one twist.
+function twisted(day, i, kind, gear) {
+  const [m, f, after] = sources[i], [name, text, o] = TWIST[kind], base = Object.assign({}, m, { id: m.id + '-day', day: m.id, daily: day, gear, twist: name, text, show: null, theme: m.theme });
+  if (o.rush) base.rush = (m.rush || 0) + o.rush; if (o.spice) base.spice = o.spice; if (o.chase && !m.hush) base.hush = { from: 24, to: list[i].end - 30, v: 9.95 + (m.rush || 0) }; const C = Course(base, f); if (after) after(C); const mid = C.items.filter(q => q.t === 'beacon').sort((a, b) => Math.abs(a.x - C.end / 2) - Math.abs(b.x - C.end / 2))[0]; C.items = C.items.filter(q => !(q.t === 'beacon' && o.lamps && q !== mid) && q.t !== 'card' && q.t !== 'tap' && q.t !== 'hold'); C.items.forEach((q, k) => q.id = k); index(C); C.says = []; C.from = i; return C;
 }
 // Played rides stand outside the regions: one speed, and every step of the road on a beat of its own tune.
 const PLAYED = {}, played = id => { const q = PLAYED[id]; if (!q) return null; if (q.end) return q; const C = Course(q[0], q[1]); q[2](C); C.items.forEach((o, n) => o.id = n); index(C); q[2].notes(C); C.items.forEach((o, n) => o.id = n); index(C); return PLAYED[id] = C; };
@@ -209,5 +213,5 @@ const dark = {}; function night(i) {
 }
 // Wicks: three special flames a course, then a trickier three. Places are found and proved by test/wicks.js. set 0 or 1, n 0 to 2.
 function wicks(table) { for (const C of list) { const t = table[C.id]; if (!t || C.items.some(o => o.t === 'wick')) continue; t.forEach((q, i) => C.items.push({ t: 'wick', set: i / 3 | 0, n: i % 3, x: q[0], y: q[1], id: C.items.length })); index(C); } }
-root.Courses = { index, play, played, PLAYED, BPM, wicks, secret, daily, TWIST, list, night, regions, add, Course };
+root.Courses = { index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
 })(globalThis);

@@ -31,7 +31,7 @@ const near = (C, x) => C.bucket[clamp(x / 8 | 0, 0, C.bucket.length - 1)];
 function start(C, gear, at) {
   const G = stats(gear); if (C.rush) G.base += C.rush;
   const S = { t: 0, x: C.x0 + 1, y: 0, vx: 11, vy: 0, s: 11, on: 0, coy: 0, buf: 0, down: false, jumped: false, launched: false, hop: false, lights: 3, flow: 0, motes: 0, moteRun: 0,
-    got: new Uint8Array(C.items.length), broke: new Float32Array(C.pieces.length), falls: 0, hits: 0, tries: 0, beacon: -1, inv: 0, ride: null, hx: C.x0 - 14, mode: 'run', timer: 0, airT: 0, acted: 0, why: '', bx: C.x0 + 1, carry: null, rope: -1, off: 0, swing: null, idle: 0, was: -1, dash: 0, rushes: 0, sweet: 0, upT: -9, heldT: 0, soft: false, G, ev: [] };
+    got: new Uint8Array(C.items.length), broke: new Float32Array(C.pieces.length), falls: 0, hits: 0, tries: 0, beacon: -1, inv: 0, ride: null, hx: C.x0 - 14, mode: 'run', timer: 0, airT: 0, acted: 0, why: '', bx: C.x0 + 1, carry: null, rope: -1, off: 0, swing: null, idle: 0, was: -1, dash: 0, rushes: 0, sweet: 0, past: [], held: 0, upT: -9, heldT: 0, soft: false, G, ev: [] };
   S.y = surf(C.pieces[0], S.x, S.x);
   if (at) { S.x = S.bx = at.x; S.hx = at.x - 14; C.items.forEach((o, i) => { if (o.t === 'beacon' && o.x < at.x + .1) S.got[i] = 1; }); S.on = C.pieces.findIndex(p => p.main && at.x >= p.x0 && at.x <= p.x1); S.y = surf(C.pieces[S.on], S.x, S.x); }
   return S;
@@ -52,10 +52,12 @@ function hurt(S, what) {
 }
 function fling(S, tx, ty, ex, ey, T) { S.ride = { t: 0, T, x0: S.x, y0: S.y, vx: S.vx, vy: S.vy, tx, ty, ex, ey }; S.on = S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.jumped = false; S.launched = true; S.hop = false; }
 // The third fall in a row is caught by the wind, and the next try starts where it sets you down, so nobody is sent back over a gap they have been carried across.
+// Falls at one spot are counted from lamp to lamp, even when the wind has helped somewhere else in between. After three catches running the Hush keeps its distance until the next lamp.
 function fall(S, C, why) {
+  const here = S.past.filter(x => Math.abs(x - S.x) < 8).length;
   const next = C.pieces.find(p => p.main && p.x0 > S.x - 3);
-  if (next && (S.gentle || why !== 'hush' && S.tries >= 2 && !C.strict)) { S.tries = 0; if (!S.gentle) S.bx = Math.max(S.bx, next.x0 + 1); S.ev.push(['saved']); fling(S, next.x0 + 3, surf(next, next.x0 + 3, next.x0 + 3) - 1.5, 9, 1, .8); return; }
-  if (S.gentle) S.lights++; else S.falls++; S.tries++; S.why = why; S.ev.push(['fall', why, S.lights > 0]); if (S.lights > 0) S.lights--; S.flow = 0; S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.mode = 'back'; S.timer = .75; S.fx = S.x; S.fy = S.y;
+  if (next && (S.gentle || why !== 'hush' && (S.tries >= 2 || here >= 2) && !C.strict)) { S.tries = 0; if (!S.gentle) S.bx = Math.max(S.bx, next.x0 + 1); S.ev.push(['saved']); fling(S, next.x0 + 3, surf(next, next.x0 + 3, next.x0 + 3) - 1.5, 9, 1, .8); return; }
+  if (S.gentle) S.lights++; else S.falls++; S.tries++; S.past = S.past.concat(S.x); if (why === 'hush' && !C.strict && (S.tries > 2 || here >= 2)) S.held = 1; S.why = why; S.ev.push(['fall', why, S.lights > 0]); if (S.lights > 0) S.lights--; S.flow = 0; S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.mode = 'back'; S.timer = .75; S.fx = S.x; S.fy = S.y;
 }
 function mainY(C, x) { const m = C.main; let i = clamp((x - C.x0) / 2 | 0, 0, m.length - 1); return m[i]; }
 
@@ -141,7 +143,7 @@ function step(S, C, down) {
   }
   touch(S, C, list);
   if (S.on < 0 && !S.ride && !S.swing && S.rope < 0 && !S.carry && S.y > mainY(C, S.x) + (list.pieces.some(i => C.pieces[i].main && S.x > C.pieces[i].x0 + 1 && S.x < C.pieces[i].x1) ? 3.2 : 11)) { fall(S, C, S.acted ? (down ? 'late' : 'glide') : 'edge'); return; }
-  if (C.hush && !S.gentle && S.x > C.hush.from && S.x < C.hush.to) { if (!S.swing && !(S.carry && S.carry.wait)) S.hx = Math.max(S.hx + C.hush.v * (C.strict ? S.tries > 2 ? .9 : 1 : S.tries > 3 ? .6 : S.tries > 1 ? .78 : 1) * (list.winds.some(i => { const o = C.items[i]; return o.d < 0 && S.x > o.x && S.x < o.x + o.w; }) ? .45 : 1) * DT, S.x - 9); if (S.hx > S.x - .6 && S.mode === 'run') fall(S, C, 'hush'); } else S.hx = Math.min(S.hx + 7 * DT, S.x - 14);
+  if (C.hush && !S.gentle && S.x > C.hush.from && S.x < C.hush.to) { if (!S.swing && !(S.carry && S.carry.wait)) S.hx = Math.max(S.hx + C.hush.v * (C.strict ? S.tries > 2 ? .9 : 1 : S.held ? .6 : S.tries > 1 ? .78 : 1) * (list.winds.some(i => { const o = C.items[i]; return o.d < 0 && S.x > o.x && S.x < o.x + o.w; }) ? .45 : 1) * DT, S.x - 9); if (S.held) S.hx = Math.min(S.hx, S.x - 4); if (S.hx > S.x - .6 && S.mode === 'run') fall(S, C, 'hush'); } else S.hx = Math.min(S.hx + 7 * DT, S.x - 14);
   if (S.x >= C.end && S.mode === 'run') { S.mode = 'done'; S.ev.push(['done']); }
 }
 // On a played ride every tap has its beat. Close enough counts as perfect; anything else still jumps.
@@ -180,7 +182,7 @@ function touch(S, C, list) {
       case 'moth': { if (S.ride) break; const my = mothY(o, S.x), d = Math.hypot(dx, cy - my);
         if (d < 1.75 && S.vy > 0 && S.on < 0 && S.y < my + 1.25) { S.got[i] = 1; S.vy = -13.5; S.vx = throwTo(S, o, 13.5); S.jumped = false; S.launched = true; S.airT = .01; S.hop = !!(S.G.hop || S.G.dash); addFlow(S, 2); S.ev.push(['stomp', i]); }
         else if (d < 1.15) { S.got[i] = 1; hurt(S, 'moth'); } break; }
-      case 'beacon': if (dx > 0) { S.got[i] = 1; S.bx = o.x; S.tries = 0; S.ev.push(['beacon', i]); } break;
+      case 'beacon': if (dx > 0) { S.got[i] = 1; S.bx = o.x; S.tries = S.held = 0; S.past = []; S.ev.push(['beacon', i]); } break;
       default: { const h = THINGS[o.t]; if (h && h.touch) h.touch(S, C, o, i, dx, cy - o.y); }
     }
   }
