@@ -1,7 +1,7 @@
 // All music and sounds are made here; there are no audio files. 128 beats a minute, the same beat the rules use.
 // Instruments are carved once into short buffers and then only played back, which is lighter on a phone than live oscillators.
 (function (root) {
-let ac, master, out, musicBus, hush, left, right, echo, noise, timer, on = true, level = 0, next = 0, n = 0, run = null, ends = 10, asleep = false;
+let ac, master, out, musicBus, under, final, hush, left, right, echo, noise, timer, on = true, level = 0, next = 0, n = 0, run = null, ends = 10, asleep = false;
 const BEAT = 60 / 128, S16 = BEAT / 4, REST = .17, RATE = 24000, hz = m => 440 * 2 ** ((m - 69) / 12), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 // ---------- instruments ----------
@@ -279,6 +279,7 @@ function ready(list) {
 // The music steps back and returns. "to" is how much of it stays. A short dip never cuts a longer one off.
 let dip = { from: 0, end: 0, to: 1 }; const duck = (t, to, len) => { const now = t >= dip.end ? 1 : dip.to + (1 - dip.to) * (t - dip.from) / (dip.end - dip.from); if (t + len < dip.end) { if (now <= to) return; len = dip.end - t; } dip = { from: t, end: t + len, to }; const p = musicBus.gain; p.cancelScheduledValues(t); p.setValueAtTime(REST * to, t); p.linearRampToValueAtTime(REST, t + len); };
 // Weight: a low drop, a crunch of splinters, and the music stepping out of the way.
+const VOICE = 1;   // how loud the storyteller is
 const boom = (t, v = .6, len = .5) => { tone(out, 'sine', 150, t, len, v, 28); note('stomp', 56, t, v); note('log', 50, t, v * .6); hiss(out, t, len * .7, v * .5, 650, 'lowpass'); hiss(out, t, .05, v * .3, 2600); duck(t, .22, len); };
 const knock = (t, v = .5, m = 60) => { note('log', m, t, v); note('tock', m, t, v * .5); };
 const snapped = (t, f, v) => { hiss(out, t, .022, v, f, 'bandpass'); hiss(out, t, .009, v * .7, f * 1.7); };   // one dry snap
@@ -426,9 +427,9 @@ const patter = {}; function tired(name, t) { if (!SMALL.has(name)) return 1; con
 function crowded(name, t) { if (!SMALL.has(name)) return false; small = Math.max(0, small - (t - smallAt) * 11); smallAt = t; if (small > 4.5) return true; small++; return false; }
 function open() {
   if (ac) return; const C = root.AudioContext || root.webkitAudioContext; if (!C) return; ac = new C(); const lim = ac.createDynamicsCompressor(), side = v => { const g = ac.createGain(); if (!ac.createStereoPanner) { g.connect(musicBus); return g; } const p = ac.createStereoPanner(); p.pan.value = v; g.connect(p); p.connect(musicBus); return g; };
-  lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 10; lim.attack.value = .002; lim.release.value = .14; master = ac.createGain(); master.gain.value = on ? 1 : 0; out = ac.createGain(); out.gain.value = .42; out.connect(master); musicBus = ac.createGain(); musicBus.gain.value = REST; hush = ac.createGain(); musicBus.connect(hush); hush.connect(master); left = side(-.45); right = side(.45); echo = ac.createGain(); echo.gain.value = .2;
+  lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 10; lim.attack.value = .002; lim.release.value = .14; master = ac.createGain(); master.gain.value = on ? 1 : 0; out = ac.createGain(); out.gain.value = .42; out.connect(master); musicBus = ac.createGain(); musicBus.gain.value = REST; hush = ac.createGain(); musicBus.connect(hush); under = ac.createGain(); hush.connect(under); under.connect(master); left = side(-.45); right = side(.45); echo = ac.createGain(); echo.gain.value = .2;
   { const d = ac.createDelay(1), f = ac.createGain(), q = ac.createBiquadFilter(); d.delayTime.value = BEAT * .75; f.gain.value = .4; q.type = 'lowpass'; q.frequency.value = 2300; echo.connect(d); d.connect(q); q.connect(f); f.connect(d); q.connect(master); }
-  const top = ac.createGain(); top.gain.value = .62; master.connect(lim); lim.connect(top); top.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; if (!warm.length) ready(['home', place[0]]); timer = setInterval(schedule, 40);
+  const top = ac.createGain(); top.gain.value = .62; master.connect(lim); lim.connect(top); top.connect(ac.destination); final = top; noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; if (!warm.length) ready(['home', place[0]]); timer = setInterval(schedule, 40);
 }
 const Sound = root.Sound = {
   wake() {
@@ -462,6 +463,13 @@ const Sound = root.Sound = {
   },
 // The map. "stage" is the tower picked there, whose instruments are carved while the player looks around.
   home(stage, tab = 'map') { if (feast) feastEnd(); const p = PLACES[stage], was = land; if (run || tab !== page) idle = 0; run = twist = null; level = 1; page = tab; if (p) land = ['temple', 'summit', 'kettle', 'wood'].indexOf(p[0]); if (land !== was) idle = 0; const h = land ? 'home' + land : 'home'; ready(p ? [h, p[0]] : [h]); if (asleep && ac) this.wake(); },
+  // The storyteller, over the music, which steps back until the voice has finished. Gives back a way to stop it.
+  decode(b) { try { open(); } catch (e) { oops(e); } return ac ? ac.decodeAudioData(b.slice(0)) : Promise.resolve(null); },
+  speak(b, call) {
+    const s = ac.createBufferSource(), v = ac.createGain(), t = ac.currentTime, low = call ? .6 : .32; let over = false; s.buffer = b; v.gain.value = VOICE; s.connect(v); v.connect(master); under.gain.cancelScheduledValues(t); under.gain.setTargetAtTime(low, t, .08); s.start(t + .02);
+    const end = () => { if (over) return; over = true; const n = ac.currentTime; under.gain.cancelScheduledValues(n); under.gain.setTargetAtTime(1, n, .25); }; s.onended = end;
+    return () => { if (over) return; v.gain.setTargetAtTime(0, ac.currentTime, .03); try { s.stop(ac.currentTime + .2); } catch { } end(); };
+  },
   toggle(v) { on = v; if (master) master.gain.value = on ? 1 : 0; },
   play(name, a, b, late) { if (!ac || !on || asleep && STONE[name]) return; if (ac.state !== 'running') { if (!late) ac.resume().then(() => this.play(name, a, b, true)).catch(() => {}); return; } if (name === 'tick' && level > 1 && run && !run.over) name = 'tick2'; const t = ac.currentTime, f = FX[name]; if (!f || t - (recent[name] ?? -1) < (name === 'thud' ? .15 : name === 'wreck' ? .02 : name === 'coin' && breath ? 2.2 : .045) || buried(name, t) || crowded(name, t)) return; recent[name] = t; volume = (VOLUME[name] || 1) * tired(name, t) * (STONE[name] && t < dip.end ? .5 : 1) * (breath && name === 'coin' ? .3 : 1); try { f(t + .003, a, b); } catch (e) { oops(e); } volume = 1; },
   // A slam sets off "total" touching stones, then each answers: "far" is how many steps away it is, "n" how many have answered so far. Stones that answer together make one sound.
@@ -477,7 +485,7 @@ const Sound = root.Sound = {
     if (chain > 1) { const c = Math.min(6, chain); note('stomp', 64 - c, t, .35 + c * .07); note('log', 58 - c, t, .25 + c * .06); note('marimba', m + 12, t, .1 + .04 * c, 9, echo); if (c > 2) splinter(t, c - 1, .25, .03); }   // each step of a tumble hits harder
     if (chain > 3) duck(t, .45, .3); if (chain > 2) { const r = Math.min(4, chain - 3); [0, 1, 2].forEach(i => note('horn', chordNote(i + r, 0) + (chord[0] < 50 ? 12 : 0), t + i * .012, .22, .3)); }
   },
-  _: { get ac() { return ac; }, LIGHT, turned, get shine() { return shine; }, PAGES, FEAST, FEASTS, get feast() { return feast; }, SKILL, LOOKS, SONGS, BAND, FX, PLACES, MAKE, buffer, note, MOTIF, ahead, get cue() { return cue; }, get now() { return { tune, key, energy, heat, boss, bar: n >> 4, page, land, idle, second }; } }
+  _: { get ac() { return ac; }, get last() { return final; }, LIGHT, turned, get shine() { return shine; }, PAGES, FEAST, FEASTS, get feast() { return feast; }, SKILL, LOOKS, SONGS, BAND, FX, PLACES, MAKE, buffer, note, MOTIF, ahead, get cue() { return cue; }, get now() { return { tune, key, energy, heat, boss, bar: n >> 4, page, land, idle, second }; } }
 };
 // Browsers start sound only from a touch, so the first touch anywhere does it. A paused run stays quiet.
 if (root.document) for (const e of ['pointerdown', 'pointerup', 'click']) root.document.addEventListener(e, () => { if (!(asleep && run && !run.over)) Sound.wake(); }, true);

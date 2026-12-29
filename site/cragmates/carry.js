@@ -2,7 +2,7 @@
 // Runs left partway stay on the phone they are on: they are long, and one run must not pay twice.
 (function (root) {
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v), num = v => typeof v === 'number' && Number.isFinite(v);
-const STAY = ['held', 'part', 'pace', 'played', 'remind'], MINE = ['sound', 'calm', 'stone', 'last'], CREW = ['team', 'power', 'steps'];
+const STAY = ['held', 'part', 'pace', 'played', 'remind'], MINE = ['sound', 'voice', 'calm', 'stone', 'last'], CREW = ['team', 'power', 'steps'];
 const sum = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return (h % 1296).toString(36).padStart(2, '0'); };
 function pack(save) {
   const o = { ...save }; for (const k of STAY) delete o[k]; let s = ''; for (const b of new TextEncoder().encode(JSON.stringify(o))) s += String.fromCharCode(b);
