@@ -39,7 +39,7 @@
   // A story card with a recording: read when it first comes on the screen at the end of a run, and again from its button.
   function card(d, k) {
     const id = PIECE[k]; if (!has(id)) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'hear'; const show = v => { b.textContent = v ? 'Stop' : 'Listen'; b.setAttribute('aria-pressed', !!v); }; show(false); d.append(b);
-    const go = () => { if (say(id, { end: () => show(false) })) show(true); }; b.addEventListener('click', () => { if (now && now.id === id) return hush(); if (!game.save.sound || !game.save.aloud.voice) { b.textContent = 'The voice is off in Options'; return; } go(); }); d.read = go;
+    const go = () => { if (say(id, { end: () => show(false) })) show(true); }; b.addEventListener('click', () => { if (now && now.id === id) return hush(); if (!game.save.sound || !game.save.aloud.voice) { b.textContent = 'The voice is off in Options'; return; } go(); }); d.read = () => { if (root.Moments && Moments.on) return setTimeout(() => { if (d.offsetParent) d.read(); }, 200); go(); }; // not while a big moment covers its words
   }
   root.Aloud = { FILES, NEW, PIECE, PLACE, ALL, load, has, say, hush, ready, soon, card, start(g) {
     game = g; // A tap on any button ends a long line. Steering doesn't, and a short call is over by itself.

@@ -181,7 +181,15 @@
       else if (to < 3 && was >= 3) { lift = 0; if (!still) { drum('choke', next, .25); [12, 10, 7, 3].forEach((k, i) => mus(S.band.answer, S.key + (S.minor ? k : [12, 9, 7, 4][i]), next + i * .16, .15, .12, -.3)); } }
     }
     function shade() { const at = now(), f = level >= 3 ? 16000 : level >= 2 ? 6500 + near * 6000 : level ? 3400 + near * 5500 : 1500; lid.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate * .45), at, .12); bus.gain.setTargetAtTime(.9 * (level < 1 && SONGS[song].low || SONGS[song][level < 3 ? 'calm' : 'full'] || 1) * [1, .97, 1, 1.05, 1.08][stage], at, .1); tense.gain.setTargetAtTime(level >= 3 || level < 1 ? 0 : near ** 1.4 * .95 + (level >= 2 ? .18 : 0), at, .1); } // low (the stairs), calm and full make the tunes equally loud on a phone: test/loudness.js
+    // Recorded tunes, where there are any: the title, and the Grand Hotel with one for calm and one for a chase. While one plays the band rests and the effects take its key.
+    let tuned = null; const REELS = { title: { calm: [root.ReelTitle, 60] }, hotel: { calm: [root.ReelCalm, 57], chase: [root.ReelChase, 55] } };
+    function recorded() {
+      let got = null; for (const p in REELS) for (const k in REELS[p]) { const [reel, key] = REELS[p][k], yes = p === song && (k === 'chase') === want >= 3; if (reel && reel.want(ctx, gate, yes, want < 1 ? .65 : want === 2 ? 1.25 : 1)) got = key; }
+      if (got === null) { if (tuned !== null) { n = 0; tuned = null; } return false; }
+      tuned = got; if (level !== want) { level = want; shade(); } chord = [0, 3, 7].map(k => fold(got + k, 55, 71)); n = 0; next = now() + .05; return true;
+    }
     function schedule(until) {
+      if (!tape && root.Recorded && recorded()) return;
       while (next < until) {
         const S = SONGS[song], step = ((n % 12) + 12) % 12; if (step % 3 === 0 && (want > level || step === 0) && want !== level) change(want, S);
         const at = ((n % 12) + 12) % 12; if (at === 0 && level >= 4) lift = Math.min(3, Math.floor(since++ / 4)); // the escape climbs a step every four bars
@@ -189,8 +197,8 @@
       }
     }
     /* ---------- what an effect is given ---------- */
-    const desk = { get chord() { return chord; }, get key() { return SONGS[song].key + lift + rise(); }, get minor() { return !!SONGS[song].minor; }, get place() { return host; }, get level() { return level; }, rand,
-      scale(k) { const s = SONGS[song].minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return SONGS[song].key + lift + rise() + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
+    const desk = { get chord() { return chord; }, get key() { return tuned ?? SONGS[song].key + lift + rise(); }, get minor() { return !!SONGS[song].minor; }, get place() { return host; }, get level() { return level; }, rand,
+      scale(k) { const s = SONGS[song].minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return (tuned ?? SONGS[song].key + lift + rise()) + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
       // The music makes room for a big sound. Dips that overlap keep to the deepest one still going, and each hands over to the next. Hits in a row hold the music down between them, so it doesn't pump, and it comes back more slowly.
       duck(v, secs) { v = clamp(+v || 0, 0, .9); secs = clamp(+secs || 0, 0, 6); if (!v) return; const t = now(), from = sunk(t), row = t < calm && t > struck + .05; struck = t; if (row) secs += .35; v = deep = t < calm ? Math.max(v, row ? deep * .9 : deep) : v; dips = dips.filter(d => d[1] > t); dips.push([v, t + secs]); dips.sort((a, b) => a[1] - b[1]); calm = Math.max(calm, t + secs + .4);
         let g = Math.max(...dips.map(d => d[0])); sank = from; bends = [[t, 1 - g, 1 - g > from ? .12 : .012]]; dips.forEach((d, i) => { const rest = Math.max(0, ...dips.slice(i + 1).map(q => q[0])); if (rest < g) { bends.push([d[1], 1 - rest, .3], [d[1] + .12, 1 - rest, row ? .22 : .17]); g = rest; } });
@@ -230,7 +238,7 @@
   const shown = () => { const p = root.document && root.document.documentElement.dataset.place; return SONGS[p] ? p : 'hotel'; }, early = thief => { if (live || !on || performance.now() < 1000) return; if (!beating) { askBand(shown()); beat(); } warm(shown(), thief); };
   function touched() {
     if (!ac || !on || slept) return; const t = performance.now(), up = ac.state === 'running';
-    if ((ac.state === 'closed' || up && t - moved > 1500 || !up && askedAt && t - askedAt > 1500) && t - fresh > 3000) { fresh = t; askedAt = 0; cut = false; const old = ac; ac = live = null; try { if (old.state !== 'closed') old.close().catch(() => {}); } catch { /* already gone */ } root.Music.wake(); return; } // asked, and it never came back
+    if ((ac.state === 'closed' || up && t - moved > 1500 || !up && askedAt && t - askedAt > 1500) && t - fresh > 3000) { fresh = t; askedAt = 0; cut = false; const old = ac; ac = live = null; try { if (old.state !== 'closed') old.close().catch(() => {}); if (root.Aloud) root.Aloud.hush(); } catch { /* already gone */ } root.Music.wake(); return; } // asked, and it never came back
     if (!up) { askedAt = askedAt || t; root.Music.wake(); } else if (cut) { cut = false; const c = ac; c.suspend().then(() => { if (!slept) return c.resume(); }).catch(() => {}); } // running again after a call, but perhaps silently: off and on once
   }
   if (root.document) for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) root.document.addEventListener(e, touched, true);

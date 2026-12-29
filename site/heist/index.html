@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#3d0f22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stairway to Heist">
 <title>Stairway to Heist</title>
-<meta name="description" content="A one-thumb burglary game for phones with a painted art deco look. Pick a cartoon thief and rob a grand hotel, a night museum, a toy factory, an ocean liner, a royal theatre, a palace, a grand wedding or a great library floor by floor. Grab loot, dodge torches and dogs, run for the stairs, then choose: get out, or risk one more floor. Loot makes you slower and louder, and banked loot buys gadgets, ranks and keys. Also known as a push-your-luck stealth or casual extraction game.">
+<meta name="description" content="A one-thumb burglary game for phones with a painted art deco look. Pick a cartoon thief and rob a grand hotel, a night museum, a toy factory, an ocean liner, a royal theatre, a palace, a grand wedding, a great library or a television studio floor by floor. Grab loot, dodge torches and dogs, run for the stairs, then choose: get out, or risk one more floor. Loot makes you slower and louder, and banked loot buys gadgets, ranks and keys. Also known as a push-your-luck stealth or casual extraction game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -17,6 +17,7 @@
 :root[data-place=theatre]{--deep:#2a0a1c;--sky:linear-gradient(#1c0f3a,#6a2a6e 60%,#ff8f7a);--wall:#f7d9c4;--edge:#a81f42;--glass:#5f1238}
 :root[data-place=wedding]{--deep:#1f2f1c;--sky:linear-gradient(#1a2647,#6d5a78 60%,#f4b888);--wall:#f3e8cf;--edge:#d9838a;--glass:#3d5c34}
 :root[data-place=library]{--deep:#12261f;--sky:linear-gradient(#0f2338,#2e6455 62%,#e8c07a);--wall:#efe2c4;--edge:#2f6b4f;--glass:#1f4a3a}
+:root[data-place=studio]{--deep:#14181c;--sky:linear-gradient(#14203a,#2f5a68 60%,#ffc870);--wall:#f3dcb0;--edge:#d9702c;--glass:#1f6c70}
 :root[data-place=museum]{--deep:#0f2030;--sky:linear-gradient(#10233f,#2d6f83 65%,#8fc9bb);--wall:#c9d5d6;--edge:#8fa3ad;--glass:#24455a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -357,12 +358,15 @@ button.jnew{text-align:left}
 <script src="rules-palace.js"></script>
 <script src="rules-wedding.js"></script>
 <script src="rules-library.js"></script>
+<script src="rules-studio.js"></script>
 <script src="core.js"></script>
 <script src="moonlight.js"></script>
 <script src="band.js"></script>
 <script src="voices.js"></script>
 <script src="effects.js"></script>
+<script src="reel.js"></script>
 <script src="music.js"></script>
+<script src="sound-studio.js"></script>
 <script src="sound-library.js"></script>
 <script src="sound-wedding.js"></script>
 <script src="sound-palace.js"></script>
@@ -380,6 +384,8 @@ button.jnew{text-align:left}
 <script src="surprise.js"></script>
 <script src="lift.js"></script>
 <script src="scenes.js"></script>
+<script src="studio.js"></script>
+<script src="telly.js"></script>
 <script src="library-room.js"></script>
 <script src="library-folk.js"></script>
 <script src="wedding-rooms.js"></script>
@@ -429,6 +435,7 @@ button.jnew{text-align:left}
 <script src="journal.js"></script>
 <script src="pages.js"></script>
 <script src="vane.js"></script>
+<script src="studio-odd.js"></script>
 <script src="library-odd.js"></script>
 <script src="wedding-vane.js"></script>
 <script src="house-palace.js"></script>
@@ -446,6 +453,7 @@ button.jnew{text-align:left}
 </script>
 <script src="carry.js"></script>
 <script src="mishap.js"></script>
+<script src="mishap-studio.js"></script>
 <script src="landing.js"></script>
 <script>
   // Stand-ins for files that only change how things look, in case one didn't load: the game is played, drawn and saved without it.
@@ -468,6 +476,8 @@ button.jnew{text-align:left}
 <script src="caught.js"></script>
 <script>if (!window.Caught) window.Caught = { start: () => 0, frame: () => false };</script>
 <script src="house-library.js"></script>
+<script src="hideout-studio.js"></script>
+<script src="house-studio.js"></script>
 <script src="game.js"></script>
 <script src="moments-city.js"></script>
 <script src="moments-crew.js"></script>
