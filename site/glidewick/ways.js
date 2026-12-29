@@ -26,7 +26,7 @@ function leads(q) {
   if (r && r.ok) r.id === 'hush' ? add(1, 'race', 'You outran the Hush', 'It never caught you.') : add(1, 'race', `You beat ${r.name}${r.id === 'friend' && one(-r.gap) ? ' by ' + say(-r.gap) : ''}`);
   if (q.dare) add(1, 'dare', 'You met the challenge'); if (q.job === 'new') add(1, 'job', `Job done for ${small(q.who)}`);
   // 2. Firsts.
-  if (q.vesper != null) add(2, 'vesper', `You beat Vesper${one(q.vesper) ? ' by ' + say(q.vesper) : ''}`, 'She is pretending not to mind.');
+  if (q.vesper != null) add(2, 'vesper', `You beat Vesper${one(q.vesper) ? ' by ' + say(q.vesper) : ''}`, 'Her record is yours. She is pretending not to mind.');
   if (q.safe) add(2, 'safe', `${q.safe} is safe`, 'The Hush has gone quiet.');
   if (q.turned) add(2, 'turned', 'You outran the Hush', 'It came back for you, and you kept ahead.');
   if (q.secret && q.first) add(2, 'secret', 'You found the way', `${q.name} was never meant to be crossed.`);
