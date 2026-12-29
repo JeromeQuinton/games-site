@@ -8,7 +8,7 @@ const COUNT = { idle: 6, run: 8, windup: 5, swing1: 9, swing2: 9, swing3: 9, cas
 for (const id of ['stag', 'starter', 'bell', 'engine', 'root']) BIG[id + '-calm'] = BIG[id];
 const kept = new Map(); let px = 0; const LIMIT = 26e6;
 // One kept picture. BOX is width, height, and where the feet are, in figure units.
-const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag: [460, 420, 200, 350], bell: [340, 340, 170, 285], engine: [360, 340, 170, 285], root: [380, 360, 190, 300], starter: [320, 280, 160, 225] }, MID = [204, 186, 90, 152], LYING = [250, 170, 172, 130], boxOf = (type, act) => BOX[type] || (act === 'fall' ? LYING : MID);
+const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag: [460, 420, 200, 350], bell: [340, 340, 170, 285], engine: [360, 340, 170, 285], root: [380, 360, 190, 300], starter: [320, 280, 160, 225] }, MID = [204, 186, 90, 152], LYING = [280, 230, 190, 180], boxOf = (type, act) => BOX[type] || (act === 'fall' ? LYING : MID);
 // A named foe wears something, so its picture has more room round it: left, above, right, below.
 const wide = new Map(), MORE = [42, 78, 64, 14], FELL = [92, 104, 56, 40]; function roomOf(type, act) { const key = type + (act === 'fall' ? '/' : ''); let b = wide.get(key); if (!b) { const [w, h, x, y] = boxOf(type, act), q = act === 'fall' ? FELL : MORE; wide.set(key, b = [w + q[0] + q[2], h + q[1] + q[3], x + q[0], y + q[1]]); } return b; }
 // A thin pale edge outside the ink, so a dark foe stands clear of dark ground on a small screen. Made once, with the picture.
@@ -54,12 +54,20 @@ const WIND = {
 function strike(c, big) {
   const w = c.width, h = c.height, g = c.getContext('2d'); copy(c); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'color-dodge'; g.fillStyle = big ? '#524b42' : '#7a7064'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(pad, 0, 0, w, h, 0, 0, w, h); g.restore();
 }
+// A kept picture is cut close round the figure: first a thumbnail, a fifth of the size, is looked over for where the figure ends. Less to keep and less to lay down.
+const edges = new Map(); let tiny; const TINY = 5; function trim(B, put) {
+  const w = Math.ceil(B[0] / TINY), h = Math.ceil(B[1] / TINY); if (!tiny) { tiny = canvas(100, 100); tiny = tiny.getContext('2d', { willReadFrequently: true }); } if (!tiny || !tiny.getImageData) return [B[2], B[3], B[0], B[1]];
+  tiny.clearRect(0, 0, 100, 100); draw(tiny, k => { k.light = function (x, y, z) { if (this.pass) disc(this.g, x, y, z, '#ffffff'); }; }); let x0 = w, x1 = -1, y0 = h, y1 = -1; try { put(tiny, 1 / TINY, B[2], B[3], null); } finally { draw(tiny, k => { delete k.light; }); }
+  const a = tiny.getImageData(0, 0, w, h).data; if (!a) return [B[2], B[3], B[0], B[1]]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < 0) return [B[2], B[3], B[0], B[1]];
+  x0 = Math.max(0, x0 * TINY - 8); y0 = Math.max(0, y0 * TINY - 8); x1 = Math.min(B[0], x1 * TINY + TINY + 8); y1 = Math.min(B[1], y1 * TINY + TINY + 8); return [B[2] - x0, B[3] - y0, x1 - x0, y1 - y0];
+}
 function picture(type, act, f, back, d, white, carry = false, named = -1) {
   const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d; let c = kept.get(key); if (c) { return c; }
   const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false; const ready = act === 'windup', turn = ready && WIND[type] ? WIND[type](r, 1 - (1 - p) ** 3) : null, now = ready && f === n - 1 && !white;
-  const B = named >= 0 ? roomOf(type, act) : boxOf(type, act); c = canvas(B[0] * d, B[1] * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(B[2], B[3]); if (turn) { g.translate(turn[3], turn[4]); g.rotate(turn[0]); g.scale(turn[1], turn[2]); } const args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry };
-  draw(g, k => { k.back = back; if (named >= 0) root.ArtWild.dress(k, named, type, fig, r, args); else fig(k, { ...r }, args); k.back = false; }, white ? '#fff8e8' : null, 9); if (now) strike(c, BIG[type]); if (!white && !(root.Art.lite > 1)) rim(c, d, now);
-  px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
+  const B = named >= 0 ? roomOf(type, act) : boxOf(type, act), args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry }, eyes = [];
+  const put = (g, size, x, y, note) => { g.save(); g.scale(size, size); g.translate(x, y); if (turn) { g.translate(turn[3], turn[4]); g.rotate(turn[0]); g.scale(turn[1], turn[2]); } draw(g, k => { k.back = back; k.eyes = note; if (named >= 0) root.ArtWild.dress(k, named, type, fig, { ...r }, args); else fig(k, { ...r }, args); k.back = false; k.eyes = null; }, white ? '#fff8e8' : null, 9); g.restore(); };
+  const spot = type + act + f + (back ? 'b' : '') + (carry ? 'c' : '') + named, [bx, by, bw, bh] = edges.get(spot) || edges.set(spot, trim(B, put)).get(spot); c = canvas(bw * d, bh * d); c.at = [-bx, -by, c.width / d, c.height / d]; put(c.getContext('2d'), d, bx, by, white ? null : eyes); if (now) strike(c, BIG[type]); if (!white && !(root.Art.lite > 1)) rim(c, d, now);
+  c.eyes = eyes.length > 1 && eyes.length < 3 ? eyes.map(e => [e[0] / d - bx, e[1] / d - by, e[2] / d, e[3] / d, e[4], e[5], e[6]]) : null; px += c.width * c.height; kept.set(key, c); if (px > LIMIT) for (const [q, v] of kept) { if (q === key) break; kept.delete(q); px -= v.width * v.height; if (px < LIMIT * .75) break; } return c;
 }
 // ---- what a hero was doing a moment ago. Poses slide into each other instead of jumping, and cloth, tail and ears lag behind and swing past. Looks only.
 const was = new Map(), GLIDE = ['arm', 'wep', 'lean', 'x', 'sq', 'la', 'll', 'rl', 'head', 'hy', 'ox', 'oy', 'or'], LOOSE = { tail: [15, 11, 1.1], cape: [12, 9, 1.35], ear: [24, 17, .7] }, FREE = { dodge: 1, fall: 1 };
@@ -104,6 +112,96 @@ for (const id of ['stag', 'starter', 'bell', 'engine', 'root']) { BOX[id + '-cal
 const FINE = { straw: { hurt: 10 } }; FINE['straw-swinger'] = { hurt: 10, windup: 8, swing1: 12 }; FINE['straw-thrower'] = { hurt: 10, windup: 8, shoot: 10 }; const count = (type, act) => FINE[type] && FINE[type][act] || COUNT[act];
 for (const id of ['straw', 'straw-swinger', 'straw-thrower']) TALL[id] = 104;
 for (const id of ['magpie', 'looking-glass', 'jumper', 'filer', 'straw', 'straw-swinger', 'straw-thrower']) BOX[id] = [300, 235, 175, 168];
+// ---- what a foe feels. A kept picture is leaned, squashed, bent and given another look as it is drawn, so none of this needs a picture of its own.
+// o.foe is the foe itself and o.all everybody in the fight: both are only read, never changed. Without them a foe is drawn as it always was.
+const felt = new Map(), D = {}, set = s => new Set(s.split(' ')), SOFT = set('mite spore eel blank geyser starter jumper spitter bun-baker snail'), STIFF = set('porter looking-glass clinker stoker knight bell engine chandelier drummer'), LIGHT = set('finch wasp moth magpie twins');
+const HEAVY = set('porter clinker stoker knight mole crust filer beetle stag engine root'), GLIDES = set('finch wasp moth chandelier snail eel jumper blank'), BLOW = set('swipe charge leap slam sweep burrow'), OWNEND = set('spore clinker stoker geyser blank knight');
+const BROWS = set('drummer wasp spore stoker clinker'); // these are drawn with cross brows of their own, so worry shows in the body and the sweat alone
+const LITTER = { clerk: ['paper', '#fff8e6'], filer: ['paper', '#fff8e6'], blank: ['paper', '#e6dcff'], mite: ['puff', '#fffaf0'], crust: ['puff', '#ffd08a'], 'bun-baker': ['puff', '#ffd08a'], husk: ['leaf', '#a9e06a'], prefect: ['leaf', '#a9e06a'], finch: ['leaf', '#8a80ac'], magpie: ['leaf', '#7fe8d8'], porter: ['puff', '#bcd0d8'], spitter: ['leaf', '#a9e06a'] };
+const within = (t, every, long) => { const q = (t % every) / long; return q < 1 ? q : -1; }, hop = q => q < 0 ? 0 : bump(q), dying = (q, k, w) => Math.exp(-q * k) * Math.cos(q * w);
+// How each one passes the time while it waits for its turn. Never a raised arm, a swelling or a step forward: those mean a blow.
+const FIDGET = {
+  husk(t) { const q = within(t, 2.3, .5); D.b += wave(t * 1.9) * 5; if (q >= 0) D.r += wave(q * 38) * .07 * (1 - q); }, // rattles its thorns
+  prefect(t) { const q = within(t, 1.1, .3); D.b -= 4; D.h -= .07 * hop(q); D.r -= .05 * hop(within(t, 3.3, .9)); }, // taps a foot
+  mite(t) { const q = within(t, 2.6, .8); if (q < 0) { D.r += wave(t * 5) * .05; return; } if (q < .55) { D.b -= 9 * q; D.h += .12 * q; } else { const u = (q - .55) / .45; D.h -= .26 * dying(u, 4, 9); D.w += .2 * dying(u, 4, 9); if (q < .7) D.look = 'shut'; } }, // a sneeze
+  beetle(t) { D.r += wave(t * 2.6) * .07; }, // heel and toe
+  finch(t) { D.y -= hop(within(t, .8, .4)) * 9; D.r += wave(t * 3.9) * .06; },
+  clerk(t) { const q = within(t, 2.4, .9); D.r += q < 0 ? 0 : .1 * hop(q); D.b += wave(t * 1.6) * 3; if (q >= 0 && q < .8) D.look = 'shut'; }, // nods over his list
+  filer(t) { D.b += wave(t * 1.5) * 6; D.h -= .05 * hop(within(t, 1.7, .4)); },
+  porter(t) { const q = within(t, 3.4, 1.3); D.r += wave(t * 1.2) * .035; D.h -= .09 * hop(q); D.w += .04 * hop(q); }, // a sigh in stone
+  spore(t) { D.b += wave(t * 3.2) * 7; }, spitter(t) { const q = within(t, 1.9, .3); D.y -= 8 * hop(q); D.h += .08 * hop(q); }, // hiccups
+  clinker(t) { const q = within(t, 1.8, .45); if (q >= 0) D.r += wave(q * 44) * .06; }, stoker(t) { const q = within(t, 2.2, .8); D.r += .07 * hop(q); },
+  eel(t) { D.b += wave(t * 2.8) * 11; }, jumper(t) { D.b += wave(t * 2.1) * 9; const q = within(t, 3, .5); D.h -= .1 * hop(q); }, // a small bow
+  knight(t) { const u = (t % 3.2) / 3.2; if (u < .8) { D.b += 9 * u; D.h -= .07 * u; if (u > .5) D.look = 'shut'; } else D.h += .06 * bump((u - .8) / .2); }, // nods off, wakes
+  crust(t) { D.r += wave(t * 2.2) * .06; D.b -= 3; }, drummer(t) { D.r += wave(t * 4.4) * .07; }, 
+  magpie(t) { const q = Math.floor(t / .7) * 7 % 5; D.r += [-.1, .08, 0, .12, -.04][q]; D.y -= 5 * hop(within(t, .7, .16)); }, // quick bird looks
+  mole(t) { const q = within(t, 1.5, .5); D.h -= .1 * hop(q); D.r += wave(t * 1.7) * .05; }, // sniffs about
+  'looking-glass'(t) { const q = within(t, 3.6, 1); if (q >= 0) D.w *= Math.max(.3, Math.abs(Math.cos(q * Math.PI))); else D.r += wave(t * 1.6) * .03; }, // turns on its stand
+  twins(t) { const q = within(t, .62, .4); D.y -= 9 * hop(q); D.h -= q < 0 ? .06 : 0; }, // skips the rope
+  snail(t) { const q = wave(t * 1.3); D.w += .07 * q; D.h -= .06 * q; }, wasp(t) { D.x += wave(t * 2.2) * 8; D.y += wave(t * 4.4) * 6; }, moth(t) { D.x += wave(t * 1.9) * 9; D.y += wave(t * 3.8) * 7; },
+  chandelier(t) { const a = wave(t * 2.1) * .16; D.r += a; D.x -= Math.sin(a) * 112; }, geyser(t) { const q = within(t, 1.6, .5); if (q >= 0) D.h += wave(q * 25) * .05; }, blank(t) { D.b += wave(t * 1.4) * 9; D.y -= 3 + wave(t * 2) * 3; }, 'bun-baker'(t) { D.r += wave(t * 2.3) * .06; }
+};
+function acting(type, act, t, face, back, o, tall) {
+  const f = o.foe, left = f.hp / f.max, calm = o.calm ? .35 : 1, big = !!f.guardian, k = big ? .4 : f.elite ? .75 : 1; let s = felt.get(f.id);
+  D.x = D.y = D.r = D.b = D.lx = D.ly = 0; D.w = D.h = 1; D.look = D.as = ''; D.bits = -1; D.sweat = false;
+  if (!s || s.type !== type || t < s.t || t - s.t > .6) { if (felt.size > 160) for (const [q, v] of felt) if (Math.abs(v.t - t) > 20) felt.delete(q); felt.set(f.id, s = { type, t, act: '', since: t, face, turned: -9, hit: -9, way: -1, hard: 1, flash: f.flash, awake: f.awake, woke: -9, phase: f.phase, rose: -9, winced: -9, blow: false, got: false, over: -9 }); }
+  // What has just happened to it.
+  if (f.awake && !s.awake) s.woke = t; s.awake = f.awake; if (f.phase > s.phase) s.rose = t; s.phase = f.phase; if (act !== s.act) { if (s.act === 'swing1') s.over = t; s.act = act; s.since = t; if (act === 'swing1') { s.blow = !!(f.plan && BLOW.has(f.plan.a.do)); s.got = false; } if (act === 'windup') s.over = -9; }
+  if (f.flash > s.flash + .2 && t - s.hit > .16) { s.hit = t; s.hard = f.jolt > .4 ? 1 : .55; s.way = Math.abs(f.kx) > .6 ? Math.sign(f.kx) * face : f.jolt > .4 ? Math.sign(Math.cos(f.joltD)) * face || -1 : -1; } s.flash = f.flash;
+  if (s.blow && !s.got && (act === 'swing1' || t - s.over < .1) && o.all) for (const u of o.all) if (u.side === 'hero' && u.flash > .25 && Math.abs(u.x - f.x) + Math.abs(u.y - f.y) < (big ? 6 : 3)) { s.got = true; break; }
+  if (face !== s.face) { if (t - s.turned > .3) s.turned = t; s.face = face; } s.t = t; const q = t - s.hit, free = act === 'idle' || act === 'run' || act === 'drum';
+  if (type.endsWith('-calm')) { const u = t - s.since; D.h += u < 1.3 ? .07 * wave(u / 1.3 * TAU) * calm : 0; return D; } // over at last: one long breath
+  if (act === 'fall') { ending(type, t - s.since, calm); return D; }
+  // A knock, in the manner of its body. While it winds up only a short shiver gets through, so the warning stays plain.
+  if (q < .42) { const c = s.hard * calm * k * (free || act === 'stun' ? 1 : .22), w = s.way;
+    if (SOFT.has(type)) { const z = dying(q, 8, 25) * c; D.w += .32 * z; D.h -= .3 * z; if (free) D.b += w * 9 * z; }
+    else if (STIFF.has(type)) { const z = dying(q, 8, 30) * c; D.h -= .07 * z; if (free) { D.r += w * .19 * z; D.x += w * 5 * z; } }
+    else if (LIGHT.has(type)) { const z = dying(q, 7, 14) * c; D.h -= .1 * z; if (free) { D.r += w * .34 * z; D.y -= 15 * c * hop(q / .32); } }
+    else { const z = dying(q, 8, 19) * c; D.h -= .15 * z; D.w += .1 * z; if (free) D.b += w * 21 * z; }
+    if (free) { if (q < .27 && (!big || t - s.winced < .27 || t - s.winced > 1.4)) { if (t - s.winced > .27) s.winced = t - q; D.look = 'ouch'; } if (LITTER[type] && s.hard === 1) D.bits = q / .42; } }
+  if (!free) { if (act === 'stun' && !big) D.b += wave(t * 4.2) * 7 * calm; return D; }
+  const u = (t - s.turned) / .15; if (u < 1) { const m = -Math.cos(u * Math.PI); D.w *= Math.abs(m) < .4 ? m < 0 ? -.4 : .4 : m; D.h += .07 * bump(u) * calm; } else if (u < 3) D.b -= 9 * dying(t - s.turned - .15, 9, 16) * calm * k;
+  const asleep = f.st && f.st.sleep > 0, up = t - s.woke, rose = t - s.rose, over = t - s.over, hurt = left < .34 && !asleep; let still = act === 'idle';
+  if (big) { const w = left < .34 ? 3.6 : left < .67 ? 2.6 : 1.9, z = wave(t * w); D.h += .03 * z * calm; D.w -= .014 * z * calm; if (rose < 1.1) { still = false; if (rose < .2) { D.h -= .16 * bump(rose / .2) * calm; } else { const z = bump((rose - .2) / .9); D.h += .13 * z * calm; D.w -= .05 * z; D.x += o.calm ? 0 : wave(t * 55) * 2.6 * z; } D.look = 'wide'; } }
+  if (up < .62) { still = false; if (D.look !== 'ouch') D.look = 'wide'; if (up < .1) D.h -= 1.8 * up * calm; else if (up < .4) { const z = bump((up - .1) / .3); D.y -= (big ? 5 : 21) * z * calm; D.h += .15 * z * calm; D.w -= .08 * z * calm; } else { const z = dying(up - .4, 10, 22) * calm; D.h -= .16 * z; D.w += .12 * z; } }
+  else if (s.blow && s.got && over < .8 || s.blow && !s.got && over > .09 && over < .75) { still = false; if (s.got) { D.y -= Math.abs(wave(over * 13)) * 10 * calm * k; D.r += wave(over * 13) * .08 * calm * k; if (!D.look) D.look = 'glad'; } else { const z = Math.exp(-(over - .09) * 3.4) * calm * k; D.b += wave((over - .09) * 17) * 19 * z; D.r += wave((over - .09) * 17) * .11 * z; if (!D.look) D.look = 'odd'; } }
+  if (act === 'run') { const s = (t + (o.seed || 0) * .37) * 12, z = 1 - Math.abs(wave(s + .5)), w = HEAVY.has(type) ? 1.4 : LIGHT.has(type) ? .6 : 1; if (GLIDES.has(type)) D.b += wave(t * 6) * 6 * calm; else { D.h -= .1 * w * z * z * calm; D.w += .07 * w * z * z * calm; D.r += .055 * w * wave(s) * calm; if (hurt) D.r += .13 * Math.max(0, wave(s)) * calm; } }
+  else if (still && !asleep && !hurt && f.awake && FIDGET[type]) { const y = D.y, look = D.look; FIDGET[type](t); D.y = y + (D.y - y) * calm; if (o.calm) { D.r *= .5; D.b *= .5; } if (look) D.look = look; }
+  if (hurt) { D.h -= .05 - .028 * wave(t * 8.5) * calm; D.b += 5; if (!D.look) { D.look = BROWS.has(type) ? 'tired' : 'sad'; D.sweat = !o.calm; } }
+  if (asleep) { D.look = 'shut'; D.h += .04 * wave(t * 1.7); } else if (!D.look && (t * .31) % 1 < .04) D.look = 'shut'; // everybody blinks
+  if (big && !D.look && o.all) { let m = 1e9; for (const h of o.all) if (h.side === 'hero' && !h.down) { const x = h.x - f.x, y = h.y - f.y + 1, l = x * x + y * y; if (l < m) { m = l; const v = Math.sqrt(l) || 1; D.lx = x / v * face; D.ly = y / v; } } if (m < 1e9) D.look = 'at'; }
+  return D;
+}
+// The end of a foe, over half a second. Nobody comes to harm: a bun goes flat, a doorway falls over like a door, a bird is blown away like a leaf.
+function ending(type, q, calm) {
+  if (OWNEND.has(type)) { D.h += .12 * dying(q, 7, 24) * calm; return; } if (LITTER[type]) D.bits = q / .55;
+  if (type === 'looking-glass') { D.as = 'idle'; D.w = Math.cos(q * 21 * calm); if (Math.abs(D.w) < .12) D.w = .12; D.y -= 14 * bump(q / .3); D.look = 'shut'; return; }
+  if (SOFT.has(type)) { const u = clamp(q / .13); D.as = 'idle'; D.h = 1 - .56 * u + .16 * dying(Math.max(0, q - .13), 6, 26) * (u === 1) * calm; D.w = 1 + .36 * u - .1 * dying(Math.max(0, q - .13), 6, 26) * (u === 1) * calm; D.look = 'shut'; return; }
+  if (LIGHT.has(type)) { D.as = 'idle'; D.y = -26 * bump(q / .55 * .8) * calm; D.r = -q * 13 * calm; D.x = -26 * q; const z = 1 - .5 * clamp(q / .55); D.w = D.h = z; const a = D.r, m = 42 * z; D.x -= Math.sin(a) * m; D.y -= m - Math.cos(a) * m; D.look = 'daze'; return; } // it turns about its middle
+  if (STIFF.has(type)) { D.as = 'idle'; const u = clamp(q / .3) ** 2.4; D.r = -1.5 * u + (q > .3 ? .2 * bump((q - .3) / .16) * calm : 0); D.x = -24 * u; D.look = q < .3 ? 'wide' : 'shut'; return; } // over it goes, all in one piece
+  if (q > .24) D.y -= 11 * hop((q - .24) / .2) * calm; D.h += .16 * dying(q, 8, 22) * calm;
+}
+// Lays a kept picture down, bent like a reed when M.b says so (the tip moves that far).
+function laid(g, c, d, M, tall, thin) {
+  const [left, top, w, h] = c.at, b = M ? M.b : 0, W = c.width;
+  if (Math.abs(b) < BENT) { if (Math.abs(b) > .5) g.transform(1, 0, -b / tall, 1, 0, 0); g.drawImage(c, left, top, w, h); if (Math.abs(b) > .5) g.transform(1, 0, b / tall, 1, 0, 0); return; }
+  let y0 = top + h; for (let i = 0; i < 3; i++) { const y1 = i === 2 ? top : -tall * [.3, .68][i]; if (y1 >= y0 || y1 < top) continue; const a = i ? bentAt(b, y0, tall) : 0, s = (bentAt(b, y1, tall) - a) / (y1 - y0), low = y0 + (i && !thin ? .6 : 0); g.save(); g.transform(1, 0, s, 1, a - s * y0, 0); g.drawImage(c, 0, (y1 - top) * d, W, (low - y1) * d, left, y1, w, low - y1); g.restore(); y0 = y1; }
+}
+const BENT = 9.5, bentAt = (b, y, tall) => { const u = Math.max(0, -y / tall); return Math.abs(b) < BENT ? b * u : b * u * (u < 1 ? u : 2 - 1 / u); }; // a small bend is one plain lean, which costs nothing
+// Another look for a pair of eyes: wide, ouch, glad, odd, sad, shut, daze, or at somebody.
+function looks(g, eyes, M, t, tall) {
+  const L = M.look; g.lineCap = g.lineJoin = 'round';
+  for (let i = 0; i < 2; i++) { const [x, y, rx, ry, col, rot, skin] = eyes[i], s = i ? -1 : 1, q = rx * .72, ink = skin ? INK : col; g.save(); g.translate(x + bentAt(M.b, y, tall), y); if (rot) g.rotate(rot);
+    const line = w => { g.strokeStyle = ink; g.lineWidth = w; g.stroke(); };
+    if (L === 'wide' || L === 'odd' && i) { const z = L === 'odd' ? 1.25 : 1.5; g.fillStyle = '#fffbe8'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, rx * z, ry * z, 0, 0, TAU); g.fill(); g.stroke(); disc(g, L === 'odd' ? wave(t * 9) * rx * .5 : 1, 0, rx * .5, INK); }
+    else if (L === 'sad') { const Y = -ry * 1.35; for (const [c, w] of [[INK, 8], ['#fff3d7', 3.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-rx * 1.1 * s, Y + 3.5); g.lineTo(rx * .9 * s, Y - 4.5); g.stroke(); } }
+    else if (L !== 'tired') { oval(g, 0, 0, rx + .6, ry + .6, skin || '#0a0d14'); if (L === 'at') { if (skin) { oval(g, M.lx * 3, M.ly * 2.4, rx, ry, INK); disc(g, M.lx * 5 + 1, M.ly * 4 - 3, rx * .36, '#ffffff'); } else { const X = M.lx * rx * .5, Y = M.ly * ry * .42; oval(g, X, Y, rx * .46, ry * .46, col); disc(g, X + rx * .1, Y - .5, rx * .18, '#fff6d8'); } }
+      else { g.beginPath(); if (L === 'ouch') { g.moveTo(-q * s, -q); g.lineTo(q * s, 0); g.lineTo(-q * s, q); line(3.8); } else if (L === 'glad') { g.moveTo(-q, q * .5); g.quadraticCurveTo(0, -q * 1.7, q, q * .5); line(4); } else if (L === 'daze') { g.moveTo(-q, -q); g.lineTo(q, q); g.moveTo(q, -q); g.lineTo(-q, q); line(3.6); } else { g.moveTo(-q, 0); g.quadraticCurveTo(0, q, q, 0); line(3.4); } } }
+    g.restore(); }
+  if (M.sweat) { const q = (t * .8) % 1; if (q < .6) { const x = Math.min(eyes[0][0], eyes[1][0]) - 17 - q * 10, y = eyes[0][1] - 20 + q * q * 46; oval(g, x, y, 5.6, 7.4, INK); oval(g, x, y, 3.4, 5.2, '#9fe8ff'); } }
+}
+// What flies off when it is knocked: leaves, flour, forms in triplicate.
+function litter(g, L, q, tall) { if (!L || q >= 1) return; const [kind, col] = L; for (let i = 0; i < 3; i++) { const x = (i - 1.2) * 30 * (.4 + q) - 8, y = -tall * .8 - 62 * q * (1.2 - q) * (1 + i * .25) + 26 * q * q; g.save(); g.translate(x, y); g.rotate(i * 2 + q * 7 * (i % 2 ? 1 : -1)); g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 3; g.globalAlpha *= Math.min(1, (1 - q) * 3); g.beginPath(); if (kind === 'paper') g.rect(-7, -9, 14, 18); else if (kind === 'leaf') g.ellipse(0, 0, 10, 4.5, 0, 0, TAU); else g.arc(0, 0, 6.5 - i, 0, TAU); g.stroke(); g.fill(); g.restore(); } }
 function actor(g, type, x, y, size, o = {}) {
   type = SAME[type] || type; const H = WHO[type], F = CAST[type]; if (!H && !F) return false; const t = o.t || 0, act = o.drumming && (o.act === 'idle' || o.act === 'run' || !o.act) && type === 'drummer' ? 'drum' : COUNT[o.act] ? o.act : 'idle', live = root.ArtFoes ? root.ArtFoes.LIVE : null, under = type === 'mole' ? clamp(+o.under || 0) : 0, carry = !!o.carrying, p = clamp(o.p === undefined ? 0 : o.p), face = o.face === -1 ? -1 : 1, a = o.alpha === undefined ? 1 : o.alpha, z = size / 100 * (BIG[type] || 1); if (a <= 0) return;
   const tall = TALL[type] || 96, gear = o.gear ? { ...o.gear, head: o.gear.head || o.gear.hat, body: o.gear.body || o.gear.coat } : o.gear; g.save(); g.translate(x, y); g.scale(z, z); g.globalAlpha *= a;
@@ -111,13 +209,15 @@ function actor(g, type, x, y, size, o = {}) {
   if (o.elite) { const c = typeof o.elite === 'string' && o.elite[0] === '#' ? o.elite : '#ffb347'; halo(g, 0, -tall * .45, tall * 1.05, c, .5 + wave(t * 4) * .1, true); g.strokeStyle = c; g.lineWidth = 4; g.setLineDash([16, 9]); g.lineDashOffset = -t * 30; g.beginPath(); g.ellipse(0, 1, 48, 17, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
   if (gear && gear.charm && gear.charm.tint && !gear.glow) gear.glow = gear.charm; const glowc = gear && gear.glow && (typeof gear.glow === 'string' ? gear.glow[0] === '#' ? gear.glow : '#ffd35a' : gear.glow.tint || RARE[norm(gear.glow).rarity]); if (glowc) { halo(g, 0, -40, 78, glowc, .42 + wave(t * 3) * .08, true); if (!root.Art.lite) for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; g.globalAlpha = a * bump(u); disc(g, wave(i * 9 + t) * 30, -10 - u * 80, 3, glowc); } g.globalAlpha = a; }
   if (under > 0) { if (under < 1) { g.beginPath(); g.rect(-160, -240, 320, 246); g.save(); g.clip(); g.translate(0, under * 92); } } if (under >= 1) { } else if (H) {
-    const r = moving(type, act, p, t, face, rigNow(act, act === 'windup' ? wound(type, p, t) : p, t + (type.length * 1.3), { mood: o.mood || (o.hurt ? 'worried' : 'calm'), who: type })), W = gear && norm(gear.weapon), tint = W && W.tint || (W ? RARE[W.rarity] : type === 'kit' ? '#ffc05a' : type === 'purl' ? '#d08aff' : '#bff4ff');
+    const r = root.ArtGear.feel(moving(type, act, p, t, face, rigNow(act, act === 'windup' ? wound(type, p, t) : p, t + (type.length * 1.3), { mood: o.mood || (o.hurt ? 'worried' : 'calm'), who: type })), type, act, p, t, { mind: o.mind, calm: o.calm, face }), W = gear && norm(gear.weapon), tint = W && W.tint || (W ? RARE[W.rarity] : type === 'kit' ? '#ffc05a' : type === 'purl' ? '#d08aff' : '#bff4ff');
     g.save(); g.scale(face, 1); if (act === 'dodge') { g.globalAlpha = a * .5 * bump(p); for (let i = 0; i < 3; i++) { g.fillStyle = '#eafcff'; g.beginPath(); g.roundRect(-100 - i * 14, -22 - i * 22, 60, 6, 3); g.fill(); } g.globalAlpha = a; }
     if (o.back && r.trail) trail(g, r, tint); draw(g, k => hero(k, r, type, { t, gear, back: o.back }), null, 9); if (!o.back && r.trail) trail(g, r, tint); if (o.full && live && root.ArtFoes.FULL[type] && act !== 'fall' && act !== 'dodge') { g.save(); root.ArtFoes.FULL[type](g, t, r); g.restore(); } if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .4; draw(g, k => hero(k, r, type, { t, gear, back: o.back }), '#fff8e8', 9); } g.restore();
   } else {
-    const n = count(type, act), loop = LOOPS[act], f = loop ? Math.floor(((t + (o.seed || 0) * .37) / loop % 1 + 1) % 1 * n) : Math.min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = Math.min(3, Math.max(.4, Math.ceil(Math.hypot(m.a, m.b) * 5) / 5)), back = !!o.back; g.save(); g.scale(face, 1);
+    const M = o.foe && o.foe.side === 'foe' && o.foe.id ? acting(type, act, t, face, !!o.back, o, tall) : null, show = M && M.as || act;
+    const n = count(type, show), loop = LOOPS[show], f = loop ? Math.floor(((t + (o.seed || 0) * .37) / loop % 1 + 1) % 1 * n) : Math.min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = Math.min(3, Math.max(.4, Math.ceil(Math.hypot(m.a, m.b) * 5) / 5)), back = !!o.back; g.save(); g.scale(face, 1);
     if (act === 'windup') { halo(g, 6, -tall * .55, tall * .8, '#ff4a3a', .75 * p); }
-    const nm = root.ArtWild ? root.ArtWild.kind(o.named) : -1, B = nm >= 0 ? roomOf(type, act) : boxOf(type, act); g.drawImage(picture(type, act, f, back, d, false, carry, nm), -B[2], -B[3], B[0], B[1]); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; g.drawImage(picture(type, act, f, back, d, true, carry, nm), -B[2], -B[3], B[0], B[1]); } g.restore();
+    const nm = root.ArtWild ? root.ArtWild.kind(o.named) : -1, pic = picture(type, show, f, back, d, false, carry, nm); if (M) { g.translate(M.x, M.y); if (M.r) g.rotate(M.r); g.scale(M.w, M.h); }
+    laid(g, pic, d, M, tall); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; laid(g, picture(type, show, f, back, d, true, carry, nm), d, M, tall, true); g.globalAlpha = a; } if (M && M.look && pic.eyes) looks(g, pic.eyes, M, t, tall); if (M && M.bits >= 0 && !(root.Art.lite > 1)) litter(g, LITTER[type], M.bits, tall); g.restore();
   }
   if (under > 0 && under < 1) g.restore(); g.globalAlpha = a; if (live) { if (under) live.mole(g, t, under); if (act === 'drum') live.drummer(g, t); if (type === 'snail' && o.domed) live.snail(g, t, (o.domed === true ? 2.3 : o.domed) * 52 / z); } for (const s of o.status || []) if (STATUS[s]) { g.save(); STATUS[s](g, t, tall); g.restore(); } g.restore();
 }

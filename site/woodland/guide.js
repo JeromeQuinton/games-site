@@ -37,4 +37,14 @@ Content.guide = {
   skittle: { habit: 'Straw all through. Dreams of being further away.', trick: 'Shove it. It’ll thank you.' },
   'bun-baker': { habit: 'A neighbour, a tray, and a very good arm.', trick: 'Dodge the buns, or send them back.' }
 };
+// The hidden clearings somebody has found, in the order of the road, with what was said there. Nothing about the others.
+const sightsOf = id => ((root.ArtWild && root.ArtWild.SIGHTS) || {})[id];
+Content.clearings = save => {
+  const out = [], areas = Content.areas || {}, been = (save && save.areas) || {}, order = [...new Set([...(Content.questList ? Content.questList() : []).flatMap(q => (q.steps || []).map(s => s.area)), ...Object.keys(areas)])];
+  for (const id of order) { const A = areas[id], got = new Set((been[id] || {}).opened || []); if (!A || !A.map || !got.size) continue;
+    for (const c in A.marks) { const m = A.marks[c]; if (!m.secret || !sightsOf(m.secret)) continue; const y = A.map.findIndex(r => r.includes(c)), x = y < 0 ? 0 : A.map[y].indexOf(c); if (y >= 0 && got.has(c + ':' + Content.home(A, x, y).join())) out.push({ id: 'at-' + m.secret, secret: m.secret, name: m.name, area: A.name, say: m.say || [] }); } }
+  return out;
+};
+// Its sight, drawn to fit a square of side s. Flat lines on the ground are passed over for whatever stands up.
+Content.clearingPic = (g, s, id) => { const l = sightsOf(id), q = l && (l.find(o => o.r !== 0) || l[0]), K = root.ArtKit; if (!q || !K) return; const [w, h, x, y] = q.box, z = s / Math.max(w, h); g.save(); g.translate((s - w * z) / 2, (s - h * z) / 2); g.scale(z, z); g.translate(x, y); g.beginPath(); g.rect(-x, -y, w, h); g.clip(); K.draw(g, k => q.draw(k, K.rnd(5)), null, q.edge || 7); g.restore(); };
 })(typeof window === 'undefined' ? globalThis : window);

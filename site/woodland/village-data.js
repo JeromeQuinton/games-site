@@ -212,7 +212,7 @@ const CHATS = [
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },
-  { id: 'merchant', after: 'nettlecombe', unit: 'spirit', name: 'The lost merchant', line: 'He found the caravan. He still checks it’s there.', x: .347, y: .335, wall: '#E7D3F0', roof: '#7B5EA7' },
+  { id: 'merchant', after: 'nettlecombe', unit: 'lost-merchant', name: 'The lost merchant', line: 'He found the caravan. He still checks it’s there.', x: .347, y: .335, wall: '#E7D3F0', roof: '#7B5EA7' },
   { id: 'cottage', after: 'ferry-queue', unit: 'worker', name: 'A cottage from the queue', line: 'It waited its turn. This was its turn.', x: .61, y: .335, wall: '#FFF3D7', roof: '#C9583F' },
   { id: 'night', after: 'eel-locks', unit: 'worker', name: 'The night shift', line: 'Curtains shut. He’s asleep, at last. Shh.', x: .775, y: .335, wall: '#A9C3D6', roof: '#33506B' },
   { id: 'mrs-tuft', after: 'bell-barge', unit: 'passenger', name: 'Mrs Tuft', line: 'Next door to Mr Tuft. There’s a gate in the hedge.', x: .213, y: .272, wall: '#F3D9C0', roof: '#5FA35B' },

@@ -1070,3 +1070,142 @@ function wayOut(g, x, y, s, o) {
 }
 root.Art.prop = (g, type, x, y, s, o) => type === 'way-out' ? wayOut(g, x, y, s, o || {}) : prop0(g, type, x, y, s, o);
 })(typeof window === 'undefined' ? globalThis : window);
+
+// ---- the neighbours. Everybody who is neither in the party nor a foe: they stand, wait, wave, talk, duck and cheer in their own way. Looks only.
+// Art.folk(g, type, x, y, size, o): o.who is the thing in the world, or a name that stays the same. In the village o.life says what goes on: { me, folk, say, hear, press, fresh:[x, since] }.
+// One small picture is kept for each person and redrawn at most 15 times a second, and only when a limb or the face has changed. Hops, leans and breathing move that picture, on every frame.
+(function (root) {
+'use strict';
+const { TAU, INK, ell, canvas, clamp, ease, wave, bump, draw, oval } = root.ArtKit, { CAST } = root.ArtCast, { HEROES } = root.ArtHeroes, M = root.ArtMove, { rigNow } = root.ArtGear, cos = Math.cos, abs = Math.abs, SAME = { owl: 'owlet', ferryman: 'ferrywoman' };
+// sleeve and hand, and how tall, for the small folk who share one body
+const LIMB = { miller: ['#6f9fe0', '#f4f4f4', 1.12], baker: ['#ffffff', '#f3c48a', 1], worker: ['#ffbe4a', '#8a86a4', 1], passenger: ['#4fbf9a', '#e8bd8f', 1], apprentice: ['#ff8a5a', '#c98a6a', .9], ferrywoman: ['#3fa0c0', '#c08a5c', 1.06], astronomer: ['#4a56b8', '#8a5a44', 1], alder: ['#8a5fc4', '#e4e2ea', 1.12], pedlar: ['#7a5fc0', '#f4b877', 1] };
+const HAT = new Set(['miller', 'worker', 'ferrywoman', 'alder', 'pedlar']), BUSY = { spirit: 7, faceless: 7, toller: 8, racer: 8, snail: 8, duckling: 8, purl: 5, 'starter-calm': 6, 'bell-calm': 6, 'engine-calm': 6, 'root-calm': 5, 'stag-calm': 4 };
+const FEELS = { proud: 'happy', sad: 'worried', surprised: 'shock', angry: 'cross', shy: 'shy', laugh: 'laugh' };
+const REST_R = [23.5, -19], REST_L = [-19.7, -18.7], lite = () => root.Art.lite | 0, mixr = (a, b, u) => a + (b - a) * u, put = (r, R, L) => { if (R) r.R = R; if (L) r.L = L; };
+const hop = (t, w, h) => -abs(wave(t * w)) * h, chat = t => wave(t * 23) + .6 * wave(t * 13.7) > -.15; // a mouth that opens and shuts like speech
+
+// ---- how each one passes the time: how they stand, then the things they do now and then. u goes 0 to 1, a is seconds in.
+const WAIT = {
+  baker: [(r, b, t) => { b.rot = wave(t * .9) * .015; }, [2.2, (r, b, u, a) => { const s = wave(a * 17) * 5; put(r, [6 + s, -27 - s * .4], [0 - s, -25 + s * .4]); r.mood = 'happy'; r.fx = 'flour'; b.sy *= 1 + s * .003; }], [1.8, (r, b, u) => { r.head = -.22 * bump(u); b.rot = -.05 * bump(u); r.mood = 'laugh'; put(r, [3, -26], [-1, -24]); }]],
+  miller: [(r, b) => { b.rot = -.1; r.head = .08; r.rl = -.35; put(r, [2, -25], [8, -28]); }, [2.6, (r, b, u) => { const k = bump(u); b.rot = -.1 + .06 * k; r.head = -.2 * k; put(r, [mixr(2, 26, k), mixr(-25, -78, k)], [-22, -18]); }], [2, (r, b, u) => { b.rot = -.1 + ease(bump(u)) * .2; r.mood = u > .3 && u < .8 ? 'laugh' : 'calm'; }]],
+  ferrywoman: [(r, b, t) => { b.rot = wave(t * .8) * .035; b.dx = wave(t * .8) * 2; }, [3.2, (r, b, u) => { const k = clamp(bump(u) * 2); put(r, [mixr(23, 31, k), mixr(-19, -76, k)]); b.rot = .09 * k; r.head = .06 * k; }], [2, (r, b, u) => { b.sy = 1 - .05 * bump(u); r.head = .12 * bump(u); r.mood = u > .2 && u < .8 ? 'sleep' : 'calm'; }]],
+  apprentice: [(r, b, t) => { const s = wave(t * 3.1); b.rot = s * .045; b.hop = -Math.max(0, wave(t * 6.2)) * 1.5; r.rl = -.3 * Math.max(0, wave(t * 9)); put(r, null, [-14, -20]); }, [1.7, (r, b, u, a) => { b.hop = hop(a, 7.5, 7); const s = wave(a * 7.5); put(r, [30, -30 + s * 9], [-28, -30 - s * 9]); r.mood = 'happy'; }], [2, (r, b, u) => { const k = clamp(bump(u) * 2); put(r, [mixr(23, 24, k), mixr(-19, -84, k)], [mixr(-19, -14, k), mixr(-19, -82, k)]); r.head = .1 * k; }]],
+  worker: [(r, b, t) => { b.sy = .97 + wave(t * 1.4) * .015; r.head = .07; put(r, [22, -14], [-18, -14]); }, [2.8, (r, b, u) => { const k = clamp(bump(u) * 1.8); b.sy = 1 + .1 * k; b.sx = 1 - .05 * k; put(r, [mixr(22, 26, k), mixr(-14, -86, k)], [mixr(-18, -26, k), mixr(-14, -84, k)]); r.head = -.16 * k; if (k > .3) { r.mood = 'sleep'; r.mouth = 'shock'; } }]],
+  passenger: [(r, b, t) => { const s = wave(t * 1.1); b.rot = s * .04; b.dx = s * 2; put(r, null, [-6, -26]); }, [2.6, (r, b, u) => { b.look = u > .15 && u < .5 ? -1 : 0; r.head = u > .5 && u < .85 ? -.12 : 0; r.mood = 'worried'; b.sy = 1 + .05 * bump(u); }], [1.6, (r, b, u) => { const k = bump(u); r.head = .2 * k; b.rot = .08 * k; put(r, [28, mixr(-19, -24, k)], [mixr(-6, 12, k), -22]); }]],
+  astronomer: [(r, b, t) => { r.head = -.16 + wave(t * .7) * .03; b.rot = -.05; put(r, null, [-20, -24]); }, [3, (r, b, u, a) => { const k = clamp(bump(u) * 2.2); r.head = -.24; b.rot = -.08; put(r, [mixr(23, 36, k) + wave(a * 5) * 2, mixr(-19, -78, k)]); r.mood = 'happy'; }], [2, (r, b, u, a) => { const s = wave(a * 9) * 3; put(r, [14 + s, -30], [4, -27 - s]); r.head = .12; }]],
+  alder: [(r, b, t) => { b.sy = .985 + wave(t * 1.1) * .012; r.head = .05; }, [3.4, (r, b, u) => { const k = bump(u); b.sy = 1 + (u < .4 ? .035 : -.05) * k; r.head = u < .4 ? -.06 : .16 * k; r.mood = 'worried'; }], [2.4, (r, b, u) => { r.head = -.1 * bump(u); b.look = u > .25 && u < .75 ? -1 : 0; }]],
+  pedlar: [(r, b, t) => { b.rot = wave(t * 1.6) * .03; const s = wave(t * 5) * 2; put(r, [6 + s, -25], [1 - s, -24]); r.mood = 'happy'; }, [1.2, (r, b, u) => { b.sy = 1 - .1 * bump(u * 2); b.hop = -12 * bump(u * 1.6 - .6); r.mood = 'happy'; }], [2.4, (r, b, u, a) => { const k = clamp(bump(u) * 2); put(r, [mixr(6, 40, k), mixr(-25, -44, k) + wave(a * 6) * 3], [mixr(1, -30, k), mixr(-24, -36, k)]); r.mood = 'laugh'; }]],
+  owlet: [() => {}, [4.6, (r, b, u) => { if (u < .72) { const k = ease(u / .72); b.sy = 1 - .16 * k + (u > .4 ? wave(u * 40) * .012 : 0); b.sx = 1 + .06 * k; b.rot = .2 * k; r.mood = u > .15 ? 'sleep' : 'calm'; if (u > .35) r.fx = 'z'; } else { const k = clamp((u - .72) / .28); b.hop = -14 * bump(k * 1.6); r.mood = 'shock'; r.la = r.ra = -1.6 * (1 - k); b.dx = wave(k * 40) * 2 * (1 - k); } }]],
+  spirit: [(r, b, t) => { b.rot = wave(t * 1.1) * .05; }, [2.8, (r, b, u) => { const k = bump(u); r.ra = -1 * k; b.rot = -.06 * k; b.look = u > .55 && u < .85 ? -1 : 0; }]],
+  faceless: [(r, b, t) => { b.rot = wave(t * .9) * .06; }, [2.6, (r, b, u) => { const k = bump(u); b.rot = .16 * k; b.sy = 1 - .05 * k; r.ra = -.9 * k; }]],
+  toller: [() => {}, [1.6, (r, b, u, a) => { b.dx = wave(a * 26) * 1.6 * bump(u); b.sy = 1 + .05 * bump(u); }], [1.8, (r, b, u) => { b.sy = 1 + .13 * bump(u); b.sx = 1 - .05 * bump(u); }]],
+  racer: [(r, b, t) => { b.dx = wave(t * 31) * .5; }, [1.5, (r, b, u, a) => { b.dx = wave(a * 60) * 2; b.rot = -.1 * bump(u); }]],
+  duckling: [(r, b, t) => { b.rot = wave(t * 2.2) * .05; }, [1, (r, b, u) => { b.rot = .55 * bump(clamp(abs(u * 2 % 1))); }], [1.2, (r, b, u) => { b.look = u > .2 && u < .7 ? -1 : 0; b.hop = -5 * bump(u * 2); }]],
+  snail: [(r, b, t) => { b.dx = wave(t * .9) * 34; b.dy = wave(t * 1.8) * 9; b.rot = cos(t * .9) * .09; b.look = cos(t * .9) < 0 ? -1 : 1; b.fixed = 1; }],
+  knight: [(r, b, t) => { b.sy = 1 + wave(t * 1.5) * .01; }, [2.2, (r, b, u) => { const k = bump(u); r.la = -.9 * k; r.head = -.14 * k; b.sy = 1 + .05 * k; }], [2, (r, b, u) => { r.head = wave(u * 12) * .1; }]],
+  stag: [(r, b, t) => { b.sy = 1 + wave(t * 1.2) * .012; }, [2.6, (r, b, u) => { r.head = .3 * bump(u); }], [1.2, (r, b, u) => { r.head = wave(u * 25) * .09 * bump(u); r.ear = wave(u * 40) * .4; }]],
+  sorrel: [(r, b, t) => { r.tail = wave(t * 2) * .16; }, [2.4, (r, b, u, a) => { r.head = -.12 * bump(u); r.ear = .1; b.sy = 1 + .05 * bump(u); r.tail = wave(a * 9) * .4; r.mood = 'happy'; }], [2, (r, b, u) => { b.look = u > .2 && u < .7 ? -1 : 0; }]],
+  kit: [(r, b, t) => { b.rot = -.05; r.tail = wave(t * 1.4) * .2; }, [2.2, (r, b, u) => { b.look = u > .15 && u < .55 ? -1 : 0; b.sy = 1 - .06 * bump(u); r.ear = -.25; }], [1.4, (r, b, u, a) => { b.rot = wave(a * 9) * .07; r.la = -1.2 * bump(u); r.mood = 'happy'; }]],
+  moss: [(r, b, t) => { b.sy = 1 + wave(t * 1.8) * .025; b.sx = 1 - wave(t * 1.8) * .02; }, [1.3, (r, b, u) => { b.sy = u < .25 ? 1 - .5 * u : 1 + .06 * bump(u); b.hop = -20 * bump(clamp((u - .25) / .6)); r.ll = .7 * bump(u); r.rl = -.7 * bump(u); r.mood = 'happy'; }]],
+  purl: [(r, b, t) => { b.hop = hop(t, 2.6, 2.5); r.ear = wave(t * 1.3) * .08; }, [1.4, (r, b, u, a) => { b.hop = hop(a, 9, 9); r.ear = .3 * wave(a * 18); r.mood = 'laugh'; }], [1.8, (r, b, u) => { r.ear = -.35 * bump(u); r.head = .12 * bump(u); }]],
+  brass: [(r, b, t) => { b.sy = 1 + wave(t * 1.3) * .018; b.rot = wave(t * .65) * .02; }, [2.8, (r, b, u) => { const k = clamp(bump(u) * 1.6); b.sy = 1 + .07 * k; r.la = -2.6 * k; r.head = -.12 * k; r.mood = k > .4 ? 'sleep' : 'calm'; }]],
+  nim: [(r, b, t) => { r.head = wave(t * .8) * .04; }, [3, (r, b, u) => { r.head = .22 * clamp(bump(u) * 2); b.sy = 1 - .03 * bump(u); }], [1, (r, b, u, a) => { b.dx = wave(a * 34) * 1.6; b.sx = 1 + .08 * bump(u); r.la = r.ra = -.7 * bump(u); }]]
+};
+const PLAIN = [(r, b, t) => { b.sy = 1 + wave(t * 1.3) * .015; }];
+
+// ---- what they do about other people. a is seconds since it began.
+const DO = {
+  // A small start, up on the toes, then a wave, a tipped hat or whatever else they have.
+  greet(r, b, a, t, q) { const u = clamp(a / .16), up = clamp((a - .16) / .22), on = a < .3 ? 0 : a < 1.35 ? 1 : 1 - clamp((a - 1.35) / .25), w = wave((a - .3) * 15); r.mood = a < .22 ? 'shock' : 'happy'; if (q.says && a > .3) r.mouth = chat(t) ? 'happy' : 'calm'; b.sy = 1 - .13 * bump(u) + .07 * bump(up); b.hop = -11 * bump(up);
+    if (q.type === 'knight' || q.type === 'toller') { q.args.act = 'bow'; q.args.p = clamp(a / 1.6); b.hop = 0; return; } if (q.type === 'duckling' || q.type === 'racer') { q.args.act = 'cheer'; return; }
+    if (HAT.has(q.type)) { const dip = bump(clamp((a - .55) / .7)); if (on) put(r, [27, -78 + dip * 4]); b.rot = .17 * dip; r.head = .16 * dip; if (q.type === 'pedlar') put(r, null, [-30, -36]); } else if (LIMB[q.type]) { if (on) put(r, [37 + w * 8, -76 + abs(w) * 4]); b.rot = -.05 * on; } else { r.la = (-2.3 + w * .35) * on; if (q.type === 'owlet' || q.type === 'nim') r.ra = r.la; if (q.type === 'spirit' || q.type === 'faceless') r.ra = (-1.6 + w * .4) * on; b.rot = w * .09 * on; b.hop -= 7 * bump(clamp((a - .7) / .3)) + 5 * bump(clamp((a - 1.05) / .25)); r.ear = w * .2; r.tail = w * .4; if (q.type === 'stag') r.head = -.2 * on; } },
+  // The mouth goes with the line, and the hands and the whole body with its mood.
+  talk(r, b, a, t, q) { const m = FEELS[q.mood] || q.mood || 'calm', open = chat(t) && a < q.T - .25, beat = wave(a * 4.6), beat2 = wave(a * 2.9 + 1); r.mood = m === 'laugh' ? 'happy' : m; r.mouth = open ? m === 'worried' || m === 'shock' || m === 'shy' ? 'shock' : 'happy' : m === 'happy' || m === 'laugh' ? 'calm' : m; q.args.act = q.type === 'toller' || q.type === 'racer' ? 'talk' : q.args.act;
+    if (m === 'happy' || m === 'laugh') { const pr = q.mood === 'proud'; b.hop = pr ? 0 : hop(a, 4.6, 5); b.sy = 1 + (pr ? .06 : 0) + beat * .02; b.rot = pr ? -.09 : beat * .03; put(r, pr ? [4, -28] : [36, -52 + beat * 12], pr ? [-26, -22] : [-33, -46 - beat * 9]); r.la = -.9 - beat * .4; r.head = pr ? -.1 : beat * .05; r.tail = wave(a * 9) * .3; }
+    else if (m === 'worried') { const sad = q.mood === 'sad'; b.sy = sad ? .93 : .96; b.rot = sad ? .06 : beat2 * .02; r.head = sad ? .17 + beat2 * .03 : beat * .07; if (sad) put(r, [21, -13], [-15, -13 - Math.max(0, beat2) * 10]); else { const s = wave(a * 13) * 2.5; put(r, [7 + s, -30], [1 + s, -27]); b.dx = wave(a * 19) * .7; } r.la = -.4; r.ear = .25; r.tail = -.2; }
+    else if (m === 'shock') { const k = bump(clamp(a / .3)); b.hop = -14 * k; b.sy = 1.05 + beat * .02; b.rot = -.08; put(r, [38, -58 + beat * 4], [-35, -54 - beat * 4]); r.la = -1.7; r.ear = -.25; }
+    else if (m === 'cross') { b.rot = .08 + Math.max(0, beat) * .05; b.sy = 1 + beat * .025; put(r, [33, -33 + abs(beat) * 8], [-25, -21]); r.la = -.5; r.rl = -.4 * Math.max(0, wave(a * 9)); r.head = beat * .05; }
+    else { b.sy = 1 + beat * .018; b.rot = beat2 * .03; put(r, [31 + beat2 * 4, -34 - Math.max(0, beat) * 14], beat2 > .3 ? [-28, -30] : null); r.la = -.3 - Math.max(0, beat) * .7; r.head = beat * .045; } },
+  // Somebody else has the word: turned to them, a nod now and then.
+  hear(r, b, a, t, q) { const n = (a + q.st.seed) % 2.4; r.head = n < .7 ? .16 * bump(n / .35 % 1) : -.05; b.rot = .05; if (q.mood === 'laugh' || q.mood === 'happy' || q.mood === 'proud') r.mood = 'happy'; else if (q.mood === 'worried' || q.mood === 'sad') r.mood = 'worried'; },
+  // A fight is close: down, hands over the head, until it stops.
+  duck(r, b, a) { const k = ease(clamp(a / .2)); r.mood = a < .35 ? 'shock' : 'worried'; b.hop = -9 * bump(clamp(a / .2)); b.sy = 1 - .27 * k; b.sx = 1 + .1 * k; b.dx = wave(a * 34) * 1.3 * k; b.rot = -.06 * k; put(r, [21, -84], [-16, -84]); r.la = -1.9 * k; r.head = .12 * k; r.hy = 5 * k; r.ear = .4 * k; r.tail = -.3 * k; r.ll = .3 * k; r.rl = -.3 * k; },
+  cheer(r, b, a, t, q) { const s = abs(wave(a * 7)), w = wave(a * 14); r.mood = 'laugh'; b.hop = -24 * s; b.sy = .9 + .16 * s; b.sx = 1.05 - .08 * s; put(r, [36 + w * 3, -82], [-34 + w * 3, -80]); r.la = r.ra = -2.3 + w * .25; r.ll = .35 * s; r.rl = -.35 * s; r.tail = w * .35; r.ear = -.2 * s; r.head = -.08; if (q.type === 'toller' || q.type === 'racer' || q.type === 'duckling') { q.args.act = 'cheer'; b.hop = 0; b.sx = b.sy = 1; } },
+  // Helped: two jumps, then arms wide and a squeeze.
+  thanks(r, b, a, t, q) { if (a < .9) return DO.cheer(r, b, a, t, q); const v = a - .9, k = clamp(v / .25), h = clamp((v - .3) / .2), s = wave(v * 6); r.mood = 'laugh'; put(r, [mixr(23, mixr(42, 9, h), k), mixr(-19, mixr(-46, -31, h), k)], [mixr(-20, mixr(-38, 5, h), k), mixr(-19, mixr(-46, -28, h), k)]); r.la = r.ra = -1.4 * k; b.rot = .1 * h + s * .05 * h; b.sy = 1 - .05 * h; r.head = .12 * h; },
+  // Something new to look at: chin up, a hand out to it.
+  look(r, b, a, t, q) { r.mood = a < .8 ? 'shock' : 'happy'; b.hop = -10 * bump(clamp(a / .3)); r.head = -.2; b.rot = -.05; b.sy = 1.03; r.la = -.8; const s = wave(a * 5) * 3; put(r, (a + q.st.seed) % 3.2 < 1.7 ? [40, -62 + s] : [20, -36], (a + q.st.seed) % 3.2 < 1.7 ? null : [6, -34]); },
+  // Two people pass: a lifted hand and a smile, nothing more.
+  pass(r, b, a, t, q) { const k = bump(clamp(a / 1.1)); r.mood = 'happy'; r.head = -.1 * k; if (q.go) { put(r, [mixr(23, 34, k), mixr(-19, -66, k)]); if (!LIMB[q.type]) r.la = -1.9 * k; return; } b.rot = .07 * k; if (HAT.has(q.type)) put(r, [mixr(23, 27, k), mixr(-19, -78, k)]); else { put(r, [mixr(23, 35, k) + wave(a * 14) * 4 * k, mixr(-19, -68, k)]); r.la = -1.9 * k; } }
+};
+const LONG = { greet: 1.6, thanks: 2.6, cheer: 1.7, pass: 1.1 };
+
+// ---- what each of them knows
+const kept = new Map(), near = new WeakMap(); let seeds = 0;
+function start(st, act, t, more) { if (st.act !== act || more) { st.act = act; st.since = t; st.R0 = 0; } }
+// On the road and in the areas: the party, fights and who is speaking, read from the world and never written to it.
+function sense(st, who, type, t, q) {
+  const P = root.Play, W = P && P.W; if (!W || !W.units) return 'idle'; const L = W.units.find(u => u.id === W.lead) || W.units[0], X = P.life || {}, V = X.voice; q.calm = !!X.calm; if (!L) return 'idle';
+  if (!(t - st.look < .15)) { st.look = t; st.d = Math.hypot(L.x - who.x, L.y - who.y); let f = null, m = 4.6; for (const e of W.foes) if (e.awake && !e.dead && !(e.duel && e.duel !== 'on')) { const d = Math.hypot(e.x - who.x, e.y - who.y); if (d < m) { m = d; f = e; } } st.foe = f && { x: f.x };
+    if (f) st.scared = t; if (st.d > 10) st.seen = false; if (who.walk) st.led = true; else if (st.led) { const g = W.goals && W.goals[W.goal]; if (!g || g.do !== 'escort') { st.led = false; st.glad = t; } }
+    if (W.done && !st.done && W.t > 1) { st.done = true; if (st.d < 12) st.glad = t; } }
+  if (!st.foe && st.scared && t - st.scared > .6) { st.scared = 0; if (st.d < 9) start(st, 'cheer', t, 1); }
+  const mine = X.talk && X.talk.u === who ? { mood: type === 'racer' ? 'proud' : 'calm', T: X.talk.T, at: t - X.talk.t } : V && (SAME[V.who] || V.who) === type && V.name && V.name === who.name ? V : null;
+  if (st.foe) { q.to = st.foe.x - who.x; return 'duck'; } if (abs(L.x - who.x) > .15) q.to = L.x - who.x; if (st.d > 8) q.to = 0;
+  const on = () => LONG[st.act] && t - st.since < LONG[st.act];
+  if (mine) { q.mood = mine.mood; q.T = mine.T; q.at = mine.at; st.spoke = true; if (!st.seen) { st.seen = true; start(st, 'greet', t, 1); } if (st.act === 'greet' && on() && !/sad|worried|cross|angry/.test(mine.mood)) { q.says = true; return 'greet'; } return 'talk'; }
+  if (!V && st.spoke && !st.gave && who.m && (who.m.then || []).some(e => e.do === 'give' || e.do === 'flag' || e.do === 'terrain')) { st.gave = true; st.glad = t; }
+  if (st.glad) { st.glad = 0; start(st, 'thanks', t, 1); } if (!st.seen && st.d < 4.8) { st.seen = true; start(st, 'greet', t, 1); }
+  if (on()) return st.act; if (V && who.said && st.d < 5) { q.mood = V.mood; return 'hear'; } return 'idle';
+}
+// In the village the same things come from what the village passes in.
+function home(st, life, t, q) {
+  const me = life.me, to = x => { if (me && abs(x - me.x) > .004) q.to = x - me.x; }; q.calm = !!life.calm; q.go = !!(me && me.go);
+  if (life.say) { q.mood = life.say.mood; q.T = life.say.T || 2.9; q.at = life.say.at; return 'talk'; } if (life.hear) { q.mood = life.hear.mood; return 'hear'; }
+  if (life.press) { if (!(t - st.pressed < .3)) start(st, 'greet', t, 1); st.pressed = t; } if (st.act === 'greet' && t - st.since < LONG.greet) { q.says = !!life.press; return 'greet'; } if (life.press) { q.mood = 'happy'; q.T = 9; return 'talk'; }
+  if (life.fresh && !q.go) { to(life.fresh[0]); return 'look'; }
+  if (me && !me.still && life.folk && !(t - st.look < .2)) { st.look = t; for (const o of life.folk) if (o !== me && !o.still && (o.go || me.go) && abs(o.x - me.x) < .085 && abs(o.y - me.y) < .1 && !(t - (st.met || -99) < 14)) { st.met = t; st.other = o; start(st, 'pass', t, 1); } }
+  if (st.act === 'pass' && t - st.since < LONG.pass) { if (!q.go && st.other) to(st.other.x); return 'pass'; } return 'idle';
+}
+
+function figure(type) { return HEROES[type] || CAST[type]; }
+// Arms that can reach: the short sleeve is turned the same way beneath, so there is only ever one arm to see.
+function arms(k, r, type) { const L = LIMB[type]; if (!L || k.back) return; k.at(0, 0, 0, 1, () => { for (const [h, x, on] of [[r.hl, -15, r.onL], [r.hr, 18, r.onR]]) if (on) { const mx = (x + h[0]) / 2 + (x > 0 ? 1 : -1) * (h[1] < -62 && abs(h[0]) < 30 ? 21 : 3), my = (-34 + h[1]) / 2 + 3; k.l(`M${x} -34Q${mx.toFixed(1)} ${my.toFixed(1)} ${h[0].toFixed(1)} ${h[1].toFixed(1)}`, L[0], 9.5, 1); k.f(ell(h[0], h[1], 7.4), L[1]); } }, L[2]); }
+const FX = {
+  flour(k, t) { for (let i = 0; i < 5; i++) { const u = (t * 1.5 + i / 5) % 1; k.f(ell(4 + wave(i * 2.4) * (8 + u * 24), -28 - u * 20 + u * u * 14, 4.5 * (1 - u * .6)), '#fffaf0', 1.4); } },
+  z(k, t) { for (let i = 0; i < 2; i++) { const u = (t * .45 + i * .5) % 1; k.at(26 + u * 14, -56 - u * 26, 0, .6 + u * .6, () => k.l('M-6 -6H6L-6 6H6', '#d9c8ff', 3.4, 1)); } }
+};
+function paint(st, type, r, args, d, area, B) {
+  const w = Math.ceil(B[0] * d), h = Math.ceil(B[1] * d); let c = st.c; if (!c) c = st.c = canvas(w, h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), fig = figure(type); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(d, 0, 0, d, B[2] * d, B[3] * d);
+  const body = k => { fig(k, r, args); arms(k, r, type); if (r.fx && lite() < 2) FX[r.fx](k, args.t); };
+  if (area && lite() < 2) { g.globalAlpha = .4; draw(g, k => { if (k.pass) return; g.strokeStyle = '#f3ead0'; body(k); }, null, 15.5); g.globalAlpha = 1; }
+  draw(g, body, null, area ? 9 : 7);
+}
+const FOLKBOX = [142, 166, 73, 136], HEROBOX = [178, 186, 86, 156], BOXES = [252, 214, 118, 174], NONE = { dx: 0, dy: 0, hop: 0, rot: 0, sx: 1, sy: 1, look: 0, fixed: 0 };
+// At most one picture is redrawn in a frame, or two in the village, where nothing else is going on. Whoever has waited longest goes first.
+let turn = 1, used = 0, longest = 0, next = 0, tight = false, clock = 0;
+function count(st) { if (st.n === turn) { const now = performance.now(); tight = now - clock > 30; clock = now; turn++; used = 0; longest = next; next = 0; } st.n = turn; }
+function may(st, area) { if (!st.c) return true; st.wait = (st.wait || 0) + 1; if (used < (area || tight || lite() ? 1 : 2) && st.wait > longest) { used++; return true; } next = Math.max(next, st.wait); return false; }
+function folk(g, type, x, y, size, o = {}) {
+  type = SAME[type] || type; const fig = figure(type); if (!fig) return false; const who = o.who, t = o.t || 0, box = typeof who === 'string' ? kept : near; let st = box.get(who); if (!st || t < st.t - .5 || st.type !== type) box.set(who, st = { type, c: st && st.c, seed: seeds++ * .618 % 1, act: 'idle', since: t, t, face: 0, turned: -9, look: -9, drawn: -9, b: { ...NONE }, hr: [...REST_R], hl: [...REST_L] });
+  const area = !o.life, dt = clamp(t - st.t, 0, .1), q = { type, st, args: { t, pose: 'idle', p: 0, type, act: 'idle' }, to: 0 }; st.t = t; count(st);
+  let act = area ? sense(st, who, type, t, q) : home(st, o.life, t, q); const told = area && o.act && o.act !== 'idle' ? o.act : null, go = told === 'run' || q.go; if (told && told !== 'run') act = 'told'; if (act !== st.act) start(st, act, q.at !== undefined && act === 'talk' ? Math.max(q.at, st.act === 'talk' ? st.since : q.at) : t); else if (act === 'talk' && q.at > st.since) st.since = q.at;
+  const a = Math.max(0, t - st.since), base = type.replace('-calm', ''), b = { ...NONE }, own = go && !LIMB[type] && !HEROES[type] && type !== 'stag' && type !== 'spirit' && type !== 'faceless', r = rigNow(told === 'run' && own ? 'run' : told && M.COUNT[told] ? M.OLD[told] === 'cheer' ? 'cheer' : 'idle' : 'idle', 0, t); r.x = own ? r.x : 0; r.cast = 0; r.blink = (t * .31 + st.seed) % 1 < .04; r.bob = 0; if (!told) { r.sq = 1; r.head = 0; r.la = 0; }
+  if (told) { q.args.act = told; q.args.p = o.p || 0; q.args.pose = M.OLD[told] || 'idle'; if (told === 'run' && !own) q.args.act = 'idle'; }
+  if (go && !own) { const s = t * 12.5 + st.seed * 6; r.ll = wave(s) * .8; r.rl = -wave(s) * .8; r.la = -wave(s) * .6; r.ra = wave(s) * .4; r.tail = wave(s) * .25; r.ear = -.1; q.args.pose = 'walk'; b.hop = -abs(cos(s)) * 7; b.sy = 1 + abs(cos(s)) * .03; b.rot = .08; put(r, [23 - wave(s) * 9, -20], [-19 + wave(s) * 9, -20]); if (act === 'pass' || act === 'talk') DO[act](r, b, a, t, q); }
+  else if (DO[act]) DO[act](r, b, a, t, q);
+  else if (!told) { const L = WAIT[base] || PLAIN; L[0](r, b, t + st.seed * 20); const n = L.length - 1; if (n && !b.fixed) { const every = 6.5 + st.seed * 3, v = t + st.seed * every * 1.7 + 2.2, i = Math.floor(v / every), [long, f] = L[1 + (i + Math.floor(st.seed * 7)) % n], s = v - i * every; if (s < long) f(r, b, s / long, s); } if (base !== type) { b.hop *= .3; b.dx = 0; } }
+  if (q.calm) { b.hop *= .2; b.dx *= .15; b.rot *= .6; b.sy = 1 + (b.sy - 1) * .6; }
+  // Hands and body slide from one thing to the next.
+  const ks = 1 - Math.exp(-dt * 20), R = r.R || REST_R, L = r.L || REST_L; for (const i of [0, 1]) { st.hr[i] += (R[i] - st.hr[i]) * ks; st.hl[i] += (L[i] - st.hl[i]) * ks; } for (const n of ['rot', 'sx', 'sy', 'dx']) b[n] = st.b[n] += (b[n] - st.b[n]) * (1 - Math.exp(-dt * 26));
+  r.hr = st.hr.map(v => Math.round(v / 1.5) * 1.5); r.hl = st.hl.map(v => Math.round(v / 1.5) * 1.5); r.onR = LIMB[type] && Math.hypot(st.hr[0] - REST_R[0], st.hr[1] - REST_R[1]) > 3; r.onL = LIMB[type] && Math.hypot(st.hl[0] - REST_L[0], st.hl[1] - REST_L[1]) > 3; if (LIMB[type]) { r.ra = Math.atan2(18 - r.hr[0], r.hr[1] + 34) + .35; r.la = Math.atan2(-15 - r.hl[0], r.hl[1] + 34) - .3; }
+  // They turn to whoever matters, and round again when it is over. A turn is a quick narrowing, not a jump.
+  const way = b.fixed ? b.look : go || told ? (o.face === -1 ? -1 : 1) : (act !== 'idle' && q.to ? (q.to < 0 ? -1 : 1) : area && st.d < 4 && q.to ? (q.to < 0 ? -1 : 1) : (o.face === -1 ? -1 : 1)) * (act === 'idle' && b.look ? b.look : 1); if (!st.face) st.face = way; if (way !== st.face && t - st.turned > .25) { st.face = way; st.turned = t; } const tu = clamp((t - st.turned) / .14), turn = tu < 1 ? (tu < .5 ? -(1 - tu * 1.5) : tu * 1.5 - .5) : 1;
+  const B = M.BOX[type] || M.BOX[base] || (LIMB[type] ? FOLKBOX : HEROES[type] ? HEROBOX : BOXES), z = size / 100 * (area || base !== 'knight' ? M.BIG[type] || 1 : 1), m = g.getTransform(), d = clamp(Math.ceil(Math.hypot(m.a, m.b) * z * (area ? 5 : 10)) / (area ? 5 : 10), .4, 3), n1 = v => Math.round((v || 0) * 9), tick = go || told ? Math.floor(t * 15) : r.fx || q.args.act !== 'idle' ? Math.floor(t * 12) : BUSY[type] ? Math.floor(t * BUSY[type]) : 0;
+  const key = [r.mood, r.mouth, r.blink, r.hr, r.hl, n1(r.head), n1(r.la), n1(r.ra), n1(r.ll), n1(r.rl), n1(r.tail), n1(r.ear), n1(r.hy / 9), tick, d, q.args.act].join(), gap = [.066, .09, .13][lite()] || .13; if (key !== st.key && (t - st.drawn > gap || t < st.drawn || !st.c) && may(st, area)) { st.wait = 0; st.key = key; st.drawn = t; paint(st, type, r, q.args, d, area, B); }
+  const up = clamp(-b.hop / 70), dx = b.dx * z, dy = b.dy * z; if (area) oval(g, x + dx, y + dy + z, (M.TALL[type] < 50 ? 15 : type === 'stag' ? 56 : 33) * z * (1 - up), (M.TALL[type] < 50 ? 5 : 10) * z * (1 - up), 'rgba(6,16,24,.42)'); else oval(g, x + dx, y + dy, (/^(stag|starter)/.test(type) ? .58 : .34) * size * (M.BIG[type] || 1) * (1 - up), size * .11, 'rgba(8,20,26,.38)');
+  g.save(); g.translate(x + dx, y + dy + b.hop * z); g.scale(st.face * turn * z, z); g.rotate(b.rot); g.scale(b.sx, b.sy); g.drawImage(st.c, -B[2], -B[3], B[0], B[1]); g.restore();
+}
+const actor0 = root.Art.actor; root.Art.actor = (g, type, x, y, s, o) => o && o.who && figure(SAME[type] || type) ? folk(g, type, x, y, s, o) : actor0(g, type, x, y, s, o); root.Art.folk = folk; root.ArtFolk = { WAIT, DO, LIMB, near, kept };
+})(typeof window === 'undefined' ? globalThis : window);

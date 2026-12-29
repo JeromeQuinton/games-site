@@ -191,7 +191,7 @@ function hero(k, r, id, o) {
     else { if (bd.rings) for (let y = -36; y < -20; y += 6) k.l(`M-17 ${y}q4 4 8 0t8 0t8 0t8 0`, '#f0f8fa', 1.500); if (bd.plate) { if (!back) { k.d('M-16 -42C-12 -28 -4 -24 1 -23V-43ZM16 -42C14 -28 8 -24 3 -23V-43Z', '#ffffff', .35); k.l('M1 -42V-22', STEEL[br][1], 2); k.d(ell(1, -33, 4.500), bq); } } if (bd.bark) k.l('M-14 -40C-10 -30 -16 -22 -12 -12M0 -42C4 -32 -3 -22 2 -10M12 -40C15 -30 9 -22 13 -12', '#d9a870', 2); if (bd.straps) k.l('M-14 -43L15 -20', '#4a2818', 4.500); if (bd.long) k.d('M-25 -9C-14 -4 14 -4 26 -9L27 -5C14 0 -14 0 -26 -5Z', bq); k.d('M-21 -21H21V-15H-21Z', mix(coat[1], INK, .35)); if (k.pass) k.f('M-4 -22.500H7V-13.500H-4Z', br === 'common' ? '#d9c08a' : bq, 1.500); }
   }); };
   const pads = () => { if (!B || !bd.pads) return; const c = bd.plate ? STEEL[br] : bd.bark ? ['#b9e07a', '#4f8a3f'] : [mix(coat[0], '#ffffff', .15), coat[1]], q = bd.pads === 2 ? 1.200 : .95; for (const s of [-1, 1]) k.at(s * 18 * wide, -43, s * .25, q, () => { k.f('M-10 6C-13 -6 -5 -11 1 -11C8 -11 13 -5 11 6C4 9 -4 9 -10 6Z', [c[0], c[1], -11, 8]); if (br !== 'common') k.d(ell(0, -2, 3), bq); }); };
-  const head = () => k.at(2, w.hy + r.hy + r.bob, r.head, 1, () => { if (back) headBack(k, id, r); else if (id === 'moss') H.frogHead(k, r); else HEADS[id](k, r); if (Hd && HAT[Hd.look]) k.at(w.hat[0], w.hat[1], -.03, w.hat[2], () => HAT[Hd.look](k, STEEL[Hd.rarity], HILT[Hd.rarity], Hd.tint || RARE[Hd.rarity], r)); else if (id === 'moss') H.lilyHat(k, r); });
+  const head = () => k.at(2, w.hy + r.hy + r.bob, r.head, 1, () => { if (back) headBack(k, id, r); else if (id === 'moss') H.frogHead(k, r); else HEADS[id](k, r); if (Hd && HAT[Hd.look]) k.at(w.hat[0], w.hat[1], -.03, w.hat[2], () => HAT[Hd.look](k, STEEL[Hd.rarity], HILT[Hd.rarity], Hd.tint || RARE[Hd.rarity], r)); else if (id === 'moss') H.lilyHat(k, r); if (r.sweat > 0 && !back) k.at(-30, -20 + r.sweat * 22, .25, 1, () => k.f('M0 -9C6 -1 6 6 0 6C-6 6 -6 -1 0 -9Z', ['#e9fdff', '#5fc4ee', -8, 6], 2)); });
   const scarf = () => { if (G.scarf && root.ArtGear.SCARF[G.scarf]) return neck(k, G.scarf, id, r, back); if (id === 'nim' && B && B.look !== 'scarf') return; if (B && B.look === 'scarf') { const q = [mix(bq, '#ffffff', .15), mix(bq, INK, .35)]; k.at(-18, -44, .35 + r.cape * .7, 1, () => { k.f('M4 -5C-12 -8 -26 2 -40 0C-54 -2 -62 6 -72 4L-68 18C-58 20 -50 12 -38 14C-24 16 -10 6 6 7Z', [...q, -8, 18]); k.l('M-60 5L-57 17M-48 2L-45 14M-34 2L-32 14', '#fff6e0', 3); }); k.f('M-24 -54C-10 -42 14 -42 28 -54C33 -46 31 -36 24 -34C10 -28 -10 -28 -22 -34C-29 -40 -28 -48 -24 -54Z', [...q, -54, -30]); return; } k.f('M-20 -50C-10 -42 14 -42 24 -50C27 -46 26 -40 22 -38C10 -33 -10 -33 -20 -39C-24 -43 -23 -47 -20 -50Z', [w.scarf[0], w.scarf[1], -50, -34]); if (id === 'sorrel' || id === 'kit') k.at(-18, -42, .3 + r.cape * .6, 1, () => k.f('M2 -4C-8 -2 -20 0 -29 7L-20 13C-12 9 -2 6 5 6Z', [w.scarf[0], w.scarf[1], -4, 13])); };
   const slung = () => { if (r.stow) k.at(back ? 10 : -6, -28, back ? .7 : -.7, .92, () => { r.world = (back ? .7 : -.7) + r.lean; WEAPON[wl](k, STEEL[wr], HILT[wr], wq, r); }); };
   // Sitting: both legs straight out in front, soles showing.
@@ -199,7 +199,7 @@ function hero(k, r, id, o) {
   const shoes = () => { if (!(r.sitting > .5)) feet(k, r, ...w.boot, wide, 11 * wide); };
   const reach = () => arm(k, 17 * wide, -39, r.arm, sleeve, w.paw, 15, 11);
   const far = () => id === 'nim' ? H.wing(k, -15, .3 + r.la, .8) : arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10), ball = r.roll;
-  k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, 1, () => {
+  k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, r.wide || 1, () => {
     if (back) { off(true); r.stow ? reach() : weapon(); off(); lap(); shoes(); torso(); pads(); scarf(); head(); cape(); w.tail(k, r); far(); slung(); }
     else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
   }, r.sq));
@@ -415,4 +415,131 @@ Object.assign(G.OWN.brass, {
   dodge(r, p) { r.wep = 3.3; r.arm = -2.5; r.y = -40 - 8 * bump(p); if (p > .8) { const u = clamp((p - .8) / .2); r.rot = r.y = r.roll = 0; r.lean = .1; r.sq = .66 + .13 * u; r.hy = 7 * (1 - u); r.ll = .5; r.rl = -.5; r.la = 1.1; r.arm = -.9 + .5 * u; r.wep = 1.5 - .9 * u; r.mood = 'cross'; } },
   hurt(r, p) { const u = (1 - p) * (1 - p); r.x = -3.5 * u; r.lean = -.05 * u; r.sq = 1 - .05 * u; r.head = -.12 * u; r.la = .1 - .3 * u; r.arm = -.35 - .1 * u; r.wep = .42 + .28 * u; r.ll = r.rl = 0; }
 });
+})(window);
+
+// ---- acting: what a hero feels, and shows. Art.felt hears what has just happened, Art.mind looks at where things stand, and feel() turns both into eyes, brows, mouth and the way they hold themselves. Looks only: nothing here goes back to the rules.
+(function (root) {
+'use strict';
+const { clamp, wave, bump, ease } = root.ArtKit, G = root.ArtGear, L = (a, b, u) => a + (b - a) * u, span = (p, a, b) => clamp((p - a) / (b - a));
+const seen = new Map(); let now = 0, scene = null;
+const of = id => { let m = seen.get(id); if (!m) seen.set(id, m = { t: 0, ready: 0, low: 0, lx: 0, ly: 0, still: 0, face: 1, turned: -9, f: null }); return m; };
+// A feeling: which, for how long, how strong (a stronger one is not cut short by a weaker), and what they look at.
+function give(id, what, long, rank = 1, at = null) { const m = of(id), f = m.f; if (f && now < f.t + f.long && now >= f.t && f.rank > rank) return; m.f = { what, t: now, long, rank, at }; }
+const heroes = W => W.units.filter(u => u.side === 'hero' && !u.down), all = (W, what, long, rank, at, but) => { for (const h of heroes(W)) if (h !== but) give(h.id, what, long, rank, at); };
+const HEAR = {
+  ouch(e) { give(e.u.id, 'grit', 1, 2); }, trip(e) { if (e.u) give(e.u.id, 'shock', .6, 2); },
+  down(e, W) { all(W, 'shock', 1.2, 4, e, e.u); }, revive(e) { give(e.u.id, 'joy', 1.6, 4); if (e.by) give((e.by.id || e.by), 'joy', 1.2, 4, e); },
+  heal(e) { give(e.u.id, 'relief', .9, 1); }, counter(e) { give(e.u.id, 'proud', .9, 3); }, parried(e) { give(e.u.id, 'proud', .9, 3); }, tag(e) { give(e.u.id, 'proud', .8, 3); if (e.from) give(e.from.id || e.from, 'proud', .8, 2, e); },
+  kill(e, W) { if (e.guardian) all(W, 'joy', 2.4, 5, e); else { const h = heroes(W).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (h) give(h.id, e.elite ? 'joy' : 'proud', e.elite ? 1.3 : .8, 2); } },
+  chest(e, W) { all(W, 'awe', 1.3, 2, e); }, find(e, W) { all(W, 'awe', 1.1, 2, e); }, secret(e, W) { all(W, 'awe', 1.6, 3, e); }, light(e, W) { all(W, 'awe', 1.4, 3, e); },
+  phase(e, W) { all(W, 'shock', .7, 3, e); }, missed(e, W) { give(W.lead, 'oops', .5, 1); }, spot(e, W) { for (const h of heroes(W)) if (of(h.id).ready < .2) give(h.id, 'start', .4, 1, e); }
+};
+function felt(e, W) { const f = HEAR[e.k]; if (f) f(e, W); }
+// Called for each hero as they are drawn. Returns what feel() needs.
+function mind(u, W, time, talk) {
+  now = time; if (scene !== W) { scene = W; for (const m of seen.values()) { m.f = null; m.still = 0; } } let foe = null, d = 7.5; for (const f of W.foes) if (f.awake && !f.dead) { const q = Math.hypot(f.x - u.x, f.y - u.y) - (f.r || 0); if (q < d) { d = q; foe = f; } }
+  const m = of(u.id), lead = W.lead === u.id, f = m.f && now < m.f.t + m.f.long ? m.f : null; let at = f && f.at || foe; if (!at && W.near && lead) at = W.near.t || W.near; if (!at && talk && talk.u && talk.u !== u) at = talk.u; if (!at && !lead) { const l = W.units.find(q => q.id === W.lead); if (l && Math.hypot(l.x - u.x, l.y - u.y) > .8 && (now * .13 + u.id.length * .31) % 1 < .45) at = l; }
+  return { foe: !!foe, near: foe ? d : 9, hp: u.hp / u.max, x: at && at.x !== undefined ? clamp((at.x - u.x) * (u.face === -1 ? -1 : 1) / 1.5, -1, 1) : 0, y: at && at.y !== undefined ? clamp((at.y - u.y) / 2, -1, 1) : 0, any: !!at, landed: !!u.landed, talk: !!(talk && talk.u === u), peace: !W.fight && W.heat < .1 };
+}
+// Both of Purl's ears together: 1 lays them flat back, minus tips them over her brow. And Nim's book, carried about.
+const both = (r, a) => { r.ear -= a / 1.6; r.cast = (r.cast || 0) + 20 * a; }, book = (r, x, y, a) => { r.ox = (r.ox || 0) + x; r.oy = (r.oy || 0) + y; r.or = (r.or || 0) + a; };
+// Joy and pride in their own way, on top of the shared one or instead of it.
+const SELF = {
+  joy: {
+    purl(r, u, e, t) { const j = Math.abs(wave(t * 11)); r.y -= j * 17 * e; r.sq += (j - .5) * .18 * e; r.arm = L(r.arm, -2.4, e); r.la = L(r.la, 2, e); r.ll += .5 * j * e; r.rl -= .5 * j * e; both(r, (.7 - 1.5 * j) * e * .6); r.glow += .7 * e; }, // the ears are always one hop behind
+    brass(r, u, e, t) { const s = wave(t * 7), a = Math.abs(s); r.lean += s * .12 * e; r.y -= a * 6 * e; r.sq += (a - .6) * .14 * e; r.ll -= Math.max(0, s) * .6 * e; r.rl += Math.max(0, -s) * .6 * e; r.la = L(r.la, 1.95 + s * .3, e); r.head -= .06 * e; }, // stamps from foot to foot, one paw up
+    nim(r, u, e, t) { const f = wave(t * 26); r.y -= (13 + wave(t * 6) * 4) * e; r.la = L(r.la, 1.5 + f * .7, e); r.ll += .35 * e; r.rl += .2 * e; r.ear -= .4 * e; r.sq += .05 * e; r.arm = L(r.arm, -1.3, e); book(r, 6 * e, -5 * e, f * .05 * e); if (u > .78) r.mood = 'proud'; } // off the ground before they notice, then very proper
+  },
+  proud: {
+    purl(r, u, e, t) { const h = bump(clamp(u * 2.4)); r.y -= 13 * h; r.sq += .07 * e; r.la = L(r.la, 2.05, e); r.head -= .06 * e; both(r, -.3 * h + .12 * wave(t * 16) * e); }, // one paw in the air
+    brass(r, u, e, t) { r.mood = 'happy'; r.la = L(r.la, 2.05 + wave(t * 20) * .14, e); r.head += .13 * e; r.hy += 3 * e; r.sq -= .03 * e; r.lean -= .04 * e; }, // bashful: rubs the back of his head
+    nim(r, u, e, t) { r.sq += .1 * e; r.lean -= .1 * e; r.head -= .1 * e; r.la = L(r.la, .9, e); book(r, 7 * e, -7 * e, -.1 * e); r.glint = u > .3 && u < .62 ? span(u, .3, .62) : 0; } // puffs right up, and the spectacles flash
+  }
+};
+// Whole-body feelings. u runs 0 to 1 over the feeling, e is how much of it shows.
+const BODY = {
+  joy(r, u, e, t, id) { r.mood = 'laugh'; if (r.free && SELF.joy[id]) SELF.joy[id](r, u, e, t); else if (r.free) { const j = Math.abs(wave(t * 9)); r.y -= j * 15 * e; r.sq += (j - .5) * .16 * e; r.arm = L(r.arm, -2.5, e); r.wep = L(r.wep, .1, e); r.la = L(r.la, 2.3, e); r.tail += wave(t * 18) * .3 * e; } },
+  proud(r, u, e, t, id) { r.mood = 'proud'; if (r.free && SELF.proud[id]) SELF.proud[id](r, u, e, t); else if (r.free) { r.sq += .06 * e; r.lean -= .07 * e; r.head -= .07 * e; r.tail += wave(t * 16) * .22 * e; r.y -= 9 * bump(clamp(u * 3)); } },
+  relief(r, u, e) { r.mood = 'happy'; if (r.free) { r.sq += .05 * bump(u); r.head -= .06 * e; r.ear -= .1 * e; } },
+  awe(r, u, e, t) { r.mood = 'awe'; if (r.free) { r.sq += .08 * e * bump(clamp(u * 2.2)); r.head -= .08 * e; r.ear -= .14 * e; r.la = L(r.la, 1.1, e); r.tail += wave(t * 12) * .14 * e; } },
+  shock(r, u, e, t) { r.mood = 'shock'; if (r.free) { r.sq += .09 * e; r.lean -= .13 * e; r.ear -= .2 * e; r.la = L(r.la, 1.7, e); r.x += wave(t * 46) * 1.2 * e; } },
+  start(r, u, e) { r.mood = 'shock'; if (r.free) { r.y -= 13 * bump(clamp(u * 1.6)); r.sq += .08 * bump(clamp(u * 1.6)); r.ear -= .25 * e; } },
+  grit(r) { r.mood = 'grit'; }, oops(r, u, e) { r.mood = 'worried'; if (r.free) { r.head += .1 * e; r.ear += .2 * e; } }
+};
+// What each does when there is nothing to do, one thing at a time. u goes 0 to 1.
+const PASS = {
+  sorrel: [
+    (r, u) => { const e = bump(u); r.arm = L(r.arm, -1.5, e); r.wep = L(.42, .42 + Math.PI * 2, ease(span(u, .15, .8))); r.mood = u > .6 ? 'proud' : 'calm'; r.lean -= .05 * e; }, // spins the sword
+    (r, u, t) => { const e = clamp(bump(u) * 2); r.lx = -1 * e; r.head += .05 * e; r.tail += wave(t * 11) * .25 * e; r.mood = 'happy'; }, // looks round for the others
+    (r, u, t) => { const e = clamp(bump(u) * 2.5); r.sq += .07 * bump(span(u, .1, .5)) - .06 * bump(span(u, .5, .9)); r.la = L(r.la, 2.4, e); r.ear += .15 * e; r.mood = u > .15 && u < .8 ? 'sleep' : 'calm'; } // a stretch
+  ],
+  kit: [
+    (r, u, t) => { const e = clamp(bump(u) * 2.2); r.arm = L(r.arm, -1.5, e); r.wep = L(r.wep, -.35, e); r.head += .1 * e; r.lx = .9 * e; r.ly = -.3 * e; r.glow = .5 + e * .8; r.mood = 'awe'; }, // peers into the lantern
+    (r, u, t) => { const s = u < .5 ? -1 : 1, e = clamp(bump((u * 2) % 1) * 2.4); r.lx = s * e; r.lean += s * .06 * e; r.sq -= .06 * e; r.mood = 'sly'; r.ear += s * .1 * e; }, // checks nobody is looking
+    (r, u, t) => { const e = clamp(bump(u) * 2.5); r.la = L(r.la, 2.2 + wave(t * 26) * .22, e); r.head += (.13 + wave(t * 26) * .025) * e; r.ear += .16 * e; r.mood = 'laugh'; } // scratches an ear
+  ],
+  moss: [
+    (r, u, t) => { const e = bump(clamp(u * 1.15)); r.sq += .07 * e - .1 * bump(span(u, .8, 1)); r.head -= .08 * e; r.ly = -.8 * e; r.mood = u < .78 ? 'sleep' : 'shout'; }, // breathes right in, and croaks
+    (r, u, t) => { const e = clamp(bump(u) * 2.4); r.la = L(r.la, 2.15, e); r.ear += .5 * bump(span(u, .25, .75)); r.head += .06 * e; r.mood = 'happy'; }, // sets the hat straight
+    (r, u, t) => { const e = clamp(bump(u) * 2); r.lean += .1 * e; r.arm = L(r.arm, -1.05, e); r.wep = L(r.wep, .5 + wave(t * 7) * .12, e); r.ly = .9 * e; r.lx = .7 * e; r.mood = 'happy'; } // waters whatever is there
+  ],
+  purl: [
+    (r, u, t) => { const up = ease(span(u, 0, .5)) * (1 - ease(span(u, .56, .62))), hitch = bump(span(u, .16, .3)) + bump(span(u, .34, .5)), out = bump(span(u, .56, .84)), oh = span(u, .72, .78) * (1 - span(u, .9, 1)); r.sq += .07 * up + .05 * hitch * up - .18 * out; r.head += -.26 * up + .3 * out; r.hy += 7 * out; r.la = L(r.la, 1.9, Math.max(out, oh)); both(r, .45 * up - 1.05 * out); r.ear += .3 * oh; r.glow = .5 + 1.3 * out; r.mood = u < .1 ? 'calm' : u < .56 ? 'tired' : u < .74 ? 'ow' : u < .94 ? 'shock' : 'calm'; }, // a sneeze that takes its time, then who was that?
+    (r, u, t) => { const e = ease(span(u, .04, .24)) * (1 - span(u, .6, .64)), s = span(u, .62, 1), spring = u > .62 ? Math.exp(-4 * s) * Math.cos(s * 24) * (1 - s) : 0; r.la = L(r.la, 2.15, e); r.head -= .12 * e; r.cast += 18 * e - 7 * spring; r.sq += -.05 * e + .06 * spring; r.lx = -.7 * e; r.mood = u > .06 && u < .62 ? 'worried' : u > .62 && u < .95 ? 'laugh' : 'calm'; }, // holds on to an ear, for company, and lets it spring
+    (r, u, t) => { const e = clamp(bump(u) * 2.2), s = wave(u * 25.13); r.y -= Math.abs(s) * 6 * e; r.lean += s * .1 * e; r.ll -= Math.max(0, s) * .7 * e; r.rl += Math.max(0, -s) * .7 * e; r.head -= s * .1 * e; both(r, -s * .4 * e); r.la = L(r.la, 1 + s * .5, e); r.mood = 'laugh'; } // her foot is joining in, and the ears keep time
+  ],
+  brass: [
+    (r, u, t) => { const g = ease(span(u, .1, .24)) * (1 - ease(span(u, .8, .93))), e = clamp(bump(u) * 2.4), hand = bump(span(u, 0, .3)) + bump(span(u, .72, 1)), nod = bump(span(u, .5, .72)); r.goggles = g; r.la = L(r.la, 2.1, hand); r.lean += .07 * g; r.head += (.12 * g - .05 * hand) + .1 * nod; r.hy += 3 * nod; r.arm = L(r.arm, -.95, g); r.wep = L(r.wep, .3 + .2 * wave(u * 12), g); r.mood = u > .5 && u < .97 ? 'happy' : 'calm'; }, // goggles down, a look at the joints on that, good
+    (r, u, t) => { const e = clamp(bump(u) * 2.2), s = wave(u * 12.566); r.lean += s * .1 * e; r.x += s * 3 * e; r.head += s * .1 * e; r.sq -= .05 * Math.abs(s) * e; r.ll -= Math.max(0, s) * .4 * e; r.rl += Math.max(0, -s) * .4 * e; r.la = L(r.la, .3 - s * .5, e); r.hum = u > .08 && u < .92 ? (u * 2.2) % 1 : 0; r.mood = u > .05 && u < .95 ? 'sleep' : 'calm'; }, // hums the tune he had, rocking from foot to foot
+    (r, u, t) => { const e = clamp(bump(u) * 2.3), a = bump(span(u, .1, .46)), b = bump(span(u, .46, .78)), pop = bump(span(u, .56, .7)); r.la = L(r.la, 2.1, e); r.head += -.24 * a + .3 * b; r.lean += -.06 * a + .06 * b; r.sq += .07 * a - .1 * pop; r.hy += 4 * pop; r.mood = u < .1 ? 'calm' : u < .5 ? 'tired' : u < .7 ? 'ow' : 'happy'; } // that shoulder: one way, the other way, click
+  ],
+  nim: [
+    (r, u, t) => { const e = ease(span(u, .02, .18)) * (1 - ease(span(u, .76, .96))), w = u > .18 && u < .62 ? 1 : 0, dot = bump(span(u, .6, .72)); book(r, 9 * e, -13 * e + 4 * dot, -.1 * e + w * wave(t * 34) * .05); r.la = L(r.la, .8 + w * wave(t * 34) * .16, e); r.head += (.17 * e + w * wave(t * 17) * .02) * (1 - span(u, .62, .74)) - .12 * bump(span(u, .66, 1)); r.hy += 4 * e * (1 - span(u, .62, .74)); r.lx = -.6 * e; r.ly = .9 * e * (1 - span(u, .62, .7)); r.sq += .05 * dot; r.mood = u > .06 && u < .64 ? 'focus' : u >= .64 && u < .96 ? 'proud' : 'calm'; }, // takes the minutes, full stop, approved
+    (r, u, t) => { const a = ease(span(u, .06, .2)) * (1 - ease(span(u, .48, .58))), b = ease(span(u, .5, .6)) * (1 - ease(span(u, .84, .98))); r.head += -.5 * a + .5 * b; r.hy += 3 * (a + b); r.lx = -.8 * a + .8 * b; r.sq += .05 * bump(span(u, .44, .62)); r.mood = u > .08 && u < .94 ? 'awe' : 'calm'; }, // tips the whole head one way, then the other, as owls do
+    (r, u, t) => { const slip = ease(span(u, .04, .34)) * (1 - ease(span(u, .56, .66))), e = ease(span(u, .38, .54)) * (1 - ease(span(u, .72, .94))), hop = bump(span(u, .54, .72)); r.specs = slip; r.la = L(r.la, 2.75, e); r.head += .15 * slip - .12 * hop; r.hy += 3 * slip; r.sq += .05 * hop; r.ly = -.6 * slip; r.glint = u > .64 && u < .84 ? span(u, .64, .84) : 0; r.mood = u > .1 && u < .58 ? 'worried' : u >= .58 && u < .95 ? 'proud' : 'calm'; } // spectacles slide, spectacles go back, nobody saw
+  ]
+};
+// Faces for the blows: winding, landing, after. The blow itself is not touched.
+const BLOW = { sorrel: ['grit', 'shout', 'focus'], kit: ['sly', 'grit', 'sly'], moss: ['ow', 'shout', 'happy'], purl: ['focus', 'shout', 'happy'], brass: ['grit', 'shout', 'focus'], nim: ['worried', 'awe', 'proud'] };
+const RUN = { sorrel: 'happy', kit: 'sly', moss: 'happy', purl: 'happy', brass: 'calm', nim: 'worried' };
+// How each stands when foes are about.
+const READY = {
+  sorrel(r, e, t) { const b = wave(t * 5.5); r.sq -= (.07 + b * .022) * e; r.lean += .1 * e; r.arm = L(r.arm, -.95 + b * .05, e); r.wep = L(r.wep, .85, e); r.ll += .26 * e; r.rl -= .26 * e; r.tail += (.2 + b * .1) * e; r.ear -= .1 * e; },
+  kit(r, e, t) { const b = wave(t * 6.5); r.sq -= (.13 + b * .02) * e; r.x += wave(t * 3.2) * 3 * e; r.lean += .16 * e; r.hy += 3 * e; r.head -= .1 * e; r.arm = L(r.arm, -.8, e); r.wep = L(r.wep, .95, e); r.la = L(r.la, .7, e); r.ll += .34 * e; r.rl -= .34 * e; r.tail += (-.3 + b * .14) * e; },
+  moss(r, e, t) { const b = Math.abs(wave(t * 4.2)); r.sq += (-.13 + b * .09) * e; r.y -= b * b * 5 * e; r.arm = L(r.arm, -.75, e); r.wep = L(r.wep, .1, e); r.la = L(r.la, .55, e); r.ear += (.18 - b * .25) * e; },
+  purl(r, e, t) { const b = Math.abs(wave(t * 6)); r.sq += (-.12 + b * .06) * e; r.y -= b * 4 * e; r.lean -= .05 * e; r.hy += 3 * e; r.arm = L(r.arm, -.85, e); r.wep = L(r.wep, .72, e); r.la = L(r.la, -1.05, e); r.ll += .18 * e; r.rl -= .18 * e; both(r, (.62 + wave(t * 40) * .035) * e); }, // both paws to the needle, on her toes; it is only the ears that are scared
+  brass(r, e, t) { const b = wave(t * 3.1); r.sq -= (.09 + b * .025) * e; r.lean += (.07 + b * .03) * e; r.hy += 4 * e; r.head -= .05 * e; r.arm = L(r.arm, -.55, e); r.wep = L(r.wep, 1.05 + b * .06, e); r.la = L(r.la, 1.15 + b * .08, e); r.ll += .42 * e; r.rl -= .42 * e; r.ear -= .12 * e; }, // feet wide, mallet low, one arm out for people to stand behind
+  nim(r, e, t) { const b = wave(t * 7); r.sq += (.03 + b * .015) * e; r.lean -= .08 * e; r.head += .1 * e; r.hy += 3 * e; r.la = L(r.la, 1.15 + b * .16, e); r.arm = L(r.arm, -.8, e); r.wep = L(r.wep, .8, e); r.ll += .16 * e; r.rl -= .16 * e; book(r, 9 * e, -8 * e, -.2 * e); }, // book hugged close, one wing half open, looking over the rims
+  any(r, e, t) { const b = wave(t * 5); r.sq -= (.06 + b * .02) * e; r.lean += .07 * e; r.arm = L(r.arm, -.7, e); r.ll += .2 * e; r.rl -= .2 * e; }
+};
+// What acting adds to a pose slides in and out, so a blow that starts from a crouch does not jump.
+const EASED = ['arm', 'wep', 'la', 'll', 'rl', 'lean', 'head', 'hy', 'ear', 'tail', 'x', 'y', 'sq'];
+function feel(r, id, act, p, t, o) {
+  r.lx = r.ly = 0; if (!o.mind) return r; const m = of(id), dt = clamp(now - m.t, 0, .1), old = EASED.map(n => r[n]), add = m.add || (m.add = EASED.map(() => 0)); m.t = now; act_(r, id, act, p, t, o, m, dt);
+  const q = Math.min(1, dt * (act === 'dodge' || act === 'fall' ? 60 : 24)); EASED.forEach((n, i) => { let to = r[n] - old[i], d = to - add[i]; if (n === 'wep' && Math.abs(d) > 5) add[i] = to; else add[i] += d * q; r[n] = old[i] + add[i]; }); return shape(r, m, act, o);
+}
+function act_(r, id, act, p, t, o, m, dt) {
+  const M = o.mind, calm = o.calm ? .4 : 1; const go = (k, to, v) => { m[k] += (to - m[k]) * Math.min(1, dt * v); return m[k]; };
+  const idle = act === 'idle', run = act === 'run', tired = go('low', M.hp < .3 && M.hp > 0 ? 1 : 0, 3), ready = go('ready', M.foe ? 1 : 0, 7); r.free = idle; m.still = idle && !M.foe && !M.talk ? m.still + dt : 0;
+  const f = m.f && now >= m.f.t && now < m.f.t + m.f.long ? m.f : null, swing = act.startsWith('swing') || act === 'shoot' || act === 'cast';
+  // Where they look; eyes arrive before the head does.
+  const own = act === 'sit' || act === 'hug' || act === 'cheer' || act === 'fall' || act === 'stun', lx = go('lx', own ? 0 : M.any ? M.x : run ? .5 : 0, 13), ly = go('ly', own ? 0 : M.y, 13); r.lx = lx; r.ly = ly; if (idle) r.head += ly * .07 - (lx < 0 ? lx * .05 : 0);
+  if (own || act === 'dodge' && p < .84) { if (act === 'dodge') r.mood = id === 'moss' || id === 'purl' ? 'laugh' : 'grit'; return; }
+  if (act === 'shiver') { r.mood = 'tired'; r.sweat = now * .9 % 1; return; }
+  if (swing) { const B = BLOW[id]; r.mood = p < .22 ? B[0] : p < .64 ? B[1] : f && f.what === 'proud' ? 'proud' : B[2]; r.blink = false; return; }
+  if (act === 'hurt') { r.mood = p < .6 ? 'ow' : 'grit'; r.sq -= .1 * bump(clamp(p * 2.4)); return; }
+  if (act === 'windup') { r.mood = 'grit'; return; }
+  if (act === 'guard') { r.mood = f && f.what === 'proud' ? 'proud' : 'focus'; return; }
+  r.mood = ready > .4 ? 'focus' : run ? RUN[id] : 'calm';
+  if (idle && ready > .02) (READY[id] || READY.any)(r, ready * (calm < 1 ? .7 : 1), t);
+  if (run) { r.lean += .05 * ready; if (ready < .4 && tired < .4) r.head -= .04; }
+  // Nothing to do: every seven seconds or so, something small, never two heroes at once.
+  if (idle && m.still > 2.5 && PASS[id].length && !f && tired < .3) { const w = (now + { sorrel: 0, kit: 2.4, moss: 4.8, purl: 1.2, brass: 3.6, nim: 6 }[id]) / 7.2, u = w % 1 * 7.2 / 2.1; if (u < 1) { r.blink = false; const was = calm < 1 ? EASED.map(n => r[n]) : null; PASS[id][Math.floor(w) % PASS[id].length](r, u, t); if (was) EASED.forEach((n, i) => { r[n] = L(was[i], r[n], .4); }); } }
+  if (tired > .02) { const e = tired * (idle ? 1 : .5), b = wave(t * 7); r.sq += (-.05 + b * .035) * e; r.lean += .13 * e; r.hy += 5 * e; r.head += (.1 + b * .03) * e; r.ear += .28 * e; r.tail -= .3 * e; if (idle) { r.arm = L(r.arm, -.15, e); r.wep = L(r.wep, 1.75, e); } if (tired > .5) { r.mood = 'tired'; r.sweat = now * .8 % 1; } }
+  if (M.talk) { r.mood = Math.floor(t * 9) % 3 ? 'happy' : 'calm'; r.la = L(r.la, -1.1 + wave(t * 5) * .35, .8); r.head += wave(t * 4.5) * .05; }
+  if (f && BODY[f.what]) { const u = (now - f.t) / f.long, e = clamp(u * 7) * clamp((1 - u) * 5) * (ready > .5 && f.what !== 'shock' ? .55 : 1) * calm; BODY[f.what](r, u, e, t, id); r.blink = false; }
+}
+// Squash and stretch keep their bulk, and turning round is narrow for a moment.
+function shape(r, m, act, o) { if (o.face !== m.face) { m.face = o.face; m.turned = now; } const a = now - m.turned; r.wide = clamp(1 + (1 - r.sq) * .45, .86, 1.24); if (a >= 0 && a < .13 && act !== 'dodge') { const q = 1 - a / .13; r.wide *= 1 - .45 * q * q; r.sq += .05 * q; } return r; }
+Object.assign(G, { feel, PASS, BLOW, READY, RUN, FEELING: BODY, give, minds: seen }); Object.assign(root.Art = root.Art || {}, { felt, mind });
 })(window);

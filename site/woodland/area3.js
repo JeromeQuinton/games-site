@@ -136,7 +136,7 @@ Content.area({ ...{id:"ash-nursery",name:"The Ash Nursery",theme:"orchard",level
     "t":{crate:"pot"},
     "u":{crate:"crate"},
     "v":{crate:"barrel"},
-    "w":{secret:"night-shift",name:"The night-shift rota",loot:"big",say:[["","“Monday: keep it warm. Tuesday: see Monday.” It goes on like that for some time.","happy"]]},
+    "w":{secret:"night-shift",name:"The night-shift rota",loot:"big",say:[["","“Monday: keep it warm. Tuesday: see Monday.” Seven cards, all clocked in.","happy"]]},
     "y":{pack:["mole","clinker","clinker","clinker","clinker"]},
     "z":{pack:["finch","finch","finch","clinker","clinker","clinker","finch","finch"]},
     "!":{pack:["mole","mole","clinker","clinker","clinker"]},

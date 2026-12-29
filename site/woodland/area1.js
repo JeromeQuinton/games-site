@@ -147,7 +147,7 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     "&":{prop:"chair",name:"The only empty chair",use:"Sit down",then:[{do:"say",lines:[["","There’s a cushion on it that says “Derek”. Here comes Derek.","surprised"],["","He’s brought his whole side of the family.","worried"]]},{do:"spawn",pack:["husk","husk","husk","husk","husk","husk"],at:"*"}]},
     "*":{enter:0.2,then:[]},
     "+":{chest:"small"},
-    ":":{secret:"dereks-tea",name:"Derek’s tea",loot:"big",say:[["","Four cups, four saucers and a plate of thorns. Derek has already licked one.","calm"],["kit","I’m not too proud to have the others.","happy"]]},
+    ":":{secret:"dereks-tea",name:"Derek’s tea",loot:"big",say:[["","The teapot’s in a knitted cosy. It’s a very good likeness of Derek.","calm"],["kit","Four cups. He’s only licked the top one.","happy"]]},
     ";":{crate:"barrel"},
     "<":{crate:"pot"},
     ">":{crate:"crate"},
@@ -410,7 +410,7 @@ Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,
     "6":{prop:"crate",name:"A box with one good hat in it",use:"Try it on",then:[{do:"say",lines:[["","It fits. “That’s MINE,” says everybody in the bushes.","cross"],["","Nobody in the bushes has got the right size of head.","calm"]]},{do:"spawn",pack:["magpie","husk","husk","husk","husk","spitter","spitter","beetle"],at:"7"}]},
     "7":{enter:0.2,then:[]},
     "8":{chest:"small"},
-    "9":{secret:"small-hat",name:"A very small hat",loot:"big",say:[["","Inside, in very small writing: “If lost, please return to Small Hat.”","calm"],["sorrel","Right. Everybody keep an eye out for Small Hat.","proud"]]},
+    "9":{secret:"small-hat",name:"A very small hat",loot:"big",say:[["","Six hats on a tree, and one very small one. “If lost, return to Small Hat.”","calm"],["sorrel","Right. Everybody keep an eye out for Small Hat.","proud"]]},
     "@":{start:true},
     "A":{lantern:"steps-lamp",name:"Steps lamp"},
     "B":{lantern:"mill-lamp",name:"Mill lamp",on:"="},
@@ -560,7 +560,7 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
     "E":{friend:"stag",name:"Old Brambleback",say:[["","He walks beside you as far as the gate, and waits there."]]},
     "F":{prop:"chime",name:"Willow chime",use:"Ring",then:[{do:"say",lines:[["","Somewhere, a door remembers how to open."]]},{do:"spawn",pack:["husk","husk","husk","husk","husk","husk"],at:"F"}]},
     "G":{prop:"chime",name:"Stone chime",use:"Ring",then:[{do:"say",lines:[["kit","There’s a daisy carved here. Sorrel, isn’t that on your shield?","surprised"],["sorrel","Lots of things have flowers on.","calm"]],if:{"quest-nettlecombe":false}},{do:"spawn",pack:["spitter","spitter","spitter","husk","husk"],at:"G"}]},
-    "H":{friend:"spirit",name:"Lost merchant",if:{pouch:null},say:[["spirit","I’ve lost a caravan. It was right behind me.","sad"]],then:[{do:"scene",id:"lost-caravan"}]},
+    "H":{friend:"lost-merchant",name:"Lost merchant",if:{pouch:null},say:[["lost-merchant","I’ve lost a caravan. It was right behind me.","sad"]],then:[{do:"scene",id:"lost-caravan"}]},
     "I":{chest:"small"},
     "J":{chest:"small"},
     "K":{chest:"big"},
@@ -639,12 +639,12 @@ Content.scene({ id:'after-evacuate', place:'mill', lines:[
   ['baker','Sixty buns. Fifty-eight. It got hungry.','happy'],
   ['worker','I left my hat.','worried'] ] });
 Content.scene({ id:'lost-caravan', place:'canopy', lines:[
-  ['spirit','Might I borrow your light? You could have this instead. It’s the last Nettlecombe mint in the world.','sad'],
+  ['lost-merchant','Might I borrow your light? You could have this instead. It’s the last Nettlecombe mint in the world.','sad'],
   ['kit','Lend it. Somebody’s lost in the dark.','cross'],
   ['moss','And if that’s the last mint there’ll ever be?','worried'] ],
   choice:{ ask:'What do you give, and what do you keep?', options:[
     { label:'Save the seeds', sub:'A new bed in Moss’s garden.', set:{ pouch:'garden' }, give:{ seed:'nettlecombe-mint' }, lines:[ ['moss','I’ll just know where it is.','calm'] ] },
-    { label:'Lend the lantern', sub:'The caravan comes to visit Kindlewick.', set:{ pouch:'merchant' }, lines:[ ['spirit','I’ll bring it back. I’m very nearly certain.','happy'] ] } ] } });
+    { label:'Lend the lantern', sub:'The caravan comes to visit Kindlewick.', set:{ pouch:'merchant' }, lines:[ ['lost-merchant','I’ll bring it back. I’m very nearly certain.','happy'] ] } ] } });
 Content.scene({ id:'guest-book', place:'inn', lines:[
   ['','The old stone under the inn fire lights up on one side. On the sign outside, a blank line fills itself in: Nettlecombe.'],
   ['kit','Sorrel. The last entry in the guest book. That’s your handwriting.','surprised'],

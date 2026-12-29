@@ -2,7 +2,7 @@
 // Actor names: drummer magpie mole looking-glass twins snail, and prefect jumper wasp stoker chandelier filer.
 (function (root) {
 'use strict';
-const { TAU, INK, P, ell, disc, oval, halo, clamp, ease, wave, bump, draw } = root.ArtKit, AB = root.ArtBoard, { CAST, PARTS: { hollow } } = root.ArtCast, { star, ring, FX, PROP, ICON } = AB, SQ = .92, N = '#0f1720';
+const { TAU, INK, P, ell, disc, oval, halo, clamp, ease, wave, bump, draw } = root.ArtKit, AB = root.ArtBoard, { CAST, mark, PARTS: { hollow } } = root.ArtCast, { star, ring, FX, PROP, ICON } = AB, SQ = .92, N = '#0f1720';
 const whole = (k, r, fn) => k.at(r.x, r.y, r.rot, 1, () => k.at(0, 0, r.lean, 1, fn, r.sq));
 const wound = o => o.act === 'windup' ? ease(o.p || 0) : 0; // how far a foe has wound itself up
 const stick = (k, x, y, a, d, c, w) => k.at(x, y, a, 1, () => k.l(d, c, w, 1));
@@ -30,7 +30,7 @@ CAST.magpie = (k, r, o) => whole(k, r, () => { const run = o.pose === 'walk' ? w
 CAST.mole = (k, r, o) => whole(k, r, () => {
   for (const [x, a] of [[-15, r.ll], [15, r.rl]]) k.at(x, -8, a * .6, 1, () => k.f('M-10 -2C-12 9 6 10 14 7C15 0 6 -4 -10 -2Z', '#ffa8a0'));
   k.f('M-38 -14C-44 -48 -26 -76 4 -76C32 -76 44 -48 38 -14C26 -1 -26 -1 -38 -14Z', ['#7a6a9c', '#2f2748', -76, -4]); k.d('M-22 -10C-26 -32 -8 -42 8 -42C26 -42 32 -26 28 -10C14 -3 -10 -3 -22 -10Z', '#a090c0', .55); k.l('M-32 -44L-39 -48M-35 -30L-43 -31M32 -20L39 -19', '#9a88bc', 3);
-  k.at(6, -52 + r.bob, r.head, 1, () => { k.f('M-6 -2C4 -16 34 -14 44 2C38 16 8 18 -6 10Z', ['#a090c0', '#574a7c', -14, 16]); for (let i = 0; i < 9; i++) k.at(44, 2, i * TAU / 9, 1, () => k.l('M4 0H13', '#ff7a90', 5, 1)); k.f(ell(44, 2, 7), '#ffb0b8', 2); if (!k.back) { k.l('M3 -7L15 -5M22 -8L32 -9', N, 4); k.l('M12 11Q22 17 32 11', N, 3); k.f('M20 12L22 20L27 13Z', '#fff8e0', 1.5); }
+  k.at(6, -52 + r.bob, r.head, 1, () => { k.f('M-6 -2C4 -16 34 -14 44 2C38 16 8 18 -6 10Z', ['#a090c0', '#574a7c', -14, 16]); for (let i = 0; i < 9; i++) k.at(44, 2, i * TAU / 9, 1, () => k.l('M4 0H13', '#ff7a90', 5, 1)); k.f(ell(44, 2, 7), '#ffb0b8', 2); if (!k.back) { k.l('M3 -7L15 -5M22 -8L32 -9', N, 4); mark(k, 9, -5, 6, 6.5, N, '#8d7db2'); mark(k, 27, -7, 5.5, 6, N, '#8d7db2'); k.l('M12 11Q22 17 32 11', N, 3); k.f('M20 12L22 20L27 13Z', '#fff8e0', 1.5); }
     k.f('M-34 -8C-32 -36 22 -40 28 -13C10 -20 -16 -18 -34 -8Z', ['#ffcf4a', '#c0702a', -36, -8]); k.l('M-6 -34C-8 -26 -8 -22 -6 -17', '#fff0b0', 4); k.f(ell(14, -26, 9), '#e8eef4', 2); k.d(ell(14, -26, 6), '#fff6b0'); k.light(16, -26, 46, '#ffe98a', .8); });
   for (const s of [-1, 1]) k.at(s * 34, -36, s < 0 ? .3 + r.la * .7 : -.3 + r.ra * .8, s, () => { k.f('M-8 -8C6 -14 18 -4 20 8L8 18C-4 14 -12 2 -8 -8Z', ['#7a6a9c', '#40365e', -10, 16]); k.f('M2 8C14 0 30 4 32 16C32 30 12 36 2 28C-4 22 -4 14 2 8Z', ['#ffb8b0', '#d8686a', 4, 32]); k.f('M28 10L42 10L32 17ZM30 18L44 22L30 25ZM25 26L36 34L20 32Z', '#fff3d7', 2); });
 });

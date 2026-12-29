@@ -456,7 +456,7 @@ function things(W, dt) {
     t.t += dt; if (t.hit > 0) t.hit = max(0, t.hit - dt * 4); if (t.gone) continue; const d = dist(t, L);
     if (t.kind === 'house') { if (t.walk) { t.x += t.walk * dt; if (t.x > W.w + 2) t.x = -2; } }
     else if (t.kind === 'lantern' && !t.lit && d < 1.7 && !L.down) { t.lit = true; t.t = 0; W.lit[t.id] = true; W.back = { x: t.x, y: t.y + 1 }; for (const h of heroes(W)) { if (h.down) revive(W, h, 1); if (W.mods.lamps) h.hp = h.max; } say(W, 'light', { t, x: t.x, y: t.y }); area(W, t.x, t.y, 4, f => { shove(W, f, atan2(f.y - t.y, f.x - t.x), 9); stun(W, f, 1); }); fire(W, 'lit:' + t.id); goal(W, 'light'); }
-    else if (t.kind === 'secret' && d < 1.2) { t.gone = true; W.secrets++; W.found++; W.opened.add(t.key); say(W, 'secret', { t, x: t.x, y: t.y, name: t.name, n: W.secrets, of: W.secretsAll }); TOLD(W, 'secret', L.id, t.name || ''); if (t.m.say) say(W, 'say', { lines: t.m.say }); W.big = t.m.loot === 'big'; loot(W, 'chest', t.x, t.y); W.big = false; effects(W, t.m.then, t); }
+    else if (t.kind === 'secret' && d < 1.2) { t.gone = true; W.secrets++; W.found++; W.opened.add(t.key); say(W, 'secret', { t, x: t.x, y: t.y, name: t.name, n: W.secrets, of: W.secretsAll }); TOLD(W, 'secret', L.id, t.name || ''); if (t.m.say) (W.kept = W.kept || []).push(t.m.say); W.big = t.m.loot === 'big'; loot(W, 'chest', t.x, t.y); W.big = false; effects(W, t.m.then, t); }
     else if (t.kind === 'note' && !t.said && d < 2 && W.heat < .12) { t.said = true; say(W, 'say', { lines: t.m.say || [] }); }
     else if (t.kind === 'pedlar') { if (!t.said && d < 3) { t.said = true; say(W, 'say', { lines: t.m.say || [] }); } if (d < 1.9 && !t.used) W.near = t; }
     else if (t.kind === 'lantern' && t.lit && W.mods.lamps && d < 2.2) for (const h of standing(W)) h.hp = min(h.max, h.hp + h.max * .12 * dt);
@@ -609,6 +609,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   for (let i = W.soon.length; i--;) if (W.soon[i] && W.soon[i].t <= W.t) { const s = W.soon.splice(i, 1)[0]; s.fn(); }
   if ((W.fldT = (W.fldT || 0) - dt) <= 0) { W.fldT = .25; field(W); }
   if (I.swap) swap(W, I.swap); let L = lead(W); if (!W.over && !L.down) { if (I.dash && L.dashCd <= 0) dodge(W, L, I.dash); if (I.skill != null) skill(W, L, I.skill, I.sdir); if (I.duo) together(W); if (I.use) use(W); } L = lead(W);
+  if (W.kept && W.heat < .12 && !W.fight) { for (const lines of W.kept) say(W, 'say', { lines }); W.kept = null; }
   if (W.rough > 3 && W.heat < .05 && !W.fight) { W.rough = 0; say(W, 'cleared', {}); } if (W.streakT > 0 && (W.streakT -= dt) <= 0) { if (W.streak > 4) say(W, 'streak', { n: W.streak }); W.streak = 0; }
   if (L.hp < L.max * .25 && !L.down && W.heat > .06) { if (!W.lowSaid) { W.lowSaid = true; bark(W, 'low', L.id); } } else if (L.hp > L.max * .5) W.lowSaid = false; W.hush = W.heat > .06 ? 0 : (W.hush || 0) + dt; if (W.hush > 30) { W.hush = -40; bark(W, 'quiet', L.id); }
   W.calmT += dt; let awake = 0; for (const f of W.foes) if (f.awake && dist(f, L) < 9) awake += f.guardian ? 9 : f.elite ? 4 : 1; W.heat += (min(1, awake / 7) - W.heat) * min(1, dt * 1.6);
