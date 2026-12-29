@@ -82,7 +82,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 .amber{color:var(--gold)}
 .fine{font-size:14px;opacity:.9}
 @media(prefers-reduced-motion:reduce){#quake.ready,#quake.cue,#quake.rush,#purse.bump,#dock .point,#quake.point{animation:none}}
-#quake[data-power=flood].ready{background:#2f8fe8;color:#fff}#quake[data-power=flood] i{background:#2467b0}#quake[data-power=song].ready{background:#e8b13f;color:#3a1c00}#quake[data-power=song] i{background:#8f6a1f}
+#quake[data-power=rope]{flex:1.5;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px;border:3px solid #0000}#quake[data-power=rope] span{display:none}#quake[data-power=rope] canvas{position:relative;flex:0 1 auto;min-height:0;width:auto;height:auto;max-width:100%;margin-bottom:-5px;object-fit:contain}#quake[data-power=rope] b{font-size:min(15px,3.5vw);line-height:1;padding:4px 5px 2px;border-radius:7px;background:#10292fd9;color:var(--ink);white-space:nowrap}#quake[data-power=rope] i{background:#8a5a2a}#quake[data-power=rope].ready{background:#c98312;border-color:var(--gold);animation:none}#quake[data-power=rope].ready i{background:#c98312}#quake[data-power=rope].rush{animation:rush .28s infinite alternate}#quake[data-power=rope].held{border-color:#fff;background:var(--hot);animation:none}#quake[data-power=rope].held i{background:var(--hot)}#quake[data-power=rope].away,#quake[data-power=rope].away i{background:#5d6b70}#quake[data-power=rope].learn{animation:point .7s infinite;box-shadow:0 0 0 4px var(--gold)}.calm #quake[data-power=rope]{animation:none}#dock:has([data-power=rope]) #powers{flex:1.75}#dock.many:has([data-power=rope]) #powers{flex:1.7}.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}#quake[data-power=flood].ready{background:#2f8fe8;color:#fff}#quake[data-power=flood] i{background:#2467b0}#quake[data-power=song].ready{background:#e8b13f;color:#3a1c00}#quake[data-power=song] i{background:#8f6a1f}
 #dock.many #powers #quake span{font-size:min(12px,2.7vw)}
 #mate #paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}#mate #paths button{background:var(--gold);color:var(--cardink);min-height:62px;padding:7px 8px 5px}#mate #paths button+button{background:#ff9fdf}#paths small,#crown small{display:block;font-weight:600;font-size:14px;margin-top:3px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.row button{background:#ffffff24;color:var(--ink);border:3px solid transparent;padding:7px 4px 5px;font-size:15px}.row button[aria-pressed=true]{border-color:var(--gold);background:#ffffff40}.row button:disabled{opacity:.7}
@@ -178,6 +178,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="battles.js"></script>
 <script src="encores.js"></script>
 <script src="tricks.js"></script>
+<script src="wreck.js"></script>
 <script src="core.js"></script>
 <script src="figures.js"></script>
 <script src="lesson.js"></script>
