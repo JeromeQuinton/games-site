@@ -41,7 +41,8 @@ function next(g, S, C, t, time, ground, mine, given, play) {
   if (here > (S.gave || 0)) { S.gave = here; play(here === given ? 'last' : 'light'); }
 }
 // The picture closes to a round of light on the runner and opens on the next road.
-function veil(g, W, H, k, x, y) { if (k <= 0) return; const R = Math.hypot(W, H) * (1 - k) * (1 - k); g.save(); g.fillStyle = A.INK; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(x + R, y); g.arc(x, y, R, 0, 7, true); g.fill('evenodd'); g.restore(); }
+// In Calm mode it clouds over softly instead, in a colour neither dark nor bright.
+function veil(g, W, H, k, x, y) { if (k <= 0) return; if (root.Feel && root.Feel.calm) { g.globalAlpha = Math.min(1, k * k * (3 - 2 * k)); g.fillStyle = '#8f86b8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; return; } const R = Math.hypot(W, H) * (1 - k) * (1 - k); g.save(); g.fillStyle = A.INK; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(x + R, y); g.arc(x, y, R, 0, 7, true); g.fill('evenodd'); g.restore(); }
 const shut = t => clamp((t - SHUT) / (OVER - SHUT - .05), 0, 1);
 // Four runners in a row, with the lantern's lights under each one who has finished.
 function row(L, q, name) { return `<ol class="relay">${LEGS.map((l, k) => `<li class="${q && k < q.each.length ? 'on' : ''}"><canvas data-r="${k}" width="132" height="132"></canvas><b>${who(k) ? who(k).name : name}</b><small>${q ? count(q.each[k]) : L.find(c => c.id === l.road).name}</small></li>`).join('')}</ol>`; }

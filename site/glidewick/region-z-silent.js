@@ -95,7 +95,7 @@ courses: [
   .say('That one hangs high. Jump for it', -4).g(26, 0, 0, [['chime', 12, 5, 1], ['line', 8, .4]]).ledge(-8, -3.2, 9, 0, [['row', 1, 4]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).ledge(6, -5.6, 9, 0, [['row', 1, 4]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).ledge(20, -8, 24, 2, [['row', 1, 6], ['light', 12, 1.4], ['light', 17, 1.4], ['card', 21, 5]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).g(46, 2, 0, [['bramble', 9, 1.6], ['bramble', 24, 4.5], ['bell', 35, 3.4]])
   .g(16, 4, .2, [['beacon', 5]]).g(14, 0, 0, [['chime', 4, 0], hop(14)]);
   span(w, [[6, 1.6, 15, [['bell', 8, 3.4], hop(15)]], [6, 1.6, 9, [hop(9)]], [6, -1, 15, [['bramble', 8, 1.4], hop(15)]], [6, 1.6, 10, [far(10)]]]).gap(12, 1).g(20, 5, .3, [['beacon', 6], ['row', 8, 6]])
-  .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'wild']]).ledge(9, -7.4, 30, 2, [['light', 6, 1.4], ['bramble', 13, 1.6], ['light', 13, 4.3], ['light', 21, 1.4], ['row', 23, 4]]).g(26, 1, 0, [['moth', 14, 1, .4], ['line', 10.2, .4]]).g(16, 3, 0, [['beacon', 6]])
+  .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'wild']]).ledge(9, -7.4, 30, 2, [['light', 6, 3.2], ['bramble', 13, 1.6], ['light', 13, 4.3], ['light', 21, 1.4], ['row', 23, 4]]).g(26, 1, 0, [['moth', 14, 1, .4], ['line', 10.2, .4]]).g(16, 3, 0, [['beacon', 6]])
   .g(12, 0, 0, [['chime', 3, 0], hop(12)]).shot(0, 100, { zoom: 6, up: 3 }); for (let i = 0; i < 6; i++) span(w, [[6, i % 3 === 2 ? -1.4 : 2, i === 3 ? 13 : 9, [hop(i === 3 ? 13 : 9)].concat(i === 3 ? [['light', 5, 3.6], ['beacon', 2]] : [])]]);
   w.gap(7, 1).g(24, 12, .55, [['row', 1, 11]]).g(10, 1, -.55, [['free', 8, 9, 16]]).gap(30, 9, [['hoop', 13, 9.6]]).g(20, 5, .2, [['light', 9, 1.4]]).g(46, 0, 0); }],
 
@@ -113,7 +113,7 @@ courses: [
 [{ id: 'pale', name: 'The Pale Orchard', line: 'Pick well, and the whole orchard lights up.', theme: 3, dark: .95, swift: 55, rush: .8, spice: { gap: 18, room: 8, mix: ['wide', 2, 'duck', 'moth'], wide: 5 }, card: 'We planted one tree for every voice we lost. Tonight three of them are humming. I counted twice. Perrin.' }, w => { w
   .g(10, 1, 0, [DREAM]).g(18, 7, .3, [['row', 4, 8]]).g(8, 0, 0);
   stones(w, 3, 3, -2.8, [[0, 0, 9, [['row', 1, 4]]], [5, 2.2, 8, [['row', 1, 3]]], [5, 2.2, 22, [['row', 1, 5], ['light', 12, 1.4], ['row', 14, 4]]]]).g(52, 1, 0, [hop(4), ['bell', 14, 3.4], ['bramble', 26, 1.6, 1.3, 2], ['bramble', 40, 5]]).g(18, 5, .2, [['beacon', 7], ['row', 9, 5]])
-  .g(12, 0, 0, [far(12)]).gap(38, -4, [['moth', 6, 1, .5], ['flower', 15, 16.6, -1], ['moth', 26, 4.4, .4], ['light', 20, 9]]).g(20, 5, .3, [['beacon', 7], ['row', 9, 5]])
+  .g(12, 0, 0, [far(12)]).gap(38, -4, [['moth', 6, 1, .5], ['flower', 15, 16.6, -1], ['moth', 26, 4.4, .4], ['light', 20, 7.4]]).g(20, 5, .3, [['beacon', 7], ['row', 9, 5]])
   .g(24, 0, 0, [['chime', 11, 5, 1], ['line', 7, .4]]).ledge(-7, -3.2, 9, 0, [['row', 1, 4]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).ledge(7, -5.8, 9, 0, [['row', 1, 4]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).ledge(21, -8.2, 22, 2, [['light', 6, 1.4], ['row', 8, 4], ['light', 16, 1.4]], { rung: 1, look: 'stone', frail: 1e9, ink: 1 }).g(46, 2, 0, [['moth', 14, 1, .4], ['line', 10.2, .4], ['bramble', 32, 1.6, 1.3, 1]])
   .g(18, 8, .5, [['beacon', 3], ['row', 4, 7]]).g(10, 1, -.5, [['free', 8, 1.6, 15]]).gap(16, 1, [['light', 8, 6.8]]).g(18, 3, 0, [['beacon', 9]])
   .g(12, 0, 0, [far(12)]); ride(w, 76, -6, 8, 3, { len: 54, up: 6, amp: 3.8, n: 2 }, [1, 2, 3], [2]).g(26, 2, 0, [['calm', 14, 0]]).g(18, 5, .3, [['beacon', 6], ['row', 8, 5]])
@@ -141,7 +141,7 @@ courses: [
   .shot(2, 82, { zoom: 11, up: 3 }).shot(84, 96, { zoom: 13, up: 5 }).gap(6, 0, [], { stag: 24, look: 'stag', ink: 1 }).g(20, -1, 0, [['beacon', 3], ['row', 6, 6]]).g(44, 1, 0, [['row', 2, 6], ['light', 17, 1.4], ['bell', 27, 3.6], ['row', 32, 5]]).g(14, -4, -.3, [['chime', 5, 0], ['line', 12.4, .14]]);
   span(w, [[6, 25, 9, [hop(9)]], [6, 2.2, 8, [hop(8)]], [6, 2.2, 8, [['light', 4, 3.6], hop(8)]], [6, 2.2, 14, [['beacon', 2], hop(14)]], [6, 2.2, 8, [hop(8)]], [6, 2.2, 8, [['light', 4, 3.6], hop(8)]], [6, 2.2, 14, [['row', 1, 5], far(14)]]], 'antler')
   .shot(0, 96, { zoom: 14, up: 2 }); ride(w, 98, 22, 12, 2, { len: 64, up: -16, amp: 4, n: 1.5 }, [], [1], [['card', 33, 1], ['hoop', 86, 3]]).g(28, 4, 0, [['beacon', 13], ['calm', 14, 0]])
-  .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'wild']]).ledge(9, -7.4, 30, 2, [['light', 6, 1.4], ['bramble', 13, 1.6], ['light', 13, 4.3], ['light', 21, 1.4]]).g(32, 1, 0, [['moth', 19, 1, .4], ['line', 15.2, .4]])
+  .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'wild']]).ledge(9, -7.4, 30, 2, [['light', 6, 3.2], ['bramble', 13, 1.6], ['light', 13, 4.3], ['light', 21, 1.4]]).g(32, 1, 0, [['moth', 19, 1, .4], ['line', 15.2, .4]])
   .g(24, 13, .6, [['beacon', 3], ['row', 4, 9]]).g(10, 1, -.6, [['free', 8, 9, 16]]).gap(34, 13, [['hoop', 14, 11]]).g(20, 5, .2, [['light', 9, 1.4]]).g(46, 0, 0); }]
 ] });
 if (!root.document) return;
@@ -205,7 +205,7 @@ function sockets(g, p, y, S, on, time) {
   g.restore();
 }
 function slabs(g, p, t, time, S, bone) {
-  const y = p.ys[0], w = p.x1 - p.x0, k = p.woke == null ? 1 : clamp((time - p.woke) * 4, 0, 1), pop = Math.sin(k * Math.PI) * .5; g.save(); g.lineCap = g.lineJoin = 'round'; g.globalAlpha = .25 + k * .75;
+  const y = p.ys[0], w = p.x1 - p.x0, k = p.woke == null ? 1 : clamp((time - p.woke) * (root.Feel && root.Feel.calm ? 9 : 4), 0, 1), pop = Math.sin(k * Math.PI) * .5; g.save(); g.lineCap = g.lineJoin = 'round'; g.globalAlpha = .25 + k * .75;
   if (bone) { const f = p.from, head = f && f.stag, a = f ? f.x1 - (head ? 2 : 3.2) : p.x0 - 6, b = f ? (head ? surf(f, f.x1 - 2, S.x) - .3 : f.ys[0] + 1.9) : y + 5, lo = head ? y + 2.6 : Math.max(b, y) + 2.6; for (const [W, c] of [[2.1, INK], [1.5, '#e8cf98']]) { g.strokeStyle = c; g.lineWidth = W; g.beginPath(); g.moveTo(a, b); g.bezierCurveTo(a + 2.5, lo, p.x0 - 1.5, lo, p.x0 + 2.2, y + 1.2); g.stroke(); } for (const [W, c] of [[1.7, INK], [1.1, '#f2dfb0']]) { curve(g, [p.x1 - 2.2, y + .8], [p.x1 + .6, y - .6], [p.x1 + .5, y - 4.4], c, W); curve(g, [p.x0 + w * .45, y + 1], [p.x0 + w * .5, y + 4], [p.x0 + w * .5 + 2.6, y + 5.4], c, W); } }
   else for (let n = 0; n < 3; n++) { const x = p.x0 + w * (n + .5) / 3; poly(g, [[x - w / 7, y + .9], [x + w / 7, y + .9], [x + Math.sin(n * 7) * .5, y + 3.4 + (n % 2) * 1.2]], t.deep); }
   halo(g, p.x0 + w / 2, y + .5, w * .62, bone ? GLOW : t.bloom, .35 + pop * .5); box(g, p.x0 - .25 - pop * .4, y - .1 - pop * .3, w + .5 + pop * .8, 2 + pop * .6, .9, INK); box(g, p.x0, y + .05, w, 1.65, .75, bone ? '#f2dfb0' : t.soil); box(g, p.x0, y + .05, w, .62, .3, bone ? '#ffffff' : t.bloom); line(g, [[p.x0 + .4, y + .06], [p.x1 - .4, y + .06]], CREAM, .24);
@@ -247,10 +247,11 @@ const draw = {
     box(g, -2.3, -.5, 4.6, .9, .4, INK); box(g, -2.1, -.35, 4.2, .6, .3, o.high ? LIGHT : t.leaf[0]); for (let n = -2; n <= 2; n++) { g.save(); g.translate(n * .86, .3); g.rotate(sw * (1 + Math.abs(n) * .2) + (k ? Math.sin(time * 13 + n) * .1 * k : 0)); const l = 3.9 - Math.abs(n) * .6; line(g, [[0, 0], [0, .7]], CREAM, .1); box(g, -.36, .6, .72, l, .34, INK); box(g, -.25, .7, .5, l - .2, .25, got ? LIGHT : CREAM); g.restore(); } g.restore();
   },
   swarm(g, o, S, t, time, got) {
+    if (root.Feel && root.Feel.calm) time *= .4;
     const here = S.carry && S.carry.t === 'swarm' && S.carry.i === o.id; if (got && !here) return; const x = here ? S.x : o.x, y = here ? S.y - 1.3 : o.y; g.save(); halo(g, x, y, here ? 6 : 5.4, FLY, .6); g.lineCap = 'round';
     if (here) for (const s of [-1, 1]) { const f = Math.sin(time * 20) * .35 + (S.down ? -.5 : .15); g.globalAlpha = .55; leaf(g, x - .3, y - .2, 5.4, 1.5, s > 0 ? Math.PI + .5 + f : Math.PI + .1 + f * .6, FLY); g.globalAlpha = 1; }
     for (let n = 0; n < 16; n++) { const a = time * (2.2 + n % 4 * .5) + n * 2.4, r = here ? 1.7 + n % 3 * .8 : 1 + n % 4 * .75, X = x + Math.cos(a) * r * 1.25 - (here ? n % 5 * .8 : 0), Yy = y + Math.sin(a * 1.3) * r; halo(g, X, Yy, 1, FLY, .9); disc(g, X, Yy, .2, '#ffffff'); }
-    if (!here) { g.strokeStyle = FLY; g.lineWidth = .2; g.setLineDash([.8, .7]); g.lineDashOffset = -time * 3; g.beginPath(); g.arc(o.x, o.y, 3.4, 0, TAU); g.stroke(); g.setLineDash([]); } g.restore();
+    if (!here) { g.setLineDash([.8, .7]); g.lineDashOffset = -time * 3; g.beginPath(); g.arc(o.x, o.y, 3.4, 0, TAU); g.strokeStyle = t.deep; g.lineWidth = .42; g.stroke(); g.strokeStyle = FLY; g.lineWidth = .2; g.stroke(); g.setLineDash([]); } g.restore();
   },
   calm() {}
 };

@@ -94,14 +94,15 @@ function wreck(g, C, x, y, time, close) {
   g.globalAlpha = .16 + close * .4; g.strokeStyle = CREAM; g.lineCap = 'round'; g.lineWidth = .26; for (let i = 0; i < 7; i++) { const u = (i * .31 + time * 2.4) % 1, py = y - 9 + i * 2.7; g.beginPath(); g.moveTo(x + 11 - u * 30, py); g.lineTo(x + 5 - u * 30, py); g.stroke(); } g.globalAlpha = 1;
 }
 function draw(g, S, C, time, front) {
+  if (root.Feel && root.Feel.calm) time *= .45; // Calm mode: a lazy gallop, so limbs and splinters never flicker
   if (!C.giant || !S.big) return; const w = where(S, C); if (!w) return; const [x, y, tilt] = w, c = near(S);
   if (!front) { g.globalAlpha = 1; shine(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
 }
 // Thorns in the air, and a ring on the road where each will come down. One that crosses you goes over your head, never through you.
 function flying(g, S, C, time) {
   for (const i of C.giant.thrown) { const o = C.items[i], d = o.x - S.x; if (d > LAND + THROW || d < 0) continue; const u = air(S, o); if (u >= 1) continue;
-    const x0 = S.gx - 9, y0 = level(C, S.gx) - 15, at = u => { const x = mix(x0, o.x, u), y = mix(y0, o.y - .7, u) - Math.sin(u * Math.PI) * 7, top = S.y - 6; return [x, y > top ? mix(y, top, ease(clamp(1 - (Math.abs(x - S.x) - 3) / 7, 0, 1))) : y]; }, [x, y] = at(u), w = o.w / 2 + .5, on = Math.sin(time * 20) > -.3;
-    g.strokeStyle = on ? '#e8304a' : CREAM; g.lineWidth = .32; g.globalAlpha = .5 + u * .5; g.beginPath(); g.ellipse(o.x, o.y - .1, w * (2.1 - u), .75 * (2 - u), 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+    const x0 = S.gx - 9, y0 = level(C, S.gx) - 15, at = u => { const x = mix(x0, o.x, u), y = mix(y0, o.y - .7, u) - Math.sin(u * Math.PI) * 7, top = S.y - 6; return [x, y > top ? mix(y, top, ease(clamp(1 - (Math.abs(x - S.x) - 3) / 7, 0, 1))) : y]; }, [x, y] = at(u), w = o.w / 2 + .5, still = root.Feel && root.Feel.calm, on = still || Math.sin(time * 20) > -.3;
+    g.strokeStyle = on ? '#e8304a' : CREAM; g.lineWidth = .32; g.globalAlpha = .5 + u * .5; g.beginPath(); g.ellipse(o.x, o.y - .1, w * (2.1 - u), .75 * (2 - u), 0, 0, TAU); if (still) { g.lineWidth = .7; g.strokeStyle = CREAM; g.stroke(); g.lineWidth = .4; g.strokeStyle = '#e8304a'; } g.stroke(); g.globalAlpha = 1;
     for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, ...at(q), 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
     g.save(); g.translate(x, y); g.rotate(time * 9); const r = .85 + w * .22; for (const [k, c] of [[1.75, CREAM], [1.45, '#e8304a']]) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 18; j++) { const a = j * TAU / 18, q = r * (j % 2 ? 1 : k); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } disc(g, .1, .1, r * .62, '#8f1238'); g.restore(); }
 }

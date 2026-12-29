@@ -233,5 +233,5 @@ function choose(o) {
   const all = [...$('card').querySelectorAll('.skies button')], mark = () => { const q = read(o.save.air); all.forEach(b => b.setAttribute('aria-pressed', (b.dataset.sky || b.dataset.hour) === q[b.dataset.sky ? 0 : 1])); }; all.forEach(b => icon(b.firstChild, b.dataset.sky || b.dataset.hour, z)); mark();
   all.forEach(b => b.onclick = () => { const q = read(o.save.air); if (b.dataset.sky) q[0] = b.dataset.sky; else q[1] = b.dataset.hour; o.save.air = q.join(' '); o.store(); o.show(); $('over').hidden = false; mark(); }); $('a').onclick = o.go; $('v').onclick = o.back;
 }
-root.Weather = { SKIES, HOURS, read, day, line: n => LINE[read(day(n))[0]], begin, far, road, body, front, choose, get on() { return on; }, get now() { return [sky, hour]; }, zone: () => [x0, y0, x1, y1] };
+root.Weather = { SKIES, HOURS, read, day, line: n => LINE[read(day(n))[0]], begin, far, road, body, front, choose, get on() { return on; }, get now() { return [sky, hour]; }, set calm(v) { calm = v; }, zone: () => [x0, y0, x1, y1] };
 })(globalThis);

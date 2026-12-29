@@ -109,7 +109,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   w.gap(7, 1).g(22, 9, .5, [['row', 1, 8]]).g(10, 1.2, -.6, [['gust', 8, 19, 15], ['free', 7, 9, 16]]).gap(40, 12, [['hoop', 16, 14], ['card', 26, 13]]).g(24, 5, .1).g(48, 1, 0); }], courses: [
 [{ id: 'light', dark: 0.5, name: 'First Light', line: 'Outrun the Hush, then leap into the sunrise.', theme: 0, song: 0, from: 'the old bridge', card: 'Somebody has been keeping a lamp lit here. I thought we were the last ones.', swift: 41, show: { from: 0, to: 60, v: 9 } }, w => { w.shot(34, 44, { zoom: 9, up: 2 })
   .g(8, 1).g(26, 14, .7).g(8, 1.5, -.55, [['gust', 6.8, 18, 16], ['free', 6, [.3, .5, 9], 15]])
-  .gap(27, 13).g(20, 5, .2, [['row', 9, 6]]).g(12, 1, 0, [['beacon', 3], ['row', 5, 4]])
+  .gap(27, 13).g(20, 5, .2, [['row', 9, 6]]).g(12, 1, 0, [['beacon', 3], ['row', 5, 4], ['light', 8, 1.6]])
   .say('Tap to jump', -7).g(4, 0, 0, [['tap', 2.2], ['line', 2.4, .12, 10.4]]).gap(5.5, .5).g(20, 5, .15, [['row', 6, 5]])
   .g(8, 1, 0, [['line', 6, .12]]).gap(6, 1).g(14, 2, 0, [['light', 9, 1.4]])
   .say('Hold to glide', -6).g(5, 0, 0, [['hold', 3], ['line', 3.2, 9, 10.4]]).gap(13, 3).g(18, 6, .3, [['beacon', 5]])
@@ -166,7 +166,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   // Mossback: her back rises and dips with where you are, so every rider gets the same ride.
   .g(9, -1, 0).g(52, 0, 0, [['beacon', 2], ['row', 6, 6], ['light', 22, 1.4], ['moth', 32, 1.1, .3], ['line', 28.4, .4], ['row', 40, 5], ['bell', 47, 3.6]]).g(10, 1.4, .3, [['line', 8, 9]]);
   const ray = w.here(); w.gap(17, 1, [['draft', 5, 7, 20, 8]], { tag: 1 }).g(18, 4, 0, [['beacon', 6]])
-  .g(12, 0, 0, [['line', 10, .7]]).gap(10, 0, [['ring', 3.5, 5, [24, -7, 11, 0], 'wild']]).ledge(11, -8.3, 14, 0, [['light', 6, 1.4]]).ledge(28, -8, 8, 0, [['row', 2, 3]], { frail: .7 }).ledge(39, -7.6, 16, 3, [['light', 5, 1.4], ['bramble', 10.5], ['light', 10.5, 4.3], ['row', 7, 5, 3.4]])
+  .g(12, 0, 0, [['line', 10, .7]]).gap(10, 0, [['ring', 3.5, 5, [24, -7, 11, 0], 'wild']]).ledge(11, -8.3, 14, 0, [['light', 6, 3.2]]).ledge(28, -8, 8, 0, [['row', 2, 3]], { frail: .7 }).ledge(39, -7.6, 16, 3, [['light', 5, 1.4], ['bramble', 10.5], ['light', 10.5, 4.3], ['row', 7, 5, 3.4]])
   .g(16, 2, 0, [['bell', 6, 3.4], ['bramble', 12.5], ['line', 9.3, .14]]).gap(8, 0).g(14, 1, 0, [['flower', 9, 15], ['free', 8, .4, 11]]).g(18, 2, 0, [['bell', 10, 3.4], ['row', 12, 3]]).g(16, 4, .2, [['beacon', 3], ['bramble', 9, 1.6, 1.3, 1]])
   .g(12, 1, 0, [['line', 10, 9]]).shot(4, 46, { zoom: 9, up: 4 }).gap(44, -14, [['draft', 4, 7, 22, 8], ['draft', 18, 7, 26, 6], ['draft', 32, 8, 28, 4], ['card', 27, 13], ['light', 15.5, 6], ['burr', 28, 12.6, 1.2], ['burr', 34, 21.5, 1.2]])
   .g(16, 4, .3, [['beacon', 5]]).g(24, 13, .6, [['row', 2, 11]]).g(10, 1, -.6, [['free', 8, 9, 16]]).gap(30, 12, [['hoop', 13, 10]]).g(20, 5, 0, [['light', 11, 1.4]]).g(46, 0, 0); }],
@@ -182,7 +182,7 @@ add({ name: 'Sunleaf', after: mossback, secret: [{ id: 'root', name: 'The Rootwa
   .say('Hold on to something', -4).g(8, 0, 0, [['line', 6.2, .14]]);
   for (let i = 0; i < 5; i++) w.gap(5.5, i % 2 ? -.8 : 1.4, [], { frail: .75, look: 'bough' }).g(8, 0, 0, [['line', 6.2, .16]].concat(i === 2 ? [['light', 4, 3.4]] : []));
   w.gap(6, 1).g(16, 4, .2, [['beacon', 5]]).g(12, 1, 0, [['line', 10, .5]])
-  .gap(38, -5, [['ring', 3.5, 5, [15, -3, 11, -3]], ['flower', 7, 17, -1], ['moth', 17, 3.4, .3], ['flower', 28, 17.5, 1], ['card', 23, 11]]).g(20, 6, .3, [['beacon', 6], ['row', 8, 6]])
+  .gap(38, -5, [['ring', 3.5, 5, [15, -3, 11, -3]], ['flower', 7, 17, -1], ['moth', 17, 3.4, .3], ['flower', 28, 17.5, 1], ['card', 23, 8.4]]).g(20, 6, .3, [['beacon', 6], ['row', 8, 6]])
   .g(26, 15, .7, [['row', 1, 12]]).g(10, 1.2, -.6, [['gust', 8, 19, 15], ['free', 7, 9, 16]]).gap(38, 12, [['hoop', 16, 14], ['light', 28, 9]]).g(24, 5, .1).g(48, 1, 0); }]
 ] });
 // Mossback is the long piece in High Bough.

@@ -28,7 +28,7 @@ function rise(S, time, cols) { ring(S.x, S.y - 1, 13, cols[1], time, 1); flash =
 
 // ---- each frame of play
 function pass(S, dt, time, calm) {
-  if (!C || !dt) return; const lv = Core.flowLevel(S.flow); heat += ((S.mode === 'back' ? 0 : lv / 3) - heat) * Math.min(1, dt * (lv / 3 > heat ? 2.2 : 3.5)); tier = lv; camv = S.s || 0; flash = Math.max(0, flash - dt * 1.8); beat = root.Sound && Sound.pulse ? Sound.pulse() : 0;
+  if (!C || !dt) return; const lv = Core.flowLevel(S.flow); heat += ((S.mode === 'back' ? 0 : lv / 3) - heat) * Math.min(1, dt * (lv / 3 > heat ? 2.2 : 3.5)); tier = lv; camv = S.s || 0; flash = calm ? 0 : Math.max(0, flash - dt * 1.8); beat = !calm && root.Sound && Sound.pulse ? Sound.pulse() : 0;
   if (S.mode === 'back') { lastX = S.x; return; } const a = lastX, b = S.x; lastX = b; if (b < a || b - a > 4) return;
   const p = C.pieces[S.on]; if (p && p.spots) for (const s of p.spots) if (s.x > a && s.x <= b) { s.hit = time; s.pow = .34 + camv * .018; }
   if (p && p.path && p.path.top) { if (!glowed[0] || glowed[0].p !== p) { glowed.unshift({ p, x: b, from: b, t: time }); glowed.length = Math.min(glowed.length, 3); } glowed[0].x = b; glowed[0].t = time; }

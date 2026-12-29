@@ -52,28 +52,31 @@ if (!root.document) return;
 // ---- pictures
 const INK = '#1e1937', CREAM = '#fff6e0', TAU = Math.PI * 2;
 const poly = (g, p, c) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); }, disc = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+const calm = () => !!(root.Feel && root.Feel.calm); // Calm mode: signs hold still instead of blinking, and sparks stream slowly
 // A firework rocket: striped stick, hot nose, a tail of sparks.
 function missile(g, x, y, dir, time, own) {
   g.save(); g.translate(x, y + Math.sin(time * 17 + x) * .06); g.scale(dir, 1); g.globalAlpha = 1;
-  for (let i = 0; i < 9; i++) { const u = (i / 9 + time * 2.6) % 1, q = -1.5 - u * 5.2; g.globalAlpha = (1 - u) * .85; disc(g, q, Math.sin(i * 2.1 + time * 9) * .28 * (1 + u * 2), .5 * (1 - u) + .08, i % 3 ? '#ffb13c' : '#fff3b0'); } g.globalAlpha = 1;
+  for (let i = 0; i < 9; i++) { const u = (i / 9 + time * (calm() ? .5 : 2.6)) % 1, q = -1.5 - u * 5.2; g.globalAlpha = (1 - u) * .85; disc(g, q, Math.sin(i * 2.1 + time * 9) * .28 * (1 + u * 2), .5 * (1 - u) + .08, i % 3 ? '#ffb13c' : '#fff3b0'); } g.globalAlpha = 1;
   const glow = g.createRadialGradient(-1.2, 0, 0, -1.2, 0, 2.6); glow.addColorStop(0, '#ffcf5acc'); glow.addColorStop(1, '#ffcf5a00'); g.fillStyle = glow; g.fillRect(-4, -2.6, 5.4, 5.2);
   g.lineJoin = 'round'; g.lineWidth = .5; g.strokeStyle = CREAM; const body = () => { g.beginPath(); g.moveTo(-1.35, -.5); g.lineTo(.75, -.5); g.quadraticCurveTo(1.7, -.35, 1.95, 0); g.quadraticCurveTo(1.7, .35, .75, .5); g.lineTo(-1.35, .5); g.closePath(); }; body(); g.stroke();
   poly(g, [[-1.3, -.4], [-2.15, -1.05], [-1.9, 0], [-2.15, 1.05], [-1.3, .4]], INK); body(); g.fillStyle = '#e8304a'; g.fill(); g.save(); body(); g.clip(); g.fillStyle = CREAM; for (const q of [-1, -.1]) poly(g, [[q, -.6], [q + .38, -.6], [q + .1, .6], [q - .28, .6]], CREAM); g.fillStyle = INK; g.fillRect(.8, -.6, 1.4, 1.2); g.restore(); disc(g, 1.25, -.08, .16, '#ffd84f'); g.restore();
 }
 // The thief: a magpie on the wing with a sack of lights.
 function magpie(g, x, y, time, look) {
-  const f = Math.sin(time * 15); g.save(); g.translate(x, y); g.lineJoin = 'round';
+  const f = Math.sin(time * (calm() ? 7 : 15)); g.save(); g.translate(x, y); g.lineJoin = 'round';
   const glow = g.createRadialGradient(-.4, 2.3, .2, -.4, 2.3, 3.4); glow.addColorStop(0, '#ffd84faa'); glow.addColorStop(1, '#ffd84f00'); g.fillStyle = glow; g.fillRect(-4, -1.2, 7.2, 7);
   const wing = () => { g.beginPath(); g.moveTo(.6, -.5); g.quadraticCurveTo(-.4, -1.6 - f * 1.9, -2.5, -1 - f * 2.7); g.quadraticCurveTo(-1.6, -.1 - f * .7, -.9, .2); g.closePath(); }, body = () => { g.beginPath(); g.moveTo(-3.7, -.5); g.lineTo(-1.2, -.45); g.quadraticCurveTo(.3, -1.15, 1.35, -.95); g.quadraticCurveTo(2.2, -.85, 2.2, -.35); g.lineTo(3.2, -.1); g.lineTo(2.1, .15); g.quadraticCurveTo(1.2, 1.05, -.2, .8); g.lineTo(-3.5, .15); g.closePath(); };
   g.strokeStyle = CREAM; g.lineWidth = .5; body(); g.stroke(); wing(); g.stroke(); body(); g.fillStyle = INK; g.fill(); g.save(); body(); g.clip(); disc(g, .5, .75, .95, CREAM); g.fillStyle = '#ffb13c'; g.fillRect(2.05, -.6, 1.4, 1); g.restore(); wing(); g.fillStyle = '#2f4fb8'; g.fill(); g.strokeStyle = CREAM; g.lineWidth = .18; g.beginPath(); g.moveTo(-1.9, -.9 - f * 2.2); g.lineTo(-.6, -.3 - f * .3); g.stroke();
   g.fillStyle = '#e8304a'; g.fillRect(.95, -.85, .95, .34); disc(g, 1.5, -.42, .2, CREAM); disc(g, 1.5 - (look ? .1 : -.05), -.42, .1, INK);
   g.save(); g.translate(-.3, 1); g.rotate(-.2 + f * .1); g.strokeStyle = CREAM; g.lineWidth = .4; const sack = () => { g.beginPath(); g.moveTo(-.35, 0); g.quadraticCurveTo(-1.6, 1.1, -1.05, 2.1); g.quadraticCurveTo(0, 2.8, 1.05, 2.1); g.quadraticCurveTo(1.6, 1.1, .35, 0); g.closePath(); }; sack(); g.stroke(); g.fillStyle = '#7a3f8f'; g.fill(); for (const [a, b, r] of [[-.45, 1.45, .4], [.4, 1.25, .36], [0, 1.95, .34]]) disc(g, a, b, r, '#ffd84f'); g.restore(); g.restore();
 }
+// White shapes with a dark edge, so they show on pale colours.
+const mark = (g, p) => { g.strokeStyle = INK; g.lineWidth = .24; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke(); g.fillStyle = '#fff'; g.fill(); };
 const ICON = [null,
   (g, t) => { g.strokeStyle = '#fff'; g.lineWidth = .16; g.beginPath(); g.arc(0, 0, .62, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, .4, 3.4, 4.5); g.stroke(); },
-  g => { poly(g, [[-.75, .5], [-.1, -.25], [-.3, -.4], [.75, -.55], [.5, .45], [.32, .25], [-.45, .75]], '#fff'); },
-  g => { const p = []; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 - TAU / 4, r = i % 2 ? .28 : .8; p.push([Math.cos(a) * r, Math.sin(a) * r]); } poly(g, p, '#fff'); },
-  g => { for (const s of [-1, 1]) { g.save(); g.scale(s, 1); poly(g, [[.08, .35], [.2, -.4], [.85, -.6], [.72, -.15], [.6, .1], [.42, .3]], '#fff'); g.restore(); } }];
+  g => { mark(g, [[-.75, .5], [-.1, -.25], [-.3, -.4], [.75, -.55], [.5, .45], [.32, .25], [-.45, .75]]); },
+  g => { const p = []; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 - TAU / 4, r = i % 2 ? .28 : .8; p.push([Math.cos(a) * r, Math.sin(a) * r]); } mark(g, p); },
+  g => { for (const s of [-1, 1]) { g.save(); g.scale(s, 1); mark(g, [[.08, .35], [.2, -.4], [.85, -.6], [.72, -.15], [.6, .1], [.42, .3]]); g.restore(); } }];
 function orb(g, k, x, y, r, time) {
   const q = POWER[k]; g.save(); g.translate(x, y); g.scale(r, r); const glow = g.createRadialGradient(0, 0, .5, 0, 0, 2.3); glow.addColorStop(0, q.col + 'cc'); glow.addColorStop(1, q.col + '00'); g.fillStyle = glow; g.fillRect(-2.3, -2.3, 4.6, 4.6);
   g.save(); g.rotate(time * 1.4); const p = []; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, w = i % 2 ? 1.12 : 1.42; p.push([Math.cos(a) * w, Math.sin(a) * w]); } poly(g, p, CREAM); g.restore(); disc(g, 0, 0, 1.1, INK); disc(g, 0, 0, .95, q.col); g.globalAlpha = .35; disc(g, -.25, -.35, .45, '#fff'); g.globalAlpha = 1; g.lineJoin = g.lineCap = 'round'; ICON[k](g, time); g.restore();
@@ -91,24 +94,24 @@ function draw(g, S, C, x0, x1, time, groundAt, top = -1e9) {
 }
 // How close the thief is: five beads that light up as you gain on it, over a line that runs out. Red and blinking: almost gone.
 let seen = null; function beads(g, x, y, gap, left, time) {
-  const near = clamp(1 - (gap - 1.3) / (THIEF.gap - 1.3), 0, 1) * 5, late = left < .3 && Math.sin(time * 18) > 0; g.save(); g.translate(x, y); g.fillStyle = late ? '#e8304a' : INK; g.strokeStyle = CREAM; g.lineWidth = .16; g.beginPath(); g.roundRect(-2.7, -.62, 5.4, 1.42, .6); g.fill(); g.stroke();
+  const near = clamp(1 - (gap - 1.3) / (THIEF.gap - 1.3), 0, 1) * 5, late = left < .3 && (calm() || Math.sin(time * 18) > 0); g.save(); g.translate(x, y); g.fillStyle = late ? '#e8304a' : INK; g.strokeStyle = CREAM; g.lineWidth = .16; g.beginPath(); g.roundRect(-2.7, -.62, 5.4, 1.42, .6); g.fill(); g.stroke();
   for (let i = 0; i < 5; i++) { const k = clamp(near - i, 0, 1); disc(g, -1.9 + i * .95, -.08, .34, '#ffffff33'); if (k > .05) disc(g, -1.9 + i * .95, -.08, .16 + .22 * k, '#ffd84f'); } g.fillStyle = '#ffffff33'; g.fillRect(-2.2, .42, 4.4, .16); g.fillStyle = CREAM; g.fillRect(-2.2, .42, 4.4 * clamp(left, 0, 1), .16); g.restore();
 }
 // Over everything on the road: warnings at the edge of the picture. A rocket is announced where it will come from.
 function warn(g, S, C, x0, x1, time, taught, top = -1e9) {
   if (!C.tick || S.mode !== 'run') return;
-  for (const i of C.rockets) { const o = C.items[i], d = o.x - S.x; if (S.got[i] || d < 0 || d > 1.35 * Math.max(9, S.vx)) continue; const [x, y] = place(o, S.x), left = o.way === 'back'; if (left ? x > x0 + 1.5 : x < x1 - 1.5) continue; const ex = left ? x0 + 2 : x1 - 2.2, on = Math.sin(time * 22) > -.2; g.save(); g.translate(ex, Math.min(y, S.y + 3)); g.scale(left ? -1.15 : 1.15, 1.15); poly(g, [[-1.5, 0], [-.3, -1.15], [1.3, -1.15], [1.3, 1.15], [-.3, 1.15]], CREAM); poly(g, [[-1.15, 0], [-.2, -.9], [1.05, -.9], [1.05, .9], [-.2, .9]], on ? '#e8304a' : INK); const up = o.way === 'high' ? -1 : 1; poly(g, [[.35, -.68 * up], [.95, .02 * up], [.53, .02 * up], [.53, .62 * up], [.17, .62 * up], [.17, .02 * up], [-.25, .02 * up]], CREAM); g.restore(); }
+  for (const i of C.rockets) { const o = C.items[i], d = o.x - S.x; if (S.got[i] || d < 0 || d > 1.35 * Math.max(9, S.vx)) continue; const [x, y] = place(o, S.x), left = o.way === 'back'; if (left ? x > x0 + 1.5 : x < x1 - 1.5) continue; const ex = left ? x0 + 2 : x1 - 2.2, still = calm(), on = still || Math.sin(time * 22) > -.2, big = still ? 1.15 + .4 * clamp(1 - d / (1.35 * Math.max(9, S.vx)), 0, 1) : 1.15; g.save(); g.translate(ex, Math.min(y, S.y + 3)); g.scale(left ? -big : big, big); poly(g, [[-1.5, 0], [-.3, -1.15], [1.3, -1.15], [1.3, 1.15], [-.3, 1.15]], CREAM); poly(g, [[-1.15, 0], [-.2, -.9], [1.05, -.9], [1.05, .9], [-.2, .9]], on ? '#e8304a' : INK); const up = o.way === 'high' ? -1 : 1; poly(g, [[.35, -.68 * up], [.95, .02 * up], [.53, .02 * up], [.53, .62 * up], [.17, .62 * up], [.17, .02 * up], [-.25, .02 * up]], CREAM); g.restore(); }
   // In words over the courier's head, until each kind has been dodged twice.
   const o = C.items[C.rockets.find(i => !S.got[i] && C.items[i].x > S.x)]; if (!taught || !o || (taught['rk' + o.way] || 0) > 1) return; const d = (o.x - S.x) / Math.max(9, S.vx), high = o.way === 'high', now = high || d < .48; if (d > 1.35 || !high && (d < .1 || S.on < 0) || o.y0 - S.y > (high ? 5.4 : 3)) return; // nothing to say to someone already well clear of it
   const text = high ? 'Stay down' : now ? 'Jump!' : o.way === 'back' ? 'Rocket behind you' : 'Rocket ahead'; g.save(); g.translate(S.x, Math.max(S.y - 5.2, top + (x1 - x0) * .105)); g.font = `800 ${now ? 1.35 : 1.05}px Figtree, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(text).width / 2 + .65; g.fillStyle = now ? '#ffd84f' : INK; g.strokeStyle = CREAM; g.lineWidth = .16; g.beginPath(); g.roundRect(-w, -.95, w * 2, 1.9, .7); g.fill(); g.stroke(); g.fillStyle = now ? INK : CREAM; g.fillText(text, 0, .06); g.restore();
 }
 // On the courier: what the power looks like while it lasts.
 function aura(g, S, x, y, time) {
-  if (!S.pow || S.mode === 'done') return; const k = S.pow, q = POWER[k], ending = S.powT < 1.5 && Math.sin(time * 26) > 0; if (ending) return; g.save(); g.translate(x, y - 1.35);
+  if (!S.pow || S.mode === 'done') return; const k = S.pow, q = POWER[k], still = calm(), ending = S.powT < 1.5 && (still || Math.sin(time * 26) > 0); if (ending && !still) return; g.save(); g.translate(x, y - 1.35);
   // The ring round the courier runs down like a clock.
-  g.lineCap = 'round'; for (const [w, c] of [[.42, INK], [.24, q.col]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 2.65, -TAU / 4, -TAU / 4 + TAU * clamp(S.powT / q.secs, .01, 1)); g.stroke(); } g.lineCap = 'butt';
+  g.lineCap = 'round'; for (const [w, c] of ending ? [[.8, INK], [.5, CREAM]] : [[.42, INK], [.24, q.col]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 2.65, -TAU / 4, -TAU / 4 + TAU * clamp(S.powT / q.secs, .01, 1)); g.stroke(); } g.lineCap = 'butt';
   if (k === 1) { g.globalAlpha = .28; disc(g, 0, 0, 2.25, q.col); g.globalAlpha = .95; g.strokeStyle = '#eafcff'; g.lineWidth = .16; g.beginPath(); g.arc(0, 0, 2.25 + Math.sin(time * 5) * .07, 0, TAU); g.stroke(); g.lineWidth = .26; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 1.75, 3.5, 4.4); g.stroke(); }
-  else if (k === 2) { for (let i = 0; i < 12; i++) { const u = (i / 12 + time * 2.2) % 1; g.globalAlpha = (1 - u) * .7; disc(g, -.6 - u * 6, Math.sin(i * 1.9 + time * 6) * (.5 + u), 1.25 * (1 - u) + .15, i % 3 === 0 ? '#fff3b0' : i % 3 === 1 ? '#ffb13c' : '#ff5b3a'); } g.globalAlpha = .4; disc(g, .2, 0, 2, '#ffcf5a'); }
+  else if (k === 2) { for (let i = 0; i < 12; i++) { const u = (i / 12 + time * (still ? .4 : 2.2)) % 1; g.globalAlpha = (1 - u) * .7; disc(g, -.6 - u * 6, Math.sin(i * 1.9 + time * 6) * (.5 + u), 1.25 * (1 - u) + .15, i % 3 === 0 ? '#fff3b0' : i % 3 === 1 ? '#ffb13c' : '#ff5b3a'); } g.globalAlpha = .4; disc(g, .2, 0, 2, '#ffcf5a'); }
   else if (k === 3) { g.strokeStyle = q.col; g.lineWidth = .15; for (let i = 0; i < 3; i++) { const u = 1 - (i / 3 + time * .9) % 1; g.globalAlpha = (1 - u) * .8; g.beginPath(); g.arc(0, 0, 1.4 + u * 4, 0, TAU); g.stroke(); } }
   else { const f = Math.sin(time * 9) * .25; for (const s of [0, 1]) { g.save(); g.translate(-.2 - s * .3, -.3); g.rotate(.25 - f - s * .35); g.scale(1.35, 1.35); g.lineJoin = 'round'; const p = [[0, 0], [-1.2, -1.5], [-3, -2.1], [-2.6, -1.2], [-2.2, -.5], [-1.4, .15]]; g.beginPath(); p.forEach(q => g.lineTo(q[0], q[1])); g.closePath(); g.strokeStyle = INK; g.lineWidth = .3; g.stroke(); poly(g, p, s ? q.col : CREAM); g.restore(); } } g.restore();
 }
