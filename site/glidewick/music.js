@@ -716,6 +716,8 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   weather(kind, strength = 1) { const q = kind === 'leaves' ? 'petals' : own(SKY, kind) ? kind : '', v = q ? lim(+strength || 0, 0, 1) : 0; if (q === sky && Math.abs(v - skyV) < .03) return; sky = q; skyV = v; bed(); },
   // Lets the song come back early, for a card that is closed before its tune is over.
   hush() { if (ac) hush(); },
+  // The storyteller is speaking over a ride: the song steps back for this many seconds.
+  aside(secs) { if (ready()) tell(secs, .3); },
   // The first ride begins by one lamp. v: 1 in the dark, 0 when the road has opened out.
   dawn(v) { if (!ready()) return; dim = lim(v, 0, 1); if (dim && !dimWas) this.play('lamp'); if (dimWas > .35 && dim <= .35) this.play('morning'); dimWas = dim; },
   // The end of a delivery: the tune walks up to a beat, lands on its home chord and stops. Returns the seconds until it lands.
