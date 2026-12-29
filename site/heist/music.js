@@ -95,7 +95,7 @@
 
   /* ---------- a player: the live one, and one for each tape a test records ---------- */
   function player(ctx, tape) {
-    const rise = () => [0, 0, 1, 2, 1][stage]; let t0 = 0, song = 'hotel', host = 'hotel', want = 1, level = 1, near = 0, stage = 2, set0 = -1, still = false, cued = false, given = false, thin = 0, left0 = -1, phrase = 0, next = 0, n = 0, lift = 0, since = 0, room = null, roomAt = 0, wait = 0, busy = {}, hold = [], chord = [57, 60, 64];
+    const rise = () => [0, 0, 1, 2, 1][stage]; let t0 = 0, song = 'hotel', host = 'hotel', want = 1, level = 1, near = 0, stage = 2, set0 = -1, still = false, cued = false, given = false, thin = 0, left0 = -1, phrase = 0, next = 0, n = 0, lift = 0, since = 0, room = null, roomAt = 0, wait = 0, busy = {}, hold = [], chord = [57, 60, 64], led = null, soon = [], plan = [], mark;
     const rand = tape ? dice(7) : Math.random, now = () => tape ? t0 : ctx.currentTime, node = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     const squash = ctx.createDynamicsCompressor(); squash.threshold.value = -13; squash.ratio.value = 5; squash.attack.value = .004; squash.release.value = .18; const edge = ctx.createWaveShaper(), curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1, a = Math.abs(x) * 1.6; curve[i] = Math.sign(x) * (a < .7 ? a : .7 + .26 * Math.tanh((a - .7) / .26)); } edge.curve = curve; const half = ctx.createGain(); half.gain.value = 1 / 1.6; squash.connect(half).connect(edge).connect(ctx.destination); // rounds off the sharpest peaks
     const out = node(tape || on ? .85 : 0, squash), fx = node(1, out), lull = node(1, out), dip = node(1, lull), gate = node(1, dip), lid = ctx.createBiquadFilter(); lid.type = 'lowpass'; lid.frequency.value = 3000; lid.Q.value = .4; lid.connect(gate); const bus = node(.9, lid), tense = node(0, bus), hall = ctx.createConvolver(), hall2 = ctx.createConvolver(), send = node(.15, hall), send2 = node(1, hall2), air = node(0, gate); hall.normalize = hall2.normalize = false; bus.connect(send); const echo = [node(1, fx), node(1, gate)]; hall.connect(echo[1]); hall2.connect(echo[0]);
@@ -112,11 +112,11 @@
       const s = ctx.createBufferSource(), a = ctx.createGain(); s.buffer = b; s.playbackRate.setValueAtTime(rate, t); if (slide && len) s.playbackRate.exponentialRampToValueAtTime(rate * 2 ** (slide / 12), t + len);
       if (att) { a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol, t + att); } else a.gain.setValueAtTime(vol, t);
       if (loop) { s.loop = true; s.loopStart = loop[0]; s.loopEnd = loop[1]; } s.connect(a); a.connect(pan(p, to, tag)); if (wet) { const w = node(wet, send2); a.connect(w); }
-      s.start(t); if (len) { a.gain.setTargetAtTime(0, t + len, rel / 3); s.stop(t + len + rel * 2); } s.vol = a; return s;
+      s.start(t); if (len) { a.gain.setTargetAtTime(0, t + len, rel / 3); s.stop(t + len + rel * 2); } s.vol = a; if (tag !== 'f') { soon.push([s, t, mark]); if (soon.length > 240) soon = soon.filter(q => q[1] > t - 4); } return s;
     }
     function play1(inst, m, t, len, vol, o = {}, p = 0) {
       if (!INST[inst] || !(vol > 0)) return; let at = nearest(inst, m), r = get(inst + ':' + at);
-      if (!r) { const have = INST[inst].at.filter(a => store[inst + ':' + a]).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0]; if (have !== undefined && Math.abs(have - m) < 13) r = store[inst + ':' + (at = have)]; else { const s = ctx.createOscillator(), a = ctx.createGain(); s.type = 'triangle'; s.frequency.value = hz(m); a.gain.setValueAtTime(vol * .5, t); a.gain.exponentialRampToValueAtTime(.0004, t + Math.min(len, .8)); s.connect(a).connect(o.to || fx); s.start(t); s.stop(t + Math.min(len, .8) + .02); return; } } // still being made: a plain note keeps the place
+      if (!r) { const have = INST[inst].at.filter(a => store[inst + ':' + a]).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0]; if (have !== undefined && Math.abs(have - m) < 13) r = store[inst + ':' + (at = have)]; else { const s = ctx.createOscillator(), a = ctx.createGain(); s.type = 'triangle'; s.frequency.value = hz(m); a.gain.setValueAtTime(vol * .5, t); a.gain.exponentialRampToValueAtTime(.0004, t + Math.min(len, .8)); s.connect(a).connect(o.to || fx); s.vol = a; if (o.tag) soon.push([s, t, mark]); s.start(t); s.stop(t + Math.min(len, .8) + .02); return; } } // still being made: a plain note keeps the place
       return voice(r.b, t, vol, { ...o, rate: hz(m) / (r.f || hz(at)), len, loop: r.loop }, p);
     }
     const drum = (k, t, vol, p = 0, rate = 1) => { const r = get(k); if (r) voice(r.b, t, vol, { to: bus, tag: 'b', rate }, p); };
@@ -146,6 +146,7 @@
     }
     function beat(S, name, step, whole, t, d) {
       const bar = whole % 4, form = stage > 3 && S.top || S.form, letter = form[Math.floor(whole / 4) % form.length], full = stage > 2, B = S.band, three = step % 3 === 0, b = step / 3 | 0, K = S.key + lift + rise(), hot = level >= 3, L = hot && letter === 'C' ? 'A' : letter, c = part(S, L, 'ch')[bar], walk = part(S, L, 'bass')[bar], up = m => fold(m, B.bass === 'tuba' ? 29 : 28, 50);
+      if (S.play) { if (step === 0) chord = (c || S.A.ch[3]).slice(1).map(k => fold(K + k, 55, 71)).sort((x, y) => x - y); return S.play({ mus, drum, tense, S, letter, step, bar, whole, t, d, K, chord, c, near, big: led ? led.big : hot }); } // a tune with an arrangement of its own
       if (t < thin && !hot) { if (step === 0) chord = c.slice(1).map(k => fold(K + k, 55, 71)).sort((x, y) => x - y); if (three) mus(B.bass, up(K - 24 + walk[b]), t, d * 1.2, .4); return; } // the band drops away so the count can be heard
       if (level < 1) { // the stairwell: heard through the wall
         if (step === 0 || step === 6) mus(B.bass, up(K - 24 + walk[b]), t, d * 5, .34); if (step === 3 || step === 9) drum('snap', t, .15, .2);
@@ -180,7 +181,7 @@
       if (to >= 3 && was < 3) { n = Math.floor(n / 12) * 12; if (!still) { drum('crash', next, .3, -.3); chord.forEach((m, i) => mus('brass', m + (i ? 0 : 12), next, .28, .16, (i - 1) * .3)); } n -= n / 12 % 4 * 12; }
       else if (to < 3 && was >= 3) { lift = 0; if (!still) { drum('choke', next, .25); [12, 10, 7, 3].forEach((k, i) => mus(S.band.answer, S.key + (S.minor ? k : [12, 9, 7, 4][i]), next + i * .16, .15, .12, -.3)); } }
     }
-    function shade(k = .1) { const at = now(), f = level >= 3 ? 16000 : level >= 2 ? 6500 + near * 6000 : level ? 3400 + near * 5500 : 1500; lid.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate * .45), at, .12); bus.gain.setTargetAtTime(given ? 0 : .9 * (level < 1 && SONGS[song].low || SONGS[song][level < 3 ? 'calm' : 'full'] || 1) * [1, .97, 1, 1.05, 1.08][stage], at, k); tense.gain.setTargetAtTime(given || level >= 3 || level < 1 ? 0 : near ** 1.4 * .95 + (level >= 2 ? .18 : 0), at, k); } // low (the stairs), calm and full make the tunes equally loud on a phone: test/loudness.js
+    function shade(k = .1) { const at = now(), own = SONGS[song].play, big = led ? led.big : level >= 3, f = own ? 15000 : level >= 3 ? 16000 : level >= 2 ? 6500 + near * 6000 : level ? 3400 + near * 5500 : 1500; lid.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate * .45), at, .12); bus.gain.setTargetAtTime(given ? 0 : own ? .9 * SONGS[song][big ? 'full' : 'calm'] : .9 * (level < 1 && SONGS[song].low || SONGS[song][level < 3 ? 'calm' : 'full'] || 1) * [1, .97, 1, 1.05, 1.08][stage], at, k); tense.gain.setTargetAtTime(given ? 0 : own ? near ** 1.4 * .7 : level >= 3 || level < 1 ? 0 : near ** 1.4 * .95 + (level >= 2 ? .18 : 0), at, k); } // low (the stairs), calm and full make the tunes equally loud on a phone: test/loudness.js
     // Recorded tunes, listed in reel.js: which song has one, for calm and for a chase, and its key. While one plays the band rests, notes it had already begun included, and the effects take its key.
     // A song with no recording for a chase may hurry its calm one: played faster and a little louder, so it climbs by that many semitones.
     let tuned = null, later = '', seen = '', seenAt = 0; const TUNES = root.Tunes || {}, REELS = [...new Set(Object.values(TUNES).flatMap(T => [T.calm, T.chase]).filter(Boolean).map(t => t.reel))], AWAY = { title: 1, den: 1, away: 1 };
@@ -206,6 +207,17 @@
         const pace = level >= 3 ? S.hot * (level >= 4 && !S.steady ? 1.03 : 1) : S.steady ? S.bpm : S.bpm * (.985 + stage * .012) * (level >= 2 ? 1.07 : 1) * (1 + near * .04), d = 60 / pace / 3; if (!still) beat(S, song, at, Math.floor(n / 12), next, d); n++; next += d;
       }
     }
+    /* ---------- a floor that keeps its own count: the band follows it, never the other way round ---------- */
+    // led: the last count heard (beat) and when (at), when it last moved, the tempo, what is asked for (enc) and played (big), whether the band is playing (on), and how far it is behind (err, seconds).
+    const LED = 'theatre-finale', grow = v => { if (led.big !== v) { led.big = v; lift = v ? 2 : 0; shade(); } };
+    const cut = () => { const t = now(); plan = []; for (const [s, at] of soon.splice(0)) { if (at < t) { s.vol.gain.cancelScheduledValues(t); s.vol.gain.setTargetAtTime(0, t, .025); } s.stop(at < t ? t + .15 : t); } }; // what is planned never sounds, what is sounding fades
+    // The count has stopped or slowed: whole steps that haven't begun are taken back, to be played later, and what has begun rings on. n is then the first step nobody has heard.
+    const unplan = t => { while (plan.length && plan.at(-1)[1] > t + .012) n = plan.pop()[0]; soon = soon.filter(([s, , k]) => { if (k === undefined || k < n) return true; s.stop(t); return false; }); }, halt = t => { if (!led.on) return; led.on = led.wait = false; cut(); };
+    function seat(p, from = -1e9) { const t = now(), d = 20 / led.bpm; n = Math.max(from, Math.ceil(p * 3 - .055 / d - 1e-6)); next = t + n * d - p * 3 * d; led.err = 0; led.on = true; grow(led.enc); }
+    function keepUp(t) {
+      if (t - led.at > 2) return me.lead(null); if (t - led.moved > .35) halt(t); if (!led.on || led.wait) return; if (next < t - .02) seat(led.beat + (t - led.at) * led.bpm / 60, n); // late: leave out what is past
+      while (next < t + .16) { const at = ((n % 12) + 12) % 12, d = 20 / led.bpm; if (!at) grow(led.enc); mark = n; plan.push([n, next]); if (plan.length > 9) plan.shift(); beat(SONGS[LED], LED, at, Math.floor(n / 12), next, d); mark = undefined; const lean = d * clamp(.06 + Math.abs(led.err) * .4, .12, .2), k = clamp(led.err * .5, -lean, lean); led.err -= k; n++; next += d - k; }
+    }
     /* ---------- what an effect is given ---------- */
     const desk = { get chord() { return chord; }, get key() { return tuned ? tuned.key : SONGS[song].key + lift + rise(); }, get minor() { return tuned ? tuned.minor : !!SONGS[song].minor; }, get place() { return host; }, get level() { return level; }, rand,
       scale(k) { const s = desk.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return desk.key + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
@@ -221,11 +233,17 @@
       // Under a long line they stay as they are, or a warning would be lost: test/recorded-loud.js
       speak(b, done) { const s = ctx.createBufferSource(), a = node(0, squash), t = now(); let over = false; const bend = (to, at, k) => [lull, fx].forEach((q, i) => { q.gain.cancelScheduledValues(at); q.gain.setTargetAtTime(to[i], at, k); }); s.buffer = b; s.connect(a); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(1, t + .02); bend([.2, b.duration > 3 ? 1 : want < 1 ? .2 : .4], t, .09); const up = () => { if (over) return false; over = true; const n = now(); bend([1, 1], n, .25); return true; }; s.onended = () => { if (up() && done) done(); }; s.start(t); return { stop() { if (!up()) return; const n = now(); a.gain.cancelScheduledValues(n); a.gain.setTargetAtTime(0, n, .02); s.stop(n + .15); } }; },
       get want() { return want; }, get song() { return song; },
-      set(p, v) { if (SONGS[p] && p !== song) { song = p; if (!SONGS[p].odd) host = p; n = 0; lift = 0; if (tape) walls(); else askBand(p); shade(); } want = v; },
+      lead(b, bpm, enc, t = now()) {
+        if (b === null || b === undefined) { if (!led) return; if (bpm) { halt(now()); led.at = now(); return; } /* only held up */ const p = led.back; cut(); led = null; song = ''; next = now() + .05; return me.set(p, want); } if (!SONGS[LED] || !Number.isFinite(b) || Math.abs(b) > 1e6) return;
+        enc = !!enc; bpm = bpm >= 40 && bpm <= 240 ? +bpm : enc ? SONGS[LED].hot : SONGS[LED].bpm; if (!led) { cut(); if (still) gate.gain.setTargetAtTime(1, t, .004); still = cued = false; thin = 0; led = { back: song, beat: b, at: t, moved: t, bpm, enc, big: false, on: false, err: 0, wait: false }; song = LED; me.off(); given = false; tuned = null; /* a recording never plays under it */ level = Math.max(1, level); lift = 0; if (tape) walls(); else askBand(LED); shade(); return; }
+        const moves = b !== led.beat, gone = t - led.at > .35; if (gone) halt(t); if (enc && bpm > led.bpm * 1.02) grow(true); const leap = b < led.beat - .01 || b - led.beat > (t - led.at) * bpm / 60 + .3; led.beat = b; led.at = t; led.bpm = bpm; led.enc = enc; if (!moves) { if (t - led.moved > .04 && led.on && !led.wait) { unplan(t); led.wait = true; } return; } led.moved = t; if (!led.on) return seat(b);
+        const e = (b - n / 3) * 60 / bpm + next - t; if (leap && Math.abs(e) > .05 || Math.abs(e) > .9) { led.wait = false; cut(); seat(b); } else if (led.wait || e < -.035) { unplan(t); led.wait = false; led.err = 0; next = t + (n / 3 - b) * 60 / bpm; } else led.err = Math.abs(e) > .06 ? e : led.err + (e - led.err) * .3;
+      },
+      set(p, v) { if (led) { if (SONGS[p]) { led.back = p; if (!SONGS[p].odd) host = p; } want = v; return; } if (SONGS[p] && p !== song) { song = p; if (!SONGS[p].odd) host = p; n = 0; lift = 0; if (tape) walls(); else askBand(p); shade(); } want = v; },
       climb(v) { v = clamp(Math.round(+v) || 2, 1, 4); if (v === stage) return; stage = v; if (!tape) { const k = SONGS[song].band.section || 'sax'; ask(INST[k].at.map(m => k + ':' + m)); } shade(); },
       near(v) { v = clamp(+v || 0, 0, 1); near = v; const t = now(); if (Math.abs(v - set0) > .03 && t >= wait) { wait = t + .08; set0 = v; shade(); } },
       // The theatre's rule: the tune counts out its last second, stops dead, tails and all, then comes back on the first beat of its next phrase.
-      hush(v, left) { const t = now(); if (!v && !still && left > left0 + 1) { n = Math.ceil(n / 48) * 48; next = Math.max(next, t + .02); cued = false; } left0 = v || !left ? 9 : left; // a new floor starts on a new phrase
+      hush(v, left) { if (led) return; const t = now(); if (!v && !still && left > left0 + 1) { n = Math.ceil(n / 48) * 48; next = Math.max(next, t + .02); cued = false; } left0 = v || !left ? 9 : left; // a new floor starts on a new phrase
         if (!v && !still && !cued && left > 0 && left <= 1) { cued = true; thin = t + left; for (let i = 0; i < 4; i++) { const r = get('block2'); if (r) voice(r.b, t + left * i / 4, .2 + i * .07, { rate: 1 + i * .08 }); } chord.forEach((m, i) => play1('brass', m + 12, t + Math.max(0, left - .12), .1, .15, {}, (i - 1) * .3)); const c = get('choke'); if (c) voice(c.b, t + Math.max(0, left - .12), .25); } if (!v && left > 1.2) { cued = false; thin = 0; }
         if (v === still) return; still = v; thin = 0; if (v) phrase = Math.round(n / 48) * 48; else { cued = false; n = phrase; next = t + .02; } gate.gain.cancelScheduledValues(t); gate.gain.setTargetAtTime(v ? 0 : 1, t, v ? .012 : .004); },
       play(name, o = {}) { const f = Effects.FX[name]; if (!f) { if (!busy['?' + name]) { busy['?' + name] = 1; console.warn('no sound called', name); } return; }
@@ -234,13 +252,13 @@
         try { f(S, o); } catch (e) { console.warn('sound', name, e.message); } },
       drop() { for (const s of hold.splice(0)) { s.vol.gain.cancelScheduledValues(now()); s.vol.gain.setTargetAtTime(0, now(), .02); s.stop(now() + .15); } }, // whatever was played with `hold` stops here
       room(v, as) { const id = Effects.ROOMS && Effects.ROOMS[as] ? as : song, R = Effects.ROOMS && Effects.ROOMS[id]; if (roomAt !== id) { if (room) { try { room.stop(now() + .3); } catch { /* already over */ } room = null; } roomAt = id; late = null; if (R && v > 0) { const r = store['fx room-' + id] || get('room ' + id); if (!r) { roomAt = 0; late = [v, as, id]; return; } /* still being made: it fades in as soon as it is here */ room = ctx.createBufferSource(); room.buffer = r.b; room.loop = true; room.connect(air); room.start(now()); } else roomAt = R ? 0 : id; } if (Math.abs((air.want || 0) - v) > .01) { air.want = v; air.gain.setTargetAtTime(v * .1, now(), .3); } },
-      tick(t) { t0 = t; if (next < now() - .02) next = now() + .05; schedule(now() + (level < 1 && want < 1 ? .5 : .16)); } // in the stairwell it plans further ahead, because drawing a new floor can hold everything up
+      tick(t) { t0 = t; if (led) return keepUp(now()); if (next < now() - .02) next = now() + .05; schedule(now() + (level < 1 && want < 1 ? .5 : .16)); } // in the stairwell it plans further ahead, because drawing a new floor can hold everything up
     };
     if (tape) walls(); else me.fit = fit; shade(); return me;
   }
 
   /* ---------- the live one ---------- */
-  let on = true, live = null, ac = null, place = 'hotel', want = 1, beating = 0, close = 0, hum = 0, humAs = '', coming = '', stair = 2, clock = -1, moved = 0, slept = false, cut = false, askedAt = 0, fresh = -9e9, rest = 0, inside = null; const ready = () => live && on && ac.state === 'running', tell = (what, ...a) => { if (ready()) live[what](...a); };
+  let on = true, live = null, ac = null, place = 'hotel', want = 1, beating = 0, close = 0, hum = 0, humAs = '', coming = '', stair = 2, clock = -1, moved = 0, slept = false, cut = false, askedAt = 0, fresh = -9e9, rest = 0, inside = null, stage = null, led = null, how = ''; const ready = () => live && on && ac.state === 'running', tell = (what, ...a) => { if (ready()) live[what](...a); };
   // A phone call takes the sound away, and an iPhone may not give it back by itself: it can stay "interrupted", or say it is running while its clock stands still. Any touch asks for it again, and a stopped clock gets a fresh start.
   const heed = () => { const t = performance.now(); if (!ac || ac.state !== 'running' || ac.currentTime !== clock) { clock = ac ? ac.currentTime : -1; moved = t; } if (ac && ac.state === 'running') askedAt = 0; };
   // Every beat: at most one piece of heavy work, then the band.
@@ -263,10 +281,12 @@
     // How high you are: 1 for floors 1 to 3, 2 for 4 to 6, 3 for 7 to 9, 4 for the top. Away from a building it rests at 2.
     climb(v) { if (v === stair) return; stair = v; tell('climb', v); },
     drop() { if (live) live.drop(); },
+    // A floor with a count of its own calls this every frame, count and tempo, and with null while it isn't being played. The tune is SONGS['theatre-finale'], whatever set() asks for meanwhile. While a card is up on that same floor the band only waits; anywhere else null brings the ordinary tune back, once.
+    lead(beat, bpm, encore) { if (beat === null || beat === undefined) { if (live) live.lead(null, !!stage && stage === led && !/^(end|stairs|ride|ditch|street|hideout)$/.test(how)); } else { led = stage; tell('lead', beat, bpm, encore); } },
     // A building in a file of its own brings its tunes and the ring of its rooms: see Effects.join.
     join(B) { if (B.song) SONGS[B.id] = B.song; HALLS[B.id] = B.hall || HALLS.hotel; for (const k in B.songs || {}) { SONGS[k] = { odd: true, ...B.songs[k] }; HALLS[k] = B.halls && B.halls[k] || HALLS[B.id]; } },
     warm(p) { coming = p; }, // the lift is here: get its room ready while the player decides
-    follow(run, mode, thief, dt) { const f = run && run.f || 0; root.Music.climb(!f ? 2 : f > 9 ? 4 : f > 6 ? 3 : f > 3 ? 2 : 1); if (run !== inside) { inside = run; if (run) rest = performance.now() + 1000; } if (ready()) { warm(run ? run.loc : place, thief); if (coming && SONGS[coming]) { askBand(coming); warm(coming, ''); live.soon(coming); } coming = ''; } else early(thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
+    follow(run, mode, thief, dt) { stage = run && run.floor || null; how = mode; const f = run && run.f || 0; root.Music.climb(!f ? 2 : f > 9 ? 4 : f > 6 ? 3 : f > 3 ? 2 : 1); if (run !== inside) { inside = run; if (run) rest = performance.now() + 1000; } if (ready()) { warm(run ? run.loc : place, thief); if (coming && SONGS[coming]) { askBand(coming); warm(coming, ''); live.soon(coming); } coming = ''; } else early(thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
     // For the newsreader: a recording made ready, and read out. speak gives back { stop }, or null when there is no sound to be had.
     decode(x) { return ac ? new Promise((yes, no) => { const p = ac.decodeAudioData(x, yes, no); if (p && p.catch) p.catch(no); }) : Promise.reject(Error('no sound yet')); }, speak(b, done) { return ready() ? live.speak(b, done) : null; },
     toggle(v) { on = v; if (live) live.out.gain.setTargetAtTime(v ? .85 : 0, ac.currentTime, .01); },

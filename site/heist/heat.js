@@ -67,8 +67,8 @@
     if (doing(run, 'fade') && alt(run, 'fade') && said.some(e => e.type === 'take')) run.power.left = 0;
     for (const e of said) {
       if (e.type === 'take') {
-        const l = e.item; if (x && x.sleuth) F.clue = { x: l.x, y: l.y, wait: T.clue, on: true };
-        if (fitted(run, 'gloves', 2) && !l.tug && loose(F, l)) { const near = F.loot.filter(o => loose(F, o) && dist(o, l) < T.tug); for (const o of near) o.tug = true; if (near.length) { ev.push({ type: 'armful', k: near.length + 1, x: l.x, y: l.y }); noise2(run, run, T.grabNoise, ev, 'steps'); } } delete l.tug;
+        const l = e.item; if (x && x.sleuth) F.clue = { x: (l.at || l).x, y: (l.at || l).y, wait: T.clue, on: true };
+        if (fitted(run, 'gloves', 2) && !l.tug && loose(F, l)) { const near = F.loot.filter(o => loose(F, o) && dist(o, l) < T.tug); for (const o of near) o.tug = true; if (near.length) { ev.push({ type: 'armful', k: near.length + 1, x: l.x, y: l.y }); noise2(run, run, T.grabNoise, ev, 'steps'); } } delete l.tug; delete l.at;
       }
       if (e.type === 'throw' && fitted(run, 'straps', 2)) { let k = 0; for (const g of F.guards) if (g.type !== 'chief' && !g.solid && g.mode !== 'sleep' && g.dizzy <= 0 && g.tough <= 0 && dist(g, e) < T.blast) { g.dizzy = 1.8; g.tough = 5; k++; } ev.push({ type: 'blast', x: e.x, y: e.y, r: T.blast, k }); }
       if (e.type === 'panel') {

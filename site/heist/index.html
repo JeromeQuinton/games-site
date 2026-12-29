@@ -134,7 +134,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #sheet.pick{background:linear-gradient(#1d142699 0,var(--ink) 32%)}#sheet.pick dl{padding:8px 13px;border-radius:12px;background:#0005}#sheet.pick dd{font-size:20px;white-space:nowrap}#sheet.pick #left{background:#8ff0ea}#sheet.pick .two button{min-height:76px;padding:9px 6px;font-size:clamp(18px,5.4vw,22px)}
 #record{color:var(--ink)}
 @media(max-height:640px){#hint{font-size:14px;padding:6px 10px}#foot{bottom:calc(6px + env(safe-area-inset-bottom))}.screen{gap:7px}.pair button{min-height:62px}.stick,.stick .go{min-height:50px}}
-.drop{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;background:#ffffff1c;color:var(--cream);text-align:left}.things{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.things .card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:62px;padding:6px 8px}.things canvas{width:44px;height:44px}.things strong{font-size:16px}#stats dd small{display:block;min-height:1.25em;font:600 13px/1.25 'Nunito Sans',system-ui,sans-serif;white-space:normal}#right:disabled{opacity:.45}@media(max-width:380px){#stats dd small{min-height:2.5em}}
+#sheet.pick .two #down{grid-column:1/-1;min-height:44px;margin-bottom:-2px;padding:4px 11px;font-size:17px;color:var(--cream);background:linear-gradient(#153c46,#0c2831);border:2px solid #c8964a80;box-shadow:none}.drop{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;background:#ffffff1c;color:var(--cream);text-align:left}.things{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.things .card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:62px;padding:6px 8px}.things canvas{width:44px;height:44px}.things strong{font-size:16px}#stats dd small{display:block;min-height:1.25em;font:600 13px/1.25 'Nunito Sans',system-ui,sans-serif;white-space:normal}#right:disabled{opacity:.45}@media(max-width:380px){#stats dd small{min-height:2.5em}}
 #front{position:fixed;inset:0;z-index:40;background:#060d12;display:grid;justify-items:center}#front[hidden]{display:none}#front>div{position:relative;width:min(100%,56vh,620px);min-width:min(100%,360px);height:100%}#pic{width:100%;height:100%;display:block}
 #front nav{position:absolute;inset:auto 0 0;padding:34px 18px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:9px;background:linear-gradient(#060d1200,#060d12d9 45%)}#front button{min-height:46px;font-size:17px;color:#f6e3b4;background:#0c2029ee;border:2px solid #c8964a;border-radius:4px;box-shadow:inset 0 0 0 3px #0c2029,inset 0 0 0 4px #c8964a66}#front #go{grid-column:1/-1;min-height:60px;font-size:27px;color:#3a0b16;background:linear-gradient(#fbe7b2,#e3b768 48%,#c8964a);border-color:#fff3cf;box-shadow:inset 0 0 0 3px #d9a856,inset 0 0 0 4px #7a5226}
 #street{--serif:Alegreya,Georgia,serif;gap:5px;padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:calc(3px + env(safe-area-inset-bottom));background:radial-gradient(#ffffffd0 .8px,#0000 1.3px) 7px 9px/83px 71px,radial-gradient(#ffffff80 .7px,#0000 1.2px) 41px 33px/57px 97px,linear-gradient(#071a26,#0e3442 45%,#0a1f2a 78%,#07151d);color:#f7ecd2}#street *{font-variant-numeric:lining-nums}
@@ -267,6 +267,7 @@ button.jnew{text-align:left}
 #tower .tag.deep{opacity:.8}#about .ways{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#about .ways .card{margin:0;text-align:left}#about .ways p{grid-column:1/-1;margin:2px 0}#secure{margin:0 0 6px}#secure[hidden],#gear[hidden]{display:none}#secure>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#secure button{min-height:60px;padding:5px 3px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:16px;line-height:1.1;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}#secure b{font-weight:800}#secure small{font:700 12.5px/1.2 'Nunito Sans',system-ui,sans-serif;color:#ffd95e}#secure .lv{display:flex;gap:4px;height:11px}#secure .lv i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb8a8,#d92f45 60%);border:1.5px solid #1c1019}#secure button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0;box-shadow:0 0 0 2px #ffc83d}#secure button[aria-pressed=true] small{color:#7a4a00}#secure .shut{border-style:dashed;color:#cfc6b2}#secure .shut i{background:none;border-color:#cfc6b2}#secure p{margin:5px 0 0;min-height:2.5em;text-align:center;font:600 14px/1.25 'Nunito Sans',system-ui,sans-serif;color:#f7ecd2;text-wrap:balance}@media(min-width:350px){#secure p{min-height:1.25em}}@media(max-width:340px){#purse{font-size:20px}}/* with levels to choose, the ways to the hideout and the jobs stay in sight above Break in */#street:has(#secure:not([hidden])) .trio{order:1}#street:has(#secure:not([hidden])) #daily{order:2}#street:has(#secure:not([hidden])) .stick{order:3}#street:has(#secure:not([hidden])) #links{order:4}@media(max-height:900px){#secure{margin:0}#secure button{min-height:46px;padding:3px 1px;grid-template-columns:auto auto;column-gap:5px;justify-content:center;align-items:center;font-size:clamp(14px,4.2vw,16px)}#secure b{grid-area:1/1/2/3;white-space:nowrap}#secure small{white-space:nowrap}#secure .lv{gap:2px;height:8px}#secure .lv i{width:8px;height:8px;border-width:1px}#secure p{margin-top:3px;font-size:13px}}@media(max-height:700px){#street:has(#secure:not([hidden])) #tower,#street.vet:has(#secure:not([hidden])) #tower{--roof:38px;--door:32px}}@media(max-height:600px){#street:has(#secure:not([hidden])) #tower,#street.vet:has(#secure:not([hidden])) #tower{--roof:36px;--door:28px}}@media(max-height:900px) and (max-width:350px){#secure button{column-gap:3px}#secure .lv{gap:1px;height:6px}#secure .lv i{width:6px;height:6px}}
 #gear h3{margin:10px 0 7px}#gear{margin-bottom:14px}#gear>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#gear button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;text-align:left;min-height:62px;padding:6px 8px;font-size:17px;line-height:1.1;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}#gear canvas{width:46px;height:46px}#gear em{display:block;margin-top:2px;font:800 13.5px/1.2 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
 .gadget .better,.gadget .picks>*{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left}.gadget .better canvas,.gadget .picks canvas{width:60px;height:60px;grid-row:1/span 3}.gadget .picks{display:grid;gap:8px}.gadget .better>span{display:grid}.gadget .picks>*>:not(canvas){grid-column:2}
+#wreck{z-index:3;justify-content:flex-end;outline:0;background:linear-gradient(#0a1c2455 0,#0a1c24 46%)}#wreck.quiet{background:none}#wreck[hidden]{display:none}#wreck>*{width:100%;max-width:430px}#wreck>.card{margin-top:auto;flex:none}#wreck>button{position:sticky;bottom:0;flex:none;min-height:60px}.receipt p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:5px 0;border-bottom:1.5px dotted #c8964a80;font-size:17px;scroll-margin-bottom:104px}.receipt b{font-variant-numeric:lining-nums tabular-nums}.receipt .owed{justify-content:flex-end;padding-top:12px;border:0;font-size:21px;font-weight:800;color:#ffdf8a}.receipt strong{display:block;margin-bottom:4px}.receipt{position:relative}.receipt .wait{visibility:hidden}.stamp{position:absolute;left:12px;bottom:7px;padding:3px 12px;border:4px solid #ff6b5e;border-radius:8px;color:#ff6b5e;font:900 27px/1.1 Alegreya,Georgia,serif;transform:rotate(-9deg);background:#0a1c24d9}.stamp:not(.wait){animation:stamp .16s ease-in}@media(max-width:379px){.stamp{left:8px;bottom:9px;padding:3px 7px;border-width:3px;font-size:19px}}@keyframes stamp{from{transform:rotate(-9deg) scale(2.2);opacity:.2}}@media(prefers-reduced-motion:reduce){.stamp:not(.wait){animation:none}}
 </style>
 </head>
 <body>
@@ -334,6 +335,7 @@ button.jnew{text-align:left}
 </div>
 <div class="stick two"><button id="back">Street</button><button id="start2" class="go">Break in</button></div>
 </section>
+<section id="wreck" class="screen" tabindex="-1" aria-label="The hotel’s bill" hidden></section>
 <section id="sheet" class="screen" hidden>
 <h2 id="title"></h2>
 <p id="lead"></p>
@@ -358,7 +360,7 @@ button.jnew{text-align:left}
 <script>
   // The title picture is shown as soon as its own file and its lettering are here. A gold line fills while the other files come; the buttons follow when the game can answer them.
   (() => {
-    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 105; let n = 0;
+    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 129; let n = 0;
     try { if (!window.Deco || (JSON.parse(localStorage.getItem('omf:1')) || {}).run) return; } catch { return; }
     const show = () => { if (window.game || !front.classList.contains('wait')) return; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (!w || !h) return; art.width = w; art.height = h; Deco.title.font = 1; Deco.title(art.getContext('2d'), w, h, performance.now() / 1000, matchMedia('(prefers-reduced-motion: reduce)').matches); front.classList.add('early'); };
     const ask = () => document.fonts.load('60px Limelight').then(f => { if (f.length) show(); else if (!window.game) setTimeout(ask, 60); }).catch(() => {}); if (document.fonts) ask();
@@ -372,16 +374,24 @@ button.jnew{text-align:left}
 <script src="core.js"></script>
 <script src="heat.js"></script>
 <script src="moonlight.js"></script>
+<script src="unreliable.js"></script>
+<script src="musical.js"></script>
+<script src="chaos.js"></script>
+<script src="auction.js"></script>
+<script src="found.js"></script>
 <script src="band.js"></script>
 <script src="voices.js"></script>
 <script src="effects.js"></script>
 <script src="reel.js"></script>
 <script src="music.js"></script>
+<script src="sound-musical.js"></script>
 <script src="sound-studio.js"></script>
 <script src="sound-library.js"></script>
 <script src="sound-wedding.js"></script>
 <script src="sound-palace.js"></script>
 <script src="sound-moonlight.js"></script>
+<script src="sound-chaos.js"></script>
+<script src="sound-found.js"></script>
 <script src="sprites.js"></script>
 <script src="scenery.js"></script>
 <script src="tally.js"></script>
@@ -441,9 +451,49 @@ button.jnew{text-align:left}
 <script src="heat-art.js"></script>
 <script src="moonlight-art.js"></script>
 <script src="moonlight-words.js"></script>
+<script>var Fickle = []</script>
+<script src="unreliable-art.js"></script>
+<script src="unreliable-bear.js"></script>
+<script src="sound-museum.js"></script>
+<script src="unreliable-words.js"></script>
+<script>
+  // The Unreliable Museum needs its rules, both files of pictures and its words. Without any of them that floor is an ordinary one on this visit.
+  if (window.Unreliable && !(window.UnreliableArt && window.UnreliableBear && window.FickleWords)) Unreliable.off = true;
+  if (!window.FickleWords) window.FickleWords = { event: () => false, notes: {} };
+</script>
+<script src="musical-art.js"></script>
+<script src="musical-words.js"></script>
+<script src="chaos-art-a.js"></script>
+<script src="chaos-art-b.js"></script>
+<script src="chaos-art.js"></script>
+<script src="chaos-words.js"></script>
+<script>
+  // The wedding breakfast needs its rules, its pictures and its words too. Without any of them floor 3 is an ordinary one on this visit.
+  if (window.Chaos && !(window.ChaosArt && ChaosArt.things && ChaosArt.mess && ChaosArt.warmA && ChaosArt.warmB && ChaosArt.warm && window.ChaosWords)) Chaos.off = true;
+  if (!window.ChaosWords) window.ChaosWords = { event: () => false, notes: {}, tips: {}, leave: () => false };
+</script>
+<script>var SaleArt = []</script>
+<script src="auction-art.js"></script>
+<script src="auction-bidders.js"></script>
+<script src="sound-auction.js"></script>
+<script src="auction-words.js"></script>
+<script>
+  // The auction needs its rules, both files of pictures and its words. Without any of them that museum floor is an ordinary one on this visit.
+  if (window.Auction && !(window.AuctionArt && window.AuctionBidders && window.SaleWords)) Auction.off = true;
+  if (!window.SaleWords) window.SaleWords = { event: () => false, notes: {}, tips: {} };
+</script>
+<script src="found-art.js"></script>
+<script src="found-words.js"></script>
+<script>
+  // The found gadgets need their rules, their pictures and their words. Without any of them there are none on this visit, and one already held is kept for the next.
+  if (window.Found && !(window.FoundArt && window.FoundWords)) Found.off = true;
+  if (!window.FoundWords) window.FoundWords = { event: () => false, lessons: {}, tips: {} };
+</script>
 <script>
   // The blackout needs its rules, its pictures and its words. Without any of them there is no blackout on this visit, and that floor is an ordinary one.
   if (window.Moonlight && !(window.MoonArt && window.MoonWords)) Moonlight.off = true;
+  // The Showstopper likewise: without one of its three, the theatre's floor 4 is the usual one.
+  if (window.Musical && !(window.MusicalArt && window.MusicalWords)) Musical.off = true;
   if (!window.MoonWords) window.MoonWords = { event: () => false, notes: {}, tips: {} };
 </script>
 <script src="press.js"></script>

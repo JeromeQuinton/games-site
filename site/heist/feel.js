@@ -74,5 +74,23 @@
     return ms => { if (!(ms > 0 && ms < 250)) return root.Feel.spare; mean += (Math.min(ms, 80) - mean) * Math.min(1, ms / 400); const s = ms / 1000; bad = mean > 25 ? bad + s : 0; good = mean < 19.2 ? good + s : 0;
       if (root.Feel.spare && bad > 1.5) { root.Feel.spare = false; times++; good = 0; } else if (!root.Feel.spare && good > 6 && times < 3) { root.Feel.spare = true; bad = 0; } return root.Feel.spare; };
   }
-  root.Feel = { fly, star, pace, narrowEscape, narrow, nudge, dust, hurl, aloft, sense, spare: true };
+  // Who is about to be after you. It only reads the run, and keeps what it saw in a list of its own. For the drawing and the sound:
+  // 'near': somebody close who hasn't noticed yet, and will hear your steps in a moment if you both go on like this. 'up': somebody knocked down who is about to be on their feet.
+  const heeded = new WeakMap(), HEED = { ear: 0.45, up: 0.8, by: 90, stay: 0.3, early: 0.5 };
+  function heed(run, g) {
+    const F = run.floor, now = F.t, x = g.x - run.x, y = g.y - run.y; let m = heeded.get(g); if (m && m.F === F && m.t === now) return m.say;
+    if (!m || m.F !== F || !(now > m.t && now - m.t < 0.4)) heeded.set(g, m = { F, x, y, vx: 0, vy: 0, till: -9 });
+    else { const dt = now - m.t, k = Math.min(1, dt / 0.07); if (Math.hypot(x - m.x, y - m.y) < 420 * dt + 4) { m.vx += ((x - m.x) / dt - m.vx) * k; m.vy += ((y - m.y) / dt - m.vy) * k; } } // a jump through a hatch isn't a speed
+    m.x = x; m.y = y; m.t = now; return m.say = told(run, g, m, now);
+  }
+  function told(run, g, m, now) {
+    const C = root.Core, d = Math.hypot(m.x, m.y); if (d > HEED.by || run.over || run.atStairs || run.gone || run.grace > HEED.early || C.doing(run, 'fade') || (!g.dog && C.hid(run)) || g.tea || g.post || (g.pose && !(g.dizzy > 0 && (run.floor.fickle || run.floor.chaos))) || g.mode === 'sleep') return '';
+    if (g.dizzy > 0) return g.dizzy <= HEED.up ? 'up' : ''; if (g.thing || g.mode !== 'patrol' || g.alert > 0 || g.odd || g.duped > 0 || g.admire > 0 || g.peer > 0) return '';
+    if (run.ring > 12) { // how long until your ring touches them, as you are both going now
+      const ears = run.ring * (g.dog ? (run.perk.pal || 2) * (C.packed(run, 'fish') ? C.GIFTS.fish.dogs : 1) : 1) + C.R, v = m.vx * m.vx + m.vy * m.vy, b = m.x * m.vx + m.y * m.vy, c = d * d - ears * ears, q = b * b - v * c;
+      if (b < 0 && v > 400 && (c <= 0 || (q >= 0 && (-b - Math.sqrt(q)) / v < HEED.ear))) m.till = now + HEED.stay;
+    }
+    return now < m.till ? 'near' : '';
+  }
+  root.Feel = { heed, HEED, fly, star, pace, narrowEscape, narrow, nudge, dust, hurl, aloft, sense, spare: true };
 })(typeof window === 'undefined' ? globalThis : window);

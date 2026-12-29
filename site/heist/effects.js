@@ -277,7 +277,7 @@ const FX = {
   panel: S => { buf(S, 'switch', {}, .4); buf(S, 'down', {}, .22, { at: .05 }); line(S, 'vibes', [S.scale(7), S.scale(5), S.scale(3), S.scale(5)], .1, .4, .26, {}, { at: .14, wet: .35 }); },
   // --- dogs
   sniff: (S, o) => S.place === 'factory' ? buf(S, 'tinwind', o, .32 * (o.near ?? 1)) : many(S, 'sniff', 3, o, .48 * (o.near ?? 1), { rate: (DOG[S.place] || [330])[0] > 400 ? 1.25 : 1 }),
-  growl: (S, o) => { S.duck(.3, .6); if (S.place === 'factory') buf(S, 'tinwind', o, .62, { rate: .7 }); else buf(S, 'growl', o, .55, { rate: { museum: .85, theatre: 1.6, hotel: 1.2 }[S.place] || (OWN[S.place] && OWN[S.place].growl) || 1 }); },
+  growl: (S, o) => { S.duck(.3, .6); if (S.place === 'factory') buf(S, 'tinwind', o, .62, { rate: .7 }); else buf(S, 'growl', o, .55 * (o.near ?? 1), { rate: { museum: .85, theatre: 1.6, hotel: 1.2 }[S.place] || (OWN[S.place] && OWN[S.place].growl) || 1 }); },
   bark: (S, o) => S.buf('bark-' + S.place, BARK(S.place), 0, (S.place === 'factory' ? .66 : .55) * (o.near ?? 1), { wet: .2, rate: 1 + turn('bark', 3) * .06 }),
   // --- owners and rivals
   snore: (S, o) => buf(S, 'snore', o, .4 * (o.near ?? 1), { rate: SNORE[o.who] || 1 }),
@@ -406,7 +406,7 @@ function sound(e, run, thief) {
   if (t === 'spotted') return [kind === 'dog' ? 'dog-spots' : 'spotted', { ...o, who: kind }];
   if (t === 'gift') return [{ toy: 'squeaky', fish: 'whiff' }[e.id] || 'raise', o];
   if (t === 'heard' && e.why === 'clue') return null; // the clue has a sound of its own
-  if (t === 'heard') return kind === 'dog' ? ['growl', o] : [e.why === 'steps' ? 'huh' : 'hm', { ...o, who: kind }];
+  if (t === 'heard') return kind === 'dog' ? [e.why === 'steps' ? 'dog-spots' : 'growl', o] : [e.why === 'steps' ? 'huh' : 'hm', { ...o, who: kind }];
   if (t === 'bonk') return [e.trap ? 'trapdoor' : e.jelly ? 'jelly' : e.banana ? 'slip' : e.bowl ? 'bowled' : 'bonk', { ...o, who: kind, kind: BUMP[e.stunt] || (e.cards ? 'cards' : e.cake || e.icing ? 'cake' : thrown(run, e)) }];
   if (t === 'shrug') return [t, { ...o, who: kind, kind: thrown(run, e) }]; if (t === 'land') { return [t, { ...o, floor: true, hard: !!(run && run.tile) }]; }
   if (t === 'throw') { const F = run && run.floor, kind = thrown(run, e), cracked = broke && F && broke.F === F && broke.t === F.t && nigh(broke, e, 2); return [t, { ...o, ...(kind ? { lands: e.hit ? .4 : .28 } : {}), ...(cracked ? { shattered: true } : { kind: e.cake ? 'cake' : kind || e.kind }) }]; } // heard when it is seen to land
@@ -470,7 +470,7 @@ function follow(Music, run, mode, thief, dt) {
     if (awake) most = Math.max(most, chase ? Math.max(.7, close) : clamp(close ** 1.4 * (g.mode === 'look' ? 1.15 : 1), 0, 1), clamp(g.alert || 0, 0, 1));
     const moved = Math.min(20, Math.hypot(g.x - m.x, g.y - m.y)), was = m.mode; if (chase && awake && d < NARROW.close && !g.soft && !run.power && !(run.grace > .1)) tight.set(g, clock); else if (was === 'chase' && g.mode === 'look' && awake && !(g.duped > 0) && !run.power && clock - (tight.get(g) ?? -99) < NARROW.fresh && !chasers(run).length) promise(run, 'lost', .6); m.x = g.x; m.y = g.y; m.mode = g.mode; if (mode !== 'play') continue; m.say -= dt; m.far += moved;
     const gap = chase ? 34 : 25; if (m.far > gap) { m.far %= gap; if (awake && !g.ghost && !g.dog && close > .12 && g.id !== 'ballerina') Music.play('guard-step', { ...at, near: +(close * (chase ? 1.15 : .8)).toFixed(2) }); }
-    if (g.dog) { if (chase && was !== 'chase') m.say = .75; if (awake && m.say <= 0 && (chase || close > .1)) { Music.play(chase ? 'bark' : 'sniff', { ...at, near: +(.35 + close * .65).toFixed(2) }); m.say = chase ? .8 + g.x % 3 * .15 : 2.4 + g.x % 5 * .3; } }
+    if (g.dog) { const near = root.Feel && root.Feel.heed(run, g) === 'near'; if (near && !m.heed) { Music.play('growl', { ...at, near: .5 }); m.say = 1; } m.heed = near; if (chase && was !== 'chase') m.say = .75; if (awake && m.say <= 0 && (chase || close > .1)) { Music.play(chase ? 'bark' : 'sniff', { ...at, near: +(.35 + close * .65).toFixed(2) }); m.say = chase ? .8 + g.x % 3 * .15 : 2.4 + g.x % 5 * .3; } }
     else if (g.mode === 'sleep') { if (m.say <= 0 && doze <= 0) { if (d < 230) doze = 2.4; if (d < 230) Music.play('snore', { ...at, near: +clamp(1.15 - d / 230, .1, 1).toFixed(2) }); m.say = 5 + g.x % 7 * .2; } }
     else if (!g.thing && was === 'look' && g.mode === 'patrol' && close > .1) { const v = Voices.near('lose', g, run, at.x, close); if (v) Music.play('voice', v); }
     else if (!g.thing && !g.ghost && awake && g.mode === 'patrol' && !owned.has(g.id) && chat <= 0 && close > .35) { const v = Voices.near('mutter', g, run, at.x, close); if (v) Music.play('voice', v); chat = 9 + g.x % 5; } // passing the time

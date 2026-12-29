@@ -5,7 +5,7 @@
 // Also here: which long page still has something under its buttons, for the fade behind them.
 ((root) => {
   const D = root.Deco, { part, stroke: L, grad, gold, glow, fan, box, oval, grain } = D, INK = '#1c1019', TAU = Math.PI * 2, { sin, cos, min, max, round } = Math;
-  const LEAST = 150, WIDEST = 560, noise = i => { const v = sin(i * 127.1 + 11.7) * 43758.5; return v - Math.floor(v); }, fit = (v, a, b) => max(a, min(b, v));
+  const SIDES = 4, LEAST = 150, WIDEST = 560, noise = i => { const v = sin(i * 127.1 + 11.7) * 43758.5; return v - Math.floor(v); }, fit = (v, a, b) => max(a, min(b, v));
 
   // ---- each building's walls, by its look at that height (Stages.of: 1 low, 2 middle, 3 high), its pattern, and the low panels with their edge.
   const HOUSE = {
@@ -77,10 +77,13 @@
 
   // Whoever owns the floor you have just robbed, in oils. They have noticed.
   const SIT = { rex: [22, 4], panto: [21, -14] }; // those whose head isn't over their feet
+  let sitter = null; function sit(run) {
+    const o = run.floor.owner, id = o && o.id || ((root.Core.OWNERS || {})[run.loc] || [[]])[0][0]; if (!id || !root.Sprites) return null; if (sitter && sitter.id === id) return sitter; const z = 3;
+    const raw = document.createElement('canvas'), c = document.createElement('canvas'); raw.width = c.width = 124 * z; raw.height = c.height = 124 * z; const k = raw.getContext('2d'); k.setTransform(z, 0, 0, z, 62 * z, 110 * z); root.Sprites.owner(k, id, { id, dir: Math.PI / 2, m: 0, t: 0.35, mode: 'idle' }); D.ink(c, raw, 1.05, null, z); return sitter = { id, c };
+  }
   function portrait(g, x, y, r, run) {
-    const o = run.floor.owner, id = o && o.id || ((root.Core.OWNERS || {})[run.loc] || [[]])[0][0]; if (!id || !root.Sprites || r < 26) return; const R = r * 1.22, z = 3, face = new Path2D(); face.ellipse(x, y, r, R, 0, 0, TAU);
+    const who = r < 26 ? null : sit(run); if (!who) return; const { id, c } = who, R = r * 1.22, face = new Path2D(); face.ellipse(x, y, r, R, 0, 0, TAU);
     L(g, `M${x} ${y - R - 16} L${x - r * 0.5} ${y - R + 3} M${x} ${y - R - 16} L${x + r * 0.5} ${y - R + 3}`, '#d9a85699', 1.4); oval(g, x + 3, y + 6, r + 9, R + 9, '#00000055'); g.fillStyle = grad(g, 0, y - R, 0, y + R, '#3a5a58', '#1a2f34'); g.fill(face); glow(g, x, y - R * 0.2, r * 1.2, '255,214,150', 0.4);
-    const raw = document.createElement('canvas'), c = document.createElement('canvas'); raw.width = c.width = 124 * z; raw.height = c.height = 124 * z; const k = raw.getContext('2d'); k.setTransform(z, 0, 0, z, 62 * z, 110 * z); root.Sprites.owner(k, id, { id, dir: Math.PI / 2, m: 0, t: 0.35, mode: 'idle' }); D.ink(c, raw, 1.05, null, z);
     const q = r / 27, [ox, oy] = SIT[id] || [0, 0]; clip(g, face, () => { g.drawImage(c, x - (62 + ox) * q, y + R * 0.42 - (72 + oy) * q, 124 * q, 124 * q); g.fillStyle = grad(g, 0, y - R, 0, y + R, '#2a180800', '#2a180866'); g.fillRect(x - r, y - R, r * 2, R * 2); });
     line(g, face, INK, 11); line(g, face, gold(g, x - r, y - R, x + r, y + R), 7.6); line(g, face, '#fff0c4', 1); box(g, x - 13, y + R - 3, 26, 9, 2, INK); box(g, x - 11.6, y + R - 1.6, 23.2, 6.2, 1.4, '#e3b768');
   }
@@ -116,11 +119,12 @@
 
   // ---- the thief: three still pictures (to you, to the door, to the stairs), inked like in the game
   const HW = 68, UP = 122, DN = 14, WAY = { left: Math.PI, down: Math.PI / 2, right: 0 };
-  function thief(c, z, who, run, way, mood) {
+  const thief = (...o) => sketch(...o)();
+  function sketch(c, z, who, run, way, mood) { // drawn first, inked by what it returns
     const W = c.width = Math.ceil(HW * 2 * z), H = c.height = Math.ceil((UP + DN) * z), raw = document.createElement('canvas'); raw.width = W; raw.height = H; const k = raw.getContext('2d'); k.setTransform(z, 0, 0, z, HW * z, UP * z);
     const cake = run.load.findLast(l => l.kind === 'cake'), bag = { load: run.load, floor: null }, w = root.Core.weight(run.load); if (cake) root.Cake.reach(k, { who }, z);
     root.Peep.thief(k, who, bag, 0.4, { s: z, still: true }, { dir: WAY[way], m: 0, t: 0.4, w, ...(mood && way === 'down' ? { mood } : {}) }); if (cake) root.Cake.carried(k, { who, tiers: cake.tiers || 3, wob: 0, lean: 0, t: 0, still: true }, z);
-    D.ink(c, raw, 1.05, '#ffe9b8', z);
+    return () => D.ink(c, raw, 1.05, '#ffe9b8', z);
   }
 
   // ---- on the page
@@ -142,13 +146,13 @@
     // One piece a picture, so the sheet and its buttons never wait: the house, the thief, and when all is quiet the two side views.
     if (id !== sig) {
       gone(); sig = id; const P = plan(w, h), d = min(o.lite ? 1.5 : 2, max(1, root.devicePixelRatio || 1)), z = P.me.k; ready = {};
-      const view = k => () => { thief(faces[k], d * z, o.who, run, k, run.hunted && 'phew'); ready[k] = true; };
-      jobs = [() => { wall.width = round(w * d); wall.height = round(h * d); const g = wall.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); paint(g, P, run); }, view('down'), view('left'), view('right')];
+      const view = k => { let done; return [() => { done = sketch(faces[k], d * z, o.who, run, k, run.hunted && 'phew'); }, () => { done(); ready[k] = true; }]; };
+      jobs = [() => sit(run), () => { wall.width = round(w * d); wall.height = round(h * d); const g = wall.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); paint(g, P, run); }, ...view('down'), ...view('left'), ...view('right')];
       box0.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w / 2}px;--lx:${P.dx}px;--ly:${(P.da + P.b) / 2}px;--rx:${P.ax}px;--ry:${(P.aa + P.b - P.up) / 2}px;--r:${round(h * 0.62)}px`; box0.classList.toggle('slim', wide > w); body.style.cssText = `left:${P.me.x - HW * z}px;top:${P.me.y - UP * z}px;width:${HW * 2 * z}px;height:${(UP + DN) * z}px;transform-origin:50% ${UP / (UP + DN) * 100}%`;
       return;
     }
-    if (jobs.length && (jobs.length > 2 || now - since > 450)) try { jobs.shift()(); } catch { shy = true; return gone(); } // the choice is all there without a picture
-    if (jobs.length > 2) return; if (!on) { held = ''; face = ''; turn('down'); since = now; on = true; box0.hidden = false; }
+    if (jobs.length && (jobs.length > SIDES || now - since > 450)) try { jobs.shift()(); } catch { shy = true; return gone(); } // the choice is all there without a picture
+    if (jobs.length > SIDES) return; if (!on) { held = ''; face = ''; turn('down'); since = now; on = true; box0.hidden = false; }
     box0.classList.toggle('still', !!o.still || !!(root.Feel && root.Feel.spare === false)); if (held || o.still) return;
     let u = (now - since) % ROUND, i = 0; while (u >= LOOKS[i][1]) u -= LOOKS[i++][1]; turn(LOOKS[i][0]); // thinking it over
   }

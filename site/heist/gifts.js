@@ -49,7 +49,7 @@
     const u = Math.min(1, age / 0.42), up = still ? 1 : age > 0.42 ? 1 : 1 - Math.pow(1 - u, 3) * Math.cos(u * 9), h = 9 + (still ? 0 : Math.max(0, 1 - age / 0.7) * 16), lean = still ? 0 : Math.sin(age * 13) * 0.2 * Math.exp(-age * 1.1), s = Math.max(1, Math.round(scale * 10) / 10);
     oval(g, 0, 2, 15, 5, '#00000045'); box(g, -10, -2, 20, 5, 2, INK); box(g, -8.6, -1, 17.2, 2.8, 1.2, '#c8964a'); g.save(); g.rotate(lean); coil(g, h); g.translate(0, -h + 2); g.scale(1, Math.max(0.06, up)); g.drawImage(cut(who, s), -HW, -UP, HW * 2, UP + DN); g.restore();
   }
-  function thing(g, kind, who = 'magpie', t = 0) { g.save(); if (kind === 'toy') { g.translate(0, 1); g.scale(0.92, 0.92); chicken(g); stroke(g, 'M-19 -16 l-4 -3 M-20 -10 h-4.6 M19 -16 l4 -3 M20 -10 h4.6', '#fff3cf', 2); } else if (kind === 'fish') { g.translate(-1, 5); fish(g, t || 0.9); } else { { const k = { magpie: 0.62, velvet: 0.6, pocket: 0.66, dapper: 0.6, biscuit: 0.76, nan: 0.68, flourish: 0.6 }[who] || 0.62; g.translate(0, 25); g.scale(k, k); } paper(g, who, 9, 4, true); } g.restore(); }
+  function thing(g, kind, who = 'magpie', t = 0) { g.save(); if (kind === 'toy') { g.translate(0, 1); g.scale(0.92, 0.92); chicken(g); stroke(g, 'M-19 -16 l-4 -3 M-20 -10 h-4.6 M19 -16 l4 -3 M20 -10 h4.6', '#fff3cf', 2); } else if (kind === 'fish') { g.translate(-1, 5); fish(g, t || 0.9); } else { { const k = { magpie: 0.62, velvet: 0.6, pocket: 0.66, dapper: 0.6, biscuit: 0.76, nan: 0.68, flourish: 0.6 }[who] || 0.62; g.translate(0, 25); g.scale(k, k); } paper(g, who, 9, g.getTransform().a > 1.95 ? 4 : 2, true); } g.restore(); }
 
   // A guard holding their nose: a gloved hand up at the face. Nothing to see from behind.
   function pinch(g, dir) {
