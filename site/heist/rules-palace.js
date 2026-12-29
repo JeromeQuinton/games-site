@@ -193,7 +193,7 @@
 
     // ---- the journal's pages. Each needs a drawing with the same id (royals.js).
     const journal = ({ near, dog, owner, folk, boss }) => {
-      const at = 'palace', sentryBy = (r, F) => F.guards.some(g => g.post && near(r, g, 110));
+      const at = 'palace', sentryBy = (r, F) => F.guards.some(g => g.duty && near(r, g, 110));
       return [
         { id: 'guard-palace', group: 'guards', at, from: 'floor 1 and up', name: 'Footman', line: 'Bows to everyone, just in case.', know: 'Lead one across a red carpet when a guard of honour has had an excuse: whoever is on the carpet gets flattened.', see: (r, F) => r.loc === at && F.guards.some(g => !g.dog && !g.post && !g.type && !g.jewels && near(r, g)) },
         { id: 'sentry', group: 'guards', at, from: 'floor 1 and up', name: 'Guard of honour', line: 'Isn’t allowed to move. Is allowed to hope.', know: 'Walk on the carpet, never run. Stand still on it and you get a salute: for a few seconds nothing you do is an excuse.', see: sentryBy },
@@ -225,7 +225,7 @@
       const way = q() < 0.5 ? 1 : -1, x = way > 0 ? 30 : W - 30, rows = [1, 2, 3, 4].map(k => YS[k]).filter(y => clear(F, { x: 12, y }, { x: W - 12, y }, 15) && !F.cams.some(c => Math.abs(c.y - y) < 30) && !(F.cart && Math.abs(F.cart.y - y) < 24)); if (!rows.length) return null;
       return { id: 'carpet', y: rows[Math.floor(q() * rows.length)], way, x, from: x, end: W - x, mode: 'wait', got: null, ready: true };
     }
-    return { ...data, jobs, lines, floor, late, top: court, took: lifting, early, after, guard, owner: manners, hid: run => !!run.ranks, busy: (F, is) => F.guards.some(g => g.post) && is('sentry'), stuntAt, stunts: { carpet }, folks: { herald }, bosses: { crown: reign }, hideout, onRug, gaps, POST, PARADE, CORGI, HERALD, CARPET, barnaby, talk };
+    return { easy: 'p5 p1 p4 p2 p3 p6'.split(' '), ...data, jobs, lines, floor, late, top: court, took: lifting, early, after, guard, owner: manners, hid: run => !!run.ranks, busy: (F, is) => F.guards.some(g => g.post) && is('sentry'), stuntAt, stunts: { carpet }, folks: { herald }, bosses: { crown: reign }, hideout, onRug, gaps, POST, PARADE, CORGI, HERALD, CARPET, barnaby, talk };
   }
   const api = { id: 'palace', join }; if (typeof module !== 'undefined') module.exports = api; (root.Buildings = root.Buildings || []).push(api);
 })(globalThis);

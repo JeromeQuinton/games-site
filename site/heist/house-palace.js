@@ -34,7 +34,7 @@
     else if (e.type === 'chew') K.pop(e.c.x, e.c.y - 40, one(['Nom. Nom.', 'Crunch.', 'Mine. Chewy.']), '#fff');
     else if (e.type === 'recrown') { K.buzz([20, 20, 40]); K.shout(e.x, e.y - 70, 'Long live you!', '#ffd95e', 32); K.party(e.x, e.y - 14, 16); }
     else if (e.type === 'fetch' && e.n) { K.pop(e.x, e.y - 30, 'Fetch!', '#fff'); K.burst(e.x, e.y, 8); return true; }
-    else if (e.type === 'slippers') K.pop(o.x, o.y - 70, 'Wheee!', '#fff');
+    else if (e.type === 'slippers') K.pop(o.x, o.y - 70, 'One is gliding!', '#fff');
     else if (e.type === 'protocol') K.pop(o.x, o.y - 72, one(['Charmed.', 'After you. No, really.', 'Excellency!']), '#fff');
     else if (e.type === 'taste') K.pop(o.x, o.y - 70, one(['Mm. Not poisoned.', 'A little dry.', 'Needs salt.']), '#fff');
     return false;

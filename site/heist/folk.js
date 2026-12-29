@@ -12,7 +12,7 @@
   function rig(g, o, side, draw) {
     const f = look(o.dir), s = side || f.face === 'side', flip = side ? cos(o.dir) < 0 : f.flip, awake = o.mode !== 'sleep', up = o.mode === 'wake', run = o.mode === 'chase' || o.mode === 'fetch', a = sin(o.t * 18) * (o.m ? 1 : 0), b = sin(o.t * 2);
     g.save(); if (up) g.translate(0, -abs(sin(o.t * 9)) * 10); if (!awake) g.scale(1 + b * 0.02, 1 - b * 0.03); if (flip) g.scale(-1, 1);
-    draw({ s, u: !s && f.face === 'up', d: !s && f.face === 'down', c: s ? 5 : 0, a, w: run ? sin(o.t * 18 + 1) : 0, awake, up, run, t: o.t, high: o.high, rise(lift = 2.4, lean = 0.1) { g.translate(0, -abs(a) * lift); if (run) g.rotate(s ? lean : a * 0.03); } }); g.restore();
+    draw({ s, u: !s && f.face === 'up', d: !s && f.face === 'down', c: s ? 5 : 0, a, w: run ? sin(o.t * 18 + 1) : 0, awake, up, run, t: o.t, high: o.high, smile: o.smile, rise(lift = 2.4, lean = 0.1) { g.translate(0, -abs(a) * lift); if (run) g.rotate(s ? lean : a * 0.03); } }); g.restore();
   }
   const legs = (g, q, { top = 15, w = 6, gap = 5, stride = 8, far, near, shoe = INK, sole }) => { for (const [k, l] of [[-1, q.a], [1, -q.a]]) { const x = q.s ? l * stride : k * gap, y = -max(0, q.s ? -l * 0.4 : l) * 3; L(g, `M${k * gap * 0.6} ${-top} L${x} ${-4 + y}`, k < 0 ? far : near, w); P(g, `M${x - 4.6} ${-4.6 + y} C${x + 3} ${-6 + y} ${x + 8} ${-3 + y} ${x + 7.4} ${0.8 + y} L${x - 4.6} ${0.8 + y}Z`, shoe, sole ? [[`M${x - 5} ${0.4 + y} H${x + 8}`, sole, 1.6]] : []); } };
   // Arms: thrown up when running or startled, at the sides otherwise.
