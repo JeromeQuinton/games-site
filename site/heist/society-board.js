@@ -7,8 +7,9 @@
   const ring = (name, o) => { if (root.Effects && root.Effects.FX[name]) root.Music.play(name, o); };
   // One piece of the story, at the end of a run or among the post.
   function card(p, where, seen) { const d = el('div', 'card odd club'); d.append(icon(p.art), el('em', '', p.by), el('strong', '', p.title), el('small', '', p.text)); if (where) { d.append(el('small', 'where', `${where}.`)); ring(p.art === 'finale' ? 'society-end' : 'society-piece', { art: p.art }); }
+    if (root.Aloud) root.Aloud.card(d, p.k);
     // Counts as seen once it has really been on the screen.
-    if (seen && root.IntersectionObserver) { const o = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { o.disconnect(); seen(); } }, { threshold: 0.6 }); o.observe(d); }
+    if (seen && root.IntersectionObserver) { const o = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { o.disconnect(); seen(); if (d.read) d.read(); } }, { threshold: 0.6 }); o.observe(d); }
     return d; }
   // A pinned note: his drawing, what happened, what he makes of it.
   // Two drawings a frame, so that a slow phone opens the board at once.

@@ -165,6 +165,10 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 @media(max-height:700px){#street #start{min-height:50px}#start span{height:50px}#start:before,#start:after{top:-1px}.trio button,.trio .own{min-height:52px;font-size:16px}#street{gap:4px}}
 
 #sheet .gifts{display:grid;gap:2px}.gifts strong~strong{margin-top:7px}@media(max-height:520px){.gifts>strong:first-child+small{display:none}#sheet .gifts{padding-top:6px;padding-bottom:6px}.gifts>div{margin-top:4px!important}#sheet .gifts canvas{width:34px;height:34px}#sheet .gifts button{padding-bottom:3px;min-height:90px}.gifts strong~strong{margin-top:0}}.gifts>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.gifts button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:112px;padding:5px 3px 8px;border-radius:9px;background:linear-gradient(#24606a,#123a45);color:#f7ecd2;border:2px solid #c8964a80;box-shadow:none;text-align:center;font:900 16px/1.12 var(--serif)}.gifts canvas{width:58px;height:58px}.gifts button small{font-size:14px;line-height:1.22;margin-top:3px}.gifts button[aria-pressed=true]{background:linear-gradient(#7c1a2c,#4d0f1d);border-color:#ffe0a0}.gifts button[aria-pressed=true]:after{content:"✓";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#ffe0a0;color:#2a1408;font:900 16px/22px system-ui,sans-serif}@media(max-height:600px){#cards .gifts{order:-1}.gifts canvas{width:44px;height:44px}.gifts button{min-height:96px}}.card.surprise{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 10px;align-items:center}.surprise canvas{width:54px;height:54px;grid-row:1/4}
+#tales{display:grid;gap:7px;min-width:0}#tales:empty{display:none}#tales h3{margin:0}.card.tale-card{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:13px;align-content:center;min-height:128px;padding:8px 10px;border:2px solid #d9a856;background:linear-gradient(100deg,#5c1428,#3a0c1a)}.tale-card img{grid-row:1/9;align-self:center;width:92px;aspect-ratio:3/4;object-fit:cover;border-radius:3px;box-shadow:2px 3px 0 #1a0610}.tale-card strong{font:900 22px/1.1 var(--serif);color:#fff0cf}.tale-card small{margin-top:3px}.tale-card b{justify-self:start;margin-top:8px;padding:6px 13px;border-radius:99px;background:var(--gold);color:var(--ink);font:400 16px/1.1 'Lilita One',system-ui,sans-serif}.tale-card .mark{position:absolute;right:8px;top:8px;padding:1px 7px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 13px/1.4 'Nunito Sans',system-ui,sans-serif}.tale-card:has(.mark) em{padding-right:44px}
+#tale{position:fixed;inset:0;z-index:55;background:#26070f;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}#tale p{margin:0;font:900 22px/1.25 var(--serif);max-width:15em}#tale iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#tale.ready iframe{visibility:visible}
+.card .hear{display:block;min-height:44px;margin-top:7px;padding:6px 15px;font-size:16px;background:#58c48a;color:#0d2418}.card .hear[aria-pressed=true]{background:var(--cream)}
+#wire{position:fixed;z-index:41;left:0;right:0;top:0;margin:auto;width:min(430px,100%);min-height:calc(56px + env(safe-area-inset-top));display:grid;align-content:center;padding:calc(3px + env(safe-area-inset-top)) 10px 4px;background:#f4e9ce;color:#2a161c;box-shadow:0 3px 0 #c9b487;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}#wire.on{opacity:1;visibility:visible}#wire span{font:800 15.5px/1.12 var(--serif);text-wrap:balance}
 #casefile{display:grid;gap:7px;min-width:0}#casefile:empty{display:none}.card.club{border-left:5px solid #58c48a}.card.club em{color:#a9efc6!important}.card.club .where{margin-top:4px;opacity:.8;font-style:italic}.card.fold{position:relative;min-height:78px;padding-left:76px}.fold canvas{position:absolute;left:10px;top:8px;width:58px;height:58px}.fold:after{content:'Open';display:block;margin-top:3px;font:800 14px/1.3 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}.fold[aria-expanded=true]:after{content:'Close'}.fold:has(.mark) strong{padding-right:48px}.fold .mark{position:absolute;right:8px;top:8px;padding:1px 7px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 13px/1.4 'Nunito Sans',system-ui,sans-serif}.postbody{display:grid;gap:7px}.postbody[hidden],.boardbody[hidden]{display:none}.postbody p{margin:0}
 .boardbody{position:relative;padding:14px 8px 12px;border:7px solid #7a4a26;border-radius:6px;background:radial-gradient(#8a5a2c66 1px,#0000 1.6px) 3px 5px/11px 13px,radial-gradient(#e9c08a66 1px,#0000 1.6px) 8px 2px/17px 11px,#c08a50}.boardbody ul{list-style:none;margin:0;padding:0;display:grid;font-size:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:16px 9px;align-items:start}.boardbody li{position:relative;z-index:1;padding:11px 7px 8px;background:#fbf3dc;color:#2a1408;box-shadow:0 3px 5px #0006;font:600 14px/1.28 'Nunito Sans',system-ui,sans-serif;overflow-wrap:anywhere}.boardbody li:nth-child(4n+1){transform:rotate(-1.6deg)}.boardbody li:nth-child(4n+2){transform:rotate(1.2deg) translateY(7px)}.boardbody li:nth-child(4n+3){transform:rotate(1.7deg)}.boardbody li:nth-child(4n){transform:rotate(-1deg) translateY(6px)}.boardbody li canvas{display:block;width:100%;height:auto}.boardbody li b{display:block;margin-top:3px;font:italic 900 17px/1.12 var(--serif);color:#a3233a}.boardbody li.done b{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#2a140899}.boardbody li.done:after{content:'It was you ✓';display:block;margin-top:3px;font:900 16px/1.1 var(--serif);color:#1f6a48}.boardbody svg{position:absolute;left:0;top:0;pointer-events:none}.boardbody .front{z-index:2}.boardbody path{fill:none;stroke:#d32f3f;stroke-width:2}.boardbody circle{fill:#d32f3f;stroke:#5e0f1a;stroke-width:1.5}
 /* the art deco look over every sheet, card and button */
@@ -249,6 +253,11 @@ button.jnew{text-align:left}
 #landing .who{animation:arrive .28s ease-out}#landing .who canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:inherit;animation:breathe 1.7s ease-in-out infinite alternate}#landing[data-go=left] .out,#landing[data-go=right] .up{opacity:1;animation:none}#landing[data-go=left] .up,#landing[data-go=right] .out{opacity:.1;animation:none}
 #landing.still,#landing.still *{animation:none!important}#sheet.well{animation:landing .2s ease-out}@keyframes landing{from{opacity:0}}@keyframes settle{from{transform:translateY(-10px)}}@keyframes arrive{from{transform:translateY(9px)}}@keyframes breathe{to{transform:scale(.988,1.018)}}@keyframes lamplit{to{opacity:.85}}@media(prefers-reduced-motion:reduce){#landing,#landing *,#sheet.well{animation:none!important}}
 .stick:before{content:"";position:absolute;z-index:-1;inset:-26px 0 calc(-14px - env(safe-area-inset-bottom));border-image:linear-gradient(#0000,var(--foot,#0a1c24) 24px) fill 0/0/0 10px;opacity:0;transition:opacity .15s;pointer-events:none}.more>.stick:before{opacity:1}#hideout,#sheet.solid,#press{--foot:#081820}#street{--foot:#07151d}@media(prefers-reduced-motion:reduce){.stick:before{transition:none}}
+/* the title picture before the game is ready: curtains open, a gold line where the buttons will be */
+#front.wait.early:before{transform:translateX(-101%);visibility:hidden;transition:transform .6s cubic-bezier(.6,0,.3,1),visibility 0s .6s}#front.wait.early:after{transform:translateX(101%);visibility:hidden;transition:transform .6s cubic-bezier(.6,0,.3,1),visibility 0s .6s}#soon{position:absolute;z-index:1;left:22%;right:22%;bottom:calc(74px + env(safe-area-inset-bottom));height:5px;border-radius:3px;background:linear-gradient(#fbe7b2,#c8964a);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s,opacity .2s;opacity:0}#front.wait.early #soon{opacity:1}
+@media(prefers-reduced-motion:reduce){#front.wait.early:before,#front.wait.early:after,#soon{transition:none}}
+/* the big moments of a regular player (moments.js) */
+#moment{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#moment canvas{position:absolute;inset:0;width:100%;height:100%}#moment p{position:absolute;left:16px;right:16px;bottom:calc(11vh + env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none}#moment strong{display:block;font:400 clamp(28px,8.6vw,42px)/1.08 Limelight,var(--serif);color:#ffe3a3;text-shadow:0 2px 0 #1c1019,0 0 14px #1c1019,0 0 4px #1c1019}#moment span{display:block;margin-top:7px;font-size:17px;font-weight:700;color:#fff6e4;text-shadow:0 1px 3px #1c1019,0 0 8px #1c1019}
 </style>
 </head>
 <body>
@@ -257,7 +266,7 @@ button.jnew{text-align:left}
 <div id="foot"><p id="hint" class="off" role="status"></p><button id="trick" hidden></button><button id="move" hidden aria-label="Special move"><canvas width="162" height="162"></canvas></button></div>
 <button id="ride" hidden>Tap to skip</button>
 <div id="cold" hidden><h1 id="coldName"></h1><div class="ask"><span class="drag" aria-hidden="true"><i></i><svg viewBox="0 0 60 78" stroke="#1c1019" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17 64h28l3 13H14z" fill="#a3243f"/><path d="M24 37V9a6 6 0 0 1 12 0v19c1-4 9-4 9 1 2-3 8-2 8 3v14c0 10-4 18-9 20H19c-5-5-9-13-12-21-1-5 5-8 9-3z" fill="#fff3dc"/><path d="M36 28v11M45 31v9" fill="none"/></svg></span><p id="coldTip">Drag up and run!</p></div></div>
-<section id="front" class="wait"><div><canvas id="pic" role="img" aria-label="Stairway to Heist. A masked thief in a top hat runs down a grand hotel staircase with a huge sack, chased by a chef waving a pan."></canvas><button class="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><nav><button id="go">Break in</button><button id="daily2" class="daily" hidden></button><button id="pick">Choose a building</button><button id="den">Your hideout</button></nav></div></section>
+<section id="front" class="wait"><div><i id="soon" aria-hidden="true"></i><canvas id="pic" role="img" aria-label="Stairway to Heist. A masked thief in a top hat runs down a grand hotel staircase with a huge sack, chased by a chef waving a pan."></canvas><button class="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><nav><button id="go">Break in</button><button id="daily2" class="daily" hidden></button><button id="pick">Choose a building</button><button id="den">Your hideout</button></nav></div></section>
 <section id="street" class="screen">
 <header><canvas id="ribbon" aria-hidden="true"></canvas><h1 id="name"></h1><button class="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16 8.5q3 3.5 0 7M18.6 5.5q5.4 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16.5 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
 <div id="row"><div id="places"></div><button id="less" hidden><i></i></button><button id="more" hidden><i></i></button></div>
@@ -297,7 +306,7 @@ button.jnew{text-align:left}
 <p id="shopLine" class="small" role="status"></p>
 <div id="shop"></div>
 </div>
-<div class="den" data-room="journal"><div id="casefile"></div><div id="journal"></div></div>
+<div class="den" data-room="journal"><div id="tales"></div><div id="casefile"></div><div id="journal"></div></div>
 <div class="den" data-room="museum">
 <h3>Museum of Mistakes</h3>
 <p id="oopsLine" class="small"></p>
@@ -334,6 +343,17 @@ button.jnew{text-align:left}
     }, true);
   })();
 </script>
+<script src="deco.js"></script>
+<script>
+  // The title picture is shown as soon as its own file and its lettering are here. A gold line fills while the other files come; the buttons follow when the game can answer them.
+  (() => {
+    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 84; let n = 0;
+    try { if (!window.Deco || (JSON.parse(localStorage.getItem('omf:1')) || {}).run) return; } catch { return; }
+    const show = () => { if (window.game || !front.classList.contains('wait')) return; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (!w || !h) return; art.width = w; art.height = h; Deco.title.font = 1; Deco.title(art.getContext('2d'), w, h, performance.now() / 1000, matchMedia('(prefers-reduced-motion: reduce)').matches); front.classList.add('early'); };
+    const ask = () => document.fonts.load('60px Limelight').then(f => { if (f.length) show(); else if (!window.game) setTimeout(ask, 60); }).catch(() => {}); if (document.fonts) ask();
+    document.addEventListener('load', e => { if (e.target.tagName === 'SCRIPT') line.style.transform = `scaleX(${Math.min(1, ++n / ALL)})`; }, true);
+  })();
+</script>
 <script src="rules-palace.js"></script>
 <script src="rules-wedding.js"></script>
 <script src="rules-library.js"></script>
@@ -349,7 +369,6 @@ button.jnew{text-align:left}
 <script src="sound-moonlight.js"></script>
 <script src="sprites.js"></script>
 <script src="scenery.js"></script>
-<script src="deco.js"></script>
 <script src="tally.js"></script>
 <script src="street.js"></script>
 <script src="rooms.js"></script>
@@ -397,6 +416,7 @@ button.jnew{text-align:left}
 <script src="royals.js"></script>
 <script src="landmarks.js"></script>
 <script src="away.js"></script>
+<script src="moments.js"></script>
 <script>Deco.dress(Sprites, Scenery); Outfits.dress(Sprites, Deco)</script>
 <script src="moonlight-art.js"></script>
 <script src="moonlight-words.js"></script>
@@ -417,6 +437,13 @@ button.jnew{text-align:left}
 <script src="society-board.js"></script>
 <script>if (!window.Society || !window.SocietyBoard) { Society = { load: o => ({ club: o && o.club && typeof o.club === 'object' ? o.club : {} }), after: () => null, says: () => null, news: () => false, seen() {}, looked() {} }; SocietyBoard = { show() {} }; } // the story sits out when a file of it is missing, and nothing else minds
 </script>
+<script src="tales.js"></script>
+<script src="aloud.js"></script>
+<script>
+  // Without the picture stories or the newsreader the game plays on, and keeps what it knew about them.
+  if (!window.Tales) window.Tales = { load: o => ({ tales: o && o.tales && typeof o.tales === 'object' ? o.tales : {} }), after: () => null, news: () => false, looked() {}, shelf() {}, start() {}, open: false };
+  if (!window.Aloud) window.Aloud = { load: o => ({ aloud: o && o.aloud && typeof o.aloud === 'object' ? o.aloud : { voice: true } }), say: () => false, place: () => false, hush() {}, ready() {}, soon() {}, card() {}, check() {}, start() {} };
+</script>
 <script src="carry.js"></script>
 <script src="mishap.js"></script>
 <script src="landing.js"></script>
@@ -435,11 +462,15 @@ button.jnew{text-align:left}
   if (!window.Habits) window.Habits = { guard: (g, run, who, d, t, still, draw) => window.Slapstick ? Slapstick.put(g, d, draw, still) : draw(g), owned: (run, o, still, paint, g, id, q) => window.Slapstick ? Slapstick.owned(run, o, still, paint, g, id, q) : paint(g, id, q), thief: (g, who, run, t, view, o) => window.Peep ? Peep.thief(g, who, run, t, view, o) : Sprites.thief(g, who, o) };
   if (!window.Breath) window.Breath = { add() {} };
   if (!window.Landing) window.Landing = { frame() {} };
+  if (!window.Moments) window.Moments = { add() {}, play: (name, d, done) => { if (done) done(); }, stop() {}, on: '' };
   if (!window.Windup) window.Windup = { tick() {}, dir: run => run.dir, step: run => run.moving };
 </script>
 <script src="caught.js"></script>
 <script>if (!window.Caught) window.Caught = { start: () => 0, frame: () => false };</script>
 <script src="house-library.js"></script>
 <script src="game.js"></script>
+<script src="moments-city.js"></script>
+<script src="moments-crew.js"></script>
+<script src="moments-loot.js"></script>
 </body>
 </html>

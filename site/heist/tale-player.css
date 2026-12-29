@@ -1,0 +1,41 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:500 18px/1.4 var(--font);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column}
+.pic{position:relative;flex:1 1 0;min-height:0;min-width:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.text{flex:none;display:none;align-items:center;justify-content:center;text-align:center;padding:14px 22px calc(64px + env(safe-area-inset-bottom,0px));min-height:184px;background:var(--paper)}
+.on .text{display:flex}
+.say{max-width:32em;font-size:clamp(20px,5.4vw,26px);line-height:1.32;text-wrap:balance}
+.say.long{font-size:clamp(18px,4.7vw,23px)}
+.say span{opacity:0;animation:in .45s forwards}.held .say span{animation:none;opacity:1}
+@keyframes in{to{opacity:1}}
+.bar{position:absolute;left:0;right:0;bottom:0;display:none;align-items:center;gap:4px;padding:4px 10px calc(8px + env(safe-area-inset-bottom,0px));color:var(--ink);pointer-events:none}
+.on .bar{display:flex}
+.bar button{pointer-events:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.85}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dots{flex:1;display:flex;gap:5px;padding:0 6px}
+.dots i{flex:1;height:4px;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0/0 100% no-repeat,color-mix(in srgb,currentColor 28%,transparent)}
+.dots .done{background-size:100% 100%}.dots .here{background-size:calc(var(--k,0)*100%) 100%}
+.cover{position:absolute;inset:0;border:0;background:none;color:var(--coverink,#fff);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:24px 24px calc(34px + env(safe-area-inset-bottom,0px));text-align:center}
+.cover b{font:var(--display);font-size:clamp(30px,8vmin,56px);line-height:1.05;text-wrap:balance}
+.cover em{font-style:normal;font-weight:700;margin-top:10px;padding:11px 22px;border-radius:99px;background:var(--accent);color:var(--onaccent,#fff)}
+/* Upright: a sideways story shows its picture in the middle, with the words under it. */
+@media(orientation:portrait){.wide.on .stage{justify-content:center}.wide.on .pic{flex:none;width:100%;aspect-ratio:1/1.15;max-height:64%}}
+/* Sideways: a sideways story fills the screen and the words lie on the picture. An upright one opens as two pages. */
+@media(orientation:landscape){
+.wide.on .pic{position:absolute;inset:0}
+.wide.on .text{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:46px max(60px,8vw) calc(48px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--scrim) 55%);color:var(--onpic,#fff)}
+.wide .bar{color:var(--onpic,#fff);padding-inline:max(10px,env(safe-area-inset-left,0px))}
+.wide .say{font-size:clamp(18px,5.6vh,30px);max-width:40em}
+.wide .say.long{font-size:clamp(16px,4.8vh,26px);max-width:46em}.tall .say.long{font-size:clamp(18px,7.3vh,26px)}
+.tall.on .stage{flex-direction:row;justify-content:center}
+.tall.on .pic{flex:0 0 auto;height:100%;aspect-ratio:3/4}
+.tall.on .text{flex:0 1 420px;min-height:0}
+.tall .bar{--all:min(100vw,75vh + 420px);left:calc(50vw - var(--all)/2 + 75vh);right:auto;width:calc(var(--all) - 75vh)}
+}
+@media(prefers-reduced-motion:reduce){.say span{animation-duration:.01s}}
+.cast{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}.on .cast{display:none}
+.cast button{min-height:44px;padding:0 16px;border:2px solid var(--coverink,#fff);border-radius:99px;background:none;color:var(--coverink,#fff);font:700 16px var(--font)}.cast [aria-pressed=true]{background:var(--coverink,#fff);color:#1b1b24}
+.cover.many{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
