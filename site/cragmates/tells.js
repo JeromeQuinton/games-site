@@ -22,9 +22,13 @@ const each = (g, R, f) => { if (!g.over) for (const k of g.critters) { const at 
 const TEETH = [15, 9, 19, 11, 16, 8, 18, 12];
 function ice(x, y, H, u) {
   x.fillStyle = '#e6f8ff70'; x.fillRect(8, y, 384, H); x.fillStyle = '#e6f8ff66'; x.fillRect(8, y, 384 * u, H);
-  x.fillStyle = '#fff'; x.strokeStyle = '#0c2c44'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); x.moveTo(8, y); for (let i = 0; i < 24; i++) { x.lineTo(16 + i * 16, y + TEETH[i * 5 % 8]); x.lineTo(24 + i * 16, y + 3); } x.lineTo(392, y); x.closePath(); x.stroke(); x.fill();
+  teeth(x, y);
 }
-function under(x, g, R, o) { each(g, R, (k, u, K, at) => { if (!K.frost) return; const also = R.second(g, k); for (const row of also == null ? [at] : [at, also]) ice(x, -(row + 1) * o.H, o.H, u); }); }
+function teeth(x, y) { x.fillStyle = '#fff'; x.strokeStyle = '#0c2c44'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); x.moveTo(8, y); for (let i = 0; i < 24; i++) { x.lineTo(16 + i * 16, y + TEETH[i * 5 % 8]); x.lineTo(24 + i * 16, y + 3); } x.lineTo(392, y); x.closePath(); x.stroke(); x.fill(); }
+let frosted = [];
+function under(x, g, R, o) { frosted = []; each(g, R, (k, u, K, at) => { if (!K.frost) return; const also = R.second(g, k); for (const row of also == null ? [at] : [at, also]) { const y = -(row + 1) * o.H; frosted.push(y); ice(x, y, o.H, u); } }); }
+// The frame of the wind's box, over its blue. Its dark edge shows on pale ice as well as on the wall, and where the box lies over a frosted row the icicles are painted again in front, so both can be read.
+function gust(x, y, h) { for (const [c, w] of [['#0d2b33', 7], ['#fff', 3]]) { x.strokeStyle = c; x.lineWidth = w; x.lineJoin = 'miter'; x.strokeRect(8, y, 384, h); } for (const Y of frosted) if (Y >= y && Y < y + h) teeth(x, Y); }
 // Three chevrons showing where the boss itself is about to go: "a" is the angle, "n" how far it starts from the boss.
 function going(x, X, Y, a, n, now, calm) { x.save(); x.translate(X, Y); x.rotate(a); x.lineCap = x.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const d = n + i * 15 + (calm ? 0 : (now / 40) % 15); for (const [c, w] of [[DARK, 9], ['#ffd23f', 4.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(d - 8, -13); x.lineTo(d, 0); x.lineTo(d - 8, 13); x.stroke(); } } x.restore(); }
 // In front of everything on the tower.
@@ -38,5 +42,5 @@ function over(x, g, R, o) {
       target(x, X, Y, u, k.type, o.calm || k.aim == null); }
   });
 }
-root.Tells = { under, over };
+root.Tells = { under, gust, over };
 })(globalThis);

@@ -13,6 +13,20 @@ function lit(xs, c, n) {
   const left = Math.min(...xs) - WIDE, s = document.createElement('canvas'); s.width = Math.ceil((Math.max(...xs) + WIDE - left) * DOTS); s.height = WIDE * 2 * DOTS; const q = s.getContext('2d'); q.scale(DOTS, DOTS); q.translate(-left, WIDE); q.globalCompositeOperation = 'lighter';
   xs.forEach((X, i) => lamp(q, X, 0, 118 + Math.sin(n / STEPS * TAU + i * 2) * 6, c, .27)); return row.pics[n] = { s, left, w: s.width / DOTS, h: WIDE * 2 };
 }
+// Glows lie over one another when a crowd falls or a slam runs along, and blending large lights is the dearest thing in a picture. So when they overlap they are gathered in one small picture, and only that is blended on to the fight.
+const SMALL = .4; let pool = null;
+function shine(x) {
+  const l = []; let sum = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const o of glows) { const u = o.t / o.T, r = o.r * (.6 + u * .5), a = o.a * (1 - u) * (1 - u), L = Math.max(-30, o.X - r), T = Math.max(-640, o.Y - r), R = Math.min(430, o.X + r), B = Math.min(140, o.Y + r); if (a < .012 || R <= L || B <= T) continue; l.push([o.X, o.Y, r, o.c, a]); sum += (R - L) * (B - T); x0 = Math.min(x0, L); y0 = Math.min(y0, T); x1 = Math.max(x1, R); y1 = Math.max(y1, B); }
+  if (!l.length) return; x.globalCompositeOperation = 'lighter';
+  if (l.length < 3 || sum < (x1 - x0) * (y1 - y0) * 1.1) for (const o of l) lamp(x, ...o);
+  else {
+    if (!pool) { pool = document.createElement('canvas'); pool.width = 460 * SMALL; pool.height = 780 * SMALL; } const q = pool.getContext('2d'), w = Math.ceil((x1 - x0) * SMALL), h = Math.ceil((y1 - y0) * SMALL);
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w + 1, h + 1); q.setTransform(SMALL, 0, 0, SMALL, -x0 * SMALL, -y0 * SMALL); q.globalCompositeOperation = 'lighter'; for (const o of l) lamp(q, ...o);
+    x.globalAlpha = 1; x.drawImage(pool, 0, 0, w, h, x0, y0, w / SMALL, h / SMALL);
+  }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+}
 root.Fx = {
   lanterns(x, xs, Y, now, c) { if (!xs.length) return; const p = lit(xs, c, Math.floor(now / 230 / TAU * STEPS) % STEPS); x.globalAlpha = 1; x.globalCompositeOperation = 'lighter'; x.drawImage(p.s, p.left, Y - WIDE, p.w, p.h); x.globalCompositeOperation = 'source-over'; },
   set calm(v) { calm = v; },
@@ -36,7 +50,7 @@ root.Fx = {
   },
   over(x) {
     for (const o of chunks) { x.save(); x.globalAlpha = Math.min(1, (o.T - o.t) * 4); x.translate(o.X, o.Y); x.rotate(o.a); x.beginPath(); x.moveTo(-o.r, -o.r * .5); x.lineTo(o.r * .3, -o.r); x.lineTo(o.r, o.r * .2); x.lineTo(-o.r * .2, o.r * .8); x.closePath(); x.lineWidth = 3; x.strokeStyle = '#14202a'; x.stroke(); x.fillStyle = o.c; x.fill(); x.restore(); }
-    x.globalCompositeOperation = 'lighter'; for (const o of glows) { const u = o.t / o.T; lamp(x, o.X, o.Y, o.r * (.6 + u * .5), o.c, o.a * (1 - u) * (1 - u)); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    shine(x);
     for (const o of stars) { const u = o.t / .16, r = o.r * (.55 + u * .6); x.save(); x.translate(o.X, o.Y); x.rotate(o.spin); x.fillStyle = o.c; x.beginPath(); for (let i = 0; i < 16; i++) { const q = i % 2 ? r * (.2 + .2 * (1 - u)) : r * (i % 4 ? .7 : 1); x.lineTo(Math.cos(i * TAU / 16) * q, Math.sin(i * TAU / 16) * q); } x.closePath(); x.fill(); x.restore(); }
   },
   light(x, X, Y, r, c, a) { x.globalCompositeOperation = 'lighter'; lamp(x, X, Y, r, c, a); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
