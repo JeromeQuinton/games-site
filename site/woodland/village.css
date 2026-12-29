@@ -73,6 +73,8 @@
 .vl .vl-pickme{animation:vl-pickme .45s ease-out;box-shadow:inset 0 0 0 3px var(--ember,#FFBC62)}@keyframes vl-pickme{40%{transform:translateY(-5px)}}
 .vl-body.turn{animation:vl-turn .16s ease-out}@keyframes vl-turn{from{opacity:.3}}
 .vl-purse.vl-more,.vl-purse.vl-less{border-color:var(--ember,#FFBC62);animation:vl-glad .42s ease-out}.vl-purse.vl-less{border-color:var(--linen,#FFF3D7)}.vl .vl-purse{position:relative}.vl-purse:is(.vl-more,.vl-less)::after{content:attr(data-by);position:absolute;left:8px;top:calc(100% + 5px);padding:3px 10px;border-radius:10px;background:#142e30e6;color:var(--ember,#FFBC62);font-size:18px;white-space:nowrap}.vl-purse.vl-less::after{color:#FFF3D7}
+.vl-lot.rack .vl-pic{position:absolute;left:50%;bottom:0;margin:0;transform:translateX(-50%)}.vl-lot.rack:active .vl-pic{transform:translateX(-50%) scale(.94)}
+.vl-main.vl-eve{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:6px 10px!important;background:var(--linen,#FFF3D7)!important}
 .vl-pay{flex:none;display:flex;align-items:center;gap:6px;color:#e6dfc8;font-size:16px}.vl .vl-bar button.go{padding:0 6px}.vl.big{font-size:20px}.vl.big .vl-card p,.vl.big .vl-card h3{font-size:20px}
 .vl.low .vl-lot span{font-size:14px;padding:1px 6px;top:min(18px,var(--under,99px) - var(--foot,0px) - 2px)}.vl.low .vl-talk canvas{zoom:.85}.vl.low .vl-label{margin:5px 3px 4px}
 

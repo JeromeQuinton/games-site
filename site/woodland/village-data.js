@@ -90,7 +90,8 @@ const ORNAMENTS = [
   { id: 'fox-statue', name: 'Sorrel, in stone', by: { wanted: 3 }, how: 'Catch faces from the Wanted board', line: 'Sorrel walks the long way round to avoid it.' },
   { id: 'bun-statue', name: 'The unknown bun', by: { wanted: 6 }, how: 'Catch faces from the Wanted board', line: 'Eaten in the line of duty.' },
   { id: 'trophy-post', name: 'A post full of posters', by: { wanted: 9 }, how: 'Catch faces from the Wanted board', line: 'All caught. One’s asked for a copy.' },
-  { id: 'merry-go-round', name: 'A small merry-go-round', by: { road: 12 }, how: 'Meet surprises on the road', line: 'Only five would fit. One insists it’s a statue.' }];
+  { id: 'merry-go-round', name: 'A small merry-go-round', by: { road: 12 }, how: 'Meet surprises on the road', line: 'Only five would fit. One insists it’s a statue.' },
+  { id: 'spark-jar', name: 'A jar of New Year', by: { newYear: 1 }, how: 'Set off a New Year firework', line: 'It’s still sparking. Nobody’s told it to stop.' }];
 // New coats for the houses on the hill. A tap in arranging gives the next one; the first is how they came.
 const COATS = [null, ['#FFF3D7', '#C9583F'], ['#CFE0F2', '#33506B'], ['#E3C6E0', '#7A3F6B'], ['#CFE0B0', '#3F7A4A'], ['#FFE1A3', '#B8582F'], ['#F7C6B6', '#8A2F4A'], ['#D8F0EA', '#2F6E72']];
 const FURNISH = [
@@ -186,6 +187,19 @@ const LINES = {
   brass: ['Mind the chair. The other chair. The tiny one.', 'If it squeaks, it’s speaking to you.', 'I carved you. It’s mostly ears.'],
   nim: ['Item one: you’re late. Item two: welcome.', 'I’ve minuted that sigh.', 'Any other business? There’s always other business.'],
   owl: ['My wing’s mended. My schedule isn’t.', 'Who? No, genuinely, who?'], baker: ['Fifty-eight buns. We don’t discuss the two.', 'She’s a good bakery. Just restless.'], miller: ['The wheel turns. I supervise.', 'I can hear you thinking about pumpkins.'], worker: ['We left in an orderly line. Twice.', 'The cat was last out. By choice.'] , stag: ['He breathes out. The windows mist.'] };
+for (const id in C.moreTaps || {}) LINES[id].push(...C.moreTaps[id]);
+// New Year's Eve: one line each, said the first time somebody is tapped. Any of them may be read in any year and after any ending.
+const NEWYEAR = {
+  light: 'Fireworks',
+  hello: { eve: 'It’s New Year’s Eve! I found some fireworks. They’re the quiet sort.', day: 'Happy new year! There are fireworks left. They’re the quiet sort.', again: 'New Year again? Good. I saved some seeds.' },
+  keep: 'One spark stayed behind. It’s yours to keep.',
+  say: {
+    sorrel: 'I’ve made a resolution. More naps, better guarded.', kit: 'I’m giving everything back this year. I’ve started a list. It’s long.', moss: 'I’ve told Harriet it’s a whole new year. She’s gone all ripply.', purl: 'They don’t bang. I checked. I checked four times.', brass: 'I made the scarves myself. Yours has a hinge.', nim: 'Item one: last year. Approved. Item two: this one.',
+    baker: 'One bun each, for luck. Two, if you’re honest about last year.', miller: 'The wheel goes round. The year goes round. I’ve been saying.', worker: 'We’re seeing the old year out. In an orderly line.', owl: 'Midnight? That’s the middle of my morning.', knight: 'I challenged the old year. It left quietly.',
+    stag: 'He’s staying up for it. His eyes are shut, but he’s staying up.', starter: 'It’s risen a little. For the occasion.', bell: 'It would like to ring at midnight. Just the once.', engine: 'Tick. Tick. For once, everybody’s counting along.', root: 'It’s turned over a new leaf. It wants you to look.',
+    mite: 'It’s stayed up late. It thinks nobody’s noticed.', beetle: 'It’s put its umbrella up, in case of sparks.', finch: 'It likes the sparks. It’s named four of them.'
+  }
+};
 // Camp conversations. "need" is how many outings the two have shared.
 const talk = (pair, id, need, lines, kind, rival) => {
   if (C.scene) C.scene({ id: 'camp-' + id, place: 'camp', lines, ...(kind ? { choice: { ask: ['How do they settle it?', 'What happens next?', 'How does it end?', 'And then?'][[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 4], options: [
@@ -240,7 +254,7 @@ const CHATS = [
   ['flag:minutes=ink', 'nim', '“And Nim.” Nine volumes to go.', 'purl', 'Make this one bigger.'], ['flag:minutes=signed', 'nim', 'Volume six says “Nimm”.', 'kit', 'That was me. It’s got more of you in it.'],
   ['', 'kit', 'Is this your spoon?', 'sorrel', 'It was this morning.'], ['', 'sorrel', 'I was guarding the bench.', 'kit', 'With your eyes shut?'], ['', 'moss', 'Mind Harriet.', 'kit', 'That’s a puddle, Moss.'], ['', 'moss', 'The carrots are nervous.', 'sorrel', 'I haven’t said anything.'], ['', 'purl', 'Atch—', 'moss', 'Everybody down!'], ['', 'purl', 'Do I look like an arcanist?', 'brass', 'You look like you need a chair.'],
   ['', 'brass', 'That door squeaks in F.', 'purl', 'It was in E yesterday.'], ['', 'brass', 'I’ve made another tiny chair.', 'kit', 'Who keeps sitting in them?'], ['', 'nim', 'You’re four minutes early.', 'sorrel', 'I’ll come back.'], ['', 'nim', 'I’ve a list of your lists.', 'brass', 'Is it on a list?'], ['', 'baker', 'Fifty-eight buns.', 'kit', 'There were sixty. I mean, were there?'], ['', 'baker', 'She’s been good all week.', 'miller', 'She’s facing the road again.'],
-  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
+  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || []), ...(C.moreChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },
@@ -271,5 +285,5 @@ const KNIGHT = { after: 6, x: .632, y: .606, s: 36, name: 'Prickle has sat down'
 // The practice yard stands here from the first visit, clear of every path.
 const YARD = { x: .795, y: .655 };
 const WAYS = ['ab', 'bc', 'cp', 'pq', 'qd', 'de', 'ef', 'qh', 'hi', 'ij', 'in', 'hj', 'bl', 'lk', 'km', 'mn'];
-root.VillageData = { KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
+root.VillageData = { NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
 })(globalThis);

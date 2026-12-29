@@ -225,6 +225,41 @@ function feast(t) {
   const food = ['carrot', 'honey', 'trout', 'mushroom', 'pumpkin', 'mint']; for (let i = 0; i < 9; i++) { const a = L0 + (R0 - L0) * (i + .5) / 9, b = y + H * (.028 + .012 * (i % 2)); if (i % 3 === 1) { g.fillStyle = '#FFB84A66'; g.beginPath(); g.arc(a, b - 14 * k, 15 * k, 0, 7); g.fill(); g.fillStyle = '#FFF3D7'; g.fillRect(a - 3 * k, b - 10 * k, 6 * k, 13 * k); g.strokeRect(a - 3 * k, b - 10 * k, 6 * k, 13 * k); g.fillStyle = '#FFB84A'; g.beginPath(); g.ellipse(a, b - 15 * k, 2.6 * k, 5 * k + (G.calm ? 0 : Math.sin(t * 9 + i)), 0, 0, 7); g.fill(); } else { g.fillStyle = '#9FD6DD'; g.beginPath(); g.ellipse(a, b, 15 * k, 5 * k, 0, 0, 7); g.fill(); g.stroke(); drawItem(g, food[i % 6], a, b - 6 * k, 19 * k); } }
   g.restore();
 }
+// New Year's Eve. It comes by itself on the night and the day after, and from the Festival page whenever anybody likes. Nothing about it waits for a tap or stops one.
+let eve = null, again = null, away = false, whose = null; // again: which outing it was put on after; it lasts until the next. away: put away on the night itself, until the game is next opened
+const RISE = .85, LIFE = 3, scarfs = ['#E2503F', '#FFBC62', '#7DB7E0', '#A8D29D', '#C78CF0', '#FFF3D7'];
+function turnOut() {
+  const now = R.newYear(), n = S().outings || 0; if (!now) away = false; const by = again != null && again === n ? 'again' : !away && n > 2 ? now : ''; if (!by) again = null; if (!!by === !!eve) return; eve = by && { by, at: T(), up: [], shots: [], told: {}, n: 0, next: 0, hello: false, day: new Date().getDate() }; if (eve) for (let i = 0; i < 5; i++) loose(T() - 3 - i * 2.4);
+}
+// A lantern is let go from wherever somebody is standing.
+function loose(at) { const from = walkers.filter(w => w.y > .5), w = from[eve.n * 3 % (from.length || 1)], i = eve.n++; eve.up.push({ x: w ? px(w.x) : W * (.1 + .8 * (i * .381 % 1)), y: w ? w.y * H - 26 * scaleOf() : H * .7, at, kind: i % 5, s: .75 + i * 7 % 5 * .1 }); }
+let woolly = null;
+function firework(x, y, aim) {
+  const t = T(), k = eve.shots.length; if (k > (root.Art.lite ? 1 : 3) || k && t - eve.shots[k - 1].at < .22) return false; const i = eve.fired = (eve.fired || 0) + 1; eve.shots.push({ x, y, to: [Math.max(60, Math.min(W - 60, aim ? W * (.16 + i * 29 % 60 / 100) : x + (i * 37 % 60) - 30)), H * (.17 + i * 13 % 10 / 90)], at: t, kind: (i - 1) % 6, seed: i, c: GLOWS[i % 4] }); play('toss');
+  const where = R.spark(S()), mine = eve; if (where) { G.commit(); setTimeout(() => { if (eve !== mine || night) return; const at = R.by(D.GREEN, where), [a, b] = at ? [px(at.x), at.y * H - 50 * scaleOf()] : [x, y - 50 * scaleOf()]; if (at) burst(a, b + 24, 14); play('loot-rare'); if (!sheet) say(D.NEWYEAR.keep, a, b); }, still() ? 900 : 2100); } return true;
+}
+// Seeds, sparks and lantern light. Nothing flashes, and with less movement each is a still picture that fades in and out.
+const KINDS = ['dandelion', 'lantern', 'willow', 'fern', 'poppy', 'fox'], RINGS = ['ripple', 'sprout', 'star', 'chime', 'ripple', 'star'];
+function bloom(o, t) {
+  const N = root.ArtNight, calm = still(), a = t - o.at, [x, y] = o.to; if (!N) return; if (a < RISE && !calm) return N.rise(g, o.x, o.y, x, y, a / RISE);
+  if (!o.rang) { o.rang = true; play(RINGS[o.kind]); } const k = calm ? a / LIFE : (a - RISE) / (LIFE - RISE); N.burst(g, KINDS[o.kind], x, y, Math.min(H * .22, W * .12), k, { calm, seed: o.seed }); N.glow(g, x, H * .5, H * .4, k, o.c);
+}
+function festivity(t) {
+  const u = still() ? 1 : Math.min(1, (t - eve.at) / 1.2), k = scaleOf(), lite = root.Art.lite > 1; g.fillStyle = `rgba(14,24,56,${.08 * u})`; g.fillRect(0, 0, W, H);
+  if (!still() && t > eve.next) { eve.next = t + (lite ? 5 : 2.6); if (eve.up.length < (lite ? 5 : 9)) loose(t); }
+  eve.up = eve.up.filter(o => still() || o.y - (t - o.at) * 24 * k * o.s > -30); eve.up.forEach((o, i) => { const a = t - o.at, y = still() ? H * (.1 + i * 7 % 5 * .06) : o.y - a * 24 * k * o.s, x = still() ? W * (.12 + i * .18) : o.x + Math.sin(a * .8 + o.s * 9) * 9, z = 19 * k * o.s; if (root.ArtNight) root.ArtNight.lantern(g, o.kind, x, y, z); });
+  eve.shots = eve.shots.filter(o => t - o.at < LIFE); for (const o of eve.shots) bloom(o, t);
+  if (!eve.hello && !basketed && !ui.news && !sheet && !night && ui.say.hidden && t - eve.at > .9) { eve.hello = true; const w = person_('kit') || walkers[0]; if (w) { const [x, y] = spotOf(w, t); say(D.NEWYEAR.hello[eve.by], x, y - 44 * k); speak(ui.say, D.NEWYEAR.hello[eve.by], x, y); } }
+  // Midnight, if anybody is up for it.
+  if (eve.by === 'eve' && (eve.tick = (eve.tick || 0) + 1) % 60 === 0 && new Date().getDate() !== eve.day) { eve.by = 'day'; eve.hello = false; for (let i = 0; i < 3; i++) eve.shots.push({ x: W * (.25 + i * .22), y: H * .7, to: [W * (.22 + i * .24), H * (.16 + i % 2 * .07)], at: t + i * .5, kind: i * 2, seed: i + 1, c: GLOWS[i] }); }
+}
+// A scarf for a neighbour, under the chin and in step with them. The heroes' own six are left as they are.
+function wrapped(w, x, y, z) {
+  const st = root.ArtFolk && root.ArtFolk.kept.get('v-' + w.id), M = root.ArtMove, Y = { owlet: [-37, 1.05], knight: [-62, 1], miller: [-42, 1.1] }[bird(w.unit)] || [-43, w.unit === 'brass' ? 1.25 : 1]; if (!st || !st.b || /-calm$|^(stag|mite|beetle|finch)$/.test(w.unit)) return; const s = z / 100 * (M && M.BIG[w.unit] || 1), c = scarfs[(w.i || 0) % scarfs.length];
+  g.save(); g.translate(x + (st.b.dx || 0) * s, y + (st.b.hop || 0) * s); g.scale((st.face || 1) * s, s); g.rotate(st.b.rot || 0); g.translate(1, Y[0]); g.scale(Y[1], 1); g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = '#142E30'; g.fillStyle = c; const p = woolly = woolly || ['M-17 3L-9 4L-11 27L-22 24Z', 'M-21 -8C-11 -1 12 -1 21 -8C26 -3 25 5 20 8C9 13 -10 13 -20 8C-26 4 -25 -4 -21 -8Z', 'M-20 19L-12 21M-12 0L-11 8M2 2V10M14 0L13 8'].map(d => new Path2D(d)); for (const q of [p[0], p[1]]) { g.fill(q); g.stroke(q); } g.strokeStyle = '#FFFFFFAA'; g.lineWidth = 2.6; g.stroke(p[2]); g.restore();
+}
+const rack = (x, z) => { if (root.ArtNight) root.ArtNight.pod(x, z / 2, z * .95, z * .88, 0, { lit: true }); };
+const RACK = { x: .752, y: .975 };
 // Residents wander the paths, stop to look at things and stop to talk. Guardians doze by the sanctuary.
 const finished = () => G.quests().filter(q => q.state === 'done').sort((a, b) => a.quest.chapter - b.quest.chapter || a.quest.order - b.quest.order).map(q => q.quest.id);
 let talk = null, nextTalk = 0, last = 0;
@@ -267,7 +302,7 @@ function speak(e, text, x, y) {
 const forgeGift = () => !V().giftUsed && R.forgeLit(S());
 const bakery = () => R.open(S(), prog(), 'mill');
 // What the picture of a neighbour may react to: a line of theirs, somebody passing, a tap, a building just opened.
-const lifeOf = (w, t) => { const l = talk && talk.line >= 0 && talk.c.say[talk.line], b = D.LOTS.find(q => t - pops[q.id] < 7), n = w.i || 0; return { me: w, folk: walkers, calm: G.calm, say: l && l[0] === w.id ? { at: talk.at + n, mood: /!/.test(l[1]) ? 'happy' : 'calm' } : null, hear: l && talk.who.includes(w) ? {} : null, press: pressed.id === w.id && t < pressed.until + 1.6, fresh: b ? [b.x] : null }; };
+const lifeOf = (w, t) => { const l = talk && talk.line >= 0 && talk.c.say[talk.line], b = D.LOTS.find(q => t - pops[q.id] < 7), n = w.i || 0; return { me: w, folk: walkers, calm: G.calm, say: l && l[0] === w.id ? { at: talk.at + n, mood: /!/.test(l[1]) ? 'happy' : 'calm' } : null, hear: l && talk.who.includes(w) ? {} : null, press: pressed.id === w.id && t < pressed.until + 1.6, fresh: b ? [b.x] : eve && eve.shots.length && t - eve.shots[eve.shots.length - 1].at > RISE ? [(eve.shots[eve.shots.length - 1].to[0] - X0) / XW] : null }; };
 const spotOf = w => { if (w.id === 'owl') { const inn = pos(D.LOTS[0]), k = size(D.LOTS[0]) / 100; return [inn[0] - 29 * k, inn[1] - 66 * k, 1, false]; } return [px(w.x), w.y * H, w.face || 1, !!w.go]; };
 // Buildings are redrawn twelve times a second, a few on each frame, and copied in between. Phones stay cool that way.
 let shots = {}, turn = 0, wait = null; // wait: on a slow phone, the pictures that keep their old look for this frame
@@ -297,6 +332,7 @@ function everything() {
   g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(ground, 0, 0, W, H);
   { const x = g;
   if (R.has(S(), prog(), 'rainbow')) { x.save(); x.lineWidth = 4 * scaleOf(); x.globalAlpha = .34; ['#E2503F', '#FFBC62', '#FFE08A', '#8DC98A', '#6FB7D9', '#A98AD6'].forEach((c, i) => { x.strokeStyle = c; x.beginPath(); x.ellipse(px(.5), H * .34, XW * .33 - i * 4 * scaleOf(), H * .27 - i * 4 * scaleOf(), 0, Math.PI, 2 * Math.PI); x.stroke(); }); x.restore(); } }
+  if (eve && !night) { g.fillStyle = `rgba(14,20,58,${.42 * (still() ? 1 : Math.min(1, (t - eve.at) / 1.2))})`; g.fillRect(0, 0, W, H); }
   live(t); const list = [], lit = R.lanterns(s); if (lit) lights(g, t, lit); R.homes(s).map(o => { const c = R.coat(s, o.id); return c ? { ...o, wall: c[0], roof: c[1] } : o; }).forEach((o, i) => { if (!staged.has('home-' + o.id)) list.push([o.y, () => cottage(g, o, px(o.x), o.y * H, scaleOf() * (o.y < .3 ? .8 : .98), t, i, pressed.id === 'home-' + o.id && t < pressed.until)]); });
   for (const l of D.LOTS) list.push([l.y, () => {
     let state = staged.has(l.id) ? 'plot' : R.lot(s, p, l.id), [x, y] = pos(l), z = size(l), id = l.id === 'mill' ? R.millKind(s) : l.id === 'forge' && state === 'personal' ? 'workshop' : l.id;
@@ -309,7 +345,7 @@ function everything() {
     if (l.id === 'garden') for (let i = 0; i < R.beds(s, p); i++) { const b = V().beds[i], bx = x + (i < 3 ? (i - 1) * z * .28 : R.beds(s, p) > 4 ? (i - 3.5) * z * .28 : 0), by = y - z * (i < 3 ? .2 : .44); if (b) { if (R.ripe(s, i)) drawItem(g, b.seed, bx, by - 6 + (G.calm ? 0 : Math.sin(t * 3 + i) * 2), z * .3); else { g.strokeStyle = '#3F7A4A'; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, by + 4); g.lineTo(bx, by - 5); g.moveTo(bx, by - 1); g.lineTo(bx - 5, by - 7); g.moveTo(bx, by - 2); g.lineTo(bx + 5, by - 8); g.stroke(); } } }
   }]);
   if (G.yard && !young(4)) list.push([D.YARD.y, () => paddock(g, px(D.YARD.x), D.YARD.y * H, scaleOf(), t)]);
-  for (const w of walkers) list.push([w.id === 'owl' ? .616 : w.y, () => { const [x, y, f, go] = spotOf(w, t); if (w.id === 'knight') seatFor(g, x, y, scaleOf()); const z = (w.s || 36) * scaleOf() * (w.unit === 'owlet' ? .8 : 1); (root.Art.folk || root.Art.unit)(g, bird(w.unit), x, y, z, { who: 'v-' + w.id, life: lifeOf(w, t), pose: pressed.id === w.id && t < pressed.until ? 'happy' : go ? 'walk' : 'idle', p: 0, face: f, t: t + w.i }); }]);
+  for (const w of walkers) list.push([w.id === 'owl' ? .616 : w.y, () => { const [x, y, f, go] = spotOf(w, t); if (w.id === 'knight') seatFor(g, x, y, scaleOf()); const z = (w.s || 36) * scaleOf() * (w.unit === 'owlet' ? .8 : 1); (root.Art.folk || root.Art.unit)(g, bird(w.unit), x, y, z, { who: 'v-' + w.id, life: lifeOf(w, t), pose: pressed.id === w.id && t < pressed.until ? 'happy' : go ? 'walk' : 'idle', p: 0, face: f, t: t + w.i }); if (eve) wrapped(w, x, y, z); }]);
   for (const m of R.marks(s)) if (!staged.has(m.id)) list.push([m.y, () => mark(g, m.id, px(m.x), m.y * H, scaleOf(), t)]);
   if (bakery() && !staged.has('mill')) list.push([.82, () => { const k = Math.sin(t * .22), z = 62 * scaleOf(), x = px(.375) + (G.calm ? 0 : k * 6), y = H * .82 - (G.calm ? 0 : Math.abs(Math.sin(t * 2.2)) * 3 * Math.abs(Math.cos(t * .22))); built('bakery', 'active', x, y, z, { t }); }]);
   if (VX()) for (const o of R.standing(s)) if (!staged.has('orn-' + o.is)) list.push([o.y, () => { const k = scaleOf(), z = 78 * k; kept('orn-' + o.is, '', px(o.x), o.y * H, Math.ceil(z), Math.ceil(z), .9, t, (x, a, b) => VX().ornament(x, o.is, a, b, k * .95, G.calm ? 0 : t)); }]);
@@ -318,6 +354,7 @@ function everything() {
   const w = R.warmth(s, p), cold = root.Art.village ? 0 : p.n ? Math.max(0, .26 - w.count * .03) : .4; if (cold) { g.fillStyle = `rgba(70,92,104,${cold})`; g.fillRect(0, 0, W, H); }
   if (R.has(s, p, 'fireflies') && !G.calm) for (let i = 0; i < 16; i++) { const a = px(.5 + .46 * Math.sin(t * .13 * (1 + i % 3) + i * 2.4)), b = H * (.6 + .2 * Math.sin(t * .19 + i * 1.7)); g.fillStyle = `rgba(255,226,130,${.35 + .35 * Math.sin(t * 2 + i * 3)})`; g.beginPath(); g.arc(a, b, 3.2, 0, 7); g.fill(); }
   sparks = sparks.filter(k => t - k.at < k.life); for (const k of sparks) { const u = (t - k.at) / k.life; g.globalAlpha = 1 - u; g.fillStyle = k.c; g.beginPath(); g.arc(k.x + k.vx * u, k.y + k.vy * u + 60 * u * u, 4.5 * (1 - u * .5), 0, 7); g.fill(); } g.globalAlpha = 1;
+  if (eve && !night) festivity(t);
   if (basketed && !night && !ui.news && !sheet && t > .4) { const [x, y] = pos(D.LOTS[0]); say(basketed, x, y - size(D.LOTS[0]) * .5); basketed = ''; }
   if (touched) { const u = (t - touched.at) / .45; if (u >= 1) touched = null; else { g.globalAlpha = .7 * (1 - u); g.strokeStyle = '#FFF3D7'; g.lineWidth = 3; g.beginPath(); g.ellipse(touched.x, touched.y, still() ? 16 : 7 + u * 17, still() ? 9 : 4 + u * 10, 0, 0, 7); g.stroke(); g.globalAlpha = 1; } }
   if (night) feast(t); if (loop) loop(t);
@@ -331,6 +368,7 @@ function burst(x, y, n) { if (still()) return; const at = T(); for (let i = 0; i
 let ui = {};
 let baked = -1, basketed = '', touched = null, purse_ = null;
 function dress() {
+  turnOut();
   const s = S(), p = prog(), v = V(), w = R.warmth(s, p), all = R.aims(s, p), first = !young() && (v.intro || 0) < 2 && (s.outings || 0) < 6, hot = first ? [] : [...new Set(all.filter(a => a.ready && !/^Improve /.test(a.text)).map(a => a.go))], ready = go => !young() && hot.indexOf(go) >= 0 && (hot.indexOf(go) < 2 || go === 'camp');
   ui.purse.replaceChildren(h('i', { cls: 'vl-dot' }), String(s.buttons || 0)); { const n = s.buttons || 0, by = purse_ == null ? 0 : n - purse_; purse_ = n; if (by) { ui.purse.dataset.by = (by > 0 ? '+' : '−') + Math.abs(by); mark_(ui.purse, by > 0 ? 'vl-more' : 'vl-less', 1500); } } ui.purse.setAttribute('aria-label', (s.buttons || 0) + ' buttons');
   ui.warm.replaceChildren(h('span', {}, !w.next ? 'As warm as it gets' : w.next.where && !R.open(s, p, w.next.where) ? 'The Hearth is warming' : (W < 700 ? '' : 'Soon: ') + w.next.short), h('i', {}, h('b', { css: 'width:' + (w.next ? 100 * (w.count - w.from) / (w.next.at - w.from) : 100) + '%' })));
@@ -339,6 +377,7 @@ function dress() {
     return btn('vl-lot ' + l.id + (isOpen || l.id === 'inn' ? '' : ' shut'), [h('span', {}, l.id === 'inn' || isOpen ? name : l.sign), isOpen && l.id !== 'inn' && ready(l.id) ? h('em', { 'aria-label': 'something to do' }, '!') : null], e => { if (l.id !== 'pool' || !isOpen || !quack(e)) visit(l, isOpen); }, { css: `left:${x}px;top:${y}px;width:${z}px;height:${Math.max(52, z * .82)}px;--under:${H - y}px` });
   }));
   if (G.yard && !young(4)) { const k = scaleOf(); ui.lots.append(btn('vl-lot yard', h('span', {}, 'Practice yard'), yard, { css: `left:${px(D.YARD.x)}px;top:${D.YARD.y * H}px;width:${Math.max(56, 92 * k)}px;height:${Math.max(52, 56 * k)}px` })); }
+  if (eve) { const k = scaleOf(), z = Math.max(50, 58 * k); ui.lots.append(btn('vl-lot rack', [pic(Math.round(50 * k), rack), h('span', {}, D.NEWYEAR.light)], () => { if (!arranging) firework(px(RACK.x), RACK.y * H - 30 * k, true); }, { css: `left:${px(RACK.x)}px;top:${RACK.y * H}px;width:${z}px;height:${z}px;--under:${H - RACK.y * H}px` })); }
   if (bakery() && !staged.has('mill')) { const k = scaleOf(); ui.lots.append(btn('vl-lot bakery', '', () => { play('door'); baked++; say(D.OPENED.bakery[baked % 3], px(.375), H * .82 - 56 * k); }, { 'aria-label': 'The bakery', css: `left:${px(.375)}px;top:${H * .82}px;width:${Math.max(48, 54 * k)}px;height:${Math.max(48, 50 * k)}px` })); }
   const aim = all.filter(a => a.go !== 'camp' || a.ready || true).find(a => a.ready) || all[0]; ui.aim.hidden = !aim || (v.intro || 0) < 2;
   if (aim) { ui.aim.className = 'vl-aim'; ui.aim.replaceChildren(h('b', {}, aim.text), h('small', {}, aim.ready ? 'Go' : aim.have + ' of ' + aim.need)); ui.aim.onclick = () => { play('tap'); if (aim.who) return bag(aim.who); go(/^Hand in/.test(aim.text) ? 'jobs' : aim.go); point(aim.text); }; }
@@ -378,8 +417,9 @@ function poke(e) {
   const orn = VX() && R.standing(S()).find(o => Math.hypot(px(o.x) - x, o.y * H - 18 * scaleOf() - y) < 28); if (orn) { play('pick'); return say(R.by(D.ORNAMENTS, orn.is).line, px(orn.x), orn.y * H - 46 * scaleOf()); }
   const mk = R.marks(S()).find(m => !staged.has(m.id) && Math.hypot(px(m.x) - x, m.y * H - 14 - y) < 26); if (mk) { play('pick'); return say(mk.line, px(mk.x), mk.y * H - 40); }
   const near = R.homes(S()).filter(o => !staged.has('home-' + o.id)).map(o => [Math.hypot(px(o.x) - x, o.y * H - 13 * scaleOf() - y), o]).sort((m, n) => m[0] - n[0])[0]; if (near && near[0] < 24) { const o = near[1]; pressed = { ...pressed, id: 'home-' + o.id, until: t + reading(o.line, 2.8) }; play('door'); return say(o.line, px(o.x), o.y * H + 12, true); }
-  const w = walkers.map(k => { const [a, c] = spotOf(k, t); return [Math.hypot(a - x, c - 20 - y), k, a, c]; }).sort((m, n) => m[0] - n[0])[0]; if (!w || w[0] > 34) { play('step'); touched = { x, y, at: t }; return; }
+  const w = walkers.map(k => { const [a, c] = spotOf(k, t); return [Math.hypot(a - x, c - 20 - y), k, a, c]; }).sort((m, n) => m[0] - n[0])[0]; if (!w || w[0] > 34) { if (eve && firework(x, y)) return; play('step'); touched = { x, y, at: t }; return; }
   const who = w[1]; pressed = { id: who.id, until: t + 1.2, n: (pressed.n || 0) + 1 }; play('pick'); ui.say.hidden = true;
+  if (eve && !eve.told[who.id] && D.NEWYEAR.say[who.id]) { eve.told[who.id] = true; if (talk) hush(); if (!who.still) { who.path = []; who.wait = Math.max(who.wait || 0, t + 4); } const line = D.NEWYEAR.say[who.id]; say(line, w[2], w[3] - 44 * scaleOf()); return speak(ui.say, line, w[2], w[3]); }
   // Something new to say comes first, and whoever it was meant for answers. After that, their own few lines.
   const c = !who.still && !G.calm && R.chats(S(), prog(), walkingFolk().map(k => k.id), dressed()).find(k => k.say[0][0] === who.id && k.rank < 3); if (c && !(talk && talk.line >= 0)) return meet(c, true);
   if (talk && talk.who.includes(who)) return; who.wait = Math.max(who.wait || 0, t + 3); if (!who.still) who.path = []; const calm = R.by(D.CALMED, who.id), pet = R.by(D.CREATURES, who.id), lines = who.id === 'knight' ? D.KNIGHT.say : calm ? calm.say : D.LINES[who.id] || (pet && [pet.met]); if (lines) { say(lines[pressed.n % lines.length], w[2], w[3] - 44 * scaleOf()); speak(ui.say, lines[pressed.n % lines.length], w[2], w[3]); }
@@ -520,7 +560,7 @@ const scarfPic = (x, s, z) => root.Bag.scarf(x, s, z);
 const fairOpen = () => typeof G.festival === 'function' && !!(S().flags || {})['quest-millrace'];
 function festival(s) {
   const C = root.Content.festival || {}, got = R.fair(s), names = { skittles: 'Straw skittles', buns: 'Bun fight', cheese: 'Cheese rolling' }, any = Object.values(got).some(x => x != null);
-  return two([h('div', { cls: 'vl-row vl-stall' }, ['pumpkin', 'honey', 'carrot'].map(k => thing(k, H < 360 ? 40 : 54))), h('h3', { cls: 'vl-named' }, C.name || 'The village festival'), h('p', { cls: 'vl-told' }, C.intro || 'Whenever you like. Everybody’s always ready.'), btn('vl-main', 'Hold a festival', () => { shutQuiet(); G.commit(); G.festival(); })],
+  return two([h('div', { cls: 'vl-row vl-stall' }, (H < 310 ? [] : ['pumpkin', 'honey', 'carrot']).map(k => thing(k, H < 360 ? 40 : 54))), h('h3', { cls: 'vl-named' }, C.name || 'The village festival'), h('p', { cls: 'vl-told' }, C.intro || 'Whenever you like. Everybody’s always ready.'), btn('vl-main', 'Hold a festival', () => { shutQuiet(); G.commit(); G.festival(); }), btn('vl-main vl-eve', [pic(30, rack), h('span', {}, eve ? 'Put New Year away' : 'Put on New Year’s Eve')], () => { if (eve) { again = null; away = true; dress(); return board('fair'); } away = false; again = R.newYear() && (s.outings || 0) > 2 ? null : s.outings || 0; play('memory'); shut(); dress(); })],
     [...Object.keys(names).map(k => { const c = (C.games || {})[k] || {}; return card({ cls: got[k] != null ? 'on' : '', name: c.name || names[k], text: c.text || '' }, h('span', { cls: 'vl-score' }, got[k] != null ? [h('small', {}, k === 'cheese' ? 'Fastest' : 'Best'), h('b', {}, k === 'cheese' ? got[k].toFixed(1) + 's' : got[k])] : h('small', {}, 'Not played'))); }), h('p', { cls: 'vl-told soft' }, R.faired(s) ? 'The bunting’s staying up. Nobody can reach it.' : any ? 'Try all three and the bunting goes up.' : 'Three games. Play all three and the bunting goes up.')]);
 }
 function deep(s) {
@@ -712,7 +752,7 @@ function fit() { const b = el.getBoundingClientRect(), x0 = Math.max(0, ui.top.o
 let watch = null;
 const Village = {
   open(box, Game) {
-    Bag = root.Bag; Village.close(); G = Game; el = box; t0 = performance.now(); W = H = 0; staged.clear(); pops = {}; purse_ = touched = hit = null; sold = []; sparks = []; walkers = []; talk = null; nextTalk = 0; last = 0; shots = {}; picked = null; ui = {}; sheet = null; R.own(S()); if (L) L.ready(S());
+    Bag = root.Bag; Village.close(); G = Game; el = box; t0 = performance.now(); W = H = 0; staged.clear(); pops = {}; purse_ = touched = hit = eve = null; if (whose !== S()) { whose = S(); again = null; away = false; } sold = []; sparks = []; walkers = []; talk = null; nextTalk = 0; last = 0; shots = {}; picked = null; ui = {}; sheet = null; R.own(S()); if (L) L.ready(S());
     view = h('canvas', { cls: 'vl-view' }); g = view.getContext('2d'); view.addEventListener('pointerdown', poke);
     ui.purse = btn('vl-purse', '', purse); ui.warm = btn('vl-warm', '', () => { camp('stone'); const next = sheet && sheet.querySelector('.vl-card.wash'); if (next) seek(next); }); ui.lots = h('div', { cls: 'vl-lots' }); ui.aim = btn('vl-aim', '', () => {}); ui.camp = btn('', '', () => camp()); ui.bag = btn('', '', () => bag()); ui.forge = btn('', '', () => forge()); ui.go = btn('go', '', () => { picked = null; board(); }); ui.say = h('div', { cls: 'vl-say', hidden: true, role: 'status' });
     ui.foot = h('div', { cls: 'vl-bar' }, ui.camp, ui.bag, ui.forge, ui.go);
@@ -721,7 +761,7 @@ const Village = {
     hide(); looks(); gather(); fit(); watch = new ResizeObserver(fit); watch.observe(el); watch.observe(ui.edge); try { root.Sound.scene('village'); root.Sound.faces(prog().ch); } catch (e) { /* optional */ }
     if (L && L.heirs) L.heirs(S()); let list = R.news(S(), prog()); const t = V().tale, post = R.post(S(), prog(), list); if (post) list.push({ kind: 'letter', ...post }); /* in place of the supper tale, which keeps until next time */ else if (t && !R.today(S()) && !young() && told(t).length) list.push({ kind: 'tale', t }); few(list); list = together(list); arrivals(); if (S().paid) list.unshift({ kind: 'paid' }); G.commit(); raf = requestAnimationFrame(frame); night = null; arranging = false; basketed = ''; for (let i = list.length; i--;) if (list[i].kind === 'basket' && list[i].found) { if (!young()) basketed = 'In the basket: ' + bagText(list[i].found) + '.'; list.splice(i, 1); } else if (!VX() && list[i].kind === 'ornament') list.splice(i, 1); if (list.length) parade(list); else { R.seenNews(S(), prog()); const e = R.evening(S(), prog()); if (e) evening(e); }
   },
-  close() { if (Bag) Bag.close(); cancelAnimationFrame(raf); raf = 0; loop = null; clearTimeout(said); if (watch) watch.disconnect(); watch = null; if (sheet) sheet.remove(); sheet = null; },
+  close() { eve = null; if (Bag) Bag.close(); cancelAnimationFrame(raf); raf = 0; loop = null; clearTimeout(said); if (watch) watch.disconnect(); watch = null; if (sheet) sheet.remove(); sheet = null; },
   came(Game, result) { R.came(Game.save, result); R.forgeLit(Game.save); R.nextTale(Game.save, root.Content.tales); Game.commit(); },
   pedlar: (box, Game, o, done) => root.Bag.pedlar(box, Game, o, done)
 };

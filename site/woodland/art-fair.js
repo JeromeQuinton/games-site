@@ -171,3 +171,62 @@ function fairgoer(g, o, t, calm) {
 root.Art.fairgoer = fairgoer;
 root.ArtFair = { FLAG, GOODS, SCARVES: Object.keys(SCARF), FOLK, LINES, POSE, HATS, person, see, near };
 })(typeof window === 'undefined' ? globalThis : window);
+
+// ---- New Year's Eve: lanterns let go into the sky, and a small quiet firework of seeds, sparks and lantern light. Looks only. Every call leaves the canvas as it found it. Lanterns and the pod are kept pictures; a burst is a few strokes and dots, one path for each colour.
+(function (root) {
+'use strict';
+const { TAU, INK, ell: E, canvas, clamp, disc, oval, draw } = root.ArtKit, wave = Math.sin, lite = () => root.Art.lite | 0;
+const roll = (i, n = 1) => { const v = wave(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+const kept = new Map(), DPR = 2;
+// Drawn once and laid from then on. box: [w, h, ox, oy] in units.
+function keep(name, box, light, paint, q = DPR) { let c = kept.get(name); if (c) return c; c = canvas(box[0] * q, box[1] * q); const g = c.getContext('2d'); g.scale(q, q); g.translate(box[2], box[3]); g.lineJoin = g.lineCap = 'round'; if (light) soft(g, light[0], light[1], light[2], light[3], light[4]); draw(g, paint, null, 6); kept.set(name, c); return c; }
+function soft(g, x, y, r, col, a) { const n = parseInt(col.slice(1), 16), q = v => `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${v})`, z = g.createRadialGradient(x, y, 0, x, y, r); z.addColorStop(0, q(a)); z.addColorStop(.35, q(a * .55)); z.addColorStop(1, q(0)); g.fillStyle = z; g.fillRect(x - r, y - r, r * 2, r * 2); }
+
+// ---- lanterns: a paper one, a poppy, an acorn, a pumpkin, and a very small house with its feet tucked up
+const BOX = [140, 160, 70, 84], flame = k => { k.d('M0 24C-9 24 -11 12 0 -2C11 12 9 24 0 24Z', '#fffbe0'); };
+const KIND = [
+  k => { k.f('M-24 -30C-34 -8 -30 16 -17 28H17C30 16 34 -8 24 -30C12 -36 -12 -36 -24 -30Z', ['#ffe9a0', '#ff9a42', -34, 28]); k.l('M-28 -14C-10 -8 10 -8 28 -14M-28 6C-10 12 10 12 28 6', '#d9702f', 2.6); k.f('M-17 26H17L14 34H-14Z', '#8a4a34', 2); flame(k); },
+  k => { k.f('M-20 28C-42 10 -40 -22 -28 -38C-20 -30 -16 -26 -12 -20C-8 -34 -4 -40 0 -44C4 -40 8 -34 12 -20C16 -26 20 -30 28 -38C40 -22 42 10 20 28Z', ['#ffb0a0', '#e2436a', -44, 28]); k.l('M-12 -20C-16 0 -14 14 -10 26M12 -20C16 0 14 14 10 26', '#a8284f', 2.6); k.f('M-20 26C-10 34 10 34 20 26L14 36H-14Z', ['#a6dc6a', '#3f8f4e', 24, 36], 2); flame(k); },
+  k => { k.f('M-26 -10C-30 14 -14 30 0 40C14 30 30 14 26 -10Z', ['#d6fff0', '#4fc0b4', -10, 40]); k.f('M-32 -8C-34 -28 -14 -38 0 -38C14 -38 34 -28 32 -8C20 -2 -20 -2 -32 -8Z', ['#c98a52', '#7a4a34', -38, -4]); k.l('M0 -38V-48M-20 -26L-8 -8M0 -34V-6M20 -26L8 -8', '#5a3428', 3); flame(k); },
+  k => { k.f(E(-16, 4, 22, 27), ['#ffc25a', '#e0702a', -24, 32]); k.f(E(16, 4, 22, 27), ['#ffc25a', '#e0702a', -24, 32]); k.f(E(0, 4, 20, 30), ['#ffdc80', '#ef8a34', -26, 34], 2); k.f('M-5 -24C-6 -36 2 -42 10 -42L12 -35C6 -34 5 -30 6 -24Z', ['#a6dc6a', '#3f8f4e', -42, -24], 2); k.d('M-13 0L-6 -8L-3 2ZM13 0L6 -8L3 2ZM-12 12Q0 22 12 12Q0 16 -12 12Z', '#fff6c8'); },
+  k => { for (const s of [-1, 1]) k.f(E(s * 12, 34, 9, 5), '#8a4a34', 2); k.f('M-24 -8H24V30H-24Z', ['#fff0c8', '#f0a860', -8, 30]); k.f('M-34 -6L0 -42L34 -6Z', ['#c78cf0', '#6a35a5', -42, -6]); k.f('M12 -36H21V-20L12 -28Z', '#e07a5a', 2); k.f('M-14 4H-2V18H-14ZM4 4H16V18H4Z', '#fffbe0', 2.2); }
+];
+const GLOW = ['#ffb84a', '#ff7f8a', '#7ff0dc', '#ffa03a', '#ffc46a'];
+// One lantern. x, y is its middle; s its height in px, light not counted.
+function lantern(g, kind, x, y, s, t = 0) { kind = (kind | 0) % 5; const far = s < 24, c = keep('l' + kind + far, BOX, [0, 2, 68, GLOW[kind], .75], KIND[kind], far ? .75 : DPR), z = s / 80, a = wave(t * 1.3 + kind * 2 + x * .01) * .08; g.save(); g.translate(x, y); g.rotate(a); g.drawImage(c, -BOX[2] * z, -BOX[3] * z, BOX[0] * z, BOX[1] * z); g.restore(); }
+
+// ---- the firework. It grows in a pot: tap the seed-head and up it goes.
+const POD = [150, 200, 75, 182];
+function pod(g, x, y, s, t = 0, o = {}) { // s is its height in px, feet at x, y
+  const c = keep('pod', POD, null, k => { k.pass || oval(k.g, 0, 0, 44, 9, 'rgba(6,16,24,.4)'); k.l('M0 -44C-6 -70 6 -90 0 -122', '#4f9a4e', 8, true); k.f('M-2 -66C-26 -60 -40 -74 -46 -90C-24 -94 -8 -84 -2 -66Z', ['#c4f07a', '#4f9a4e', -94, -62]); k.f('M3 -80C22 -78 36 -88 42 -104C22 -108 8 -98 3 -80Z', ['#c4f07a', '#4f9a4e', -108, -78]); k.f('M-34 -46H34L26 0H-26Z', ['#7fc4e8', '#3a6aa8', -46, 0]); k.f('M-40 -58H40V-44H-40Z', ['#a8e0f4', '#4f86c0', -58, -44]); k.d('M-22 -30L-14 -38L-6 -30L2 -38L10 -30L18 -38L24 -31V-25L18 -31L10 -23L2 -31L-6 -23L-14 -31L-22 -23Z', '#fff3d7'); k.f(E(0, -138, 25, 24), ['#ffe9a0', '#e08a3a', -162, -114]); k.l('M-14 -148L-8 -128M0 -158V-120M14 -148L8 -128', '#a8582a', 3); k.f('M-14 -160L-8 -172L-2 -162L4 -174L9 -161L16 -168L17 -154C6 -162 -6 -162 -16 -152Z', ['#fff3d7', '#f0b45a', -174, -152], 2); }), z = s / 174;
+  g.save(); g.translate(x, y); g.scale(z, z); const u = o.lit ? .5 + wave(t * 2.6) * .5 : 0; if (o.lit) { g.rotate(wave(t * 1.7) * .02); soft(g, 0, -142, 62, '#ffd27a', .4 + u * .25); } g.drawImage(c, -POD[2], -POD[3], POD[0], POD[1]); if (o.lit) for (let i = 0; i < 3; i++) { const v = (t * .5 + i / 3) % 1; g.globalAlpha = 1 - v; disc(g, wave(i * 4 + t) * 12, -166 - v * 30, 3.4 - v * 2, '#fff3b0'); } g.restore();
+}
+const path = (x0, y0, x1, y1, k) => { const u = 1 - (1 - k) ** 2; return [x0 + (x1 - x0) * u + wave(k * 9) * 5 * (1 - k), y0 + (y1 - y0) * u]; };
+function rise(g, x0, y0, x1, y1, k) { if (k <= 0 || k >= 1) return; g.save(); g.fillStyle = '#ffe9a0'; for (let i = 7; i > 0; i--) { const q = k - i * .028; if (q <= 0) continue; const [x, y] = path(x0, y0, x1, y1, q); g.globalAlpha = (1 - i / 8) * .7; g.beginPath(); g.arc(x + wave(i * 5 + k * 20) * 2, y, 3.4 - i * .35, 0, TAU); g.fill(); } g.globalAlpha = 1; const [x, y] = path(x0, y0, x1, y1, k); soft(g, x, y, 18, '#ffe08a', .8); disc(g, x, y, 4.4, INK); disc(g, x, y, 3, '#fffbe0'); g.restore(); }
+
+const DOTS = (g, list, col) => { g.fillStyle = col; g.beginPath(); for (const [x, y, r] of list) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fill(); };
+// Every burst opens quickly, hangs, then sinks and goes out. No flash: the light swells and fades.
+const BURST = {
+  // a dandelion clock: every seed on its own parachute
+  dandelion(g, r, u, sink, n, seed, z) { const a = new Path2D, b = new Path2D, tips = [], m = Math.round(40 * n); for (let i = 0; i < m; i++) { const ring = i % 3, w = i * 2.39996 + seed, q = r * (.3 + ring * .32 + roll(i, 3) * .1) * u, x = Math.cos(w) * q + wave(sink * 5 + i) * r * .07 * sink, y = wave(w) * q + sink * r * (.28 + roll(i, 4) * .3), c = Math.cos(w), s = wave(w), l = r * .11, X = x + c * l, Y = y + s * l, f = r * .085; a.moveTo(x, y); a.lineTo(X, Y); for (const e of [-.8, -.27, .27, .8]) { b.moveTo(X, Y); b.lineTo(X + Math.cos(w + e) * f, Y + wave(w + e) * f); } tips.push([x, y, z * 1.5]); } g.strokeStyle = '#ffd98a'; g.lineWidth = z; g.stroke(a); g.strokeStyle = '#ffffff'; g.lineWidth = z * 1.3; g.stroke(b); DOTS(g, tips, '#ffb04a'); },
+  // a poppy, opened petal by petal out of sparks
+  poppy(g, r, u, sink, n, seed, z) { const out = [], mid = [], eye = [], m = Math.round(60 * n); for (let i = 0; i < m; i++) { const w = i / m * TAU, p = .62 + .38 * Math.abs(wave(w * 2.5 + seed)) ** .6, q = r * p * u, y = sink * r * (.2 + roll(i, 2) * .25); out.push([Math.cos(w) * q, wave(w) * q + y, z * (2.1 + (i % 3) * .5)]); if (i % 2) mid.push([Math.cos(w) * q * .66, wave(w) * q * .66 + y * .9, z * 1.9]); if (i % 4 === 0) eye.push([Math.cos(w) * r * .2 * u, wave(w) * r * .2 * u + y * .8, z * 1.7]); } DOTS(g, out, '#ff6f7a'); DOTS(g, mid, '#ffb08a'); DOTS(g, eye, '#fff3b0'); },
+  // a dozen tiny lanterns let out on threads
+  lantern(g, r, u, sink, n, seed, z, t) { const a = new Path2D, m = Math.round(14 * n), at = []; for (let i = 0; i < m; i++) { const w = i / m * TAU + seed, q = r * (i & 1 ? .95 : .6) * u; at.push([Math.cos(w) * q, wave(w) * q + sink * r * .3 + wave(t * 2 + i) * 2 * z]); if (sink < .5) { a.moveTo(0, sink * r * .15); a.lineTo(...at[i]); } } const A = g.globalAlpha; g.strokeStyle = '#ffd98a'; g.lineWidth = z * .8; g.globalAlpha = A * .55 * Math.max(0, 1 - sink * 2); g.stroke(a); at.forEach(([x, y], i) => { g.globalAlpha = A * clamp((1 - sink) * 3 - roll(i, 6)); lantern(g, i, x, y, r * .19 + z * 2); }); g.globalAlpha = A; },
+  // ferns uncurling
+  fern(g, r, u, sink, n, seed, z) { const a = new Path2D, dots = [], m = Math.max(5, Math.round(9 * n)); for (let i = 0; i < m; i++) { let w = i / m * TAU + seed, x = 0, y = sink * r * .2; a.moveTo(x, y); for (let j = 1; j <= 9; j++) { const v = Math.min(1, u * 10 - j + 1); if (v <= 0) break; w += .06 + j * j * .0085; x += Math.cos(w) * r * .115 * v; y += wave(w) * r * .115 * v + sink * j * r * .006; a.lineTo(x, y); if (j > 1) for (const e of [-1, 1]) dots.push([x + Math.cos(w + e * 1.4) * r * .06 * (1.25 - j * .1), y + wave(w + e * 1.4) * r * .06 * (1.25 - j * .1), z * (1.9 - j * .1)]); } } g.strokeStyle = '#7fe08a'; g.lineWidth = z * 1.5; g.stroke(a); DOTS(g, dots, '#d8ffa0'); },
+  // a golden willow: long strands that arch over and hang
+  willow(g, r, u, sink, n, seed, z) { const m = Math.max(8, Math.round(15 * n)), a = new Path2D, b = new Path2D, tips = []; for (let i = 0; i < m; i++) { const w = -Math.PI / 2 + (i + .5 - m / 2) / m * 4.4 + wave(i * 3 + seed) * .06, q = r * (i & 1 ? .95 : .68) * u, x = Math.cos(w) * q, y = wave(w) * q * .85, hang = r * (.18 + u * .22 + sink * .5) * (.75 + roll(i, 7) * .4), p = i & 1 ? a : b; p.moveTo(0, 0); p.quadraticCurveTo(x * .75, y - r * .16 * u, x, y + hang * .3); p.quadraticCurveTo(x * 1.06, y + hang * .6, x * 1.05, y + hang); tips.push([x * 1.05, y + hang, z * 2]); } g.lineWidth = z * 1.7; g.strokeStyle = '#ffcf6a'; g.stroke(a); g.strokeStyle = '#ffa04a'; g.stroke(b); DOTS(g, tips, '#fff3b0'); },
+  // now and then, somebody familiar
+  fox(g, r, u, sink, n, seed, z) { const o = [], w = [], e = [], s = r / 50 * u, run = (list, pts, step, R) => { for (let i = 0; i < pts.length - 1; i++) { const [x, y] = pts[i], [X, Y] = pts[i + 1], c = Math.max(2, Math.round(Math.hypot(X - x, Y - y) / step * (.45 + n * .55))); for (let j = 0; j < c; j++) { const v = j / c, px = x + (X - x) * v; list.push([px * s, (y + (Y - y) * v) * s + sink * r * (.12 + roll(i * 9 + j, 4) * .12), z * R]); } } }; run(o, [[0, 40], [-20, 26], [-38, 8], [-42, -12], [-40, -46], [-18, -28], [0, -30], [18, -28], [40, -46], [42, -12], [38, 8], [20, 26], [0, 40]], 5.6, 2.3); run(w, [[-36, 8], [-20, 6], [-8, 22], [0, 28], [8, 22], [20, 6], [36, 8]], 6, 1.8); run(w, [[-34, -24], [-33, -36], [-23, -27]], 6, 1.6); run(w, [[34, -24], [33, -36], [23, -27]], 6, 1.6); for (const q of [-1, 1]) for (let i = 0; i < 5; i++) e.push([(q * 17 + (i - 2) * 3.4) * s, (-6 - wave(i / 4 * Math.PI) * 5) * s + sink * r * .16, z * 1.9]); e.push([0, 34 * s + sink * r * .16, z * 3.4]); DOTS(g, o, '#ff9440'); DOTS(g, w, '#fff3d7'); DOTS(g, e, '#ffe27a'); }
+};
+const LIGHT = { dandelion: '#ffe2a0', poppy: '#ff8f8a', lantern: '#ffb84a', fern: '#9cf0a0', willow: '#ffc25a', fox: '#ffa050' };
+function burst(g, kind, x, y, r, k, o = {}) {
+  if (k <= 0 || k >= 1) return; const f = BURST[kind] || BURST.dandelion, L = lite(), u = o.calm ? 1 : 1 - (1 - clamp(k / .42)) ** 3, sink = o.calm ? 0 : clamp((k - .34) / .66) ** 1.6, A = g.globalAlpha, a = o.calm ? wave(k * Math.PI) : Math.min(1, k * 9) * clamp((1 - k) / .38);
+  g.save(); g.translate(x, y); g.lineCap = 'round'; g.globalAlpha = A * a; if (L < 2) soft(g, 0, 0, r * 1.35, LIGHT[kind] || LIGHT.dandelion, .3); f(g, r, u, sink, L > 1 ? .4 : L ? .65 : 1, (o.seed || 0) * 1.7, Math.max(1, r / 62), o.calm ? 0 : k * 3); g.restore();
+}
+// What a burst throws on roofs and faces: lay it over them, under the burst.
+function glow(g, x, y, r, k, col = '#ffd27a') { if (k <= 0 || k >= 1 || lite() > 1) return; g.save(); g.globalCompositeOperation = 'lighter'; soft(g, x, y, r, col, .22 * wave(Math.min(1, k * 1.15) * Math.PI)); g.restore(); }
+
+root.ArtNight = { lantern, pod, rise, burst, glow, KINDS: 5, BURSTS: Object.keys(BURST) };
+})(typeof window === 'undefined' ? globalThis : window);

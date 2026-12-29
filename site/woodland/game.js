@@ -163,7 +163,7 @@ async function daily() {
 // Plays a run with lent heroes on a borrowed save, until everybody falls (false) or goes home part way (true).
 async function borrowed(run, party, strength, chance, map) {
   const own = h => { try { return save.heroes.includes(h) ? Loot.kit(save, h).look : null; } catch (e) { return null; } }, looks = Object.fromEntries(party.map(h => [h, own(h)]));
-  lent = { ...blank(), heroes: [...party], party: [...party], lead: party[0], flags: { ...save.flags }, seen: save.seen, met: save.met, settings: save.settings, xp: -1e9 }; let home = false; const last = host.after;
+  lent = { ...blank(), heroes: [...party], party: [...party], lead: party[0], flags: { ...save.flags }, seen: save.seen, met: save.met, said: save.said, settings: save.settings, xp: -1e9 }; let home = false; const last = host.after;
   Object.assign(host, { run, lent: true, back: !!(run.foes || run.found || run.depth > 1) && !run.done && !run.rest && !run.owes, after: 'Go deeper', kit: (k, h) => Deep.kit(strength(h, looks[h] || k.look), run) });
   try { if (!run.over && run.done && run.done.depth === run.depth) { run.foes += run.done.kills || 0; run.found = Math.max(run.found, run.done.found || 0); down(run); } if (!run.over && run.rest && !await tallLamp(run)) home = true; if (!home && !run.over && run.owes) { if (!await offerGift(run)) home = true; else run.owes = false; }
     while (!home && !run.over) {

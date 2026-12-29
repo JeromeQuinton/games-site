@@ -60,7 +60,7 @@ const MOVE = {
   purl: { go: .8, hop: 1.2, sq: .9, lean: .8 }, brass: { go: .8, hop: .4, sq: 1.25, lean: 1.2, two: 1 }, nim: { go: .7, hop: 1, sq: .8, lean: .7 }
 };
 const HERO_SWING = { swing1: [-2.35, -.95, -.6, 2.05], swing2: [.5, -2.3, 3.2, .1], swing3: [-3.25, -.6, -1.75, 2.25] };
-// Each hero's own touches, run after the shared pose: OWN.kit = { swing1(r, p, t) { ... } }. Any act may have one. Change r only.
+// Each hero's own touches, run after the shared pose: OWN.kit = { swing1(r, p, t, n) { ... } }. Any act may have one; n is which blow of three this is. Change r only.
 const OWN = { sorrel: {}, kit: {}, moss: {}, purl: {}, brass: {}, nim: {} };
 const STRIKE = {
   swing1(r, p, M, S) {
@@ -96,7 +96,7 @@ function rigNow(act, p, t, o = {}) {
     case 'guard': { const u = ease(clamp(p === undefined ? 1 : p * 4 || 1)); r.guard = u; r.sq = 1 - .13 * u + wave(t * 5) * .008; r.lean = .1 * u; r.la = -1.1 * u; r.arm = mixr(-.35, .55, u); r.wep = mixr(.42, 1.9, u); r.ll = .32 * u; r.rl = -.32 * u; r.ear = -.2 * u; r.tail = .12 + w * .1; r.mood = 'cross'; break; }
     case 'cheer': case 'shiver': case 'hug': case 'sit': if (FEEL[act][o.who]) { FEEL.base[act](r, p, t); FEEL[act][o.who](r, p, t); break; } if (act !== 'cheer') { FEEL.base[act](r, p, t); break; } r.y = -Math.abs(wave(t * 7)) * 18; r.la = -2.4 + wave(t * 14) * .25; r.ra = -2.3; r.arm = -2.8; r.wep = wave(t * 14) * .2; r.tail = wave(t * 14) * .35; r.mood = 'laugh'; r.cape = .3; break;
   }
-  const own = OWN[o.who]; if (own && own[act]) own[act](r, p, t);
+  const own = OWN[o.who], way = act === 'dodge' && root.ArtGear.newDodges && own && own.newDodge ? 'newDodge' : act; if (own && own[way]) own[way](r, p, t, o.n || 1);
   return r;
 }
 
@@ -180,7 +180,8 @@ function bent(d, x, y, len, a) {
 }
 function curl(d, len, a) { const n = Math.round((a || 0) * 32); if (!n) return d; let m = curled.get(d); if (!m) curled.set(d, m = {}); return m[n] || (m[n] = bent(d, 0, 0, len, n / 32)); } // a few dozen steps, each worked out once
 function hero(k, r, id, o) {
-  const w = WHO[id], G = o.gear || {}, W = norm(G.weapon), S = G.off === null ? null : norm(G.off), Hd = norm(G.head), B = norm(G.body), back = o.back, bd = B && (BODY[B.look] || BODY.cloth), br = B ? B.rarity : 'common', bq = B && B.tint || RARE[br], bh = B ? HILT[br] : w.coat;
+  const round = r.turn === undefined ? 1 : Math.abs(r.turn) < .14 ? r.turn < 0 ? -.14 : .14 : r.turn; // a turn on the spot: 1 is facing us, -1 has their back to us
+  const w = WHO[id], G = o.gear || {}, W = norm(G.weapon), S = G.off === null ? null : norm(G.off), Hd = norm(G.head), B = norm(G.body), back = !!o.back !== round < 0, bd = B && (BODY[B.look] || BODY.cloth), br = B ? B.rarity : 'common', bq = B && B.tint || RARE[br], bh = B ? HILT[br] : w.coat;
   if (r.stow && !r.reading) r.noOff = 1; const wr = W ? W.rarity : 'common', wq = W && W.tint || (W ? RARE[wr] : id === 'purl' ? '#c77bff' : RARE.fine), wl = W && WEAPON[W.look] ? W.look : w.own, coat = !B ? w.coat : bd.plate ? STEEL[br] : bd.c(bh, bq), sleeve = !B ? w.skin : bd.plate ? STEEL[br][1] : coat[0];
   r.t = o.t; r.cast = r.cast || 0; const wide = w.wide || 1;
   const cape = () => { if (!B || !bd.cape) return; k.at(-6, -46, r.cape * .75 + .1, 1, () => k.f(curl('M-13 -2C-22 14 -26 34 -28 46C-16 42 -8 48 0 44C6 42 12 44 17 40C16 22 14 8 12 -2Z', 46, r.capeTip), [bq, mix(bq, INK, .55), -2, 46])); };
@@ -199,12 +200,13 @@ function hero(k, r, id, o) {
   const shoes = () => { if (!(r.sitting > .5)) feet(k, r, ...w.boot, wide, 11 * wide); };
   const reach = () => arm(k, 17 * wide, -39, r.arm, sleeve, w.paw, 15, 11);
   const far = () => id === 'nim' ? H.wing(k, -15, .3 + r.la, .8) : arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10), ball = r.roll;
-  k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, r.wide || 1, () => {
+  k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, (r.wide || 1) * round, () => {
     if (back) { off(true); r.stow ? reach() : weapon(); off(); lap(); shoes(); torso(); pads(); scarf(); head(); cape(); w.tail(k, r); far(); slung(); }
     else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
   }, r.sq));
 }
-root.ArtGear = { RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
+// newDodges: Purl, Nim and Brass dodge in their own way in place of the roll. Off until it is chosen.
+root.ArtGear = { newDodges: false, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // ---- how each hero moves, one block each
@@ -282,6 +284,7 @@ const FLOP = { // a great leap, all legs, and down flat on the belly
   sq: [0, 1, .11, .62, .23, 1.24, .34, 1.08, .41, .52, .52, .58, .67, 1.1, .82, .93, 1, 1], lean: [0, 0, .11, -.06, .24, .22, .4, .48, .55, .44, .8, .05, 1, 0], head: [0, 0, .11, .1, .25, -.24, .41, -.22, .55, -.15, .8, .05, 1, 0], hy: [0, 0, .11, 8, .24, -3, .41, 13, .55, 11, .68, -2, 1, 0],
   la: [0, .1, .11, .6, .26, -2, .41, 1.5, .6, 1.4, 1, .1], ll: [0, 0, .11, -.2, .24, 1.2, .41, 1.35, .56, 1.2, .8, 0], rl: [0, 0, .11, .2, .24, 1, .41, -1.1, .56, -1, .8, 0], ear: [0, 0, .11, .3, .22, .5, .3, -1.2, .43, -1.2, .52, 1.2, .72, -.4, .88, .2, 1, 0]
 };
+root.ArtGear.pose = pose;
 root.ArtGear.OWN.moss = {
   swing1(r, p) { pose(r, p, BONK); }, swing2(r, p) { pose(r, p, SCOOP); }, swing3(r, p) { if (p < .36) r.trail = 0; pose(r, p, FLOP); },
   // Held: pressed down like a spring, shaking a little.
@@ -305,10 +308,23 @@ const ears = (r, t, back, apart = 0) => {
   else for (let left = dt; left > 0; left -= .02) { const h = Math.min(.02, left); lag.v += ((to - lag.at) * 576 - lag.v * 17) * h; lag.at += lag.v * h; }
   lag.t = t; r.cast = clamp(lag.at, -22, 22);
 };
+// Her second and third shots. The needle is out level by .2, when the shot leaves, and still is at .36, for when she is not the one being steered.
+const LOB = { // from down by her toes, up on one foot after it, and a wobble
+  arm: [0, -.35, .1, .35, .2, -1.4, .38, -1.65, .6, -2.05, 1, -.35], wep: [0, .42, .1, 2.35, .2, 1.4, .38, 1.12, .6, .15, 1, .42], x: [0, 0, .1, -4, .22, 9, .6, 6, 1, 0], y: [0, 0, .12, 0, .32, -13, .52, 0, 1, 0],
+  sq: [0, 1, .1, .74, .26, 1.16, .5, 1.04, .62, .94, .8, 1.02, 1, 1], lean: [0, 0, .1, .26, .26, -.12, .5, .15, .68, -.07, .84, .04, 1, 0], head: [0, 0, .1, -.12, .28, -.16, .6, .1, 1, 0], hy: [0, 0, .1, 5, .26, -3, .6, 2, 1, 0],
+  la: [0, .1, .1, -.9, .26, 1.9, .5, 1.5, .7, 2, 1, .1], ll: [0, 0, .1, -.4, .24, -.2, .6, -.1, 1, 0], rl: [0, 0, .1, .4, .26, 1.35, .62, 1.1, .84, 0, 1, 0]
+};
+const BANG = { // everything she has, both paws, and it sits her down
+  arm: [0, -.35, .1, -2.75, .2, -1.5, .4, -1.7, .62, -2.2, 1, -.35], wep: [0, .42, .1, -1.15, .2, 1.45, .4, 1.15, .62, .5, 1, .42], x: [0, 0, .1, -7, .2, 13, .3, 5, .52, -17, .78, -12, 1, 0], y: [0, 0, .06, 0, .14, -18, .22, -6, .36, -10, .5, 0, .72, 0, .84, -12, .96, 0],
+  sq: [0, 1, .06, .76, .14, 1.17, .22, .9, .36, 1.05, .52, .68, .64, .8, .74, .74, .86, 1.14, 1, 1], lean: [0, 0, .1, -.24, .2, .32, .32, -.1, .52, -.36, .72, -.28, .88, .06, 1, 0], head: [0, 0, .1, -.12, .2, .1, .36, .2, .54, -.12, .8, .05, 1, 0], hy: [0, 0, .1, -2, .22, 5, .54, 8, .76, 5, .88, -2, 1, 0],
+  la: [0, .1, .1, -2.6, .2, -1.35, .38, 1.4, .54, .9, .76, 1, 1, .1], ll: [0, 0, .1, .5, .2, .8, .38, -.8, .54, -1.35, .74, -1.2, .88, 0, 1, 0], rl: [0, 0, .1, .8, .2, -.6, .38, -.6, .54, -1.05, .74, -.95, .88, 0, 1, 0]
+};
 G.MOVE.purl = { go: .8, hop: 1.35, sq: 1.15, lean: .8 };
 G.OWN.purl = {
   // A flick from the wrist with a little hop. Ears fly back, then flop over her brow as she lands.
-  shoot(r, p, t) {
+  shoot(r, p, t, n) {
+    if (n === 2) { G.pose(r, p, LOB); r.tail = .3; r.mood = p > .42 ? 'happy' : 'cross'; r.glow = .5 + 1.2 * bump(span(p, .1, .6)); return ears(r, t, -.7 * bump(span(p, 0, .22)) + 1.1 * bump(span(p, .14, .56)) - .5 * bump(span(p, .5, .9)), .2 * bump(span(p, .5, .95))); }
+    if (n === 3) { G.pose(r, p, BANG); r.cape = bump(span(p, .1, .7)); r.mood = p > .42 ? 'happy' : 'cross'; r.glow = .5 + 2 * bump(span(p, .02, .5)); return ears(r, t, .9 * bump(span(p, .02, .22)) - 1.3 * bump(span(p, .2, .56)), 1.1 * bump(span(p, .5, .9))); }
     const w = out(span(p, 0, .1)), h = out(span(p, .09, .21)), b = inout(span(p, .46, .96)), on = h * (1 - b), wound = w * (1 - h), snap = bump(span(p, .16, .4)), air = bump(span(p, .1, .56)), land = bump(span(p, .54, .86));
     r.arm = L(L(L(-.35, -2.25, w), -1.5, h), -.35, b); r.wep = L(L(L(.42, -.75, w), 1.3, h), .42, b) + .38 * snap;
     r.x = -5 * wound + 8 * on - 5 * land; r.y = -19 * air; r.sq = 1 - .13 * wound + .09 * air - .11 * land; r.lean = -.13 * wound + .13 * on - .06 * land;
@@ -329,11 +345,14 @@ G.OWN.purl = {
   windup(r, p, t) { const u = ease(p); r.sq -= .06 * u; r.arm = L(-.35, .75, u); r.wep = L(.42, -1.95, u); r.la = .1 - 1.2 * u; r.head = .08 * u; r.hy = 3 * u; r.ll = .2 * u; r.rl = -.35 * u; r.glow = .5 + 1.4 * u; ears(r, t, .72 * u + wave(t * 38) * .04 * u); },
   // Both feet together: she bounds rather than runs, ears streaming, then dropping as she falls.
   run(r, p, t) {
-    const s = t * 12, c = wave(s), up = Math.abs(wave(s + .5)); r.y = -14 * up; r.ll = c * 1.1; r.rl = wave(s - .7) * 1.1; r.sq = .95 + up * .1; r.la = .5 - .45 * c; r.arm = -.5 + .2 * c; r.wep = 1 + .16 * c; r.lean = .15; r.head = -.04 - .06 * wave(s * 2);
-    ears(r, t, .75 + .25 * wave(s * 2 + 1.4));
+    const s = t * 10.5, up = Math.abs(wave(s)), v = Math.cos(s) * clamp(wave(s) * 3, -1, 1), low = 1 - up; // v: 1 springing up, -1 coming down
+    r.y = -21 * up; r.sq = .8 + .3 * Math.min(1, up * 1.6) - .05 * up; r.lean = .16 - .15 * v; r.head = -.04 + .1 * v; r.hy = 5 * low * low; r.ll = .1 + 1.15 * v; r.rl = -.2 + 1.2 * v; r.la = .7 - .95 * v; r.arm = -.75 + .3 * v; r.wep = 1.05 - .2 * v; r.tail = .3 * v; r.cape = .7 + .3 * v;
+    ears(r, t, .45 + .75 * v, .15 * low);
   },
   // Out of the tumble she lands flat, ears splayed like a dropped pancake.
   dodge(r, p, t) { const d = span(p, .84, 1); if (p > .84) { r.sq = .78 + .16 * d; r.ear = 0; ears(r, t, 0, 1.1); r.hy = 6 * (1 - d); r.la = .9; r.arm = -.7; r.wep = 1.5 - .9 * d; r.ll = .6 * (1 - d); r.rl = -.6 * (1 - d); r.mood = 'happy'; } else { r.sq = .8; r.hy = 6; r.ear = 0; ears(r, t, .5); } },
+  // One long flat leap, as a hare goes over a gate. She lands low, ears splayed like a dropped pancake.
+  newDodge(r, p, t) { const d = span(p, .84, 1), u = clamp(p / .84), fly = bump(u) ** .6; if (p <= .84) { r.rot = r.roll = 0; r.lean = 1.02 * fly - .3 * bump(span(u, 0, .3)); r.y = -34 * fly; r.x = 6 * fly; r.sq = .8 + .36 * fly; r.head = -.55 * fly; r.hy = 4; const over = span(u, .7, 1); r.arm = -2.1 + 1.4 * over; r.wep = .35 + 1.15 * over; r.la = -2.3 + 3.2 * over; r.ll = 1.15 * fly - .5 * span(u, .75, 1); r.rl = .75 * fly - .5 * span(u, .75, 1); r.ear = 0; ears(r, t, 1.05 - 1.3 * span(u, .7, 1)); return; } if (p > .84) { r.sq = .78 + .16 * d; r.ear = 0; ears(r, t, 0, 1.1); r.hy = 6 * (1 - d); r.la = .9; r.arm = -.7; r.wep = 1.5 - .9 * d; r.ll = .6 * (1 - d); r.rl = -.6 * (1 - d); r.mood = 'happy'; } },
   hurt(r, p, t) { const u = 1 - ease(p); r.y = -13 * bump(span(p, 0, .5)); r.ll = .7 * u; r.rl = -.5 * u; r.la = -1.7 * u; r.arm = -.35 - .8 * u; r.wep = .42 + .95 * u; r.ear = 0; ears(r, t, 0, 1 * u); },
   // Now and then the long ear twitches.
   idle(r, p, t) { ears(r, t, 0); const n = (t % 4.3) / .34; if (n < 1) r.cast += wave(n * 12.566) * 2.6 * (1 - n); }
@@ -347,10 +366,22 @@ const { clamp, wave, bump, inout, ease } = root.ArtKit, G = root.ArtGear, L = (a
 // Their bell rests a touch further out than most weapons, clear of the spectacles.
 const REST = .66;
 const clutch = (r, u) => { r.ox = 9 * u; r.oy = -5 * u; r.or = -.16 * u - r.la * .22; };
+// The second and third rings. The bell is out level by .2, when the note leaves, and still is at .36.
+const TWICE = { // picked up from beside a foot and rung with a bow, one leg out behind
+  arm: [0, -.35, .1, .3, .2, -1.35, .38, -1.5, .62, -1.2, 1, -.35], wep: [0, .66, .1, 2.5, .2, 1.55, .3, 1.05, .4, 1.45, .52, 1, .64, 1.25, 1, .66], x: [0, 0, .1, -5, .24, 8, .6, 7, 1, 0], y: [0, 0, .1, 0, .22, -7, .36, 0, 1, 0],
+  sq: [0, 1, .1, .86, .24, 1.07, .42, .93, .66, .95, .84, 1.05, 1, 1], lean: [0, 0, .1, -.16, .24, .22, .5, .3, .7, .2, .86, -.08, 1, 0], head: [0, 0, .1, .1, .24, -.1, .5, .12, .8, -.1, 1, 0], hy: [0, 0, .1, 3, .3, 0, .5, 5, .8, -1, 1, 0],
+  la: [0, .1, .1, .2, .24, 1.7, .4, 1.3, .52, 1.75, .66, 1.3, 1, .1], ll: [0, 0, .24, -.3, .6, -.2, 1, 0], rl: [0, 0, .1, -.3, .26, 1.05, .6, .9, .82, 0, 1, 0], tail: [0, 0, .1, -.3, .3, .8, .6, .5, 1, 0]
+};
+const PEAL = { // clean off the ground with every feather out, and only then embarrassed
+  arm: [0, -.35, .1, -2.6, .2, -1.5, .32, -1.65, .5, -2.15, .72, -1.9, 1, -.35], wep: [0, .66, .1, -.5, .2, 1.5, .3, 1.25, .38, 1.5, .48, .1, .58, 1.1, .68, .2, .78, .85, 1, .66], x: [0, 0, .1, -5, .2, 6, .34, -10, .6, -8, .84, -2, 1, 0], y: [0, 0, .05, 0, .2, -14, .4, -30, .62, -24, .8, 0, 1, 0],
+  sq: [0, 1, .06, .8, .16, 1.17, .4, 1.1, .7, 1.05, .82, .8, .92, 1.05, 1, 1], lean: [0, 0, .1, -.2, .2, .16, .34, -.2, .6, -.08, .82, .1, 1, 0], head: [0, 0, .1, -.12, .2, .06, .36, -.16, .6, -.08, .82, .16, 1, 0], hy: [0, 0, .06, 4, .2, -3, .7, -1, .82, 7, 1, 0],
+  la: [0, .1, .08, 2.3, .18, .5, .28, 2.2, .38, .8, .48, 2.2, .58, .8, .7, 2.1, .84, 1, 1, .1], ll: [0, 0, .2, .6, .6, .5, .8, -.1, 1, 0], rl: [0, 0, .2, .35, .6, .3, .8, .1, 1, 0], tail: [0, 0, .14, .9, .3, .2, .46, .9, .64, .3, 1, 0]
+};
 G.MOVE.nim = { go: .7, hop: 1.1, sq: .8, lean: .6 };
 G.OWN.nim = {
   // One prim ring: the bell tips, dings, rocks back. Two flaps hold a hover and the sound nudges them backwards.
-  shoot(r, p, t) {
+  shoot(r, p, t, n) {
+    if (n > 1) { G.pose(r, p, n === 2 ? TWICE : PEAL); const e = clamp(p * 8) * clamp((1 - p) * 5); r.mood = p > .5 ? 'happy' : 'calm'; r.glow = .5 + (n === 2 ? 1.2 : 2) * bump(span(p, .08, .7)); r.cape = .5 * e; if (n === 3) r.specs = bump(span(p, .74, 1)); return clutch(r, e); }
     const w = out(span(p, 0, .1)), h = out(span(p, .09, .21)), b = inout(span(p, .55, .98)), on = h * (1 - b), wound = w * (1 - h), hover = out(span(p, .05, .24)) * (1 - inout(span(p, .52, .88))), kick = bump(span(p, .2, .66));
     r.arm = L(L(L(-.35, -1.95, w), -1.45, h), -.35, b); r.wep = L(L(L(REST, .1, w), 1.4, h), REST, b) - .75 * bump(span(p, .24, .44)) * on + .25 * bump(span(p, .4, .56)) * on;
     r.la = .1 + 1.5 * bump(span(p, 0, .26)) + 1.5 * bump(span(p, .28, .56)) + .7 * bump(span(p, .58, .84)); r.y = -14 * hover - 5 * bump(span(p, .26, .54)); r.x = 3 * on - 13 * kick; r.lean = .07 * h * (1 - kick) * (1 - b) - .17 * kick; r.sq = 1 - .07 * wound + .06 * hover - .09 * bump(span(p, .78, 1));
@@ -369,10 +400,16 @@ G.OWN.nim = {
   windup(r, p, t) { const u = ease(p); r.sq += .1 * u; r.lean = -.12 * u; r.x = -7 * u; r.arm = L(-.35, -2.1, u); r.wep = L(REST, .5, u) + wave(t * 34) * .12 * u; r.la = .1 + 1.3 * u + wave(t * 30) * .12 * u; r.head = .1 * u; r.glow = .5 + 1.4 * u; clutch(r, u); },
   // Short quick steps, back straight, rolling from side to side; the free wing flutters and the bell is kept level so as not to ring.
   run(r, p, t) {
-    const s = t * 15, c = wave(s); r.y = -5 * Math.abs(wave(s + .5)) - 2; r.ll = c * .95; r.rl = -c * .95; r.lean = .1 + c * .09; r.la = .75 + .6 * wave(s * 2); r.arm = -1 + .06 * c; r.wep = .85 - .06 * c; r.head = -.05 - c * .06; r.sq = 1.01 + Math.abs(c) * .04; r.tail = .3 + c * .2; clutch(r, .8);
+    const s = t * 15, c = wave(s); r.y = -5 * Math.abs(wave(s + .5)) - 2; r.ll = c * .95; r.rl = -c * .95; r.lean = .1 + c * .09; r.la = .75 + .6 * wave(s * 2); r.arm = -1 + .06 * c; r.wep = .85 - .06 * c; r.head = -.05 - c * .13; r.sq = .98 + Math.abs(c) * .07; r.tail = .3 + c * .3; r.x = c * 2.5; r.hy = 2.5 * (1 - Math.abs(c)); r.lean += c * .055;
+    // Every second or so walking is not enough, and there is a flutter in it. Then back to walking, as if nothing had happened.
+    const q = (t % 1.35) / .46; if (q < 1) { const e = bump(q); r.y -= 15 * e; r.la = L(r.la, 1.35 + .85 * wave(t * 38), Math.min(1, e * 1.6)); r.ll = L(r.ll, .55, e); r.rl = L(r.rl, .3, e); r.lean += .1 * e; r.sq += .05 * e; r.head += .05 * e; }
+    clutch(r, .8);
   },
   // Comes out of the tumble with a flap to steady themselves, spectacles down, book safe.
   dodge(r, p) { const d = span(p, .84, 1); if (p > .84) { r.sq = .84 + .12 * d; r.la = 2.1 - 1.2 * d; r.arm = -1.1 + .5 * d; r.wep = .9 - .3 * d; r.hy = 4 * (1 - d); r.ll = .5 * (1 - d); r.rl = -.5 * (1 - d); r.tail = .5; r.mood = 'worried'; } clutch(r, 1); },
+  // Nothing so rough as a tumble: one flap, right round on a toe and out of the way, book safe, spectacles nearly.
+  newDodge(r, p) { const d = span(p, .84, 1), u = clamp(p / .84), e = bump(u) ** .7; r.rot = r.roll = 0; if (p > .84) { r.y = 0; r.sq = .84 + .12 * d; r.la = 2.1 - 1.2 * d; r.arm = -1.1 + .5 * d; r.wep = .9 - .3 * d; r.hy = 4 * (1 - d); r.ll = .5 * (1 - d); r.rl = -.5 * (1 - d); r.tail = .5; r.mood = 'worried'; r.specs = 1 - d; }
+    else { r.turn = Math.cos(6.283 * inout(u)); r.y = -26 * e; r.x = 5 * e; r.lean = .2 * e; r.sq = .86 + .24 * e; r.head = -.12 * e; r.la = .4 + 1.7 * e; r.arm = -.7 - .8 * e; r.wep = 1.1 + .3 * e; r.ll = .7 * e; r.rl = -.25 * e; r.tail = .9 * e; } clutch(r, 1); },
   hurt(r, p) { const u = 1 - ease(p); r.y = -8 * bump(span(p, 0, .5)); r.sq = 1 + .1 * u - .14 * bump(span(p, .4, 1)); r.la = 1.9 * u; r.arm = -.35 - 1.1 * u; r.wep = REST + .5 * u; r.head = -.2 * u; r.ll = .5 * u; r.rl = .2 * u; clutch(r, u); },
   // Every so often, the slow sideways look of an owl.
   idle(r, p, t) { const n = t % 5.7; r.wep += REST - .42; r.head += .2 * inout(span(n, 0, .22)) * (1 - inout(span(n, 1.1, 1.4))); }
@@ -389,8 +426,9 @@ const play = (keys, r, p) => { for (const n in keys) r[n] = at(keys[n], p); };
 const sweep = (r, act, p, on, from, to, gone) => { r.trail = p > on && p < gone ? [act, clamp((r.wep + r.lean - from) / (to - from)), 1 - clamp((p - .42) / (gone - .42)), from, to, 1] : 0; };
 const ONE = {
   arm: [0, -.35, 0, .2, -1.75, 0, .4, -1.2, IN, .52, -1.4, OUT, .66, -1.25, 0, 1, -.35, 0], wep: [0, .42, 0, .22, .02, 0, .4, 1.6, IN, .5, 1.22, OUT, .64, 1.42, 0, 1, .42, 0],
-  lean: [0, 0, 0, .14, -.05, 0, .34, .1, 0, .6, .08, 0, 1, 0, 0], x: [0, 0, 0, .14, -3, 0, .36, 9, 0, .62, 8, 0, 1, 0, 0], y: [0, 0, 0], sq: [0, 1, 0, .2, 1.03, 0, .4, .95, IN, .55, 1, 0, 1, 1, 0],
-  head: [0, 0, 0, .2, -.06, 0, .4, .1, IN, .6, .05, 0, 1, 0, 0], hy: [0, 0, 0, .3, 0, 0, .42, 3, 0, .6, 0, 0], la: [0, .1, 0, .3, .3, 0, 1, .1, 0], ll: [0, 0, 0, .34, .25, 0, .65, .25, 0, 1, 0, 0], rl: [0, 0, 0, .34, -.1, 0, .65, -.1, 0, 1, 0, 0]
+  // He steps into it. The foot comes down as the mallet does, and then the mallet takes him a little further than he meant to go.
+  lean: [0, 0, 0, .18, -.17, 0, .4, .2, IN, .54, .27, OUT, .72, .1, 0, .86, -.05, 0, 1, 0, 0], x: [0, 0, 0, .18, -9, 0, .4, 11, IN, .54, 16, OUT, .72, 9, 0, 1, 0, 0], y: [0, 0, 0, .18, 0, 0, .3, -7, OUT, .4, 0, IN], sq: [0, 1, 0, .12, .9, 0, .28, 1.09, 0, .41, .84, IN, .54, .96, OUT, .72, 1.03, 0, 1, 1, 0],
+  head: [0, 0, 0, .2, -.13, 0, .34, -.04, 0, .43, .17, IN, .6, .02, OUT, .8, -.05, 0, 1, 0, 0], hy: [0, 0, 0, .1, 3, 0, .28, -2, 0, .42, 7, IN, .6, 1, 0, 1, 0, 0], la: [0, .1, 0, .2, -.95, 0, .42, 1.35, IN, .58, 1.6, OUT, .8, .5, 0, 1, .1, 0], ll: [0, 0, 0, .2, -.35, 0, .4, .6, 0, .66, .5, 0, .84, 0, 0, 1, 0, 0], rl: [0, 0, 0, .14, .2, 0, .28, -1, 0, .4, -.5, IN, .66, -.4, 0, .84, 0, 0, 1, 0, 0], ear: [0, 0, 0, .2, .15, 0, .44, -.3, 0, .7, .1, 0, 1, 0, 0]
 };
 const TWO = {
   arm: [0, -.35, 0, .08, -2.2, 0, .2, -2, 0, .27, -2.3, 0, .4, -2, 0, .55, -2.35, OUT, .7, -2.3, 0, 1, -.35, 0], wep: [0, .42, 0, .18, 3.75, 0, .22, 3.7, 0, .4, 1.2, IN, .56, .62, OUT, .7, .6, 0, 1, .42, 0],
@@ -410,9 +448,12 @@ Object.assign(G.OWN.brass, {
   // Knees first, then the mallet, slowly. The longer he holds it the more it shakes.
   windup(r, p, t) { const b = inout(clamp(p / .45)), u = inout(clamp((p - .12) / .7)), s = wave(t * 44) * p * p; r.arm = -.35 - 2.7 * u; r.wep = .42 - .52 * u + s * .035; r.la = .1 - 2.8 * u; r.lean = .1 * b - .24 * u; r.x = -7 * u; r.sq = 1 - .15 * b + .07 * u + s * .008; r.head = .1 * b - .2 * u; r.ll = .28 * b; r.rl = -.28 * b; },
   // A trundle: he rolls from foot to foot, sinks on each one, and the mallet nods a beat late.
-  run(r, p, t) { const s = t * 12, c = wave(s), land = Math.abs(wave(s + .5)); r.y = -5 * land; r.sq = .94 + .08 * land; r.lean = .12 + c * .085; r.head = -.04 - c * .1; r.hy = 3 * (1 - land); r.ll = c * .8; r.rl = -c * .8; r.la = -c * .6; r.arm = -.45 + c * .22; r.wep = .8 + wave(s - 1) * .16; },
+  run(r, p, t) { const s = t * 11, c = wave(s), up = Math.abs(c), low = (1 - up) ** 2; r.y = -9 * up; r.sq = 1.03 - .15 * low; r.x = c * 3; r.lean = .13 + c * .13; r.head = -.05 - c * .15; r.hy = 6 * Math.abs(wave(s - .5) * wave(s - .5) - 1); r.ll = c * 1.05; r.rl = -c * 1.05; r.la = .1 - c * .95; r.arm = -.5 + c * .2; r.wep = .86 + wave(s - 1.1) * .27; r.ear = .16 * wave(s * 2 - 1); },
   // Curled round the mallet, then down flat on both feet.
   dodge(r, p) { r.wep = 3.3; r.arm = -2.5; r.y = -40 - 8 * bump(p); if (p > .8) { const u = clamp((p - .8) / .2); r.rot = r.y = r.roll = 0; r.lean = .1; r.sq = .66 + .13 * u; r.hy = 7 * (1 - u); r.ll = .5; r.rl = -.5; r.la = 1.1; r.arm = -.9 + .5 * u; r.wep = 1.5 - .9 * u; r.mood = 'cross'; } },
+  // He doesn't roll. He puts a shoulder down and goes, and then there is the matter of stopping.
+  newDodge(r, p) { r.rot = r.roll = 0; r.mood = 'cross'; if (p <= .8) { const u = p / .8, e = bump(u) ** .5, s = wave(u * 9.4); r.lean = .62 * e; r.y = -7 * Math.abs(s) * e; r.x = 8 * e; r.sq = .9 - .1 * e + .04 * Math.abs(s); r.head = -.34 * e; r.hy = 9 * e; r.la = -1.5 * e; r.ll = 1.1 * s; r.rl = -1.1 * s; r.ear = .5 * e; const over = inout(clamp((u - .72) / .28)); r.arm = .3 + .65 * e - 2.4 * over; r.wep = -1.75 - .5 * e + 1.75 * over; }
+    else { const u = clamp((p - .8) / .2); r.y = 0; r.lean = -.3 + .12 * u; r.x = 9 - 5 * u; r.sq = .74 + .12 * u; r.head = .16; r.hy = 7 * (1 - u); r.ll = -.75 + .3 * u; r.rl = -.4 + .2 * u; r.la = 1.5 - .5 * u; r.arm = -2.1 + 1.6 * u; r.wep = 1.5 * bump(clamp(u * .9)) + .45 * u; r.ear = -.3; } },
   hurt(r, p) { const u = (1 - p) * (1 - p); r.x = -3.5 * u; r.lean = -.05 * u; r.sq = 1 - .05 * u; r.head = -.12 * u; r.la = .1 - .3 * u; r.arm = -.35 - .1 * u; r.wep = .42 + .28 * u; r.ll = r.rl = 0; }
 });
 })(window);
@@ -439,7 +480,7 @@ function felt(e, W) { const f = HEAR[e.k]; if (f) f(e, W); }
 function mind(u, W, time, talk) {
   now = time; if (scene !== W) { scene = W; for (const m of seen.values()) { m.f = null; m.still = 0; } } let foe = null, d = 7.5; for (const f of W.foes) if (f.awake && !f.dead) { const q = Math.hypot(f.x - u.x, f.y - u.y) - (f.r || 0); if (q < d) { d = q; foe = f; } }
   const m = of(u.id), lead = W.lead === u.id, f = m.f && now < m.f.t + m.f.long ? m.f : null; let at = f && f.at || foe; if (!at && W.near && lead) at = W.near.t || W.near; if (!at && talk && talk.u && talk.u !== u) at = talk.u; if (!at && !lead) { const l = W.units.find(q => q.id === W.lead); if (l && Math.hypot(l.x - u.x, l.y - u.y) > .8 && (now * .13 + u.id.length * .31) % 1 < .45) at = l; }
-  return { foe: !!foe, near: foe ? d : 9, hp: u.hp / u.max, x: at && at.x !== undefined ? clamp((at.x - u.x) * (u.face === -1 ? -1 : 1) / 1.5, -1, 1) : 0, y: at && at.y !== undefined ? clamp((at.y - u.y) / 2, -1, 1) : 0, any: !!at, landed: !!u.landed, talk: !!(talk && talk.u === u), peace: !W.fight && W.heat < .1 };
+  return { foe: !!foe, near: foe ? d : 9, hp: u.hp / u.max, x: at && at.x !== undefined ? clamp((at.x - u.x) * (u.face === -1 ? -1 : 1) / 1.5, -1, 1) : 0, y: at && at.y !== undefined ? clamp((at.y - u.y) / 2, -1, 1) : 0, any: !!at, landed: !!u.landed, talk: !!(talk && talk.u === u), n: u.swing, peace: !W.fight && W.heat < .1 };
 }
 // Both of Purl's ears together: 1 lays them flat back, minus tips them over her brow. And Nim's book, carried about.
 const both = (r, a) => { r.ear -= a / 1.6; r.cast = (r.cast || 0) + 20 * a; }, book = (r, x, y, a) => { r.ox = (r.ox || 0) + x; r.oy = (r.oy || 0) + y; r.or = (r.or || 0) + a; };
