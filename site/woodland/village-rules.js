@@ -171,6 +171,9 @@ function came(save, result) {
 }
 // What has changed since the player last looked at the village. Worked out from the save, so nothing is lost if the game closes.
 const marks = save => D.MARKS.filter(m => (save.flags || {})[m.flag] === m.is);
+// Who is at the door today: only when the outing is open, isn't begun or done, and hasn't been called about before.
+const call = save => { const v = own(save), f = save.flags || {}, had = Array.isArray(v.called) ? v.called : []; return D.CALLS.find(c => { const q = (root.Content.quests || {})[c.quest]; return q && !had.includes(c.quest) && !f['quest-' + c.quest] && root.Content.has(f, q.needs) && !(save.quest && save.quest.id === c.quest) && !(save.halfway || {})[c.quest]; }) || null; };
+const called = (save, id) => { const v = own(save); if (!Array.isArray(v.called)) v.called = []; if (!v.called.includes(id)) v.called.push(id); };
 // Houses on the hill come from finished quests, and a lantern goes up for every three depths of the Deep Wood. There is always room for another.
 // save.stays: a house that already stood when its story moved later. It is never taken away again.
 const homes = save => D.HOMES.filter(x => (save.flags || {})['quest-' + x.after] || x.id === save.stays).map(x => x.unit === 'faceless' && save.flags['quest-hundred-year-table'] ? { ...x, unit: 'passenger' } : x);
@@ -315,5 +318,31 @@ const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.h
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { cookbook, relish, newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+// ---- "Where were we?" Only ever reads the save. save.last is { at: when the game was last saved, k: what you were doing, id, area, again, end, n }.
+// A save without a date, and a clock that has gone backwards, show nothing.
+const AWAY = 3 * 864e5, away = (last, now = Date.now()) => !!last && Number.isFinite(last.at) && last.at > 0 && now - last.at >= AWAY;
+// { text: [last, next], place: a picture, where: its name, go: a story, 'deep' or 'village', on: already begun }, or null. list is Game.quests().
+function backCard(save, list) {
+  const C = root.Content, B = D.BACK, l = save.last || {}, f = save.flags || {}, own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null, quest = id => own(B.told, id) && own(C.quests, id), real = s => s.area && C.has(f, s.if), when = id => own(B.at, id), name = id => (own(C.areas, id) || {}).name || '';
+  const goal = (q, s) => { const a = (save.areas || {})[s.area] || {}, n = (a.by || {})[q.id] || 0, g = n > 0 && (s.goals || (own(C.areas, s.area) || {}).goals || [])[n]; const t = g && (g.then && g.then.text && C.has(f, g.then.if) ? g.then.text : g.text); return t ? 'Still to do: ' + (B.todo[t] || t).replace(/([^.!?])$/, '$1.') : ''; };
+  // One story, from the step it had reached if it was left open.
+  const story = (q, i) => { const s = q.steps[i || 0] || {}, first = q.steps.findIndex(real), begun = i != null && first >= 0 && i > first; if (begun && !s.area) return { go: q.id, on: true, text: q.steps.slice(i).some(real) ? 'There’s a bit more to come.' : 'There’s only the last bit left.' }; const g = goal(q, s.area ? s : q.steps[first] || {}); return { go: q.id, on: i != null || !!g, text: g || B.told[q.id][1] }; };
+  const open = save.quest && quest(save.quest.id) && !f['quest-' + save.quest.id] ? quest(save.quest.id) : null, waiting = list.filter(x => x.state === 'open' && quest(x.quest.id)), lq = l.k === 'quest' ? quest(l.id) : null, run = save.deep && !save.deep.over ? save.deep : null;
+  const left = lq && !l.again && !f['quest-' + lq.id] && waiting.some(x => x.quest === lq) ? lq : null, x = waiting.find(x => !x.quest.optional) || waiting[0];
+  let next = open ? story(open, +save.quest.step || 0) : left ? story(left) : x ? story(x.quest) : { go: 'deep', on: !!run, text: run ? 'Nothing else is waiting. The Deep Wood’s kept our place.' : 'Nothing’s waiting but the Deep Wood. It never ends.' }, said = '', at = l.area || '';
+  if (l.k === 'deep') { at = 'deep'; const n = run ? run.depth : l.n; said = run && run.rest ? `We’d stopped at the tall lamp, at depth ${run.rest}.` : n > 0 ? `We’d got to depth ${n} in the Deep Wood.` : 'We’d been in the Deep Wood.'; if (run) next = { go: 'deep', on: true, text: (run.gifts || []).length ? 'It’s kept our place, and our gifts.' : 'It’s kept our place.' }; }
+  else if (own(B.did, l.k)) { said = B.did[l.k]; at = l.k; }
+  else if (l.k === 'walk') said = when(at) ? `We’d been for a walk ${when(at)}.` : '';
+  else if (lq && l.again) said = when(at) ? `We’d gone back for another look ${when(at)}.` : '';
+  else if (lq && f['quest-' + lq.id]) { said = B.told[lq.id][0]; at = at || (lq.steps.filter(real).pop() || {}).area || ''; }
+  else if (lq && open === lq) { const i = +save.quest.step || 0, s = lq.steps[i] || {}, back = lq.steps.slice(0, i).filter(real).pop(); if (s.area) said = when(at) ? `We left off ${when(at)}.` : 'We’d only just set off.'; else if (back) { at = back.area; said = when(at) ? `We’d just finished ${when(at)}.` : ''; } else said = 'Somebody was in the middle of telling us something.'; }
+  else if (lq && l.end === 'left') said = when(at) ? `We came home early. We’d been ${when(at)}.` : '';
+  if (!said) { const d = list.filter(x => x.state === 'done' && !x.quest.optional && quest(x.quest.id)).pop(); if (!d) return null; said = B.told[d.quest.id][0]; at = (d.quest.steps.filter(real).pop() || {}).area || ''; }
+  // The first two times home show somebody round, so they aren't walked past.
+  if (young(save) && !open && !next.on && next.go !== 'deep') next.go = 'village';
+  const theme = (own(C.areas, at) || {}).theme, place = { millrace: 'mill', 'glass-kiln': 'kiln', deep: 'underbough', remembered: 'camp' }[at] || (when(at) && theme) || 'village';
+  return { text: [said, next.text], place, where: name(at) || { deep: 'The Deep Wood', daily: 'The Deep Wood', remembered: 'A fire in the woods' }[at] || 'The village', go: next.go, on: !!next.on };
+}
+
+root.VillageRules = { away, backCard, call, called, cookbook, relish, newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);

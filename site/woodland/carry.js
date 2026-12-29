@@ -2,7 +2,7 @@
 // Carry.pack(save) -> Promise(text), Carry.read(text) -> Promise({ save, at }) or throws one of WRONG's keys. Carry.open(done) is the sheet. The first two run in Node.
 (function (root) {
 'use strict';
-const TAG = 'WOOD1', ASIDE = 'moss-ember-before', KEY = 'moss-ember-2', MOST = 6e6, HERE = ['settings', 'notes', 'ease'];
+const TAG = 'WOOD1', ASIDE = 'moss-ember-before', KEY = 'moss-ember-2', MOST = 6e6, HERE = ['settings', 'notes', 'ease', 'last'];
 const WRONG = { none: 'There’s no progress in that. Copy it again on the other one.', part: 'Part of that is missing. Copy it again on the other one.', newer: 'That comes from a newer copy of the game. Close this one, open it again and try once more.', bad: 'That couldn’t be read. Nothing here has changed.' };
 const no = k => { throw Object.assign(new Error(k), { why: k }); };
 const sum = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, '0'); };

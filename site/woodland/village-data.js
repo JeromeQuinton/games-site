@@ -142,7 +142,10 @@ const TRADES = [
 const ROUTES = [
   { id: 'orchard', name: 'The orchard road', options: [{ bag: { pepper: 2 }, name: 'Two ember peppers' }, { bag: { honey: 3 }, name: 'Three honeys' }] }, { id: 'coast', name: 'The river road', options: [{ bag: { eel: 2 }, name: 'Two eels' }, { bag: { trout: 2, minnow: 1 }, name: 'A mixed net' }] }];
 // Every choice on the road leaves something standing in the village. x, y are where it stands, line is what a tap says.
+// Somebody who comes to the door with something to do, once each. Tapping the button opens that outing on the board.
+const CALLS = [{ quest: 'sorrels-errand', name: 'Alder’s at the door', line: 'There’s something under that coat, and it’s glowing.', go: 'See what it is' }];
 const MARKS = [
+  { flag: 'quest-sorrels-errand', is: true, id: 'porch-light', name: 'Sorrel’s lantern', line: 'It’s home. Nobody’s allowed to blow it out.', x: .552, y: .637 },
   { flag: 'pouch', is: 'garden', id: 'bed', name: 'A bed for Nettlecombe', line: 'The label is in Moss’s best handwriting.', x: 0.025, y: 0.7 },
   { flag: 'pouch', is: 'merchant', id: 'lantern', name: 'The caravan’s lantern', line: 'They left theirs, so we’d know they’re coming back.', x: 0.965, y: 0.5 },
   { flag: 'ferry', is: 'share', id: 'stall', name: 'A travelling stall', line: 'It was next to the inn yesterday.', x: 0.95, y: 0.68 },
@@ -271,7 +274,7 @@ const CHATS = [
   ['flag:minutes=ink', 'nim', '“And Nim.” Nine volumes to go.', 'purl', 'Make this one bigger.'], ['flag:minutes=signed', 'nim', 'Volume six says “Nimm”.', 'kit', 'That was me. It’s got more of you in it.'],
   ['', 'kit', 'Is this your spoon?', 'sorrel', 'It was this morning.'], ['', 'sorrel', 'I was guarding the bench.', 'kit', 'With your eyes shut?'], ['', 'moss', 'Mind Harriet.', 'kit', 'That’s a puddle, Moss.'], ['', 'moss', 'The carrots are nervous.', 'sorrel', 'I haven’t said anything.'], ['', 'purl', 'Atch—', 'moss', 'Everybody down!'], ['', 'purl', 'Do I look like an arcanist?', 'brass', 'You look like you need a chair.'],
   ['', 'brass', 'That door squeaks in F.', 'purl', 'It was in E yesterday.'], ['', 'brass', 'I’ve made another tiny chair.', 'kit', 'Who keeps sitting in them?'], ['', 'nim', 'You’re four minutes early.', 'sorrel', 'I’ll come back.'], ['', 'nim', 'I’ve a list of your lists.', 'brass', 'Is it on a list?'], ['', 'baker', 'Fifty-eight buns.', 'kit', 'There were sixty. I mean, were there?'], ['', 'baker', 'She’s been good all week.', 'miller', 'She’s facing the road again.'],
-  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || []), ...(C.moreChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
+  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || []), ...(C.moreChats || []), ...(C.lastChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },
@@ -302,5 +305,56 @@ const KNIGHT = { after: 6, x: .632, y: .606, s: 36, name: 'Prickle has sat down'
 // The practice yard stands here from the first visit, clear of every path.
 const YARD = { x: .795, y: .655 };
 const WAYS = ['ab', 'bc', 'cp', 'pq', 'qd', 'de', 'ef', 'qh', 'hi', 'ij', 'in', 'hj', 'bl', 'lk', 'km', 'mn'];
-root.VillageData = { COOKBOOK, NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
+// ---- "Where were we?": the card for somebody who has been away three days. All in Sorrel's words.
+// at: where a place is, after "We left off". told: for each story, what we did (true however it was decided), then what is waiting (true before it has begun).
+const BACK = {
+  at: { 'seed-path': 'on the Seed Path', 'flour-road': 'on the Flour Road', millrace: 'at the Millrace', nettlecombe: 'in Nettlecombe', 'empty-house': 'at the empty house', 'errand-lantern': 'on the marsh, in the dark', 'ferry-queue': 'in the ferry queue', 'eel-locks': 'at the Eel Locks', 'bell-barge': 'on the Bell Barge', 'long-picnic': 'at the long picnic', 'ash-nursery': 'in the Ash Nursery', 'glass-kiln': 'at the Glass Kiln', 'glass-moor': 'on the Glass Moor', bidewell: 'at Bidewell', 'root-archive': 'in the Root Archive', 'high-street': 'in the Buried High Street', 'hundred-year-table': 'at the Hundred-Year Table', epilogue: 'on the last walk', 'night-auction': 'at the Night Auction', hartsease: 'in Hartsease', 'bidewell-spring': 'at Bidewell' },
+  did: { fair: 'We’d been at the festival.', yard: 'We’d been hitting things in the practice yard.', cottage: 'We’d been out with the travelling cottage.', remembered: 'We’d been for a walk in an old memory.', daily: 'We’d been lending a hand in the day’s wood.' },
+  told: {
+    'seed-path': ['Old Brambleback’s calm, and the Hearth’s lit.', 'The lamp by the gate wants lighting.'],
+    'flour-road': ['We kept up with a bakery. Just.', 'The bakery’s run off. We’re following the flour.'],
+    millrace: ['We calmed the Sourdough Starter. It’s had a long day.', 'The bakery’s wading for the weir. We’re stopping it.'],
+    nettlecombe: ['We rang the bell at a school nobody remembered.', 'The old stag wants to show us a school gate.'],
+    'cold-oven': ['Purl had a word with the baker about that oven. It went well.', 'Purl’s been practising an apology. I said we’d come.'],
+    'the-empty-house': ['We walked a little house home. It’s got a name now.', 'There’s a door banging in the woods. Nobody’s in to shut it.'],
+    'mite-rodeo': ['We rounded up forty mites. I counted.', 'Somebody left the flour store open.'],
+    counting: ['We looked in Kit’s best hiding place.', 'Kit left something on the Seed Path. We’re helping look.'],
+    'putting-back': ['We put some things back. We’re not to mention it.', 'Kit’s unpacked. Some of it wants taking back.'],
+    'ferry-queue': ['We rang for the ferry, and saw off some queue-jumpers.', 'A cottage has been queuing since Tuesday.'],
+    'eel-locks': ['We opened the locks and kicked a pump.', 'Somebody’s shut the river. We’d better open it.'],
+    'bell-barge': ['We found Mr Tuft, and let the bell rest.', 'There’s a barge ringing its own bell. We’re going to ask why.'],
+    'missing-conductor': ['We got the lightning rod back off the eels.', 'Somebody’s had the lightning rod.'],
+    'marsh-garden': ['We met a marsh. She’s called Doreen.', 'Moss has met a marsh, and wants us to meet it too.'],
+    'reedwater-agreement': ['We’ve got Reedwater’s promise in writing.', 'We’re asking the ferry for a promise.'],
+    'last-round': ['We did my round of the doors, as far as the ferry.', 'I’ve got doors to check, as far as the ferry. Come too.'],
+    'jar-of-pond': ['Moss’s pond has got a proper place now.', 'Moss has some pond in a jar. It wants a home.'],
+    'long-picnic': ['We ended a picnic. It had been nine years.', 'There’s a picnic nobody wants to leave first.'],
+    'familiar-ears': ['We saw what Brass’s gran built.', 'Brass wants to see what his gran built.'],
+    'harriets-day-out': ['We took a puddle on a day out.', 'Moss is taking a puddle to meet a marsh. We’re invited.'],
+    'ash-nursery': ['We watered two saplings and cleared a road for some cottages.', 'Two saplings want watering. Mind the oil.'],
+    'glass-kiln': ['We shut the kiln, and held a door.', 'There’s a street jogging towards a furnace.'],
+    'glass-moor': ['We turned the Engine off. Gently.', 'There’s an engine on the moor. It’s trying to keep somebody warm.'],
+    skylight: ['We got our lunch back from the clinkers.', 'Purl’s made a window. It’s in the way.'],
+    'old-guild': ['Brass has given his old guild an answer.', 'Brass’s old guild has made him an offer. He’d like company.'],
+    'orchard-agreement': ['We’ve got Cinder Orchard’s promise in writing.', 'We’re asking Cinder Orchard for a promise.'],
+    'stand-back': ['We stood next to Purl for a very big sneeze.', 'Purl’s got a sneeze coming. We’re not leaving Purl to it.'],
+    'one-leg-short': ['We found the wood for the last leg of Brass’s chair.', 'Brass has a chair with three legs. We’re finding the fourth.'],
+    'shut-gate': ['We’ve been to Bidewell, and looked behind the gate.', 'There’s a village with its gate shut. I’d like to knock.'],
+    'by-appointment': ['Purl sneezed for three people. By appointment.', 'Three people have booked a sneeze. Purl’s nervous.'],
+    'root-archive': ['We rescued three guest books and closed the office.', 'There’s a staircase under the market square.'],
+    'high-street': ['Nim read the old promise out. We kept everybody off.', 'There’s a street under the ground, with its lamps lit.'],
+    'hundred-year-table': ['We sat down to supper, all of us.', 'There’s a table laid for a whole town.'],
+    'quiet-street': ['We lit the two lamps that were out.', 'Two lamps are out by Quiet Street. Nim’s made a list.'],
+    'errors-omissions': ['We put Nim’s name in the minutes, where it belongs.', 'There’s a name missing from Nim’s list. We’re looking.'],
+    'other-promise': ['We found Bidewell in the archive, under Thank You.', 'Nim wants to see Bidewell in writing.'],
+    'night-auction': ['We went to an auction and bought our own kettle.', 'Somebody’s selling our kettle. We’re going to bid.'],
+    'somebodys-home': ['We checked the doors in Hartsease.', 'I’d like to check the doors in Hartsease.'],
+    'second-post': ['We delivered some letters. A bit late.', 'There are letters to deliver. They’re a hundred years late.'],
+    'sorrels-errand': ['We carried Sorrel’s lantern home. It’s on the hook by the door.', 'Alder’s brought Sorrel’s lantern back. It never got where it was going.'],
+    'chose-to-stay': ['We went back to Bidewell and cut some houses loose.', 'Bidewell’s tied its houses down. I’d like to know why.'],
+  },
+  // Goals that aren't put as something to do, put that way.
+  todo: { 'Somebody is waving from the nets': 'See who’s waving from the nets', 'Somebody has left a light on': 'See who’s left a light on', 'Don’t accept any returns': 'Send back the returns', 'Now ring the stone chime': 'Ring the stone chime' },
+};
+root.VillageData = { BACK, COOKBOOK, NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, CALLS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
 })(globalThis);

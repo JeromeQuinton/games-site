@@ -71,7 +71,7 @@ function create(o) {
   W.lead = o.party.includes(o.lead) ? o.lead : o.party[0];
   W.goals = (o.goals || A.goals || []).map(g => ({ ...g, n: 0, of: g.count || 1 }));
   W.events = (A.events || []).filter(e => !o.goals || !String(e.on).startsWith('goal:')).map(e => ({ ...e }));
-  if (root.Leaps) root.Leaps.begin(W); fire(W, 'start'); return W;
+  if (root.Leaps) root.Leaps.begin(W); if (root.Handy) root.Handy.begin(W); fire(W, 'start'); return W;
 }
 function hero(W, id, x, y) {
   const H = HEROES[id], u = { id, type: id, side: 'hero', x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: .36, dir: 0, face: 1, act: 'idle', actT: 0, cool: 0, swing: 0, cd: [0, 0], cdMax: [1, 1], hp: 1, st: {}, flash: 0, safe: 0, H, dash: 0, dashCd: 0, hits: 0, press: null, charge: 0, beats: 0, landed: false, rushed: false, counter: 0 };
@@ -192,7 +192,7 @@ function beat(W, u, by, o = {}) {
   if (u.guardian) { for (const f of [...W.foes]) if (f.called) beat(W, f, null, {}); W.fight = null; W.pools = W.pools.filter(p => !['thorn', 'root'].includes(p.kind) && (p.kind !== 'fire' || p.safe)); say(W, 'music', { name: W.area.music }); unsaid(W, u); effects(W, u.guardian.then || [], u); fire(W, 'gone:' + u.foe); }
 }
 function loot(W, from, x, y, luck = 1) { if (W.area.memory) { if (from === 'crate') drop(W, { kind: 'heart', n: 1 }, x, y); return; } if (W.yard) return;
-  const L = root.Loot, got = L && L.drop ? L.drop(...(W.opts.save ? [W.opts.save] : []), { first: from === 'boss', big: W.big, level: W.area.level || 1, hero: W.lead, heroes: W.units.filter(u => u.side === 'hero').map(u => u.id), from, rng: W.rng, luck: luck * W.mods.luck, finds: W.mods.finds, deep: W.area.deep }).filter(d => !W.opts.lent || d.kind !== 'item') : stand(W, from);
+  const L = root.Loot, got = L && L.drop ? L.drop(...(W.opts.save ? [W.opts.save] : []), { first: from === 'boss', big: W.big, level: W.area.finds || W.area.level || 1, hero: W.lead, heroes: W.units.filter(u => u.side === 'hero').map(u => u.id), from, rng: W.rng, luck: luck * W.mods.luck, finds: W.mods.finds, deep: W.area.deep }).filter(d => !W.opts.lent || d.kind !== 'item') : stand(W, from);
   for (const d of got) drop(W, from === 'chest' || from === 'boss' ? { ...d, owed: true } : d, x, y, from === 'boss' || from === 'chest' ? 5 : 3.2);
 }
 const stand = (W, from) => { const n = { foe: W.rng() < .45 ? 1 : 0, elite: 6, chest: 5, boss: 14, crate: W.rng() < .5 ? 1 : 0 }[from] || 0, a = []; for (let i = 0; i < n; i++) a.push({ kind: 'buttons', n: 1 + floor(W.rng() * 3) }); if (from !== 'foe' ? W.rng() < .3 : W.rng() < .07) a.push({ kind: 'heart', n: 1 }); return a; };
@@ -231,6 +231,7 @@ function bind(W, f) {
 const seen = (W, c) => { const ok = new Set, q = [[floor(c.x), floor(c.y)]]; ok.add(q[0].join()); while (q.length) { const [x, y] = q.shift(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + a) + ',' + (y + b); if (ok.has(k) || hypot(x + a - c.x, y + b - c.y) > 8 || SOLID.has(tile(W, x + a + .5, y + b + .5))) continue; ok.add(k); q.push([x + a, y + b]); } } return (x, y) => ok.has(floor(x) + ',' + floor(y)); };
 function knock(W, t, by, power, whole) {
   W.knockT = W.t;
+  if (t.kind === 'handy') return root.Handy.knock(W, KIT, t, by, power);
   if (t.kind === 'bell' || t.kind === 'cheese') return root.Fair.knock(W, KIT, t, by, power);
   if (t.kind === 'cart' || t.look === 'toll-gate') return root.Road.knock(W, KIT, t, by, whole ? 3 : power);
   const f = t.boss; if (t.gone || W.t < t.hurtT || W.t - t.born < .5) return; t.hurtT = W.t + .16; t.hp -= whole ? 9 : power; t.hit = 1; if (t.hp > 0) { say(W, 'knothit', { x: t.x, y: t.y, look: t.look, of: OF[t.look], k: t.hp / t.max }); return; }
@@ -241,7 +242,7 @@ function knock(W, t, by, power, whole) {
 // A guardian whose knots carry names leaves a flag for each name nobody uncovered, so a scene can say it afterwards: missed-baker, missed-teacher.
 function unsaid(W, u) { const P = u.bound; if (!P || !P.names) return; const set = {}; P.names.forEach((n, i) => { set['missed-' + n.toLowerCase()] = i >= u.knotsMax - u.knots; }); say(W, 'effect', { e: { do: 'flag', set } }); }
 function knots(W, dt) { const f = W.fight; if (!f || !f.knots) return; for (const t of W.things) if (t.kind === 'knot' && !t.gone) { t.t += dt; t.hit = max(0, (t.hit || 0) - dt * 5); if (f.bound.how === 'wet' && (W.pools.some(p => p.kind === 'wet' && dist(p, t) < p.r + .2) || W.zones.some(z => z.kind === 'wave' && dist(z, t) < z.r + .4))) knock(W, t, null, 9, true); } }
-const KNOCKED = new Set(['knot', 'cart', 'bell', 'cheese']);
+const KNOCKED = new Set(['knot', 'cart', 'bell', 'cheese', 'handy']);
 function strikeThings(W, x, y, r, by, test, power) {
   for (const t of W.things) if ((KNOCKED.has(t.kind) || t.look === 'toll-gate') && !t.gone && hypot(t.x - x, t.y - y) < r + .45 && (!by || !by.kit || by.id === W.lead)) knock(W, t, by, power || 1);
   for (const t of W.things) if (t.kind === 'crate' && !t.gone && hypot(t.x - x, t.y - y) < r + .3 && (!test || test(t))) smash(W, t, by);
@@ -253,7 +254,7 @@ function aim(W, u, range) { let best = null, m = 1e9; for (const f of W.foes) { 
 // Your own hero strikes only when you press. Pressing again just as the last blow finishes is on the beat: harder, and it keeps the run going.
 // Hammering the button early is rushed and never on the beat. Holding winds up a heavy blow. o: { k: strength, good, crit, heavy, open }
 const beatOf = (u, slack = 0) => { const d = 1 / (u.H.rate * u.kit.haste); return u.landed && !u.rushed && u.cool <= min(.11, d * .28) + slack && u.cool >= -min(.2, d * .5) - slack; };
-function pick(W, u, dir, range, wide) { let best = null, m = 1e9; for (const f of W.foes) { const d = dist(f, u) - f.r; if (d > range || f.under > .4 || W.fair && W.fair.game === 'cheese' || !clear(W, u, f)) continue; const t = abs(turn(dir, atan2(f.y - u.y, f.x - u.x))); if (t > wide && d > .5) continue; const v = d * .6 + t * 1.6; if (v < m) { m = v; best = f; } }
+function pick(W, u, dir, range, wide) { const use = W.handy && u.id === W.lead && root.Handy.pick(W, KIT, u, dir, wide); if (use) return use; let best = null, m = 1e9; for (const f of W.foes) { const d = dist(f, u) - f.r; if (d > range || f.under > .4 || W.fair && W.fair.game === 'cheese' || !clear(W, u, f)) continue; const t = abs(turn(dir, atan2(f.y - u.y, f.x - u.x))); if (t > wide && d > .5) continue; const v = d * .6 + t * 1.6; if (v < m) { m = v; best = f; } }
   if (W.cart || W.area.fair || W.fight && W.fight.knots) for (const t of W.things) if ((KNOCKED.has(t.kind) && t.kind !== 'cart' || t === W.cart) && !t.gone) { const d = dist(t, u) - t.r, q = abs(turn(dir, atan2(t.y - u.y, t.x - u.x))); if (d > min(range, 6) || q > min(wide, .9)) continue; const v = d * .6 + q * 1.6 + .25; if (v < m) { m = v; best = t; } }
   if (best) return best; for (const t of W.things) if (t.kind === 'crate' && !t.gone) { const d = dist(t, u); if (d < 1.5 && d < m && abs(turn(dir, atan2(t.y - u.y, t.x - u.x))) < wide) { m = d; best = t; } } return best; }
 // Straight after a good blow you can hand over: tap another face, strike, and they arrive with a move of their own.
@@ -267,7 +268,7 @@ function strike(W, u, P, heavy) {
   if (u.tag > 0 && handOver(W, u, P)) return;
   const H = u.H, moving = u.move > .1, dir = P.dir ?? u.dir, wide = P.dir != null ? .6 : moving ? .8 : 1.6, f = pick(W, u, dir, H.shot ? H.shot : H.reach + (heavy ? 1.2 : .85), H.shot ? min(wide, 1.1) : wide);
   if (u.cool < -.6) { u.swing = 0; u.beats = 0; } const good = !heavy && beatOf(u), open = u.counter > 0; u.beats = good ? u.beats + 1 : heavy ? u.beats : 0; u.counter = 0; u.dir = f ? atan2(f.y - u.y, f.x - u.x) : dir; if (heavy) u.swing = 2;
-  const more = ways(W, u, 'k', { good, heavy, open }) || 1; attack(W, u, f, { k: (heavy ? 2 + 3.2 * heavy : good ? 1.6 : 1.1) * (open ? 1.5 : 1) * more, good: good || open, crit: open, heavy, open }); if (heavy && steered(W, u)) later(W, u.actD * .3, () => { if (!u.down) LET_GO[u.id](W, u, u.kit.power * H.power, heavy); }); u.landed = !!H.shot; u.rushed = false; if (good) say(W, 'beat', { u, x: u.x, y: u.y, n: u.beats }); if (open) say(W, 'counter', { u, x: u.x, y: u.y }); ways(W, u, 'struck', { good, heavy, f }); }
+  const more = ways(W, u, 'k', { good, heavy, open }) || 1; attack(W, u, f, { k: (heavy ? 2 + 3.2 * heavy : good ? 1.6 : 1.1) * (open ? 1.5 : 1) * more, good: good || open, crit: open, heavy, open }); if (W.area.errand && root.Errand && u.id === W.lead && !W.auto) root.Errand.blow(W, FIREKIT, u, heavy); if (heavy && steered(W, u)) later(W, u.actD * .3, () => { if (!u.down) LET_GO[u.id](W, u, u.kit.power * H.power, heavy); }); u.landed = !!H.shot; u.rushed = false; if (good) say(W, 'beat', { u, x: u.x, y: u.y, n: u.beats }); if (open) say(W, 'counter', { u, x: u.x, y: u.y }); ways(W, u, 'struck', { good, heavy, f }); }
 function hands(W, u, I, dt) { // the button: one press, one blow; hold it to wind up
   if (u.counter > 0) u.counter -= dt; if (u.tag > 0) u.tag -= dt; if (I.press) { if (u.cool > .2) u.rushed = true; if (u.cool < .3) u.press = { ...I.press, t: .3 }; }
   if (u.press) { u.press.t -= dt; if (u.cool <= .03 && u.dash <= 0 && !(u.brace > 0)) { const p = u.press; u.press = null; strike(W, u, p); } else if (u.press.t <= 0) u.press = null; }
@@ -561,6 +562,7 @@ function danger(W) {
   }
   for (const q of W.landing || []) if (q.at > W.t && !q.f.dead) out.push({ ...q, shape: 'circle', k: min(1, (W.t - q.from) / (q.at - q.from)), live: true }); // still coming down, whatever has become of the one who threw it
   if (W.pools.some(p => p.kind === 'oil' && !p.safe)) kindling(W, out);
+  if (W.handy) root.Handy.marks(W, out);
   if (W.moment && root.Road && root.Road.mark) { const m = root.Road.mark(W); if (m) out.push(m); } // a hiccup on its way: it throws people about and hurts nobody, so it is drawn in another colour
   return out;
 }
@@ -599,7 +601,7 @@ function follow(W, u, i, dt) {
   for (const g of W.foes) { const m = g.plan && g.plan.marks && g.plan.marks.find(m => m.o && !m.done && g.plan.t >= m.from && under(m, u, .3)); if (m) { const a = aside(m, u); u.want = [cos(a) * sp, sin(a) * sp]; return; } }
   for (const g of W.foes) { const p = g.plan; if (!p || p.done || !p.shape || p.shape[0] !== 'circle') continue; const s = p.shape[1], x = s.x ?? g.x, y = s.y ?? g.y; if (hypot(u.x - x, u.y - y) < s.r + .3) { const a = atan2(u.y - y, u.x - x); u.want = [cos(a) * sp, sin(a) * sp]; return; } }
   if (f && d < 7) { const r = u.H.shot ? u.H.shot * .8 : u.H.reach * .75; if (m - f.r > r) { const a = way(W, u, f); u.want = [cos(a) * sp, sin(a) * sp]; } else if (u.H.shot && m < 2.2) { const a = atan2(u.y - f.y, u.x - f.x); u.want = [cos(a) * sp * .8, sin(a) * sp * .8]; }
-    u.wit = (u.wit ?? 2 + i * 2) - dt; if (u.wit <= 0) { const n = W.foes.filter(g => g.awake && dist(g, u) < 4).length; if (n >= 2 || f.elite || f.guardian) { const k = u.cd[0] <= 0 ? 0 : 1; if (skill(W, u, k)) u.wit = 3.6; else u.wit = .6; } else u.wit = .6; } return; }
+    u.wit = (u.wit ?? 2 + i * 2) - dt; if (u.wit <= 0) { const n = W.foes.filter(g => g.awake && dist(g, u) < 4).length; if (n >= 2 || f.elite || f.guardian) { const k = u.cd[0] <= 0 ? 0 : 1; if (u.hold > W.t) u.wit = .3; else if (skill(W, u, k)) u.wit = 3.6; else u.wit = .6; } else u.wit = .6; } return; }
   const ap = (W.goals[W.goal] || {}).apart; if (ap && W.heat < .06 && heroes(W).some(h => h.id === ap[0]) && (u.id === ap[0] || L.id === ap[0])) { const q = d > ap[1] + .5 ? way(W, u, L) : d < ap[1] - .5 ? atan2(u.y - L.y, u.x - L.x) : null; if (q !== null) u.want = [cos(q) * sp, sin(q) * sp]; else u.dir = atan2(L.y - u.y, L.x - u.x); return; } // keeping their distance, for a story
   const a = L.dir + Math.PI + (i ? .6 : -.6), x = L.x + cos(a) * 1.25, y = L.y + sin(a) * 1.25, e = hypot(x - u.x, y - u.y); if (e > .35) { const w = d < 3 ? atan2(y - u.y, x - u.x) : way(W, u, L), v = min(1, e / 1.2) * sp * (d > 4 ? 1.3 : 1); u.want = [cos(w) * v, sin(w) * v]; }
 }
@@ -628,6 +630,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   if (W.rough > 3 && W.heat < .05 && !W.fight) { W.rough = 0; say(W, 'cleared', {}); } if (W.streakT > 0 && (W.streakT -= dt) <= 0) { if (W.streak > 4) say(W, 'streak', { n: W.streak }); W.streak = 0; }
   if (L.hp < L.max * .25 && !L.down && W.heat > .06) { if (!W.lowSaid) { W.lowSaid = true; bark(W, 'low', L.id); } } else if (L.hp > L.max * .5) W.lowSaid = false; W.hush = W.heat > .06 ? 0 : (W.hush || 0) + dt; if (W.hush > 30) { W.hush = -40; bark(W, 'quiet', L.id); }
   W.calmT += dt; let awake = 0; for (const f of W.foes) if (f.awake && dist(f, L) < 9) awake += f.guardian ? 9 : f.elite ? 4 : 1; W.heat += (min(1, awake / 7) - W.heat) * min(1, dt * 1.6);
+  if (W.area.errand && root.Errand) root.Errand.step(W, FIREKIT, dt);
   if (W.area.fair && root.Fair) root.Fair.step(W, KIT, dt); else if (W.yard) yard(W, dt); if (W.area.ride && root.Cottage) root.Cottage.step(W, KIT, dt);
   let n = 0;
   for (const u of W.units) {
@@ -660,7 +663,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   for (let i = 0; i < N; i++) { const a = U[i]; if (a.dead || a.down) continue; for (let j = i + 1; j < N; j++) { const q = at[j] - at[i]; if (q > big || q < -big) continue; const b = U[j]; if (b.dead || b.down) continue; const dx = b.x - a.x, dy = b.y - a.y, r = (a.r + b.r) * .92; if (abs(dx) > r || abs(dy) > r) continue; const d = hypot(dx, dy) || .01; if (d >= r || (a.side === 'hero' && b.side === 'hero' && (a === L || b === L)) || (L.id === 'kit' && L.dash > 0 && (a === L || b === L))) continue; const o = (r - d) * .5, A = a.guardian ? 0 : b.guardian ? 2 : a.side === 'hero' && b.side === 'foe' ? .35 : 1, B = b.guardian ? 0 : a.guardian ? 2 : b.side === 'hero' && a.side === 'foe' ? .35 : 1; slide(W, a, -dx / d * o * A, -dy / d * o * A); slide(W, b, dx / d * o * B, dy / d * o * B); at[i] = a.x; at[j] = b.x; } }
   for (const t of W.things) if (t.solid && !t.gone) { const X = t.x, far = t.r + big * .4; for (let i = 0; i < U.length; i++) { if (i < N) { const q = at[i] - X; if (q > far || q < -far) continue; } const u = U[i], dx = u.x - t.x, r = t.r + u.r * .7; if (dx > r || dx < -r) continue; const dy = u.y - t.y; if (dy > r || dy < -r || u.dead || u.down || u.dash > 0) continue; const d = hypot(dx, dy) || .01; if (d < r) { const w = u.want || [0, 0], c = (dx * w[1] - dy * w[0]) >= 0 ? 1 : -1, v = hypot(w[0], w[1]) * dt * .8; slide(W, u, dx / d * (r - d) - dy / d * c * v, dy / d * (r - d) + dx / d * c * v); if (t.kind === 'crate' && (hypot(u.kx, u.ky) > 5 || (u === L && v > 0 && -(dx * w[0] + dy * w[1]) > 0 && (t.lean = (t.lean || 0) + dt) > .16))) { smash(W, t, u.pushed); for (let k = 0; k < N; k++) at[k] = U[k].x; } else if (i < N) at[i] = u.x; } } }
   W.units = U.filter(u => !u.dead || u.gone > 0);
-  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); ways(W, lead(W), 'step', dt); if (W.leap) root.Leaps.after(W, KIT, dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt); if (W.opts.wanted && root.Wanted) root.Wanted.step(W, KIT, dt);
+  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); ways(W, lead(W), 'step', dt); if (W.leap) root.Leaps.after(W, KIT, dt); if (W.handy) root.Handy.step(W, KIT, dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt); if (W.opts.wanted && root.Wanted) root.Wanted.step(W, KIT, dt);
 }
 function dodge(W, u, [x, y]) { const m = hypot(x, y) || 1; u.dash = .2; u.dashCd = .62; u.dashV = [x / m * 13.5, y / m * 13.5]; u.dir = atan2(y, x); u.act = 'dodge'; u.actT = 0; u.actD = .26; u.cool = max(0, u.cool * .3); u.charge = 0; u.dodged = false; u.st.held = 0; if (u.knack.toadDash && W.heat > .06) { const l = W.zones.filter(z => z.kind === 'toad' && z.own); if (l.length > 4) l[0].t = 0; toad(W, u, u.x, u.y, u.kit.power * .7 * u.knack.toadDash, 7, null, true); } if (u.knack.dashShield) u.safe = max(u.safe, .5); say(W, 'dodge', { u, x: u.x, y: u.y, dir: u.dir }); ways(W, u, 'dodged', x / m, y / m); }
 function shots(W, dt) { for (const s of W.shots) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; const c = tile(W, s.x, s.y); if (SOLID.has(c) && c !== 'W') { s.t = 0; if (s.side === 'hero') crack(W, s.x, s.y, 1); say(W, 'spat', { x: s.x, y: s.y, kind: s.kind }); continue; }
@@ -678,8 +681,9 @@ function drops(W, dt, L) { const R = 1.7 * (L.kit.magnet || 1) + (L.knack.magnet
   if (d.t < .45) continue; const q = dist(d, L), all = awakeNone(W) && q < 9 && d.kind !== 'item'; if (q < R || all) { const a = atan2(L.y - d.y, L.x - d.x), v = 5 + d.t * 6; d.x += cos(a) * v * dt; d.y += sin(a) * v * dt; } if (q < .55 && !L.down) { d.got = true; if (d.kind === 'heart') for (const h of standing(W)) { h.hp = min(h.max, h.hp + h.max * .18 * W.mods.hearts); } if (d.kind === 'buttons' && L.knack.coinHeal) { L.hp = min(L.max, L.hp + L.max * .006 * L.knack.coinHeal * min(4, d.n || 1)); } say(W, 'take', { d, x: d.x, y: d.y }); } } W.drops = W.drops.filter(d => !d.got); }
 const st0 = u => u.st.slow > 0, awakeNone = W => W.heat < .08;
 
-const KIT = { say, elite, later, drop, loot, shove, stun, area, hurt, foe, lead, standing, target, solid, tile, dist, turn, clamp, slide, way }; // what road.js may use
+const KIT = { wet, pool, wake, say, elite, later, drop, loot, shove, stun, area, hurt, foe, lead, standing, target, solid, tile, dist, turn, clamp, slide, way }; // what road.js may use
 const WAYKIT = { ...KIT, heal, wallAt, clear, strikeThings, pool, ignite, heroes, one };
+const FIREKIT = { ...WAYKIT, burn, cone };
 root.World = { danger, touches, reopen, joined, KIT, DUO, beatOf, HEROES, SKILLS, SOLID, create, step, refresh, lead, heroes, standing, target, duoOf, foe, hero, elite, tile, solid, dist, effects, swap, revive, hurt, wake, pool, knock, SIGNATURE, sneezeOf, parryFor, bark, TRICKS: ['leapGong', 'switchCrit', 'toadDash', 'ballHit', 'kettleTea', 'stringShare', 'coinHeal', 'mirrorDash', 'sigParry', 'sigFire', 'sigPocket', 'sigThrow', 'sigSoil', 'sigBloom', 'sigSniff', 'sigTwice', 'sigParts', 'sigClank', 'sigNotes', 'sigCopy', 'heirSorrel', 'heirKit', 'heirMoss', 'heirPurl', 'heirBrass', 'heirNim'] };
 if (typeof module !== 'undefined') module.exports = root.World;
 })(typeof window === 'undefined' ? globalThis : window);

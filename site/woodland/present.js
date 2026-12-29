@@ -6,6 +6,7 @@ const C = root.Content, NAMES = { sorrel: 'Sorrel', kit: 'Kit', moss: 'Moss', pu
 // say: somebody else's way of putting it. tell: nobody says it, it is told. drop: left out. together: said only when all of these are here.
 // come: too important to lose, so they catch you up first. to: friends the line is spoken to or about. on: only while this flag is up. until: not once this one is.
 const ONLY = {
+  'Mites only go forwards. I’d stand beside them.': { drop: true },
   'They want a drink. I can do that.': { say: 'They want a drink. Who’s got water?' },
   'One valve closed. So minuted.': { say: 'That’s one shut. Mind the steam.' },
   'It has noticed us. Item one: run.': { say: 'It’s noticed us. Everybody run!' },
@@ -73,10 +74,14 @@ const ONLY = {
   'I didn’t light that.': { say: 'Who lit that?' },
   'I did, though.': { drop: true },
   'I used to fit in here.': { drop: true },
+  'Flask?': { tell: 'There’s a flask by the lamp. The label says “Moss made this”.' },
+  'It’s nettle. You like nettle.': { tell: 'Another flask. “It’s nettle. You like nettle.”' },
+  'It’s going cold, you know.': { tell: 'This one says “It’ll be going cold by now.”' },
+  'It’s stone cold.': { tell: 'It’s stone cold.' },
   'Sorrel gets stuck. We don’t mention it.': { to: ['sorrel'], drop: true },
 };
 // Outings that are about one friend. That friend always comes.
-const HOST = { 'putting-back': 'kit', 'harriets-day-out': 'moss', 'familiar-ears': 'brass', 'by-appointment': 'purl', 'second-post': 'nim', 'other-promise': 'nim', 'somebodys-home': 'sorrel' };
+const HOST = { 'putting-back': 'kit', 'harriets-day-out': 'moss', 'familiar-ears': 'brass', 'by-appointment': 'purl', 'second-post': 'nim', 'other-promise': 'nim', 'somebodys-home': 'sorrel', 'sorrels-errand': 'sorrel' };
 const host = q => q && (q.own || HOST[q.id]) || '';
 // Puts the friend in the party if they aren't, in place of the last one who isn't leading.
 function bring(save, q) {
