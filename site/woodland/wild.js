@@ -14,7 +14,7 @@ function step(W, H, dt) {
    
     const f = H.elite(W, H.foe(W, w.foe, p.x, p.y, {}), w.quirk); f.max = f.hp = Math.round(f.hp * 1.35); f.name = w.name; f.wanted = w; f.named = max(0, list().indexOf(w)); f.scale *= 1.1; f.xp *= 1.5; W.wanted = { f, x: p.x, y: p.y }; return; }
   if (q.done) return; const f = q.f, L = H.lead(W);
-  if (!q.told && !f.awake && H.dist(f, L) < 23 && W.calmT > 1.5 && !W.moment) { q.told = true; H.say(W, 'say', { lines: [[null, 'Very large footprints. The pink arrow knows whose.']] }); }
+  if (!q.told && !f.awake && H.dist(f, L) < 23 && W.calmT > 1.5 && !W.moment) { q.told = true; H.say(W, 'say', { lines: [[null, 'Very large footprints. The arrow with toes knows whose.']] }); }
   if (!q.met && f.awake) { q.met = true; H.say(W, 'wanted', { u: f, id: w.id, name: w.name, text: w.hello, x: f.x, y: f.y }); }
   if (f.dead) { q.done = true; H.say(W, 'wanteddown', { u: f, id: w.id, name: w.name, text: w.beaten, x: f.x, y: f.y }); return; }
   // wander too far and it gives up, mends, and goes back to whatever it was doing
