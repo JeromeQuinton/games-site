@@ -31,7 +31,7 @@ const ROADS = [
 // The Lampeater's goes in each arrangement: 0 hovers for the bow, 1 charges for the fire, 2 goes to ground for the bell.
 const ORDER = [[0, 1, 2], [2, 0, 1], [1, 2, 0]];
 // need: deliveries before it opens; each also wants the one before it finished. free: shadows to set free for the second mark (for the Lampeater, its lights).
-const NEED = [4, 7, 10, 12], FREE = [30, 30, 3, 20], TURNS = 3, made = {};
+const NEED = [4, 7, 10, 12], FREE = [30, 26, 3, 20], TURNS = 3, made = {};
 const road = (n, t = 0) => { const k = n + '.' + t; if (made[k]) return made[k]; const { again, ...m } = ROADS[n][0]; H = HARD[n]; const C = (ROADS[n][2] || finish)(Course(Object.assign({ pace: m.rush, draws: {}, need: NEED[n], free: FREE[n], n }, m), w => ROADS[n][1](w, t))); H = 1; C.turn = t; C.hard = HARD[n]; if (n === 2) C.goes = ORDER[t]; return made[k] = C; };
 root.Arms.LIST = ROADS.map(([m], n) => ({ id: m.id, name: m.name, line: m.line, again: m.again, theme: m.theme, need: NEED[n], free: FREE[n] })); root.Arms.TURNS = TURNS; root.Arms.HARD = HARD;
 root.Arms.road = (n, t = 0) => road(ROADS[n] ? n : 0, Number.isInteger(t) && t >= 0 ? t % TURNS : 0); Object.defineProperty(root.Arms, 'roads', { get: () => ROADS.map((q, n) => road(n)), configurable: true });

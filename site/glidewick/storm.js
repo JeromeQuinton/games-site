@@ -16,10 +16,11 @@ const RANKS = [
   { name: 'Post rider', need: 20, get: 'The wind catches one fall between lamps', lights: 4, cap: 0, draft: 1, coat: ['#2e7d4f', '#4bab6c'] },
   { name: 'Storm runner', need: 35, get: 'Sets out with 5 lights, with room for one more', lights: 5, cap: 1, draft: 1, coat: ['#8a3a7a', '#b8559f'] }];
 // Two steps for each piece. The second also needs WINS storms won wearing it.
+// lull: how much longer between gusts.
 // ROW: smooth landings, with no knock or fall between them, that light a light.
 const WINS = 3, ROW = 3, UP = {
   scarf: [{ cost: 200, text: 'Sets out with a bubble that stops one knock', ward: 1 }, { cost: 300, text: 'A new bubble at every lamp post', ward: 1, lamp: 1 }],
-  silk: [{ cost: 200, text: 'Gusts wait while you glide', calm: 1 }, { cost: 300, text: 'A long glide counts as an extra smooth landing', calm: 1, glide: 1 }],
+  silk: [{ cost: 200, text: 'Gusts come less often, and wait while you glide', calm: 1, lull: 1.35 }, { cost: 300, text: 'A long glide counts as an extra smooth landing', calm: 1, lull: 1.35, glide: 1 }],
   boots: [{ cost: 200, text: 'Two smooth landings light one, not three', row: 2 }, { cost: 300, text: 'Every light you win that way brings a bubble', row: 2, land: 1 }] };
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v), whole = v => typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0;
 // Saved as one field: won (road: one bit a strength), wins (gear: storms won in it), up (gear: steps bought), rank (the last one shown).
@@ -42,7 +43,7 @@ function buy(s, k) { if (bar(s, k) !== '') return false; s.sparks -= next(s, k).
 // ---- the ride. rank: 0 to 3, gear and how many steps it has.
 function begin(S, road, k, rank, gear, steps) {
   const r = RANKS[rank], u = steps && UP[gear] ? UP[gear][steps - 1] : {}, w = ROADS[road][k]; S.G = Object.assign({}, S.G, { cap: S.G.cap + r.cap }); S.lights = Math.min(S.G.cap, r.lights); S.ward = u.ward || 0; S.draft = r.draft;
-  return { k, rank, gear, u, r, every: w.every, next: w.every, row: 0, long: 0, told: 0, gusts: 0, slips: 0, relit: 0, over: '' };
+  return { k, rank, gear, u, r, every: w.every * (u.lull || 1), next: w.every * (u.lull || 1), row: 0, long: 0, told: 0, gusts: 0, slips: 0, relit: 0, over: '' };
 }
 // Call once a step after the rules, before the step's events are cleared. Returns what happened, for game.js to show. When q.over is set the storm has won.
 function watch(q, S) {

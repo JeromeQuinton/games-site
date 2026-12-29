@@ -10,7 +10,7 @@ const KIND = [null,
 // r: size. hp: hits it takes. hard: arrows glance off it. ahead: it keeps this far in front of you while it lasts.
 const FOE = { snuff: { r: 1.05, hp: 1 }, shell: { r: 1.1, hp: 1, hard: 1 }, caster: { r: 1.35, hp: 3, ahead: 13 }, eater: { r: 2.5, hp: 4, ahead: 13 } };
 // The Lampeater: three goes of LEG units each, one for each weapon. hp for each go. Every go you win frees one of the lights it swallowed.
-const LEG = 104, EATER = [7, 8, 5], BALL = { from: 8.4, tell: 15, pace: .5, r: .75 };
+const LEG = 104, EATER = [5, 8, 3], BALL = { from: 8.4, tell: 15, pace: .5, r: .75 };
 THINGS.arm = { make: it => ({ k: it[3] }), touch(S, C, o, i, dx, dy) { if (Math.abs(dx) < 1.9 && Math.abs(dy) < 2.7) { S.got[i] = 1; grant(S, o.k); S.ev.push(['arm', i]); } } };
 THINGS.foe = { make: (it, x, top) => ({ k: it[3] || 'snuff', y0: top, a: it[3] === 'snuff' || !it[3] ? it[4] == null ? .4 : it[4] : 0, len: it[4] || 70, hp: it[5] || FOE[it[3] || 'snuff'].hp }) };
 
