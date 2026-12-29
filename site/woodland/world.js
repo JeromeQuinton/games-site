@@ -176,7 +176,7 @@ function encore(W, u) { let b = null, m = 4.5; for (const f of W.foes) { if (f =
 function steam(W, x, y) { if (W.zones.filter(z => z.kind === 'steam').length > 2 || W.zones.some(z => z.kind === 'steam' && hypot(z.x - x, z.y - y) < 2)) return; W.zones.push({ kind: 'steam', x, y, r: 2.4, t: 4.5 }); react(W, 'Steam', x, y); }
 function spikes(W, u) { if (!(u.icicle > W.t)) return; const b = u.icicleBy, x = u.x, y = u.y; u.icicle = 0; say(W, 'shatter', { x, y }); later(W, .05, () => area(W, x, y, 2.2, f => { if (f !== u) { hurt(W, f, b.kit.power * 2 * b.kit.frost, b, { kind: 'frost', full: true }); f.st.chill = 2; } })); }
 function beat(W, u, by, o = {}) {
-  if (u.dead) return; if (u.st.frozen > 0) spikes(W, u); if (u.charm > W.t) encore(W, u); u.dead = true; u.hp = 0; W.foes = W.foes.filter(f => f !== u); u.act = 'fall'; u.actT = 0; u.gone = u.guardian ? 5 : .55; W.kills++; ways(W, lead(W), 'beaten', u);
+  if (u.dead) return; if (u.st.frozen > 0) spikes(W, u); if (u.charm > W.t) encore(W, u); u.dead = true; u.hp = 0; W.foes = W.foes.filter(f => f !== u); u.act = 'fall'; u.actT = 0; u.gone = u.guardian ? 9 : .55; W.kills++; ways(W, lead(W), 'beaten', u);
   W.streak++; W.streakT = 2.6; W.meter = min(1, W.meter + .035);
   if (u.carry) { for (let i = 0; i < 6; i++) drop(W, { kind: 'buttons', n: Math.ceil(u.carry / 3) }, u.x, u.y, 4); say(W, 'caught', { x: u.x, y: u.y, n: u.carry }); }
   if (W.t - (W.rushT || -9) > 3) { W.rushT = W.t; W.rush = 0; } if (++W.rush === 6) bark(W, 'crowd');
@@ -591,6 +591,7 @@ function follow(W, u, i, dt) {
   for (const g of W.foes) { const p = g.plan; if (!p || p.done || !p.shape || p.shape[0] !== 'circle') continue; const s = p.shape[1], x = s.x ?? g.x, y = s.y ?? g.y; if (hypot(u.x - x, u.y - y) < s.r + .3) { const a = atan2(u.y - y, u.x - x); u.want = [cos(a) * sp, sin(a) * sp]; return; } }
   if (f && d < 7) { const r = u.H.shot ? u.H.shot * .8 : u.H.reach * .75; if (m - f.r > r) { const a = way(W, u, f); u.want = [cos(a) * sp, sin(a) * sp]; } else if (u.H.shot && m < 2.2) { const a = atan2(u.y - f.y, u.x - f.x); u.want = [cos(a) * sp * .8, sin(a) * sp * .8]; }
     u.wit = (u.wit ?? 2 + i * 2) - dt; if (u.wit <= 0) { const n = W.foes.filter(g => g.awake && dist(g, u) < 4).length; if (n >= 2 || f.elite || f.guardian) { const k = u.cd[0] <= 0 ? 0 : 1; if (skill(W, u, k)) u.wit = 3.6; else u.wit = .6; } else u.wit = .6; } return; }
+  const ap = (W.goals[W.goal] || {}).apart; if (ap && W.heat < .06 && heroes(W).some(h => h.id === ap[0]) && (u.id === ap[0] || L.id === ap[0])) { const q = d > ap[1] + .5 ? way(W, u, L) : d < ap[1] - 1 ? atan2(u.y - L.y, u.x - L.x) : null; if (q !== null) u.want = [cos(q) * sp, sin(q) * sp]; else u.dir = atan2(L.y - u.y, L.x - u.x); return; } // keeping their distance, for a story
   const a = L.dir + Math.PI + (i ? .6 : -.6), x = L.x + cos(a) * 1.25, y = L.y + sin(a) * 1.25, e = hypot(x - u.x, y - u.y); if (e > .35) { const w = d < 3 ? atan2(y - u.y, x - u.x) : way(W, u, L), v = min(1, e / 1.2) * sp * (d > 4 ? 1.3 : 1); u.want = [cos(w) * v, sin(w) * v]; }
 }
 

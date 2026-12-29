@@ -393,7 +393,7 @@ function camp(tab) {
 }
 const bestTime = id => { const n = ((S().best || {}).remember || {})[id]; return n ? h('p', { cls: 'plus' }, `Your best is ${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}.`) : null; };
 const found = () => (S().pages || []).map(id => root.Content.pages[id]).filter(Boolean).map(x => card({ cls: 'on', name: x.title, text: x.text }));
-const legend = l => card({ cls: l.done ? 'on' : '', name: l.done ? l.name : 'A torn page', text: l.done ? l.tale : l.bits.map(b => b.got ? b.name : 'missing piece').join(' · ') });
+const legend = l => card({ cls: l.done ? 'on' : '', name: l.done ? l.name : l.torn, text: l.done ? l.tale : [l.bits.filter(b => b.got).map(b => b.name).join(' · '), 'To find the rest: ' + l.bits.filter(b => !b.got).map(b => b.seek).join(', ') + '.'].filter(Boolean).join('. ') });
 function reward(pair) { const s = S(), m = fireside().find(x => R.pairKey(...x.pair) === pair && !(s.memories || []).includes(x.id)); if (m) { G.give('camp:' + pair, { memory: m.id }); (s.equipped = s.equipped || {})[pair] = s.equipped[pair] || m.id; } }
 
 // Forge: make what you wear better, or put a trick you have learned on it.
@@ -435,8 +435,8 @@ function outings(all, s, p) {
   const extras = extraOf(shown.quest, s);
   const rest = here.filter(q => q !== shown && q.state === 'open'), trips = all.filter(q => trip(q) && q !== shown && q.state === 'open'), others = rest.length + trips.length;
   out.push(h('div', { cls: 'vl-title' }, h('h2', { css: 'font-size:23px' }, shown.quest.name), others ? btn('vl-more', others + ' more ↓', e => { const l = sheet.querySelector('.vl-go + .vl-label'); l.scrollIntoView({ block: 'start' }); }) : null), h('p', { cls: 'plus' }, [trip(shown) ? 'Expedition' : !shown.quest.optional ? shown.state === 'done' ? 'The main story, as it happened' : 'The main story' : shown.quest.prize ? '' : 'A side story', shown.quest.prize || ''].filter(Boolean).join('. ')), h('p', { cls: 'vl-blurb' }, shown.quest.blurb || ''), extras && (shown.state === 'done' || V().upgrades.telescope) ? card({ name: 'Still dark out there', text: extras }) : null);
-  { const o = shown.quest.own, i = s.party.findLastIndex(x => x !== s.lead); if (o && joined !== shown.quest.id && s.heroes.includes(o) && !s.party.includes(o) && s.party.length > 2 && i >= 0) s.party[i] = o; joined = shown.quest.id; }
-  out.push(...crew(s, () => board()));
+  { const o = hostOf(shown.quest), i = s.party.findLastIndex(x => x !== s.lead); if (o && joined !== shown.quest.id && s.heroes.includes(o) && !s.party.includes(o) && s.party.length > 2 && i >= 0) s.party[i] = o; joined = shown.quest.id; }
+  out.push(...crew(s, () => board(), hostOf(shown.quest)));
   if (s.meal) out.push(h('p', { css: 'margin-bottom:10px' }, 'Well fed: ' + fed(s.meal)));
   const short = (s.heroes || []).length > 3 && s.party.length < 3;
   out.push(btn('vl-main vl-go', short ? 'Pick ' + (3 - s.party.length) + ' more' : shown.state === 'done' ? 'Go again' : 'Set off', () => { if (s.heroes.length <= 3) s.party = s.heroes.slice(); if (!young() && !shown.quest.own && fights(shown.quest)) R.takeDare(s, s.party); G.commit(); shutQuiet(); G.start(shown.quest.id); }, { disabled: short }));
@@ -463,7 +463,8 @@ function map(c, here, shown) {
 
 // The Deep Wood: goes on for as long as you do. The game says when it is open.
 const deepOpen = () => { try { return !!(G.deepOpen && G.deepOpen()); } catch (e) { return false; } };
-const crew = (s, again) => { if ((s.heroes || []).length <= 3) return []; s.party = (s.party || []).filter(x => s.heroes.includes(x)).slice(0, 3); return [h('p', { cls: 'vl-label vl-ask' }, 'Who’s going? Pick three.'), h('div', { cls: 'vl-faces' }, s.heroes.map(x => btn('', [face(x, 46), NAME[x]], () => { const i = s.party.indexOf(x); if (i >= 0) { if (s.party.length > 1) s.party.splice(i, 1); } else { if (s.party.length >= 3) s.party.shift(); s.party.push(x); } again(); }, { 'aria-pressed': String(s.party.includes(x)) }))), saved(s, again)]; };
+const hostOf = q => root.Present ? root.Present.host(q) : q.own; // the friend an outing is about always comes
+const crew = (s, again, must) => { if ((s.heroes || []).length <= 3) return []; s.party = (s.party || []).filter(x => s.heroes.includes(x)).slice(0, 3); return [h('p', { cls: 'vl-label vl-ask' }, 'Who’s going? Pick three.'), h('div', { cls: 'vl-faces' }, s.heroes.map(x => btn('', [face(x, 46), NAME[x]], () => { const i = s.party.indexOf(x); if (x === must && i >= 0) return G.toast(NAME[x] + ' has to come. It’s about ' + NAME[x] + '.'); if (i >= 0) { if (s.party.length > 1) s.party.splice(i, 1); } else { if (s.party.length >= 3) s.party.splice(s.party.findIndex(y => y !== must), 1); s.party.push(x); } again(); }, { 'aria-pressed': String(s.party.includes(x)) }))), saved(s, again)]; };
 // Saved parties: one tap goes with one. Saving and naming are in the bag.
 function saved(s, again) {
   if (!L || !L.parties) return null; const all = L.parties(s), z = H < 360 ? 20 : 24, edit = () => { shutQuiet(); slide(); bag('', 'party', again); }; if (!all.some(Boolean)) return H < 330 ? null : btn('vl-link vl-keep', 'Save this party', edit);
@@ -625,7 +626,7 @@ const young = n => R.young(S(), n), hide = () => { for (const id of R.waiting(S(
 // Five cards at most. The rest is simply there to be found, smallest news first.
 function few(list) { for (const k of ['trophy', 'page', 'warmth', 'mark', 'lantern', 'name', 'home']) for (let i = list.length; i-- && list.filter(n => n.kind !== 'basket').length > 5;) if (list[i].kind === k) list.splice(i, 1); }
 // Two or more small things share one card. Each still turns up in its own place.
-const SMALL = ['mark', 'home', 'lantern', 'name', 'trophy', 'warmth', 'page'], SAID = [['home', l => 'Living on the hill: ' + l.map(n => R.by(D.HOMES, n.id).name).join(', ')], ['warmth', l => 'Thanks to the Hearth: ' + l.map(n => R.by(D.WARMTH, n.id).name).join(', ')], ['mark', l => 'By the paths: ' + l.map(n => R.by(D.MARKS, n.id).name).join(', ')], ['trophy', l => (l.length === 1 && l[0].id === 'stag' ? 'Asleep beside the inn: ' : 'At the inn: ') + l.map(n => D.TROPHY[n.id] || 'A new carving').join(', ')], ['name', l => 'On the inn sign: ' + l.map(n => n.id).join(', ')], ['lantern', () => 'Over the hill: another lantern'], ['page', () => 'At the campfire: a torn page']];
+const SMALL = ['mark', 'home', 'lantern', 'name', 'trophy', 'warmth', 'page'], SAID = [['home', l => 'Living on the hill: ' + l.map(n => R.by(D.HOMES, n.id).name).join(', ')], ['warmth', l => 'Thanks to the Hearth: ' + l.map(n => R.by(D.WARMTH, n.id).name).join(', ')], ['mark', l => 'By the paths: ' + l.map(n => R.by(D.MARKS, n.id).name).join(', ')], ['trophy', l => (l.length === 1 && l[0].id === 'stag' ? 'Asleep beside the inn: ' : 'At the inn: ') + l.map(n => D.TROPHY[n.id] || 'A new carving').join(', ')], ['name', l => 'On the inn sign: ' + l.map(n => n.id).join(', ')], ['lantern', () => 'Over the hill: another lantern'], ['page', l => 'At the campfire: ' + l.map(n => R.by(D.LEGENDS, n.id).torn).join(', ')]];
 function together(list) { const all = list.filter(n => SMALL.includes(n.kind)); return all.length < 2 ? list : [...list.filter(n => !all.includes(n) && n.kind !== 'tale'), { kind: 'small', all }, ...list.filter(n => n.kind === 'tale')]; }
 function parade(list) {
   const doors = list.filter(n => n.kind === 'lot'); if (doors.length > 2) { list = list.filter(n => n.kind !== 'lot'); list.unshift({ kind: 'lots', all: doors }); }
@@ -650,7 +651,7 @@ function parade(list) {
     else if (n.kind === 'name') { title = n.id; text = 'A blank line on the inn sign has filled itself in.'; play('memory'); }
     else if (n.kind === 'trophy') { title = D.TROPHY[n.id] || 'A new carving'; text = n.id === 'stag' ? 'He’s asleep beside the inn. Nobody has asked him to move.' : 'It’s dozing by the sanctuary now. There’s a carving of it at the inn.'; spot = [px(.605), H * .52]; play('memory'); }
     else if (n.kind === 'warmth') { const w = R.by(D.WARMTH, n.id); title = w.name; text = w.say; play('memory'); }
-    else if (n.kind === 'page') { title = n.n > 1 ? 'Torn pages' : 'A torn page'; text = 'Someone tucked it behind the Hearthstone. It’s with the others, at the campfire.'; play('page'); }
+    else if (n.kind === 'page') { title = R.by(D.LEGENDS, n.id).torn; text = 'Another piece was tucked behind the Hearthstone. It’s at the campfire, under Hearth.'; play('page'); }
     else if (n.kind === 'tale') { delete V().tale; title = 'Over supper'; text = told(n.t); spot = pos(D.LOTS[0]); spot[1] -= 60 * scaleOf(); play('door'); }
     else return step(i + 1);
     burst(spot[0], spot[1], 26);

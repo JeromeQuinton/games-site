@@ -100,7 +100,9 @@ function finishJob(save, e) { const v = own(save); if (v.errands[e.id] || !jobRe
 // ---- creatures and legends
 const creatures = (save, p) => D.CREATURES.map(c => ({ ...c, seen: met(save, p, c.when), home: !!own(save).met[c.id] }));
 function welcome(save, p, id) { const c = by(creatures(save, p), id); if (!c || !c.seen || c.home || !take(save, c.need)) return false; own(save).met[id] = true; return true; }
-const legends = (save, p) => D.LEGENDS.map(l => { const bits = l.bits.map(([name, when]) => ({ name, got: met(save, p, when) })); return { ...l, bits, done: bits.every(b => b.got) }; });
+// Where a missing piece of a torn page is to be found.
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], seek = when => { const [k, x] = Object.entries(when)[0]; return { n: 'go on ' + (COUNT[x] || x) + (x === 1 ? ' outing' : ' outings'), ch: 'finish chapter ' + (COUNT[x] || x), trophy: 'help the stag at Nettlecombe', fish: 'fish in the mill pool', memories: 'learn ' + (COUNT[x] || x) + ' duo moves', dishes: 'cook ' + (COUNT[x] || x) + ' different dishes', errands: 'do ' + (COUNT[x] || x) + ' jobs from the notice board', hero: 'look around the Ferry Queue', met: 'bring ' + (COUNT[x] || x) + ' creatures to the sanctuary' }[k]; };
+const legends = (save, p) => D.LEGENDS.map(l => { const bits = l.bits.map(([name, when]) => ({ name, got: met(save, p, when), seek: seek(when) })); return { ...l, bits, done: bits.every(b => b.got) }; });
 
 // ---- market
 function trade(save, id) { const t = by(D.TRADES, id), v = own(save); if (!t || t.get.seed && v.traded[id] || !take(save, t.give)) return false; v.traded[id] = (v.traded[id] || 0) + 1; if (t.get.bag) add(save, t.get.bag); if (t.get.seed) (save.seeds || (save.seeds = {}))[t.get.seed] = true; return true; }
@@ -230,6 +232,7 @@ const seenNews = (save, p) => { const v = own(save); v.shown = settle(save, p, s
 const bare = save => { const L = root.Loot; return L && L.ready(save) && [...new Set([...L.party(save), ...(save.heroes || [])])].find(x => !Object.values((save.worn || {})[x] || {}).some(Boolean) && L.plan(save, x).gain > 0) || ''; };
 function aims(save, p) {
   const v = own(save), out = [], b = save.buttons || 0, push = (go, text, have, need, ready) => out.push({ go, text, have, need, ready });
+  { const n = root.Loot ? root.Loot.sold(save).length : 0; if (n) push('bag', 'Your bag was full: ' + n + ' sold', 1, 1, true); }
   if (open(save, p, 'garden')) { for (let i = 0; i < beds(save, p); i++) { if (ripe(save, i)) { push('garden', 'The garden is ready to pick', 1, 1, true); break; } if (!v.beds[i]) { push('garden', 'Sow something before you go', 0, 1, true); break; } } }
   { const who = bare(save); if (who) out.unshift({ go: 'bag', who, text: who[0].toUpperCase() + who.slice(1) + ' needs something to wear', have: 1, need: 1, ready: true }); }
   if (talkNow(save)) push('camp', 'Someone wants a word by the fire', 1, 1, true);

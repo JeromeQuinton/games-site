@@ -111,6 +111,7 @@
 
 .vl-notes p{display:flex;justify-content:space-between;gap:14px;margin:0;padding:3px 2px}
 
+.vl .vl-lot.shut span{max-width:106px;padding:2px 3px}
 .vl.young .vl-lot.shut span{visibility:hidden}
 .vl .vl-bar button.go.later{background:var(--linen,#FFF3D7)}
 .vl-hint{position:absolute;left:0;right:0;bottom:calc(8px + var(--foot,0px));margin:0;text-align:center;font-size:16px;font-weight:700;color:var(--linen,#FFF3D7);text-shadow:0 2px 5px #000a}
