@@ -9,6 +9,10 @@ const link = html.match(/<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" 
 const bad = /jerome|quinton|ruzlo|@gmail|claude\.ai/i, esc = s => s.replace(/&/g, '&amp;'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/fonts', { recursive: true });
 for (const f of files) { if (f.includes('/') || f.includes('..')) stop('unexpected path ' + f); const t = fs.readFileSync(path.join(from, f), 'utf8'), hit = t.match(bad); if (hit) stop(`${f} contains "${hit[0]}", which must stay private`); fs.writeFileSync(path.join(out, f), t); }
 if (bad.test(html)) stop('index.html contains something private');
+// Recordings: only those a script names in full, so spare takes stay behind.
+const said = new Set(files.filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(path.join(from, f), 'utf8').match(/[\w-]+\.mp3\b/g) || [])), there = fs.readdirSync(from).filter(f => f.endsWith('.mp3'));
+for (const f of there) { if (!said.has(f)) { console.warn(`left out ${f}: no script names it`); continue; } const b = fs.readFileSync(path.join(from, f)), hit = b.toString('latin1').replace(/\0/g, '').match(bad); if (hit) stop(`${f} contains "${hit[0]}", which must stay private`); fs.writeFileSync(path.join(out, f), b); }
+for (const f of said) if (!there.includes(f)) console.warn(`${f} is named by a script but isn't in the folder`);
 for (const f of fs.readdirSync(fonts)) fs.copyFileSync(`${fonts}/${f}`, f === 'fonts.css' ? `${out}/fonts.css` : `${out}/fonts/${f}`);
 for (const s of [180, 192, 512]) fs.copyFileSync(`${here}icons/${game}-${s}.png`, `${out}/icon-${s}.png`); fs.copyFileSync(here + 'extra/home-screen.js', out + '/home-screen.js');
 if (link) html = html.replace(link[0], '<link rel="stylesheet" href="fonts.css">');

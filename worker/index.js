@@ -1,6 +1,6 @@
 // Serves the site folder of this repository's main branch. The newest commit is looked up about once a minute; files are then read at that exact commit, so a page never mixes two versions from GitHub's own cache.
 const REPO = 'JeromeQuinton/games-site', LOOK = 60, KEEP = 31536000, HEX = /^[0-9a-f]{40}$/;
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json', mp3: 'audio/mpeg' };
 const agent = { 'User-Agent': 'games-site' }, key = p => new Request('https://games.ruzlo.app/_kept/' + p);
 
 async function newest(ctx) {
@@ -20,6 +20,12 @@ async function file(sha, path, ctx) {
   if (r.status === 404) return null; if (!r.ok) throw new Error('GitHub ' + r.status);
   const whole = await r.arrayBuffer(), h = { 'Cache-Control': `max-age=${KEEP}` }; ctx.waitUntil(cache.put(k, new Response(whole, { headers: h }))); return new Response(whole, { headers: h });
 }
+// One part of a sound, which iPhones ask for. Anything unusual gets the whole file, as the standard allows.
+function part(asked, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(asked || ''); if (!m || (!m[1] && !m[2])) return null;
+  const from = m[1] ? +m[1] : Math.max(0, size - +m[2]), to = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (m[1] && m[2] && +m[2] < from) return null; return from >= size ? 'outside' : { from, to };
+}
 export default {
   async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -35,6 +41,13 @@ export default {
       // Pages name their files with the version, so a phone keeps them until the next release and never mixes old with new.
       headers.set('Cache-Control', url.searchParams.get('v') === sha.slice(0, 12) ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate');
       if (request.headers.get('If-None-Match')?.includes(tag)) return new Response(null, { status: 304, headers });
+      if (path.endsWith('.mp3')) {
+        headers.set('Accept-Ranges', 'bytes'); if (/-[0-9a-f]{6,}\.mp3$/.test(path)) headers.set('Cache-Control', 'public, max-age=31536000, immutable');   // the name changes whenever the recording does
+        const whole = await body.arrayBuffer(), size = whole.byteLength, same = request.headers.get('If-Range'), p = request.method === 'GET' && (!same || same === tag) ? part(request.headers.get('Range'), size) : null;
+        if (p === 'outside') { headers.set('Content-Range', `bytes */${size}`); headers.set('Cache-Control', 'no-store'); return new Response(null, { status: 416, headers }); }
+        if (p) { headers.set('Content-Range', `bytes ${p.from}-${p.to}/${size}`); return new Response(whole.slice(p.from, p.to + 1), { status: 206, headers }); }
+        return new Response(request.method === 'HEAD' ? null : whole, { headers });
+      }
       if (!path.endsWith('.html')) return new Response(request.method === 'HEAD' ? null : body.body, { headers });
       const html = (await body.text()).replace(/((?:src|href)="[\w./-]+\.(?:js|css|png))"/g, `$1?v=${sha.slice(0, 12)}"`); return new Response(request.method === 'HEAD' ? null : html, { headers });
     } catch { return new Response('The games are out of reach for a moment. Please try again in a minute.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }); }

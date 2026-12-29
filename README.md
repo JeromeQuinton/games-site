@@ -16,7 +16,7 @@ The four games as web pages at https://games.ruzlo.app, for testing. A push to `
 It builds that game's page only, checks it in a phone-sized browser, commits and pushes. It is live within about two minutes. Run it from an up-to-date clone.
 
 - Give it the exact files that were just put live, never a working copy.
-- Only files that `index.html` loads are taken. It stops if a file holds a private name or an address on claude.ai, or if a game's fonts changed (then run `node tools/get-fonts.mjs <key> <folder>/index.html`).
+- Only files that `index.html` loads are taken, plus MP3 recordings in the same folder that one of its scripts names in full (`narrator-C1-7d3171.mp3`). End the name with a hash of the sound: phones keep such files for good, so a changed recording needs a new name. It stops if a file holds a private name or an address on claude.ai, or if a game's fonts changed (then run `node tools/get-fonts.mjs <key> <folder>/index.html`).
 - The game's files are copied unchanged. `index.html` gains the home screen icon, local fonts and `home-screen.js`.
 - Never edit `site` by hand: the next build replaces it.
 
