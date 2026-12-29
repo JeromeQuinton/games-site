@@ -9,7 +9,7 @@ const LIST = [
     end: 'It was never a star. It was Pepper on a roof with a jar, and Pepper thought mine was one. We say good night every evening now. Three short, one long.' },
   { id: 'cup', name: 'The Twelfth Cup', by: 'Old Fennick', parts: [
     ['dew', 'The twelfth went out with the first courier. She said she would bring it straight back. I still lay a place for it.'],
-    ['serpent', 'You will never guess what he had been hiccuping round. A teacup with no handle. It says Fennick underneath.'],
+    ['serpent', 'You will never guess what she had been hiccuping round. A teacup with no handle. It says Fennick underneath.'],
     ['boom', 'Doctor Quill sent me a teacup and I made it a new handle. Then I packed it with the wrong parcel. It has gone to the Reach.'],
     ['deep', 'There was a teacup in with my lamp glass. Fennick, it says. Maren used to talk about his tea. I will send it home.']],
     end: 'Twelve! TWELVE. I always said she would bring it back. She sent somebody, that is all. Come and sit down. There is a place laid.' },

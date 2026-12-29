@@ -219,11 +219,11 @@ function small(cv, p) {
 // ---- after a ride: the best moment goes in the album. It waits until the results are up, so nothing stutters.
 function settle() {
   if (!due) return; clearTimeout(due); due = 0; if (!AL() || !info || !info.save || !had) return; let list = [], rare = {}; try { list = moments(); for (const m of every) if (m.rare && (!rare[m.rare] || rare[m.rare].score < m.score)) rare[m.rare] = m; } catch (e) { }
-  try { news = AL().take({ C, had, best: list[0], rare: Object.entries(rare), snap }); news.rare = rare; if (left) { news.prizes = left.prizes.concat(news.prizes); news.was = news.was && left.was; left = null; } } catch (e) { news = null; } label(); tuck();
+  try { news = AL().take({ C, had, best: list[0], rare: Object.entries(rare), snap }); news.rare = rare; if (left) { news.prizes = left.prizes.concat(news.prizes); news.was = news.was && left.was; left = null; } } catch (e) { news = null; } label(); tuck(); dispatchEvent(new Event('tucked'));
 }
 function label() {
   const b = $('pcbtn'), q = b && b.querySelector('span'); if (!q || !news) return; const N = news, k = N.news.length, p = !N.seen && N.prizes[N.prizes.length - 1]; b.classList.toggle('first', !N.was); b.classList.toggle('new', !!(k || p || !N.was));
-  const say = !N.was ? had.size ? ['Your postcards are kept now', `${N.n} in your album already${N.prizes.length ? `, and ${N.prizes.length} ${N.prizes.length > 1 ? 'prizes' : 'prize'} won` : ''}`] : ['Your first postcard', 'A picture of your ride. Each new road gives you one. Collect them to win prizes.'] : p ? [`You won: ${p.name}`, `${k > 1 ? `${k} new postcards` : 'A new postcard'}, ${N.n} in all. See your prizes`] : k ? [k > 1 ? `${k} new postcards` : 'New postcard', `${N.n} in your album`] : ['Postcard'];
+  const say = !N.was ? had.size ? ['Your postcards are kept now', `${N.n} in your album already${N.prizes.length ? `, and ${N.prizes.length} ${N.prizes.length > 1 ? 'prizes' : 'prize'} won` : ''}`] : ['Your first postcard', 'A picture of your ride. Each new road gives you one. Collect them to win prizes.'] : p ? [`You won: ${p.name}`, `${k > 1 ? `${k} new postcards` : 'A new postcard'}. See your prizes`] : k ? [k > 1 ? `${k} new postcards` : 'New postcard', `${N.n} in your album`] : ['Postcard'];
   q.innerHTML = `<b>${say[0]}</b>${say[1] ? `<small>${say[1]}</small>` : ''}`; b.setAttribute('aria-label', say.join('. '));
 }
 
