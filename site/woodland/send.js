@@ -38,7 +38,7 @@ const text = (c, title) => { const o = read(c); return `I got to depth ${o.depth
 
 const fresh = o => ({ depth: 1, start: root.Daily.START, seed: o.seed, gifts: [], lands: o.lands, foes: 0, found: 0 });
 // The same maps and crowds as the one who sent it. Mr Oddment sells to a purse that isn't there, so something to find waits in his place.
-function area(run) { const A = root.Deep.area(run); for (const k in A.marks) if (A.marks[k].peddler) A.marks[k] = { secret: 'deep-find', name: 'Mr Oddment’s spare change', loot: 'small' }; return Object.assign(A, { road: false }); }
+function area(run) { const A = root.Deep.area(run); for (const k in A.marks) if (A.marks[k].peddler) A.marks[k] = { secret: 'deep-find', name: 'Mr Oddment’s spare change', loot: 'small' }; return Object.assign(A, { road: false, below: undefined }); }
 const kit = (run, hero, look) => root.Daily.kit({ ...run, day: run.seed }, hero, look), chance = run => root.Daily.chance({ ...run, day: run.seed }), rests = (run, d) => root.Daily.rests(run.seed, d);
 const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? max(0, floor(v)) : d;
 // What the save holds of a friend's wood: null if there is none, or it can no longer be read.

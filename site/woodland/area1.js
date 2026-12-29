@@ -622,7 +622,7 @@ Content.scene({ id:'joins-moss', place:'camp', lines:[
   ['kit','Oh no. Is he all right?','surprised'],
   ['moss','He’s a puddle. He’s mostly back in. I’d like to come and ask it to sit down. Nicely.','calm'] ],
   yes:'Come with us, then' });
-Content.scene({ id:'first-campfire', place:'camp', lines:[
+Content.scene({ id:'first-campfire', place:'camp', goesOn:true, lines:[
   ['kit','I saved the fire.','proud'],
   ['sorrel','You used my shield as a very expensive spoon.','calm'],
   ['purl','Where’s the bakery?','surprised'],

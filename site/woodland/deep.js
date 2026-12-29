@@ -150,7 +150,9 @@ function area(run) {
   if (late(run)) { const seen = walk(M, at, marks, 'WT'); M.forEach((r, y) => r.forEach((c, x) => { if (!'WT'.includes(c) && !seen.has(x + ',' + y)) r[x] = 'T'; })); }
   const map = M.map((r, y) => r.map((c, x) => at[x + ',' + y] || c).join(''));
   const any = V || boss ? 0 : floor(R() * TITLES.length); // the first depth takes the name that is furthest off
-  return C.turn({ id: 'deep', name: boss ? 'Depth ' + d : V ? V.title : first ? deal(TITLES, floor(run.seed) * 13 + 5, TITLES.length - 1) : TITLES[any], deep: d, theme: L.theme, music: L.music, level: level(run), map, marks, goals, events: [], ...(V ? { shape: V.shape, mood: V.mood } : {}), family: { id: F.id, name: F.name, line: F.line, fresh: d % 5 === 1 }, seed: floor(R() * 999) + 1 });
+  const below = root.Deep.BELOW && root.Below ? root.Below.of(run, deal) : [];
+  return C.turn({ id: 'deep', name: boss ? 'Depth ' + d : V ? V.title : first ? deal(TITLES, floor(run.seed) * 13 + 5, TITLES.length - 1) : TITLES[any], deep: d, theme: L.theme, music: L.music, level: level(run), map, marks, goals, events: [], ...(V ? { shape: V.shape, mood: V.mood } : {}), ...(below.length ? { below } : {}), family: { id: F.id, name: F.name, line: F.line, fresh: d % 5 === 1 }, seed: floor(R() * 999) + 1 });
 }
-root.Deep = { SINCE, NEXT, SHAPES, TASKS, MOODS, EXTRAS, plan, EVERY, RESTS, choices, ahead, clearing, area, mods, kit, offer, gift, level, GIFTS, LANDS, FAMILIES, family };
+// BELOW: the rules of their own that some depths have from the eighth on (below.js). Never in Today's wood or a friend's. They are laid over a finished map, so maps are the same with and without.
+root.Deep = { BELOW: true, SINCE, NEXT, SHAPES, TASKS, MOODS, EXTRAS, plan, EVERY, RESTS, choices, ahead, clearing, area, mods, kit, offer, gift, level, GIFTS, LANDS, FAMILIES, family };
 })(typeof window === 'undefined' ? globalThis : window);

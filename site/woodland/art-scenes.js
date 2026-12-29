@@ -66,9 +66,10 @@ function drift(g, s, W, H, t, n, w = 1) { const up = s.drift === 'ember' || s.dr
 let haze, hazed; function veil(g, name, W, H, o = {}) { const lite = root.Art.lite | 0; if (lite > 1) return; const s = look(name), t = o.t || 0, w = o.warmth === undefined ? 1 : clamp(o.warmth); g.save();
   // With o.join it is only put together and handed back, for Art.gloom to lay with its dark; with o.laid only the drifting lights are drawn.
   // Seven soft lights, each nearly as big as the screen. They are put together small and laid on once: a phone feels every full screen of see-through paint. They drift so slowly that eight times a second is plenty.
-  const Q = 8; if (!o.laid) { const mw = Math.ceil(W / Q), mh = Math.ceil(H / Q), key = [name, W, H, w, Math.floor(t * 8)].join(); if (key !== hazed) { hazed = key; if (!haze || haze.width !== mw || haze.height !== mh) haze = canvas(mw, mh); const q = haze.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, mw, mh); q.scale(1 / Q, 1 / Q);
+  const Q = 8; if (!o.laid) { const mw = Math.ceil(W / Q), mh = Math.ceil(H / Q), key = [name, W, H, w, o.sun ? o.sun.id : '', Math.floor(t * 8)].join(); if (key !== hazed) { hazed = key; if (!haze || haze.width !== mw || haze.height !== mh) haze = canvas(mw, mh); const q = haze.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, mw, mh); q.scale(1 / Q, 1 / Q);
   if (w < 1) for (let i = 0; i < 5; i++) { const x = W * (.1 + i * .22) + wave(t * .25 + i * 2) * 40; halo(q, x, H * (.16 + i % 2 * .5), W * .5, '#b9c9d4', (1 - w) * .26); }
-  for (let i = 0; i < 2; i++) halo(q, W * (.5 + .45 * wave(t * .09 + i * 3)), H * (.2 + i * .42), W * .5, s.fog, .1); } if (o.join) { g.restore(); return [haze, mw * Q, mh * Q]; } g.drawImage(haze, 0, 0, mw * Q, mh * Q); } if (!o.calm && !lite) drift(g, s, W, H, t, 15, .35 + w * .65); g.restore(); }
+  if (o.sun) for (const [x, y, r, col, a] of o.sun.at) halo(q, W * x + wave(t * .09 + x * 9) * 30, H * y, W * r, col, a); // a later visit's own light, in place of the two drifting patches
+  else for (let i = 0; i < 2; i++) halo(q, W * (.5 + .45 * wave(t * .09 + i * 3)), H * (.2 + i * .42), W * .5, s.fog, .1); } if (o.join) { g.restore(); return [haze, mw * Q, mh * Q]; } g.drawImage(haze, 0, 0, mw * Q, mh * Q); } if (!o.calm && !lite) drift(g, s, W, H, t, o.sun?.motes ?? 15, .35 + w * .65); g.restore(); }
 
 // ---- paintings for conversations. The lower third is left quiet for the words.
 const PLACE = {

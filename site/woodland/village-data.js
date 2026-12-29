@@ -274,7 +274,13 @@ const CHATS = [
   ['flag:minutes=ink', 'nim', '“And Nim.” Nine volumes to go.', 'purl', 'Make this one bigger.'], ['flag:minutes=signed', 'nim', 'Volume six says “Nimm”.', 'kit', 'That was me. It’s got more of you in it.'],
   ['', 'kit', 'Is this your spoon?', 'sorrel', 'It was this morning.'], ['', 'sorrel', 'I was guarding the bench.', 'kit', 'With your eyes shut?'], ['', 'moss', 'Mind Harriet.', 'kit', 'That’s a puddle, Moss.'], ['', 'moss', 'The carrots are nervous.', 'sorrel', 'I haven’t said anything.'], ['', 'purl', 'Atch—', 'moss', 'Everybody down!'], ['', 'purl', 'Do I look like an arcanist?', 'brass', 'You look like you need a chair.'],
   ['', 'brass', 'That door squeaks in F.', 'purl', 'It was in E yesterday.'], ['', 'brass', 'I’ve made another tiny chair.', 'kit', 'Who keeps sitting in them?'], ['', 'nim', 'You’re four minutes early.', 'sorrel', 'I’ll come back.'], ['', 'nim', 'I’ve a list of your lists.', 'brass', 'Is it on a list?'], ['', 'baker', 'Fifty-eight buns.', 'kit', 'There were sixty. I mean, were there?'], ['', 'baker', 'She’s been good all week.', 'miller', 'She’s facing the road again.'],
-  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || []), ...(C.moreChats || []), ...(C.lastChats || [])].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
+  ['', 'miller', 'No pumpkins today.', 'moss', 'These are round carrots.'], ['', 'kit', 'I’ve tidied the pantry.', 'baker', 'Where is it?'], ['', 'worker', 'Practice at three. Orderly line.', 'sorrel', 'I’ll be at the back. Napping.'], ['', 'sorrel', 'Quiet, isn’t it?', 'moss', 'You’ve scared it off now.'], ...(C.afterChats || []), ...(C.moreChats || []), ...(C.lastChats || []),
+  // resting places in the Deep Wood, the cookbook, and the lantern
+  ['nook:pond', 'moss', 'I keep thinking about that mole and his pond.', 'sorrel', 'He’ll still be sitting there. Good for him.'], ['nook:kettle', 'kit', 'There’s a dormouse asleep in a teacup down there.', 'baker', 'And you left it alone? Good.'],
+  ['nook:post', 'nim', 'I posted a leaf. It came back stamped.', 'purl', 'Is that good? It sounds good.'], ['nook:knitting', 'brass', 'How long’s that scarf by now, do you think?', 'moss', 'Longer than the wood. She’ll have to go round again.'], ['nook:moon', 'purl', 'I saw the moon in a bucket. With beetles on.', 'nim', 'I’ve put it down under “Boats”.'],
+  ['dish:pie', 'sorrel', 'Is there any riverbank pie left?', 'kit', 'There’s some in my coat.'], ['dish:soup', 'moss', 'It’s Gerald for supper again.', 'sorrel', 'You’ve got to stop naming the soup.'], ['dish:tea', 'purl', 'Midnight tea, and I didn’t sneeze ONCE.', 'baker', 'I know, love. I’d moved all the plates.'],
+  ['dish:proper', 'nim', 'The minutes show that I had seconds.', 'brass', 'They’re your minutes.'], ['dish:stuffed', 'brass', 'That pumpkin would hold up a roof.', 'miller', 'What pumpkin?'],
+  ['quest:sorrels-errand', 'baker', 'I can see to lock up at night now.', 'sorrel', 'I’ll still check it.'], ['quest:sorrels-errand', 'purl', 'I walked home in the dark and it WASN’T.', 'moss', 'That’s the lantern. It’s very good at it.']].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },
@@ -356,5 +362,21 @@ const BACK = {
   // Goals that aren't put as something to do, put that way.
   todo: { 'Somebody is waving from the nets': 'See who’s waving from the nets', 'Somebody has left a light on': 'See who’s left a light on', 'Don’t accept any returns': 'Send back the returns', 'Now ring the stone chime': 'Ring the stone chime' },
 };
-root.VillageData = { BACK, COOKBOOK, NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, CALLS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
+// ---- After the ending the village asks for nothing. Each evening it offers one small thing instead, named on the strip at the top. One tap, no prize, and one passed over simply comes round again.
+// text: what the strip says ({who} is whoever it's about). Offered in this order the first time round, then whichever was longest ago.
+const TONIGHT = {
+  visitor: '{who} is here', supper: '{who} is here for supper', tale: 'Somebody wants that story again', yard: 'Brass has mended the dummy', fireworks: 'Kit wants New Year again', letter: 'An old letter from {who}',
+  treat: 'Supper’s made. Sit down', fish: 'Moss says the fish are up', guardian: 'Another go at {who}', photo: 'Nim’s found a photograph', fair: 'The skittles are out',
+};
+// Said by whoever came down from the hill, and by everybody when a guardian comes back to supper.
+const CALLERS = {
+  tuft: 'I came out through the front door. It’s still a novelty.', merchant: 'I found my own way here. I’d like that written down.', cottage: 'Is this the queue? No? I’ll stand here anyway.', night: 'Is it evening? Good. I’ve only just got up.', 'mrs-tuft': 'Mr Tuft said go out and see people. So I have. Hello.',
+  apprentice: 'Nothing’s on fire. I came to tell somebody.', astronomer: 'You get a better view of the stars from down here. Less gutter.', deckchair: 'I brought the chair. I always bring the chair.', baker: 'I’ve brought buns. You can all see them? Good.', plum: 'I can’t stop. Listen to that! I just SAID it.',
+};
+const BACKAGAIN = {
+  stag: [['moss', 'I’ve laid him a place. It’s a bush.'], ['brass', 'He’s eaten the place.'], ['sorrel', 'Then he’s enjoyed it.']], starter: [['baker', 'Mind the crock. It’s had seconds.'], ['kit', 'Of what?'], ['baker', 'Of itself, I think.']], bell: [['nim', 'It rang once for pudding.'], ['purl', 'Nobody asked it to.'], ['moss', 'Nobody asked it not to.']],
+  engine: [['kit', 'It’s toasted both sides of my toast.'], ['brass', 'That’s its party piece.'], ['purl', 'It’s doing my slippers next.']], root: [['kit', 'It’s passed me the salt.'], ['nim', 'From the other end of the table.'], ['sorrel', 'That’s just good manners.']],
+};
+const LANTERNS = ['One goes up on the hill for every three depths of the Deep Wood.', 'Kit hung it. It’s almost straight.', 'The hill can see its own feet now.', 'Moss has said goodnight to all of them, by name.', 'You could read a book up there. Nim has.'];
+root.VillageData = { TONIGHT, CALLERS, BACKAGAIN, LANTERNS, BACK, COOKBOOK, NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, CALLS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
 })(globalThis);

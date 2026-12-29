@@ -408,6 +408,16 @@ Content.moreTaps = {
   owl: ['I’m up early. It’s still dark, isn’t it? No?'], baker: ['There’s one left. It’s got your name on, in currants.'], miller: ['I oiled the wheel. Now I can’t hear it. I worry.'], worker: ['I still queue, now and then. Just to keep my hand in.']
 };
 
+// quiet#dodge:HERO = that hero's own way of getting out of the way. quiet#handy:THING = something you struck in a fight and it went off.
+const NEWS = {
+  sorrel: { 'quiet#dodge:nim': ['Neat turn, Nim. You hid the wobble well.'], 'quiet#dodge:brass': ['Brass doesn’t get out of the way. The way gets out of his.'], 'quiet#handy:awning': ['Shop’s shut, then.'] },
+  kit: { 'quiet#dodge:purl': ['Purl just went past me lying down. In the air.'], 'quiet#dodge:nim': ['I’ve seen the back of Nim now. It’s very tidy.'], 'quiet#handy:seesaw': ['I’d like a go on that. Not that end.'], 'quiet#handy:bell': ['Ring a bell and everybody comes. I know I do.'] },
+  moss: { 'quiet#dodge:purl': ['Purl did that puddle in one. Both banks.'], 'quiet#handy:buckets': ['That wheel’s wanted to throw a bucket for years.'], 'quiet#handy:awning': ['It’s only tired. It’s been standing up all this time.'] },
+  purl: { 'quiet#dodge:brass': ['I thought that was a landslide. It was only Brass.'] },
+  brass: { 'quiet#dodge:purl': ['Lovely long jump, Purl. No wobble on it at all.'], 'quiet#handy:buckets': ['Mill buckets. Good for water. Better for this.'], 'quiet#handy:bell': ['A bell on wheels. Now that’s a good idea.'] },
+  nim: { 'quiet#dodge:brass': ['Brass has dodged. I’ve put it under “Weather”.'], 'quiet#handy:seesaw': ['The rule is one at a time. I’ll let it pass.'] }
+};
+for (const who in NEWS) for (const k in NEWS[who]) MORE[who][k] = NEWS[who][k];
 for (const who in MORE) for (const k in MORE[who]) (Content.barks[who][k] = Content.barks[who][k] || []).push(...MORE[who][k]);
 
 // ---- choosing ----
@@ -418,7 +428,9 @@ const put = (save, text) => { if (save) save.said = [...said(save), code(text)].
 const NAMES = { sorrel: 'Sorrel', kit: 'Kit', moss: 'Moss', purl: 'Purl', brass: 'Brass', nim: 'Nim' }, away = (text, here) => Object.keys(NAMES).some(h => !here.includes(h) && new RegExp('\\b' + NAMES[h] + '\\b').test(text));
 // What happened last, for a line about it in the next quiet minute and a half. Each is spoken of once.
 let just = null; const LATELY = 90, THING = { back: 'fell', secret: 'secret', roadend: 'surprise' };
-function note(e, W) { const id = e.k === 'kill' ? e.u && e.u.guardian && 'guardian' : THING[e.k]; if (id) just = { id, W, t: W.t }; }
+function note(e, W) { const id = e.k === 'kill' ? e.u && e.u.guardian && 'guardian' : THING[e.k]; if (id) just = { id, W, t: W.t }; else fresh(e, W); }
+// The new dodges and the things you can strike: each is mentioned once in an outing, and never in place of something bigger.
+function fresh(e, W) { const G = root.ArtGear, k = e.k === 'handy' && e.mine ? 'handy:' + e.look : e.k === 'dodge' && G && G.newDodges && e.u && e.u.id === W.lead ? 'dodge:' + e.u.id : ''; if (!k || lately(W)) return; const m = W.mentioned = W.mentioned || {}; if (m[k]) return; m[k] = true; just = { id: k, W, t: W.t }; }
 const lately = W => just && just.W === W && W.t - just.t < LATELY ? just.id : '';
 // Everything this friend could say now, best first: about what has just happened, about somebody or something, about where they are, then anything.
 function sets(who, e, at) { const B = Content.barks[who] || {}, q = e.id === 'quiet', l = []; if (q && at.just) l.push(B['quiet#' + at.just]); l.push(B[e.id + ':' + e.about]); if (q) l.push(at.deep ? [...(B['quiet@deep'] || []), ...(B['quiet@' + at.land] || [])] : B['quiet@' + at.land]); if (e.id !== 'foe') l.push(B[e.id]); return l.filter(x => x && x.length); }
@@ -427,6 +439,7 @@ function sets(who, e, at) { const B = Content.barks[who] || {}, q = e.id === 'qu
 function pick(save, e, at = {}, rng = Math.random) {
   const old = said(save), here = at.here || [e.who], urgent = e.id === 'low' || e.id === 'helped', since = t => { const i = old.lastIndexOf(code(t)); return i < 0 ? 1e9 : old.length - i; };
   const friends = [e.who, ...(at.others || []).filter(h => h !== e.who)]; let last = null;
+  if (e.id === 'quiet' && /:/.test(at.just)) { const has = h => ((Content.barks[h] || {})['quiet#' + at.just] || []).some(t => since(t) > NEAR && !away(t, here)); friends.sort((a, b) => has(b) - has(a)); }
   for (const who of friends) {
     let l = sets(who, e, at).map(s => s.filter(t => !away(t, here))).filter(s => s.length); if (!l.length) continue;
     if (!last && urgent) last = { who, text: l.flat().sort((a, b) => since(b) - since(a))[0] };
@@ -441,6 +454,6 @@ function pick(save, e, at = {}, rng = Math.random) {
 function again(save, text) { const l = Content.again[text]; if (!l) return text; const old = said(save), all = [text, ...l], since = t => { const i = old.lastIndexOf(code(t)); return i < 0 ? 1e9 : old.length - i; }; return put(save, all.reduce((a, b) => since(b) > since(a) ? b : a)); }
 // Everything about this moment that a line can depend on.
 const scene = (W, e) => { const out = W.units.filter(u => Content.barks[u.id]), id = u => u.id; return { land: W.area.peace ? '' : W.area.theme, deep: W.area.deep, just: lately(W), here: out.map(id), others: out.filter(u => !u.down && u.id !== W.lead && u.id !== e.about).map(id) }; };
-root.Barks = { pick, again, note, scene, said, code, KEEP, NEAR, MORE };
+root.Barks = { lately, pick, again, note, scene, said, code, KEEP, NEAR, MORE };
 if (typeof module !== 'undefined') module.exports = root.Barks;
 })(typeof window !== 'undefined' ? window : globalThis);

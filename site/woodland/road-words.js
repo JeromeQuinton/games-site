@@ -150,7 +150,7 @@ Content.road = {
   },
   race: {
     dare: [
-      [['racer', 'Bet you can’t beat me to the lantern.']],
+      [['racer', 'Bet you can’t beat me to the flag.']],
       [['racer', 'I’m the fastest snail on this road. Ask the other one.']],
       [['racer', 'Race you. I’ve been training. I’ve had a leaf.']]
     ],

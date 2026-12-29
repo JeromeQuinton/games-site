@@ -255,7 +255,7 @@ const bare = save => { const L = root.Loot; return L && L.ready(save) && [...new
 function aims(save, p) {
   const v = own(save), out = [], b = save.buttons || 0, push = (go, text, have, need, ready) => out.push({ go, text, have, need, ready });
   { const n = root.Loot ? root.Loot.sold(save).length : 0; if (n) push('bag', 'Your bag was full: ' + n + ' sold', 1, 1, true); }
-  if (open(save, p, 'garden')) { for (let i = 0; i < beds(save, p); i++) { if (ripe(save, i)) { push('garden', 'The garden is ready to pick', 1, 1, true); break; } if (!v.beds[i]) { push('garden', 'Sow something before you go', 0, 1, true); break; } } }
+  if (open(save, p, 'garden')) { for (let i = 0; i < beds(save, p); i++) { if (ripe(save, i)) { push('garden', 'The garden is ready to pick', 1, 1, true); break; } if (!v.beds[i] && !ended(save)) { push('garden', 'Sow something before you go', 0, 1, true); break; } } }
   { const who = bare(save); if (who) out.unshift({ go: 'bag', who, text: who[0].toUpperCase() + who.slice(1) + ' needs something to wear', have: 1, need: 1, ready: true }); }
   if (talkNow(save)) push('camp', 'Someone wants a word by the fire', 1, 1, true);
   if (better(save)) push('bag', 'Something better in the bag', 1, 1, true);
@@ -307,7 +307,7 @@ function lately(save, done) { const v = own(save), l = v.life || (v.life = { don
 const calmed = (save, p, id) => (save.trophies || []).includes(id) || (id === 'stag' && p.ch >= 1) || (id === 'starter' && !!(save.flags || {})['quest-millrace']);
 function chats(save, p, here, set) {
   const l = own(save).life || { heard: [] }, t = (save.tales || [])[(save.tales || []).length - 1], out = [];
-  const true_ = { quest: x => l.last === x || (l.recent || []).includes(x) || (l.done || []).includes('hundred-year-table') && l.done.includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, set: () => !!set };
+  const true_ = { quest: x => l.last === x || (l.recent || []).includes(x) || (l.done || []).includes('hundred-year-table') && l.done.includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, nook: x => !!(((save.nooks || {}).seen || {})[x]), dish: x => !!(own(save).dishes || {})[x], set: () => !!set };
   for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, both = ''] = c.on.split(':'), [x, need] = both.split('&'); if (k && !true_[k](x) || need && !true_.flag(need)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : (l.recent || []).includes(x) ? .5 : 2) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
   // Nothing is said a second time while anything is still unsaid. After that, whatever was said longest ago comes round first.
   const said = l.said || [], fresh = out.filter(c => !said.includes(c.id));
@@ -344,5 +344,24 @@ function backCard(save, list) {
   return { text: [said, next.text], place, where: name(at) || { deep: 'The Deep Wood', daily: 'The Deep Wood', remembered: 'A fire in the woods' }[at] || 'The village', go: next.go, on: !!next.on };
 }
 
-root.VillageRules = { away, backCard, call, called, cookbook, relish, newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+// ---- After the ending: one small invitation an evening. village.tonight: { at: the outing it belongs to, id, what, done, had: { id: outing last offered }, n: { id: times offered } }.
+// open: what the game itself can offer just now, { yard, fair, guardian, photo, tale: [which old stories] }. Nothing is lost by leaving it, and nothing is won by taking it.
+const ended = save => !!(save.flags || {})['quest-hundred-year-table'];
+function offers(save, p, open_) {
+  const v = own(save), at = save.heroes || [], calm = D.CALMED.filter(c => calmed(save, p, c.id)).map(c => c.id), here = l => l.filter(x => at.includes(x) || x === 'baker' && open(save, p, 'mill'));
+  return { visitor: homes(save).map(x => x.id).filter(id => D.CALLERS[id]), supper: calm.filter(id => (v.evenings || []).includes(id) && here(D.BACKAGAIN[id].map(l => l[0])).length === D.BACKAGAIN[id].length), tale: open_.tale || [], yard: open_.yard && at.includes('brass') ? ['yard'] : [], fireworks: at.includes('kit') && !newYear() ? ['fireworks'] : [], letter: letters(save).map(m => m.id).reverse(),
+    treat: save.meal ? [] : D.DISHES.filter(d => v.dishes[d.id] && at.includes(d.fav)).map(d => d.id), fish: at.includes('moss') && open(save, p, 'pool') && casts(save, p) > 0 ? ['fish'] : [], guardian: open_.guardian ? calm : [], photo: open_.photo && at.includes('nim') ? ['photo'] : [], fair: open_.fair ? ['fair'] : [] };
+}
+function tonight(save, p, open_ = {}) {
+  if (!ended(save)) return null; const v = own(save), n = save.outings || 0, all = offers(save, p, open_); let t = v.tonight; if (!plain(t)) t = v.tonight = { at: -1, had: {}, n: {} }; for (const k of ['had', 'n']) if (!plain(t[k])) t[k] = {};
+  if (t.at === n && Array.isArray(all[t.id]) && (t.done || all[t.id].includes(t.what))) return t; if (t.at === n) t.had[t.id] = -1;
+  const ids = Object.keys(D.TONIGHT).filter(id => all[id].length); if (!ids.length) return null; const last = id => Number.isFinite(t.had[id]) ? t.had[id] : -1, id = ids.reduce((a, b) => last(b) < last(a) ? b : a), turn = Number.isFinite(t.n[id]) ? t.n[id] : 0;
+  Object.assign(t, { at: n, id, what: all[id][turn % all[id].length], done: false }); t.had[id] = n; t.n[id] = turn + 1; return t;
+}
+// Home again without a new outing, from the yard or the festival: once tonight's has been taken, there's room for another.
+const another = save => { const t = own(save).tonight; if (plain(t) && t.done) t.at = -1; };
+// Somebody else has cooked. The same supper it always is, from nobody's basket.
+function treat(save, id) { const d = by(D.DISHES, id), v = own(save); if (!d || save.meal) return null; v.dishes[id] = (v.dishes[id] || 0) + 1; save.meal = { dish: id, hero: d.fav, boost: Object.fromEntries(Object.entries(d.boost).map(([s, n]) => [s, +(n * (v.upgrades['long-table'] ? 1.25 : 1)).toFixed(3)])) }; return { dish: d, first: false, meal: true }; }
+
+root.VillageRules = { ended, offers, tonight, another, treat, away, backCard, call, called, cookbook, relish, newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);

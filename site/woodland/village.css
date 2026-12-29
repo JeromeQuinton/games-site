@@ -24,6 +24,7 @@
 /* The four big buttons stand down the right-hand side, under the right thumb. */
 .vl .vl-aim{display:flex;flex:1 1 0;height:48px;align-items:center;gap:8px;padding:2px 12px;border-color:var(--moss,#A8D29D);text-align:left;font-size:15px;line-height:1.1;margin-left:auto;max-width:330px}
 .vl-aim b{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}.vl-aim small{font-size:15px;color:var(--moss,#A8D29D);white-space:nowrap}
+.vl.big .ask{padding:2px 9px}.vl.big .ask small{display:none}
 .vl .vl-aim.ready{border-color:var(--ember,#FFBC62)}.vl-aim.ready small{color:var(--ember,#FFBC62)}
 .vl-bar{position:absolute;top:calc(8px + var(--top,0px));bottom:calc(12px + var(--foot,0px));right:calc(10px + var(--r,0px));width:108px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 .vl-bar button{flex:0 1 66px;border-radius:16px;background:var(--linen,#FFF3D7);color:var(--ink,#142E30);box-shadow:0 4px 0 #0006;position:relative;font-size:17px}

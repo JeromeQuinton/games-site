@@ -69,7 +69,7 @@ function blow(W, K, u, heavy) {
 // Whoever came with you isn't waiting at a lamp as well. Coming back with the bell already rung, the marsh sends the same crowd again.
 function begin(W, F) {
   F.begun = true; for (const t of W.things) if (t.kind === 'friend' && W.units.some(u => u.side === 'hero' && u.id === t.look)) t.gone = true;
-  const g = W.goals[W.goal], bell = W.things.find(t => t.c === 'P'); if (g && g.do === 'beat' && bell && !bell.used) { bell.used = true; root.World.effects(W, bell.m.then.filter(e => e.do === 'spawn'), bell); }
+  const g = W.goals[W.goal], bell = W.things.find(t => t.c === 'P'); if (g && g.do === 'beat' && bell) { bell.used = true; root.World.effects(W, bell.m.then.filter(e => e.do === 'spawn'), bell); }
 }
 function step(W, K, dt) {
   const F = flame(W), L = K.lead(W); if (!F.begun) begin(W, F); for (const f of F.fx) { f.t += dt; if (f.on) { f.x = f.on.x; f.y = f.on.y; } } F.fx = F.fx.filter(f => f.t < f.T);

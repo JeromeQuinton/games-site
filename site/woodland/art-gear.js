@@ -96,7 +96,7 @@ function rigNow(act, p, t, o = {}) {
     case 'guard': { const u = ease(clamp(p === undefined ? 1 : p * 4 || 1)); r.guard = u; r.sq = 1 - .13 * u + wave(t * 5) * .008; r.lean = .1 * u; r.la = -1.1 * u; r.arm = mixr(-.35, .55, u); r.wep = mixr(.42, 1.9, u); r.ll = .32 * u; r.rl = -.32 * u; r.ear = -.2 * u; r.tail = .12 + w * .1; r.mood = 'cross'; break; }
     case 'cheer': case 'shiver': case 'hug': case 'sit': if (FEEL[act][o.who]) { FEEL.base[act](r, p, t); FEEL[act][o.who](r, p, t); break; } if (act !== 'cheer') { FEEL.base[act](r, p, t); break; } r.y = -Math.abs(wave(t * 7)) * 18; r.la = -2.4 + wave(t * 14) * .25; r.ra = -2.3; r.arm = -2.8; r.wep = wave(t * 14) * .2; r.tail = wave(t * 14) * .35; r.mood = 'laugh'; r.cape = .3; break;
   }
-  const own = OWN[o.who], way = act === 'dodge' && root.ArtGear.newDodges && own && own.newDodge ? 'newDodge' : act; if (own && own[way]) own[way](r, p, t, o.n || 1);
+  const own = OWN[o.who], way = act !== 'dodge' || !own ? act : root.ArtGear.newDodges && own.newDodge ? 'newDodge' : own.tryDodge && root.ArtGear.tryDodges[o.who] ? 'tryDodge' : act; if (own && own[way]) own[way](r, p, t, o.n || 1);
   return r;
 }
 
@@ -206,7 +206,8 @@ function hero(k, r, id, o) {
   }, r.sq));
 }
 // newDodges: Purl, Nim and Brass dodge in their own way in place of the roll.
-root.ArtGear = { newDodges: true, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
+// tryDodges: Sorrel, Kit and Moss the same, each on a switch of its own.
+root.ArtGear = { newDodges: true, tryDodges: { sorrel: true, kit: true, moss: true }, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // ---- how each hero moves, one block each
@@ -584,3 +585,16 @@ function act_(r, id, act, p, t, o, m, dt) {
 function shape(r, m, act, o) { if (o.face !== m.face) { m.face = o.face; m.turned = now; } const a = now - m.turned; r.wide = clamp(1 + (1 - r.sq) * .45, .86, 1.24); if (a >= 0 && a < .13 && act !== 'dodge') { const q = 1 - a / .13; r.wide *= 1 - .45 * q * q; r.sq += .05 * q; } return r; }
 Object.assign(G, { feel, PASS, BLOW, READY, RUN, FEELING: BODY, give, minds: seen }); Object.assign(root.Art = root.Art || {}, { felt, mind });
 })(window);
+// ---- a dodge of their own for Sorrel, Kit and Moss, in place of the roll. Off until chosen (ArtGear.tryDodges). Poses only: how far, how fast and how safe a dodge is belongs to world.js.
+(function (root) {
+'use strict';
+const { clamp, wave, bump, inout } = root.ArtKit, { OWN } = root.ArtGear, span = (p, a, b) => clamp((p - a) / (b - a));
+const up = (r, mood) => { r.rot = r.roll = 0; r.blink = false; r.mood = mood; };
+// Sorrel: a fox's dart. Shield in front, nose to the ground, stretched out long and low with the sword and tail streaming behind, then up again blade first.
+OWN.sorrel.tryDodge = (r, p) => { up(r, 'cross'); const k = inout(clamp(p / .2)) * (1 - inout(span(p, .74, 1)) * .8), out = span(p, .74, 1), s = wave(p * 15); r.lean = .95 * k; r.sq = 1 - .1 * k; r.y = -6 * k - 5 * bump(clamp(p / .74)); r.x = 12 * k; r.hy = 3 * k; r.head = -.62 * k; r.ll = 1 * s * k + .2 * k; r.rl = -1 * s * k + .2 * k; r.la = .1 - .9 * k; r.ox = 12 * k; r.oy = -2 * k; r.arm = -.35 + 1.25 * k - 1.3 * bump(out); r.wep = .42 - 2.6 * k + (out > 0 ? .7 * bump(out) : 0); r.tail = 1.05 * k + s * .12; r.ear = -.6 * k; r.cape = 1.3 * k; };
+// Kit: feet first, flat on the back and under it, lantern held up out of the wet, then a neat flick upright.
+OWN.kit.tryDodge = (r, p) => { up(r, p > .7 ? 'sly' : 'cross'); const k = inout(clamp(p / .2)) * (1 - inout(span(p, .72, 1)) * .85); r.lean = -1.08 * k; r.sq = 1 - .06 * k; r.y = 3 * k; r.x = 14 * k; r.hy = 3 * k; r.head = .72 * k; r.ll = -.75 * k; r.rl = -1.35 * k; r.la = .1 + 1.5 * k; r.arm = -.35 - .55 * k; r.wep = .42 + .5 * k; r.tail = .4 * k + wave(p * 18) * .14; r.ear = .3 * k; r.cape = -.5 * k; };
+// Moss: one great frog leap. Up with the legs trailing long, knees round the ears at the top, and flat as a pancake.
+OWN.moss.tryDodge = (r, p) => { up(r, p > .84 ? 'happy' : 'awe'); if (p <= .84) { const u = p / .84, h = 4 * u * (1 - u), long = 1 - span(u, .3, .62), tuck = span(u, .3, .62); r.y = -64 * h; r.x = 4 * h; r.sq = 1 + .26 * long * Math.min(1, h * 2) - .16 * tuck * h; r.lean = .5 * long * Math.min(1, h * 2) - .12 * tuck; r.head = -.3 * long; r.hy = -3 * h; r.ll = -1 * long * h + 1.35 * tuck; r.rl = -.7 * long * h - 1.1 * tuck; r.la = .1 - 2.3 * h; r.arm = -.5 - .8 * h; r.wep = .4 - .2 * h; r.ear = .8 * long - 1.3 * tuck; return; } const d = span(p, .84, 1); r.y = 0; r.lean = 0; r.sq = .6 + .3 * d; r.hy = 11 * (1 - d); r.la = 1.3 - .5 * d; r.arm = -.9; r.wep = .6; r.ll = 1 - .6 * d; r.rl = -1 + .6 * d; r.ear = 1.1; };
+})(typeof window === 'undefined' ? globalThis : window);
+

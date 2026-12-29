@@ -4,7 +4,7 @@
 'use strict';
 const C = root.Content, NAMES = { sorrel: 'Sorrel', kit: 'Kit', moss: 'Moss', purl: 'Purl', brass: 'Brass', nim: 'Nim' };
 // say: somebody else's way of putting it. tell: nobody says it, it is told. drop: left out. together: said only when all of these are here.
-// come: too important to lose, so they catch you up first. to: friends the line is spoken to or about. on: only while this flag is up. until: not once this one is.
+// come: too important to lose, so they catch you up first. to: friends the line is spoken to or about. on: only while this flag is up. until: not once this one is. if: only while all of this is so.
 const ONLY = {
   'Mites only go forwards. I’d stand beside them.': { drop: true },
   'They want a drink. I can do that.': { say: 'They want a drink. Who’s got water?' },
@@ -15,8 +15,13 @@ const ONLY = {
   'That’s the last warm fire there is, and it’s in your shield.': { to: ['sorrel'], say: 'That’s the last warm fire there is, and we’re carrying it.' },
   'Then let’s get it home, Kit. We’ll light the lamps as we go.': { to: ['kit'], say: 'Then let’s get it home. We’ll light the lamps as we go.' },
   'Big hoofprints. Something heavy walks up and down here.': { until: 'quest-seed-path' },
+  'I was unpacking, and some of it isn’t mine. We’ll put it back and walk off.': { on: 'on-putting-back' },
+  'Whistle, if anybody looks.': { on: 'on-putting-back' },
   'And a baker, Purl.': { to: ['purl'], say: 'And a baker.' },
   'That’s oil. I’m going to try very hard not to sneeze.': { say: 'That’s oil. Nobody light anything.' },
+  'The sluice would turn the river. Straight over the miller’s pumpkins.': { if: { mill: null } },
+  'Or we ring the bell, get everybody out, and let it come.': { if: { mill: null } },
+  'That’s Susan. Three years running, best pumpkin.': { if: { mill: [undefined, null, 'evacuate'] } },
   'It’s a puddle, Moss.': { to: ['moss'], say: 'It’s a puddle.' },
   'There’s a daisy carved here. Sorrel, isn’t that on your shield?': { to: ['sorrel'], say: 'There’s a daisy carved here. It’s the one on Sorrel’s shield.' },
   'Lots of things have flowers on.': { drop: true },
@@ -74,6 +79,14 @@ const ONLY = {
   'I didn’t light that.': { say: 'Who lit that?' },
   'I did, though.': { drop: true },
   'I used to fit in here.': { drop: true },
+  'Moved that we do not do that again. Carried.': { say: 'Let’s not do that again. Ever.' },
+  'Moved that we turn it off, gently.': { say: 'Let’s turn it off. Gently.' },
+  'I would never laugh. I would never, ever laugh.': { say: 'I’m not laughing. My face does this.' },
+  'Shelves. Oh, look at the shelves.': { say: 'Shelves. Nim’s going to be unbearable about this.' },
+  'This one’s mine. This one’s mine. Oh, that’s where that went.': { say: 'This one’s Kit’s. This one’s Kit’s. They’re ALL Kit’s.' },
+  'Correction for the minutes. Kit inherited it.': { say: 'It’s not pinched. Kit inherited it.' },
+  'I checked the inn door on the way out. Somebody had already done it.': { say: 'Sorrel checked the inn door. Somebody had already done it.' },
+  'Summer addresses, all of them. I’ll need more ink.': { say: 'Summer addresses, all of them. Nim will need more ink.' },
   'Flask?': { tell: 'There’s a flask by the lamp. The label says “Moss made this”.' },
   'It’s nettle. You like nettle.': { tell: 'Another flask. “It’s nettle. You like nettle.”' },
   'It’s going cold, you know.': { tell: 'This one says “It’ll be going cold by now.”' },
@@ -98,7 +111,7 @@ function cast(lines, here, met, has, before = new Set) {
   const other = (who, text) => { if (sub[who]) return sub[who]; const free = here.filter(x => !named(text).includes(x)), fresh = free.filter(x => !used.has(x)), l = fresh.length ? fresh : free.length ? free : here, x = l[mix(text) % l.length]; used.add(x); return sub[who] = x; };
   for (const l of lines) {
     const [who, text, ...rest] = l, k = ONLY[text] || {}, away = gone(who) && !came.includes(who);
-    if (k.on && !has({ [k.on]: true }) || k.until && has({ [k.until]: true }) || k.together && k.together.some(gone)) continue;
+    if (k.on && !has({ [k.on]: true }) || k.until && has({ [k.until]: true }) || k.if && !has(k.if) || k.together && k.together.some(gone)) continue;
     if (!away && !(k.to || []).some(gone)) { out.push(l); continue; }
     if (k.come) { came.push(who); if (!before.has(who)) { before.add(who); out.push(arrive([who])); } out.push(l); continue; }
     if (k.drop) continue;
@@ -108,11 +121,14 @@ function cast(lines, here, met, has, before = new Set) {
   }
   return out;
 }
+// Lines in scenes that can come before their owner has been met, and who asks instead.
+const UNMET = { 'Does he know where he is?': 'kit' };
+const known = (l, met) => UNMET[l[1]] && !met.includes(l[0]) ? [UNMET[l[1]], ...l.slice(1)] : l;
 // A scene out on the road keeps everybody who talks in it. Whoever wasn't with you catches up first, or when the answer you pick is theirs. with: others it needs, who say nothing.
 function late(scene, here, met, before = new Set) {
   const l = [...(scene.with || []), ...(scene.lines || []).map(x => x[0])];
   const who = met.filter(x => NAMES[x] && !here.includes(x) && !before.has(x) && l.includes(x)); for (const x of who) before.add(x); return who.length ? arrive(who) : null;
 }
-root.Present = { ONLY, HOST, NAMES, host, bring, cast, late };
+root.Present = { ONLY, HOST, NAMES, host, bring, cast, known, late };
 if (typeof module !== 'undefined') module.exports = root.Present;
 })(typeof window !== 'undefined' ? window : globalThis);
