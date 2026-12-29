@@ -144,6 +144,7 @@ courses: [
   .g(12, 0, 0, [['line', 10, .5]]).gap(9, 0, [['ring', 3, 4.8, [22, -6, 13, 1], 'wild']]).ledge(9, -7.4, 30, 2, [['light', 6, 3.2], ['bramble', 13, 1.6], ['light', 13, 4.3], ['light', 21, 1.4]]).g(32, 1, 0, [['moth', 19, 1, .4], ['line', 15.2, .4]])
   .g(24, 13, .6, [['beacon', 3], ['row', 4, 9]]).g(10, 1, -.6, [['free', 8, 9, 16]]).gap(34, 13, [['hoop', 14, 11]]).g(20, 5, .2, [['light', 9, 1.4]]).g(46, 0, 0); }]
 ] });
+root.Silent = { stones, span, ride, hop, far, SWIFT };
 if (!root.document) return;
 // ---- art: ink-dark ground with glowing edges, under skies full of colour
 const { disc, poly, mix, halo, leaf, house, folk, CREAM, INK, LIGHT, yAt } = Art, TAU = Math.PI * 2, GLOW = '#fff3a8', FLY = '#e8ff7a';
