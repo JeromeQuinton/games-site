@@ -312,10 +312,12 @@ const SKILL = [
 const LOOKS = ['wide', 'big', 'bloom', 'thorn', 'triple', 'far', 'harvest', 'spark', 'shove', 'wide4', 'bonfire', 'slow', 'ropes', 'knots', 'drum', 'beat', 'boots', 'wreck', 'twin', 'plough', 'lamps', 'bounty'], OFTEN = new Set(['bloom', 'thorn', 'triple', 'far', 'bonfire', 'slow', 'drum', 'beat']); let heardAt = {}, choiceAt = 0;
 const skill = (t, i, p, v) => { const S = SKILL[i]; if (!S) return; const was = volume; volume *= v * LEVELS[i][p ? 1 : 0]; S[p ? 1 : 0](t); volume = was; };
 const bossNow = () => boss || (run && run.critters.find(k => BOSS.includes(k.type)) || {}).type;
+// When the mountain's heart is heard in its story pictures, in seconds. Each entry is a double beat, in time with the drawing.
+const THUMP = { beat: [1.9, 3.9], slept: [2, 4], wake: [0] };
 const FX = {
   // Menus and the start of a run.
   tick: t => note('tock', 64, t, .3), no: t => { note('log', 48, t, .45); note('log', 45, t + .09, .45); }, meet: t => { run3('marimba', [0, 1, 2, 3, 4, 5], t, .07, .5); run3('kalimba', [3, 4, 5, 6], t + .28, .07, .4); },
-  tale: (t, id) => { note('brush', 60, t, .5); if (SONGS[id] && BOSS.includes(id)) { duck(t, .27, 3.4); [[0, 0], [1, .24], [2, .48], [3, .84]].forEach(([i, d]) => { const m = [65, 69, 72, 77][i] + key; note(BAND[id].lead[0], m, t + d, .4, i < 3 ? .3 : 1.1); note('kalimba', m - 12, t + d, .35); }); BOSSY[id].out(t + 1.3); } else run3('kalimba', [0, 2, 3, 4], t + .08, .1, .4); },
+  tale: (t, id) => { note('brush', 60, t, .5); for (const [i, n] of (THUMP[id] || []).entries()) for (const [d, v] of [[.12, 1], [.46, .7]]) { const a = t + n + d, k = v * (1 - i * .15); tone(out, 'sine', 92, a, .34, .5 * k, 40); note('stomp', 50, a, .6 * k); note('log', 41, a, .4 * k); } if (SONGS[id] && BOSS.includes(id)) { duck(t, .27, 3.4); [[0, 0], [1, .24], [2, .48], [3, .84]].forEach(([i, d]) => { const m = [65, 69, 72, 77][i] + key; note(BAND[id].lead[0], m, t + d, .4, i < 3 ? .3 : 1.1); note('kalimba', m - 12, t + d, .35); }); BOSSY[id].out(t + 1.3); } else run3('kalimba', [0, 2, 3, 4], t + .08, .1, .4); },
   rush: t => { for (let i = 0; i < 15; i++) note('stomp', 58 + (i % 2) * 3, t + i * BEAT / 2, .22 + i * .03); for (let i = 0; i < 28; i++) note('tock', 56 + (i * 7) % 12, t + i * BEAT / 4, .08 + i * .009); note('horn', 50 + key, t, .3, 2); hiss(out, t, 3.4, .05, 260, 'bandpass', 2400); },
   lamp: (t, i = FX.lamps++) => { note('snap', 64, t, .2); note('box', LADDER[4 + i % 7] + key, t, .45); note('box', LADDER[4 + i % 7] + key, t, .3, 9, echo); }, lamps: 0,
   pick: (t, i) => { note('tock', 66, t, .3); sign(i, t + .02, .22); },
