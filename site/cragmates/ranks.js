@@ -5,8 +5,8 @@ const TOP = 10, GAIN = .12, DRUM = .06, GLOW = .05;   // Thrum's beat and Glimme
 const FREE = 4, STEP = 2, HERO = 3;   // ranks 1 to 4 can be earned anywhere, and each new storm level won opens two more. Points earned meanwhile are kept
 const need = n => n * (n + 1);   // points in all for rank n
 const STORMS = [1.45, 1.8, 2.25, 2.8, 3.5];   // how much tighter critters hold on than on Heroic 3
-const EACH = [1.2, 1.2, 1, 1.3, 1, .95, 1.4, .95, .7, .77];   // and each tower's own share of it, in STAGES order
-const FIRM = [1, 1.1, 1.2, 1.05, 1.15, 1.2, 1.35, 1.25, 1.2, 1.3];   // ordinary towers, for anyone whose save doesn't keep that one as it was
+const EACH = [1.2, 1.2, 1, 1.3, 1, .95, 1.4, .95, .7, .77, .74];   // and each tower's own share of it, in STAGES order
+const FIRM = [1, 1.1, 1.2, 1.05, 1.15, 1.2, 1.35, 1.25, 1.2, 1.3, 1.2];   // ordinary towers, for anyone whose save doesn't keep that one as it was
 const STORM_PAY = [32, 40, 48, 56, 64];
 const storm = r => Math.max(0, r - HERO), most = HERO + STORMS.length;
 // The levels a player can choose are one row of numbers: 1 to 3 are Heroic and 4 to 8 are Storm 1 to 5.
@@ -24,7 +24,7 @@ const toNext = (save, k) => { const n = of(save, k), p = points(save, k); return
 // A save from before ranks starts with two points for each win the outfits have counted, three wins at most. It keeps every tower as it was, until the next tower won for the first time. Won towers stay kept, and only follow the ranks (keptUp).
 function start(save) {
   if (plain(save.xp)) return save; save.xp = {}; for (const [k, n] of Object.entries(save.along || {})) if (n > 0) save.xp[k] = 2 * Math.min(3, n);
-  if (save.runs || Object.keys(save.best || {}).length) save.mild = Object.fromEntries(FIRM.map((f, i) => [i, 1])); return save;
+  if (save.runs || Object.keys(save.best || {}).length) save.mild = Object.fromEntries(FIRM.slice(0, 10).map((f, i) => [i, 1])); return save;
 }
 function mend(o, kinds) { for (const k in o.xp || {}) if (!whole(+k) || +k >= kinds || !whole(o.xp[k])) delete o.xp[k]; for (const k in o.mild || {}) if (!whole(+k) || +k >= FIRM.length || o.mild[k] !== 1) delete o.mild[k]; for (const k in o.hero || {}) if (!whole(+o.hero[k]) || +o.hero[k] > most) o.hero[k] = Math.max(0, Math.min(most, Math.floor(+o.hero[k]) || 0)); return o; }
 const firm = (save, i) => !(save.mild || {})[i];
@@ -32,7 +32,7 @@ const settle = (save, i, won) => { if (save.mild) for (const k in save.mild) if 
 // Points for a finished run. Whoever is two ranks or more behind the best of the team learns twice as fast. Returns what changed.
 function award(save, g, win) {
   if (g.lesson || g.trial || g.wave < 3) return []; const team = g.team || save.team || [], was = team.map(k => of(save, k)), best = Math.max(0, ...was); save.xp = save.xp || {};
-  team.forEach((k, i) => { save.xp[k] = points(save, k) + (win || g.endless && g.wave >= 10 ? 2 : 1) * (was[i] <= best - 2 ? 2 : 1); }); return team.map((k, i) => ({ k, was: was[i] }));
+  team.forEach((k, i) => { save.xp[k] = points(save, k) + ((win || g.endless && g.wave >= 10 ? 2 : 1) + (win && g.long && g.wave >= 15 ? 1 : 0)) * (was[i] <= best - 2 ? 2 : 1); }); return team.map((k, i) => ({ k, was: was[i] }));
 }
 root.Ranks = { TOP, GAIN, DRUM, GLOW, FREE, STEP, HERO, STORMS, EACH, FIRM, STORM_PAY, need, storm, most, level, strength, cap, reach, points, of, all, toNext, start, mend, firm, keptUp, settle, award };
 if (typeof module !== 'undefined') module.exports = root.Ranks;

@@ -35,7 +35,7 @@ const skyWebs = (c, w, h) => { const u = Math.min(1.4, Math.max(.8, w / 480)); f
 // "bare" leaves the forest's webs out, for the picture that shows through the tower's windows: a web in a window looks like one a critter has spun.
 function* valleySteps(c, w, h, p, stage, bare) {
   const G = c.createLinearGradient(0, 0, 0, h); p.sky.forEach((k, i) => G.addColorStop((p.stops || [0, .3, .62, .92])[i], k)); c.fillStyle = G; c.fillRect(0, 0, w, h); const u = Math.min(1.4, Math.max(.8, w / 480));
-  yield; if (p.draw) { p.draw(c, p.o); yield; } else {   // a second look brings its own sun, moon and stars (sky.js)
+  yield; if (p.draw) { p.draw(c, p.o); yield; if (p.hall) return; } else {   // a second look brings its own sun, moon and stars (sky.js)
   if (stage === 2 || p.stars) { c.fillStyle = '#fff'; for (let i = 0; i < 90; i++) c.fillRect(i * 137.5 % w, i * 71.3 % (h * .55), i % 6 ? 1.2 : 2.4, i % 6 ? 1.2 : 2.4); }
   soft(c, w * .72, h * .3, h * .3, p.lit, '55'); soft(c, w * .72, h * .3, 34 * u, stage === 2 || p.stars ? '#f4fbff' : '#fffbe0', 'ff'); if (p.kind === 'snow' && p.stars) aurora(c, w, h); yield; }
   for (const [i, [x, y, s]] of (p.clouds || [[.12, .16, 74], [.86, .12, 82], [.5, .3, 60], [.02, .42, 92], [.98, .44, 88], [.36, .55, 70], [.72, .6, 84]]).entries()) { cloud(c, w * x, h * y, s * u, p, i + 3); yield; }
