@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dock .mate{flex:1;height:98px;overflow:hidden;padding:2px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;border:3px solid transparent;font-size:min(15px,3.7vw);touch-action:none}
 #dock canvas{width:48px;height:46px;flex:none;pointer-events:none}
 #dock small{font-weight:800;font-size:15px;color:#8a5200}
-#dock .mate[aria-pressed=true]{border-color:var(--hot);background:#fff;transform:translateY(-8px)}
+#dock .mate[aria-pressed=true]{border-color:var(--hot);background:#fff;transform:translateY(-8px)}#dock .mate.soon[aria-pressed=true]{transform:translateY(-3px);transition:transform .25s}#dock .mate.home[aria-pressed=false]{animation:home .32s ease-in}@keyframes home{0%{transform:translateY(-8px);border-color:var(--hot);background:#fff}65%{transform:translateY(5px)}100%{transform:none}}
 #dock .mate.poor{background:#a9b5a5;}#dock .mate.poor small{color:#4a2b12}
 #powers{flex:1.2;height:98px;display:flex;flex-direction:column;gap:5px}#powers [hidden]{display:none}
 #quake,#drive{flex:1;min-height:0;padding:3px 1px;position:relative;overflow:hidden;background:#28474d;color:var(--ink);font-size:14px}
