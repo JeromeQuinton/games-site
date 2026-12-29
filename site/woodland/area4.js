@@ -264,7 +264,7 @@ Content.area({ ...{id:"high-street",name:"The Buried High Street",theme:"underbo
     "K":{chest:"small"},
     "L":{chest:"big"},
     "M":{friend:"alder",name:"Alder",say:[["alder","My friends’ houses walked off, one by one. “Back by spring.” I kept the lamps lit. I kept them lit for years.","sad"],["alder","So I bound the rest, so nobody would be lost again. I didn’t ask.","sad"]],then:[{do:"say",lines:[["sorrel","I held the lantern.","sad"]]}]},
-    "N":{prop:"book",name:"The old promise",use:"Read it aloud",solid:true,then:[{do:"scene",id:"meet-alder"},{do:"spawn",pack:["blank","blank","blank","blank","blank","blank"],at:"O"},{do:"spawn",pack:["clerk","clerk","blank","blank","blank"],at:"P"},{do:"spawn",pack:["blank","blank","blank","blank","blank","porter"],at:"Q"}]},
+    "N":{prop:"book",name:"The old promise",use:"Read it aloud",solid:true,then:[{do:"scene",id:"meet-alder",now:true},{do:"spawn",pack:["blank","blank","blank","blank","blank","blank"],at:"O"},{do:"spawn",pack:["clerk","clerk","blank","blank","blank"],at:"P"},{do:"spawn",pack:["blank","blank","blank","blank","blank","porter"],at:"Q"}]},
     "O":{enter:0.2,then:[]},
     "P":{enter:0.2,then:[]},
     "Q":{enter:0.2,then:[]},
@@ -541,7 +541,7 @@ Content.area({ ...{id:"night-auction",name:"The Night Auction",theme:"underbough
     "D":{prop:"pump",name:"Lot 4. One kettle, crooked",use:"Bid one button",solid:true,then:[{do:"say",lines:[["kit","That’s OUR kettle! One button!","cross"],["","“Two buttons,” says somebody with no face."],["kit","Three! Sold! Everybody saw!","happy"]]},{do:"spawn",pack:["blank","blank","blank","clerk"],at:"D"}]},
     "E":{prop:"bell-rope",name:"Lot 11. The bell from our door",use:"Bid two buttons",solid:true,then:[{do:"say",lines:[["purl","Two buttons! And a— a— ATCHOO!","worried"],["","“Sold, to the explosion.”"]]},{do:"spawn",pack:["blank","blank","blank","blank","clerk"],at:"E"}]},
     "F":{prop:"chair",name:"Lot 23. A chair, with somebody in it",use:"Look closer",solid:true,then:[{do:"say",lines:[["","Somebody very small, fast asleep under a coat, labelled “Unclaimed”. “Going once,” says the room."],["sorrel","No, they’re not.","cross"]]},{do:"terrain",at:[[19,20],[20,20],[21,20],[22,20],[23,20],[19,21],[20,21],[21,21],[22,21],[23,21]],to:"."}]},
-    "G":{prop:"book",name:"The auctioneer’s book",use:"Put your paw up",solid:true,then:[{do:"scene",id:"going-going"},{do:"spawn",pack:["blank","blank","blank","blank","blank","blank"],at:"H"},{do:"spawn",pack:["clerk","clerk","blank","blank"],at:"I"}]},
+    "G":{prop:"book",name:"The auctioneer’s book",use:"Put your paw up",solid:true,then:[{do:"scene",id:"going-going",now:true},{do:"spawn",pack:["blank","blank","blank","blank","blank","blank"],at:"H"},{do:"spawn",pack:["clerk","clerk","blank","blank"],at:"I"}]},
     "H":{enter:0.2,then:[]},
     "I":{enter:0.2,then:[]},
     "J":{secret:"cloakroom",name:"The cloakroom",loot:"small",say:[["kit","Two hundred coats, no tickets. I need a minute.","happy"]]},
@@ -733,7 +733,7 @@ Content.scene({ id:'one-door-missed', place:'inn', lines:[
     { label:'On the latch', sub:'So anybody who’s late can walk straight in.', set:{ hartsease:'latch' }, lines:[ ['sorrel','I’ve never left one open before. It’s horrible. Leave it.','worried'], ['alder','I’ll put the kettle on, then. In case.','happy'] ] },
     { label:'Shut, with the lamp lit', sub:'Sorrel and Alder will take turns.', set:{ hartsease:'lamp' }, lines:[ ['alder','I do Mondays. And the rest of the week.','calm'], ['sorrel','I’ll do Tuesdays. You can sit down on Tuesdays.','happy'] ] } ] } });
 Content.page({ id:'doors-checked', title:'The last round', text:'Sorrel’s list of doors, folded small. Every one is ticked. At the bottom is a new one, in different handwriting: “Yours.” Somebody has ticked that as well.' });
-Content.scene({ id:'sixth-stone', place:'underbough', lines:[
+Content.scene({ id:'sixth-stone', place:'underbough', with:['sorrel','kit','moss','purl','brass','nim'], lines:[
   ['nim','There’s still writing under this one. “Baker.” Everybody had breakfast.','happy',{'missed-baker':true}],
   ['nim','“Bell-ringer.” Somebody did come, in the end.','happy',{'missed-bell-ringer':true}],
   ['alder','“Lamplighter.” That was me, once.','sad',{'missed-lamplighter':true}],

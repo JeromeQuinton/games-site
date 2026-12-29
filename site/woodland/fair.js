@@ -43,7 +43,7 @@ const words = id => (((C.festival || {}).games || {})[id]) || { name: { skittles
 function open(W, H) {
   const F = W.fair = { game: null, t: 0, score: 0, bells: {}, out: 0 };
   for (const id in AT) { const b = { kind: 'bell', look: 'fair-bell', id, x: AT[id].x, y: AT[id].y, r: .3, t: 0, m: {}, rung: 0, solid: true, born: W.t }; W.things.push(b); F.bells[id] = b; }
-  F.cheese = { kind: 'cheese', look: 'cheese', x: LANE.x, y: LANE.y, r: .62, t: 0, m: {}, solid: true, spin: 0, hit: 0, vx: 0, vy: 0, hurtT: 0 }; W.things.push(F.cheese); W.things.push({ kind: 'road', look: 'finish', x: LANE.end, y: LANE.y, t: 0, m: {}, hit: 0, r: 0, act: 'idle', face: 1 });
+  F.cheese = { kind: 'cheese', look: 'cheese', x: LANE.x, y: LANE.y, r: .62, t: 0, m: {}, solid: true, spin: 0, hit: 0, vx: 0, vy: 0, hurtT: 0 }; W.things.push(F.cheese); W.things.push(F.line = { kind: 'road', look: 'finish', x: LANE.end, y: LANE.y, t: 0, m: {}, hit: 0, r: 0, act: 'idle', face: 1 });
   for (let i = 0; i < 6; i++) pin(W, H, i); for (let i = 0; i < 4; i++) { const a = -PI / 2 + (i - 1.5) * .95, f = H.foe(W, 'bun-baker', GREEN.x + cos(a) * GREEN.r, GREEN.y + sin(a) * GREEN.r * .72); f.next = i * .6; f.nth = i; f.at = { x: f.x, y: f.y }; }
   return F;
 }
@@ -58,7 +58,7 @@ function knock(W, H, t, by, power) {
   t.vx = max(t.vx, 0) * .6 + x / m * k; t.vy = t.vy * .4 + y / m * k; t.hit = 1; H.say(W, 'cheesehit', { x: t.x, y: t.y, k }); if (F && !F.game && W.t > (F.again || 0)) ring(W, H, F.bells.cheese);
 }
 function point(W, H, n, x, y, why) { const F = W.fair; F.score = max(0, F.score + n); H.say(W, 'fairpoint', { n, x, y, why, score: F.score }); }
-function stop(W, H, won = true) { const F = W.fair, id = F.game, score = id === 'cheese' ? won ? round(F.t * 10) / 10 : 0 : F.score; F.game = null; F.again = W.t + 2; H.say(W, 'fairend', { id, score, won: won && score > 0, x: lead(W).x, y: lead(W).y }); }
+function stop(W, H, won = true, why = '') { const F = W.fair, id = F.game, score = id === 'cheese' ? won ? round(F.t * 10) / 10 : 0 : F.score; F.game = null; F.again = W.t + 2; H.say(W, 'fairend', { id, score, won: won && score > 0, why, x: lead(W).x, y: lead(W).y }); }
 
 const PLAY = {
   skittles(W, H, F) {
@@ -69,7 +69,7 @@ const PLAY = {
     if (hypot(lead(W).x - GREEN.x, lead(W).y - GREEN.y) > 12) return stop(W, H, F.score > 0); const L = lead(W), fast = 1 - .55 * min(1, F.t / 34);
     for (const f of W.foes) if (f.at && !(f.bop > W.t)) { f.dir = atan2(L.y - f.y, L.x - f.x); if ((f.next -= dt) <= 0) { f.next = (2.1 + W.rng() * 1.1) * fast; f.throwing = .45; } if (f.throwing > 0) { f.act = 'windup'; f.actT = .1; f.actD = .5; if ((f.throwing -= dt) <= 0) { f.act = 'shoot'; f.actT = 0; f.actD = .3; const a = f.dir + (W.rng() - .5) * .16, v = 5.4 + F.t * .06; W.shots.push({ side: 'foe', by: f, x: f.x + cos(a) * .5, y: f.y + sin(a) * .5, vx: cos(a) * v, vy: sin(a) * v, t: 2.6, dmg: 1, kind: 'bun', r: .2, a: {} }); H.say(W, 'bunthrow', { x: f.x, y: f.y }); } } }
   },
-  cheese(W, H, F) { const c = F.cheese; if (c.x > LANE.end) { H.say(W, 'cheesehome', { x: c.x, y: c.y }); c.vx *= .4; stop(W, H, true); H.later(W, 2.2, () => { if (F.game !== 'cheese') home(c); }); } else if (hypot(lead(W).x - c.x, lead(W).y - c.y) > 16) stop(W, H, false); },
+  cheese(W, H, F) { const c = F.cheese; if (c.x > LANE.end) { H.say(W, 'cheesehome', { x: c.x, y: c.y }); c.vx *= .4; stop(W, H, true); H.later(W, 2.2, () => { if (F.game !== 'cheese') home(c); }); } else if (hypot(lead(W).x - c.x, lead(W).y - c.y) > 16) stop(W, H, false, 'You left the cheese behind.'); },
 };
 function out(W, H, F, f) {
   f.dead = true; f.gone = .55; f.act = 'fly'; const i = f.nth; if (F.game === 'skittles' && F.t > 0) { F.run = W.t - (F.last ?? -9) < 1.1 ? F.run + 1 : 1; F.last = W.t; point(W, H, (f.gold ? 3 : 1) + min(3, F.run - 1), f.x, f.y, 'skittle'); F.out++; }
@@ -87,10 +87,10 @@ function step(W, H, dt) {
   if (c) { c.hit = max(0, c.hit - dt * 5); c.vx -= dt * (c.x > LANE.x ? 2.4 : 0); const q = Math.exp(-dt * 1.35); c.vx *= q; c.vy *= Math.exp(-dt * 1.6); if (c.x <= LANE.x && c.vx < 0) c.vx = 0; const nx = c.x + c.vx * dt, ny = c.y + c.vy * dt; if (H.solid(W, nx + Math.sign(c.vx) * c.r, c.y)) c.vx *= -.5; else c.x = nx; if (ny < 13.4 || ny > 15.6) c.vy *= -.6; else c.y = ny; c.spin += c.vx * dt / c.r; const v = hypot(c.vx, c.vy); if (v > .8 && (c.say = (c.say || 0) - dt) <= 0) { c.say = .4; H.say(W, 'cheeseroll', { x: c.x, y: c.y, v }); }
     if (F.game !== 'cheese' && F.t >= 0 && !F.game && c.x > LANE.x + .1 && W.t > (F.again || 0)) home(c); }
   if (!F.game) { W.task = ''; W.aim = null; return; } const was = F.t; F.t += dt; if (was < 0 && F.t >= 0) H.say(W, 'fairgo', { id: F.game }); if (F.t < 0) return; F.press = min(1, F.t / F.T);
-  W.aim = F.game === 'cheese' ? c : null; PLAY[F.game](W, H, F, dt); if (F.game && F.t >= F.T) stop(W, H, F.game !== 'cheese' && F.score > 0);
+  W.aim = F.game === 'cheese' ? hypot(c.x - L.x, c.y - L.y) < 2.6 ? F.line : c : null; PLAY[F.game](W, H, F, dt); if (F.game && F.t >= F.T) stop(W, H, F.game !== 'cheese' && F.score > 0, 'Time’s up.');
 }
 function bop(W, H, F, f, n) { if (f.bop > W.t) return; f.bop = W.t + (n > 1 ? 1.9 : 2.6); H.say(W, 'bunbop', { x: f.x, y: f.y, n }); if (F.game === 'buns' && F.t > 0) point(W, H, n, f.x, f.y, 'baker'); }
-const left = F => F.game === 'cheese' ? `${max(0, F.t).toFixed(1)} s` : `${max(0, Math.ceil(F.T - max(0, F.t)))} s`;
+const left = F => F.game === 'cheese' ? `${max(0, F.t).toFixed(1)} of ${F.T} s` : `${max(0, Math.ceil(F.T - max(0, F.t)))} s`;
 root.Fair = { build, step, knock, words, left, AT, RING, GREEN, LANE };
 if (typeof module !== 'undefined') module.exports = root.Fair;
 })(typeof window === 'undefined' ? globalThis : window);

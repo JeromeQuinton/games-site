@@ -6,6 +6,11 @@ const C = root.Content, NAMES = { sorrel: 'Sorrel', kit: 'Kit', moss: 'Moss', pu
 // say: somebody else's way of putting it. tell: nobody says it, it is told. drop: left out. together: said only when all of these are here.
 // come: too important to lose, so they catch you up first. to: friends the line is spoken to or about. on: only while this flag is up. until: not once this one is.
 const ONLY = {
+  'They want a drink. I can do that.': { say: 'They want a drink. Who’s got water?' },
+  'One valve closed. So minuted.': { say: 'That’s one shut. Mind the steam.' },
+  'It has noticed us. Item one: run.': { say: 'It’s noticed us. Everybody run!' },
+  'Something big just unlocked. I didn’t even touch it.': { say: 'Something big just unlocked.' },
+  'Hartsease. I’m sorry.': { come: true },
   'That’s the last warm fire there is, and it’s in your shield.': { to: ['sorrel'], say: 'That’s the last warm fire there is, and we’re carrying it.' },
   'Then let’s get it home, Kit. We’ll light the lamps as we go.': { to: ['kit'], say: 'Then let’s get it home. We’ll light the lamps as we go.' },
   'Big hoofprints. Something heavy walks up and down here.': { until: 'quest-seed-path' },
@@ -82,15 +87,15 @@ const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and '
 const arrive = l => ['', `${and(l.map(x => NAMES[x]))} ${l.length > 1 ? 'have' : 'has'} caught you up, out of breath.`, 'calm'];
 const named = text => Object.keys(NAMES).filter(k => new RegExp('\\b' + NAMES[k] + '\\b').test(text));
 const mix = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
-// lines as they are written, who is standing there, everybody you have met, and what is true
-function cast(lines, here, met, has) {
+// lines as they are written, who is standing there, everybody you have met, what is true, and who has caught up already on this outing: they only do that once
+function cast(lines, here, met, has, before = new Set) {
   const out = [], sub = {}, gone = x => met.includes(x) && !here.includes(x), used = new Set(lines.map(l => l[0]).filter(x => here.includes(x))); let came = [];
   const other = (who, text) => { if (sub[who]) return sub[who]; const free = here.filter(x => !named(text).includes(x)), fresh = free.filter(x => !used.has(x)), l = fresh.length ? fresh : free.length ? free : here, x = l[mix(text) % l.length]; used.add(x); return sub[who] = x; };
   for (const l of lines) {
     const [who, text, ...rest] = l, k = ONLY[text] || {}, away = gone(who) && !came.includes(who);
     if (k.on && !has({ [k.on]: true }) || k.until && has({ [k.until]: true }) || k.together && k.together.some(gone)) continue;
     if (!away && !(k.to || []).some(gone)) { out.push(l); continue; }
-    if (k.come) { came.push(who); out.push(arrive([who]), l); continue; }
+    if (k.come) { came.push(who); if (!before.has(who)) { before.add(who); out.push(arrive([who])); } out.push(l); continue; }
     if (k.drop) continue;
     if (k.tell) { out.push(['', k.tell, ...rest]); continue; }
     if (away && !here.length) continue;
@@ -98,10 +103,10 @@ function cast(lines, here, met, has) {
   }
   return out;
 }
-// A scene out on the road keeps everybody it was written for. Whoever wasn't with you catches up first.
-function late(scene, here, met) {
-  const l = [...(scene.lines || []), ...((scene.choice || {}).options || []).flatMap(o => o.lines || [])].map(x => x[0]);
-  const who = met.filter(x => NAMES[x] && !here.includes(x) && l.includes(x)); return who.length ? arrive(who) : null;
+// A scene out on the road keeps everybody who talks in it. Whoever wasn't with you catches up first, or when the answer you pick is theirs. with: others it needs, who say nothing.
+function late(scene, here, met, before = new Set) {
+  const l = [...(scene.with || []), ...(scene.lines || []).map(x => x[0])];
+  const who = met.filter(x => NAMES[x] && !here.includes(x) && !before.has(x) && l.includes(x)); for (const x of who) before.add(x); return who.length ? arrive(who) : null;
 }
 root.Present = { ONLY, HOST, NAMES, host, bring, cast, late };
 if (typeof module !== 'undefined') module.exports = root.Present;

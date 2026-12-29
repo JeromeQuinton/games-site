@@ -35,7 +35,13 @@ function today(save, day = dayOf()) {
 }
 // The run is over at this depth. Deeper is better, then more foes. Returns { better: than earlier today, record: than any day }.
 function finish(save, run) { const t = today(save, run.day), better = run.depth > t.depth || run.depth === t.depth && run.foes > t.foes, record = run.depth > t.best; if (better) { t.depth = run.depth; t.foes = run.foes; } t.best = max(t.best, run.depth); t.tries++; t.run = null; save.daily = t; return { better, record, today: t }; }
+// The day changed with a run still open: it is finished where it stood and what it owes is handed back, once. finish() clears the run, so there is nothing left to pay twice.
+function overdue(save, day = dayOf()) {
+  const s = save.daily; if (!s || typeof s !== 'object' || !Number.isInteger(s.day) || s.day === day) return null; const r = today(save, s.day).run; if (!r) return null;
+  const q = r.done; delete r.done; if (!r.over && q && q.depth === r.depth) { r.foes += num(q.kills); r.found = max(r.found, num(q.found)); r.depth++; }
+  const t = finish(save, r).today, gear = r.depth > 5 && !t.prize; if (gear) t.prize = true; return { day: s.day, depth: r.depth, found: r.found, gear };
+}
 const share = (t, title) => `${title}, the wood of ${date(t.day)}\n${'🏮'.repeat(min(20, t.depth))} depth ${t.depth}\n${t.foes} foes seen off${t.tries > 1 ? `, best of ${t.tries} goes` : ''}`;
-root.Daily = { START, LANDS, GIFTS, HEROES, dayOf, date, of, fresh, kit, picks, chance, rests, today, finish, share };
+root.Daily = { START, LANDS, GIFTS, HEROES, dayOf, date, of, fresh, kit, picks, chance, rests, today, finish, overdue, share };
 if (typeof module !== 'undefined') module.exports = root.Daily;
 })(typeof window === 'undefined' ? globalThis : window);

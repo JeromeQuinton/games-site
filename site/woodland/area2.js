@@ -562,14 +562,14 @@ Content.scene({ id:'two-faces', place:'inn', lines:[
   ['kit','I found this key in my pocket. It fits the inn, and I’ve never stolen it.','worried'],
   ['sorrel','That’s the old keeper’s. Where did you get it?','surprised'],
   ['kit','That’s what I just said.','worried'] ] });
-Content.scene({ id:'rounds', place:'inn', lines:[
+Content.scene({ id:'rounds', place:'inn', night:true, lines:[
   ['kit','It’s midnight. Why have you got your coat on?','surprised'],
   ['sorrel','Doors. I just check the doors. Then I can sleep.','calm'],
   ['kit','Which doors?','calm'] ],
   choice:{ ask:'How far does Sorrel go to check a door?', options:[
     { label:'“All of them.”', sub:'As far as the ferry, some nights.', set:{ rounds:'going', 'wait-d1':true, 'wait-d2':true, 'wait-d3':true }, lines:[ ['kit','That’s nine miles.','surprised'], ['sorrel','Eleven. I go round the pond.','calm'] ] },
     { label:'“Go back to bed, Kit.”', sub:'Kit will not go back to bed.', set:{ rounds:'going', 'wait-d1':true, 'wait-d2':true, 'wait-d3':true }, lines:[ ['kit','I’m already wearing your other coat.','happy'] ] } ] } });
-Content.scene({ id:'last-round', place:'ferry', lines:[
+Content.scene({ id:'last-round', place:'ferry', night:true, lines:[
   ['','A lantern, freshly lit. The label says “For the fox who checks.”'],
   ['sorrel','I always think there’s one I missed. One door. I don’t know whose.','sad',{'quest-glass-moor':false}],
   ['sorrel','I always think there’s one I missed.','sad',{'quest-glass-moor':true,'quest-somebodys-home':false}],

@@ -31,7 +31,7 @@ const change = (up, text) => h('span', { cls: up ? 'up' : 'down' }, h('i', { 'ar
 function compare(c, full, set, bad) {
   // Less health or damage is always said, however many other things change.
   const must = c.down.filter(x => x.id === 'damage' || x.id === 'hp'), rest = c.down.filter(x => !must.includes(x));
-  const say = x => (full ? Math.abs(x.n) + (x.part ? '% ' : ' ') : '') + PART[x.id], lost = c.lost.map(id => change(false, L.KNACKS[id].name)), down = [...lost, ...c.down.map(x => change(false, say(x)))], good = x => x.id === 'damage' || x.id === 'hp', up = [...c.up.filter(good), ...c.up.filter(x => !good(x))].map(x => change(true, say(x)));
+  const say = x => (full ? Math.abs(x.n) + (x.part ? '% ' : ' ') : '') + PART[x.id], lost = c.lost.map(id => change(false, does(id))), down = [...lost, ...c.down.map(x => change(false, say(x)))], good = x => x.id === 'damage' || x.id === 'hp', up = [...c.up.filter(good), ...c.up.filter(x => !good(x))].map(x => change(true, say(x)));
   const few = [...lost.slice(0, 1), ...must.map(x => change(false, say(x)))]; if (!few.length && rest.length) few.push(change(false, say(rest[0]))); if (bad) return few.length ? h('span', { cls: 'bg-vs' }, few) : '';
   return h('span', { cls: 'bg-vs' }, full ? [up, down].flat() : [set ? [] : up.slice(0, few.length > 1 || c.fresh.length && !few.length ? 1 : 2), few, set ? [] : c.fresh.slice(0, 1).map(id => h('span', { cls: 'new' }, h('i', { 'aria-label': 'New:' }, '✦'), L.KNACKS[id].name))].flat());
 }
