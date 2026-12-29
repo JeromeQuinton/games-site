@@ -56,10 +56,12 @@ function before(W, K, I, dt) {
   if (W.leap) return {}; if (!W.leaps || W.over) return I; const L = K.lead(W); if (L.down || L.dash > 0) return I;
   const px = W.leapAt ? (L.x - W.leapAt[0]) / dt : 0, py = W.leapAt ? (L.y - W.leapAt[1]) / dt : 0; W.leapAt = [L.x, L.y]; const mx = I.mx || 0, my = I.my || 0, m = hypot(mx, my);
   for (const s of W.leaps) for (const n of [0, 1]) {
-    const a = s.ends[n], b = s.ends[1 - n], d = hypot(L.x - a.x, L.y - a.y); if (d > 1.6) { s.ready[n] = true; if (s.on === n) { s.on = -1; s.still = 0; } continue; } if (d > REACH || !s.ready[n]) continue;
-    if (s.on !== n) { s.on = n; s.still = s.held = 0; } s.still += dt; const away = atan2(b.y - a.y, b.x - a.x), towards = m > .3 && cos(atan2(my, mx) - away) > .35; s.held = towards && px * cos(away) + py * sin(away) < 1.4 ? s.held + dt : 0; // pushing at the edge and getting nowhere, which walking past never does
-    if (s.held < .14 && !(m < .1 && s.still > .5)) continue;
-    const home = s.hidden && n === 1; if (!home && (!able(W, s.who) || !calm(W, K))) continue; // the way back out always works, whoever is standing
+    const a = s.ends[n], b = s.ends[1 - n], d = hypot(L.x - a.x, L.y - a.y); if (d > 1.6) { s.ready[n] = true; if (s.on === n) { s.on = -1; s.still = 0; } continue; } if (d > REACH) { if (s.on === n) { s.on = -1; s.still = s.held = 0; } if (!s.ready[n]) s.far = max(s.far || 0, d); continue; }
+    if (s.on !== n) { s.on = n; s.still = s.held = 0; } if (!s.ready[n]) { s.far = max(s.far || 0, d); if (s.far > .9 && d < .45) { s.ready[n] = true; s.still = 0; } } s.still += dt; const away = atan2(b.y - a.y, b.x - a.x), towards = m > .3 && cos(atan2(my, mx) - away) > .35; s.held = towards && px * cos(away) + py * sin(away) < 1.4 ? s.held + dt : 0; // pushing at the edge and getting nowhere, which walking past never does
+    // where you have just landed: a firm push goes straight back, and so does coming back to the post after a few steps. Only standing still there does nothing
+    const home = s.hidden && n === 1, quiet = calm(W, K); if (!home && (!able(W, s.who) || !quiet)) continue; // the way back out always works, whoever is standing
+    if (!quiet) { if (I.press || L.cool > 0 || L.charge > 0 || L.brace > 0) s.held = 0; if (s.held < 1) continue; } // with foes about, only a long push without a blow in it: nobody is carried off in the middle of a fight, and nobody is shut in by a foe who can't reach them
+    else if (s.ready[n] ? s.held < .14 && !(m < .1 && s.still > .5) : s.held < .3) continue;
     go(W, K, s, n); return {};
   }
   return I;
@@ -69,7 +71,7 @@ function go(W, K, s, n) {
   const l = K.standing(W).sort((p, q) => (q.id === s.who) - (p.id === s.who) || (q === L) - (p === L)), dir = atan2(b.y - a.y, b.x - a.x);
   const riders = l.map((u, i) => { const far = hypot(u.x - a.x, u.y - a.y) > 2.2, side = i ? (i % 2 ? .5 : -.5) * (i > 2 ? 2 : 1) : 0; let to = { x: b.x - sin(dir) * side, y: b.y + cos(dir) * side }; if (K.solid(W, to.x, to.y)) to = { x: b.x, y: b.y }; if (u === L) to = { x: b.x, y: b.y };
     u.fly = true; u.charge = 0; u.press = null; u.vx = u.vy = u.kx = u.ky = 0; u.dir = dir; return { u, from: far ? { x: a.x, y: a.y } : { x: u.x, y: u.y }, to, hop: 0, done: false, t: -i * GAP }; });
-  W.leap = { s, n, how: s.how, riders, T, hops, dir, a, b }; s.ready[1 - n] = false; K.say(W, 'leapgo', { how: s.how, who: s.who, x: a.x, y: a.y });
+  W.leap = { s, n, how: s.how, riders, T, hops, dir, a, b }; s.ready[1 - n] = false; s.on = -1; s.far = s.still = s.held = 0; K.say(W, 'leapgo', { how: s.how, who: s.who, x: a.x, y: a.y });
 }
 function after(W, K, dt) {
   const J = W.leap; if (!J) return; let left = 0;
