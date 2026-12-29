@@ -19,14 +19,26 @@ const roadHtml = (depth, best) => `${best > depth && road(depth, best).some(q =>
 
 // What is nearest from where the run ended. at: the depth that has to be reached, or for a lamp got past. Nearest first.
 function next(run, o) { const d = run.depth, best = num(o.best), before = num(o.before), n = every(), l = [], more = k => k === 1 ? 'One more depth' : `${k} more depths`;
-  if (o.lamps) { let L = Math.ceil(d / n) * n; while (o.lamps.includes(L)) L += n; const g = guardian(run, L); l.push({ at: L + .5, of: L, text: d === L ? past(run) ? 'The way to the tall lamp here was open.' : `Only ${low(g.name)} stood between you and the tall lamp here.` : `The tall lamp at depth ${L} has never been lit.` }); }
-  if (d < before) l.push({ at: before, of: before, text: `${more(before - d)} and you’d have matched your deepest, ${before}.` });
-  for (const w of o.wants || []) if (w.at > max(best, d)) l.push({ at: w.at, of: w.at, text: `${more(w.at - d)} ${w.text}.` });
-  return l.sort((a, b) => a.at - b.at); }
+  const close = o.save ? 3 : 0;
+  if (o.lamps) { let L = Math.ceil(d / n) * n; while (o.lamps.includes(L)) L += n; const g = guardian(run, L); l.push({ at: L + .5, of: L, text: d === L ? past(run) ? 'The way to the tall lamp here was open.' : `Only ${low(g.name)} stood between you and the tall lamp here.` : `The tall lamp at depth ${L} has never been lit.`, go: `The tall lamp at depth ${L} has never been lit.` }); }
+  if (d < before) l.push({ at: before, of: before, text: `${more(before - d)} and you’d have matched your deepest, ${before}.`, go: before - d > 3 ? '' : `You were ${['', 'one', 'two', 'three'][before - d]} short of your deepest last time.` });
+  for (const w of o.wants || []) if (w.at > max(best, d)) l.push({ at: w.at, of: w.at, text: `${more(w.at - d)} ${w.text}.`, go: w.go });
+  if (close && d === before) l.push({ at: d + 1, of: d + 1, text: 'One more depth and it would have been your deepest yet.' });
+  l.sort((a, b) => a.at - b.at); if (!close || l.length && l[0].at - d <= close) return l;
+  // Everything that lasts is a long way off, so name something small that is not: the next surprise, or a gift not carried this time.
+  const s = root.Below && root.Deep.BELOW ? surprise(d) : 0, g = s && s - d <= close ? null : spare(run, o.save); return [s && s - d <= close ? { at: s, of: s, text: `${more(s - d)} and you’d have met ${s > 20 ? 'two surprises at once' : 'one of the wood’s surprises'}.`, go: `There’s a surprise waiting at depth ${s}.` } : g && { of: 0, text: `Still in the wood, and not tried this time: ${g.name}.` }, ...l].filter(Boolean); }
+// The next depth with a rule of its own (below.js), and one of the gifts that change how you fight that this run went without.
+const surprise = d => { const f = root.Below.FIRST.find(x => x > d); if (f || d < 20) return f || 21; let n = d + 1; while (n % 5 === 0 || n % 5 === 2) n++; return n; };
+const spare = (run, save) => { const l = root.Deep.GIFTS.filter(g => g.way && !(run.gifts || []).includes(g.id) && (g.id !== 'chairs' || (save.party || []).length > 1)); return l[(num(run.seed) + run.depth) % l.length]; };
+// What the save already holds that a depth brings: the lights and the ornaments of the village.
+const wants = (save, R) => R ? [{ at: 3 * R.lanterns(save) + 3, text: 'and the village hangs up another light', go: `Depth ${3 * R.lanterns(save) + 3} hangs another light in the village.` }, ...R.ornaments(save).filter(o => o.by && o.by.deep && !o.mine).map(o => { const n = o.name[0].toLowerCase() + o.name.slice(1); return { at: o.need, text: `and the village can have ${n}`, go: `Depth ${o.need} brings the village ${n}.` }; })] : [];
+const lampsOf = save => Object.keys(save.lamps || {}).map(Number);
+// The same near thing, said on the way back in: from where the last run got to, or from the deepest if the last outing was something else.
+function aim(save, R) { const best = num((save.best || {}).deep), last = save.last || {}, d = last.k === 'deep' && num(last.n) ? min(num(last.n), best) : best; if (!d) return ''; const x = next({ depth: d, seed: 1, lands: 2, gifts: [] }, { best, before: best, lamps: lampsOf(save), wants: wants(save, R), save }).find(x => x.go); return x ? x.go : ''; }
 const verdict = (d, before) => !before && d < 3 ? 'Your first time down' : d > before ? 'Your deepest yet' : d === before ? 'As deep as you’ve ever been' : `Your deepest is ${before}`;
 const many = (n, one, lots = one + 's') => `${n} ${n === 1 ? one : lots}`;
 // Everything the last page says, as plain text; game.js draws it.
 function end(run, o) { const t = tally({ ...run, tally: run.tally && { ...run.tally } }), g = beaten(run); return { depth: run.depth, verdict: o.verdict || verdict(run.depth, num(o.before)), record: o.record ?? run.depth > num(o.before), part: !!t.part && o.foes == null, foes: num(o.foes ?? t.foes), guardians: g, lamps: t.lamps, buttons: o.buttons ?? t.buttons, finds: t.finds, best: t.best, carried: (run.gifts || []).filter(root.Deep.gift).length, gifts: [...new Set((run.gifts || []).filter(root.Deep.gift))], next: next(run, o).slice(0, 2) }; }
-root.Between = { guardian, beaten, tally, carried, took, lit, road, roadHtml, next, verdict, many, end, low };
+root.Between = { wants, lampsOf, aim, guardian, beaten, tally, carried, took, lit, road, roadHtml, next, verdict, many, end, low };
 if (typeof module !== 'undefined') module.exports = root.Between;
 })(typeof window === 'undefined' ? globalThis : window);

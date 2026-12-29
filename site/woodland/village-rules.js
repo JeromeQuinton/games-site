@@ -305,15 +305,17 @@ const letters = save => ((mail(save) || {}).got || []).map(g => letter(g.id, g.i
 function lately(save, done) { const v = own(save), l = v.life || (v.life = { done: null, last: '', at: -1, heard: [] }), fresh = done.filter(id => !(l.done || []).includes(id)); if (fresh.length) { l.recent = [...(l.recent || [l.last]), ...fresh].filter(Boolean).slice(-2); l.last = fresh[fresh.length - 1]; } l.done = done.slice(); if (l.at !== (save.outings || 0)) { l.at = save.outings || 0; l.heard = []; } return l; }
 // here: who is about today. Newest things first, then ordinary talk; each once until the next outing.
 const calmed = (save, p, id) => (save.trophies || []).includes(id) || (id === 'stag' && p.ch >= 1) || (id === 'starter' && !!(save.flags || {})['quest-millrace']);
+const cut = new Set; // homecomings in which two friends were interrupted: they leave it for another day
 function chats(save, p, here, set) {
   const l = own(save).life || { heard: [] }, t = (save.tales || [])[(save.tales || []).length - 1], out = [];
   const true_ = { quest: x => l.last === x || (l.recent || []).includes(x) || (l.done || []).includes('hundred-year-table') && l.done.includes(x), tale: x => !!t && t.id === x, calm: x => calmed(save, p, x), home: x => x === 'owl' ? owlHome(save) : open(save, p, x), flag: x => { const [f, is] = x.split('='); return (save.flags || {})[f] === is; }, deep: () => !!(save.best || {}).deep, nook: x => !!(((save.nooks || {}).seen || {})[x]), dish: x => !!(own(save).dishes || {})[x], set: () => !!set };
   for (const c of D.CHATS) { if (l.heard.includes(c.id)) continue; const [k, both = ''] = c.on.split(':'), [x, need] = both.split('&'); if (k && !true_[k](x) || need && !true_.flag(need)) continue; let who = c.say.map(s => s[0]); if (k === 'tale') { const other = here.find(h => h !== t.by && (save.heroes || []).includes(h)); who = who.map(w => w === '{by}' ? t.by : w === '{who}' ? t.who : other); } if (who[0] === who[1] || !who.every(w => here.includes(w))) continue; out.push({ id: c.id, rank: k === 'quest' ? (x === l.last ? 0 : (l.recent || []).includes(x) ? .5 : 2) : k === 'tale' ? 1 : k ? 2 : 3, say: c.say.map((s, i) => [who[i], s[1]]) }); }
+  const two = root.Pairs && !cut.has(save.outings || 0) && root.Pairs.next(save, here.filter(h => (save.heroes || []).includes(h)), 'home', () => 0); if (two) out.push({ id: 'pair:' + two.pair, pair: two, rank: .4, say: two.lines });
   // Nothing is said a second time while anything is still unsaid. After that, whatever was said longest ago comes round first.
   const said = l.said || [], fresh = out.filter(c => !said.includes(c.id));
   return fresh.length ? fresh.sort((a, b) => a.rank - b.rank) : out.sort((a, b) => said.indexOf(a.id) - said.indexOf(b.id)).slice(0, 6).map(c => ({ ...c, rank: 3 }));
 }
-const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.heard.includes(id)) l.heard.push(id); l.said = [...(l.said || []).filter(x => x !== id), id]; };
+const heard = (save, id) => { if (String(id).startsWith('pair:')) { cut.add(save.outings || 0); return; } const l = own(save).life; if (!l) return; if (!l.heard.includes(id)) l.heard.push(id); l.said = [...(l.said || []).filter(x => x !== id), id]; };
 // The way from one spot to another, along the paths.
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
