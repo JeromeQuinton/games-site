@@ -9,7 +9,10 @@ const REST = 12, TRIES = 2;  // how long to leave it after a change that didn't 
 let sharp = FULL, late = 0, usual = 0, trial = null, rest = 0, vain = 0, seen = 0, slow = 0;
 const change = to => { const was = sharp; sharp = to; late = 0; return was !== to; };
 const lower = from => { trial = { ...from, t: 0, time: 0, n: 0 }; return change(Math.max(LEAST, sharp - STEP)); };
+// How often the title and the map are drawn. They move slowly, so 30 pictures a second look the same as 60, and 15 are enough once nobody has touched the screen for a while. This saves battery and heat.
+let touched = 0; if (root.document) for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) root.document.addEventListener(e, () => { touched = performance.now(); }, { capture: true, passive: true });
 root.Smooth = {
+  pause(calm) { const quiet = performance.now() - touched; return calm && quiet > 2000 ? 500 : quiet > 20000 ? 62 : 30; },   // thousandths of a second between pictures. On a calm screen nothing on the map moves by itself
   get sharp() { return sharp; },
   // Call once a picture with its length in seconds. True means the sharpness has just changed. Late time is counted, not late pictures, so a very slow phone waits no longer than a fairly slow one.
   step(dt) {

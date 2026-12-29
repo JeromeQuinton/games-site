@@ -4,7 +4,8 @@
 const cover = document.getElementById('cover'), [still, live] = cover.querySelectorAll('canvas'), s = still.getContext('2d'), c = live.getContext('2d'), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches, KEY = 'cragmates-title';
 let d = 1, w = 0, h = 0, on = true; try { on = !sessionStorage.getItem(KEY); } catch { }
 function paint() { d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; for (const v of [still, live]) { v.width = w * d; v.height = h * d; } s.scale(d, d); Valley.paintTitle(s, w, h); if (quiet) loop(0); }
-function loop(t) { if (!on) return; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); Valley.scene(c, w, h, t / 1000); if (!quiet) requestAnimationFrame(loop); }
+let last = 0;
+function loop(t) { if (!on) return; if (t && t - last < Smooth.pause()) return requestAnimationFrame(loop); last = t; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); Valley.scene(c, w, h, t / 1000); if (!quiet) requestAnimationFrame(loop); }
 if (on) {
   addEventListener('resize', () => { if (on && w && (w !== innerWidth || h !== innerHeight)) paint(); });
   still.addEventListener('contextrestored', () => { if (on && w) paint(); });
