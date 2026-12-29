@@ -153,13 +153,54 @@
     for (const [x, y] of [[-42, -28], [22, -27.4]]) { oval(g, x, y, 4.6, 4.2, '#6e1526'); oval(g, x, y, 3.6, 3.2, '#d8324c'); oval(g, x - 1, y - 1, 1.6, 1.3, '#ff9db0'); }
   }
 
+  // ---- the library book: open in the middle, and flapping
+  const glide = (x, t, e) => 272 - sin(Math.min(1, e * 1.1) * 1.5) * 38 + sin(t * 2.5) * 4;
+  function shelves(g, x) { g.globalAlpha = 0.22; oval(g, x + 2, ROOF, 58, 4, INK); g.globalAlpha = 1; } // only its shadow
+  function volume(g, who, t, w) {
+    const a = sin(t * 5.4) * 0.15 + 0.03, up = -sin(t * 5.4) * 1.4; g.rotate(-0.04 + sin(t * 2.5) * 0.03); g.translate(0, up);
+    for (let i = 0; i < 4; i++) { const u = (t * 0.55 + i / 4) % 1; if (u > 0.94) continue; at(g, -58 - u * 30, -26 + u * 26 + sin(i * 5 + t * 2.4) * 4, sin(i * 3 + t * 3) * 0.7, () => { box(g, -6, -4.6, 12, 9.2, 1, INK); box(g, -4.9, -3.5, 9.8, 7, 0.4, '#fff6dc'); box(g, -3.4, -1.8, 6.8, 1, 0, '#b79a6a'); box(g, -3.4, 0.8, 5, 1, 0, '#b79a6a'); }); }
+    at(g, -4, 1, sin(t * 4) * 0.12, () => P(g, 'M2 -5 C-8 2 -18 -3 -30 3 L-29 -3 L-35 -6 C-22 -10 -10 -6 2 -11Z', '#2f8f8a', [], 1.8)); // the ribbon
+    const half = (s, f) => { g.save(); g.translate(0, -8); g.scale(s, 1); g.rotate(-a); f(s); g.restore(); };
+    for (const s of [-1, 1]) half(s, () => P(g, 'M0 0 C12 -15 36 -17 59 -19 L52 -35 C34 -34 13 -32 0 -17Z', grad(g, 0, 0, 58, 0, '#d9c08c', '#fff6dc', '#f3e3bb'), [['M13 -25.6 C24 -29 36 -29.6 48 -30.4 M14 -21.4 C26 -25.4 38 -26 50 -26.8 M15 -17 C28 -21.4 40 -22 52 -23', '#a98d5e', 1.4]], 2));
+    sit(g, who, 0, -19, t, w, 1, 0.03, 8);
+    for (const s of [-1, 1]) half(s, () => {
+      P(g, 'M0 6 C16 -3 40 -5 63 -10 L65 -3 C42 3 18 6 0 14Z', grad(g, 0, 0, 0, 14, '#d0454f', '#a3213a', '#6d1426'), [['M4 9.6 C20 2 42 0.6 62 -4.6', '#f0c766', 1.5]], 2.2);
+      P(g, 'M0 0 C12 -15 36 -17 59 -19 L61 -9.6 C38 -5 16 -4 0 8Z', grad(g, 0, -18, 0, 4, '#fffaf0', '#f3e3bb', '#c9a86c'), [['M0 2.8 C13 -11 36 -13.6 60 -15.6 M0 5.4 C14 -7.4 38 -9.6 60 -12.4', '#b79a6a', 1.1]], 2);
+    });
+    P(g, 'M-7 -5 C-4 -1 4 -1 7 -5 L6 6 C3 8 -3 8 -6 6Z', '#8d1c33', [['M-6 0 C-2 3 2 3 6 0', '#f0c766', 1.6]], 2);
+  }
+
+  // ---- the studio camera: on the end of its crane, still running
+  const lift = (x, t, e) => 280 - sin(Math.min(1, e) * 1.5) * 44 + sin(t * 1.9) * 3;
+  function boom(g, x, t) { // the arm comes up from the street, far behind, and is as long as the picture is wide
+    const e = 1 - Math.pow(1 - Math.max(0, Math.min(1, (t - 0.05) / 1.6)), 3), n = 1300;
+    at(g, x, lift(x, t, e) + 6, -0.34 + 0.1 * (1 - e) + sin(t * 1.9) * 0.012, () => {
+      box(g, -n, -9.4, n, 18.8, 3, INK); box(g, 2 - n, -7, n - 4, 14, 0, '#5a4650'); g.lineCap = 'round'; g.strokeStyle = '#f0c766'; g.lineWidth = 2.6; g.beginPath(); for (let q = -4, i = 0; q > -n; q -= 13, i++) g[i ? 'lineTo' : 'moveTo'](q, i % 2 ? -4 : 4); g.stroke();
+      box(g, 2 - n, -7.4, n - 4, 3.6, 0, '#f0c766'); box(g, 2 - n, 3.8, n - 4, 3.6, 0, '#c98a3c');
+    });
+  }
+  function dolly(g, who, t, w) {
+    const reel = (x, y, r) => at(g, x, y, t * 3.2, () => { oval(g, 0, 0, r + 1.6, r + 1.6, INK); oval(g, 0, 0, r, r, '#e3b768'); for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); oval(g, 0, -r * 0.55, r * 0.27, r * 0.27, INK); } oval(g, 0, 0, r * 0.2, r * 0.2, INK); });
+    g.rotate(sin(t * 1.9) * 0.02); L(g, 'M-34 -2 C-46 9 -50 -7 -62 1', INK, 4.4); L(g, 'M-34 -2 C-46 9 -50 -7 -62 1', '#5f9a94', 2); at(g, -63, 1, -0.3, () => { box(g, -6, -4.4, 9, 8.8, 2, INK); box(g, -4.8, -3.2, 6.6, 6.4, 1.2, '#efe3cb'); box(g, -10, -3, 5, 1.8, 0, INK); box(g, -10, 1.2, 5, 1.8, 0, INK); }); // pulled out on the way
+    P(g, 'M-8 -2 H12 L8 9 H-4Z', '#c98a3c', [], 2); P(g, 'M-38 -32 H8 V-22 H-38Z', '#4a1626', [], 1.8); sit(g, who, -16, -29, t, w, 0, 0.02, 7);
+    rod(g, 'M34 -4 V-28 M24 -5 L34 -16 L44 -5', '#d9a856', 3); P(g, 'M-42 -7 H54 V1 H-42Z', grad(g, 0, -7, 0, 1, '#8a7480', '#5a4650', '#3a2a34'), [['M-41 -5.2 H53', '#c9b0ba', 1.2]], 2);
+    P(g, 'M-41 -30 H11 L7 -6 H-37Z', grad(g, 0, -30, 0, -6, '#3fa09a', '#237572', '#124a4c'), [], 2.2); L(g, 'M-43 -30.6 H13', INK, 5.6); L(g, 'M-43 -30.6 H13', '#fbe7b2', 3.2);
+    box(g, -33, -24, 36, 14, 3, INK); box(g, -31.4, -22.4, 32.8, 10.8, 2, '#e0263a'); g.fillStyle = '#fff6e2'; g.font = "400 9px 'Lilita One',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('ON AIR', -15, -13.7);
+    // the camera: two reels, a lens and a lamp that is lit
+    reel(24, -65, 11); reel(45, -62, 8.4); P(g, 'M47 -49 L64 -56 V-27 L47 -34Z', grad(g, 46, 0, 64, 0, '#5a4650', '#2a1c26'), [['M60.6 -54 V-29', '#e3b768', 2.4]], 2); rod(g, 'M17 -36 L6 -40', '#d9a856', 2.4);
+    P(g, 'M16 -54 H48 C50 -54 51 -53 51 -51 V-31 C51 -29 50 -28 48 -28 H16 C14 -28 13 -29 13 -31 V-51 C13 -53 14 -54 16 -54Z', grad(g, 0, -54, 0, -28, '#e8963c', '#b9531f', '#6a2a12'), [['M16 -51 H48', '#ffd9a0', 1.4]], 2.2); oval(g, 33, -41, 7.6, 7.6, INK); oval(g, 33, -41, 5.8, 5.8, '#8fd6d8'); oval(g, 31, -43, 2, 2, '#f4fffb');
+    oval(g, 19, -47, 3.6, 3.6, INK); oval(g, 19, -47, 2.4, 2.4, t % 1 < 0.6 ? '#ff5a5a' : '#8d1c33');
+  }
+
   const RIDES = [
     { id: 'bicycle', name: 'Bicycle', full: 'Delivery Bicycle', goal: 'Bring home seven things in one run', won: r => goods(r).length >= 7, note: 'Usually it’s the parcels that go missing.', way: line, route: washing, draw: bicycle },
     { id: 'bath', name: 'Bath', full: 'Bath on Wheels', goal: 'Bring home two lost bags in one run', won: r => r.load.filter(i => i.bag).length >= 2, note: 'A clean getaway. The first one.', way: x => chute(x) - 14, route: slide, draw: bath },
     { id: 'train', name: 'Train', full: 'Steam Train', goal: 'Bring home eight different things in one run', won: r => new Set(goods(r).map(i => i.kind)).size >= 8, note: 'A goods train. The goods were somebody else’s.', way: x => rail(x) - 10.4, route: trestle, draw: train },
     { id: 'swan', name: 'Swan', full: 'Inflatable Swan', goal: 'Steal from three owners in one run', won: r => r.load.filter(i => i.treasure).length >= 3, note: 'Runs on a slow leak. So does everyone’s luck.', way: float, route: leak, draw: swan },
     { id: 'sedan', at: 'palace', name: 'Chair', full: 'Royal Sedan Chair', goal: 'Get saluted three times in one run at the Royal Palace', won: r => r.loc === 'palace' && r.stats.saluted >= 3, note: 'Two corgis, one direction. More or less.', way: strut, route: carpet, draw: sedan },
-    { id: 'cake', at: 'wedding', name: 'Cake', full: 'Runaway Wedding Cake', goal: 'Dance three times in one run at the Grand Wedding', won: r => r.loc === 'wedding' && r.stats.danced >= 3, note: 'The happy couple have been told it’s on its way.', way: table, route: feast, draw: gateau }
+    { id: 'cake', at: 'wedding', name: 'Cake', full: 'Runaway Wedding Cake', goal: 'Dance three times in one run at the Grand Wedding', won: r => r.loc === 'wedding' && r.stats.danced >= 3, note: 'The happy couple have been told it’s on its way.', way: table, route: feast, draw: gateau },
+    { id: 'book', at: 'library', name: 'Book', full: 'Flying Library Book', goal: 'Get a chasing guard shushed at the Grand Library', won: r => r.loc === 'library' && r.stats.shushed >= 1, note: 'Due back on Tuesday. It won’t be.', way: glide, route: shelves, draw: volume },
+    { id: 'camera', at: 'studio', name: 'Camera', full: 'Camera on a Crane', goal: 'Be on telly three times in one run at the Television Studio', won: r => r.loc === 'studio' && r.stats.lit >= 3, note: 'Smile. Everybody is watching you leave.', way: lift, route: boom, draw: dolly }
   ], byId = id => RIDES.find(o => o.id === id), plain = v => !!v && typeof v === 'object';
   // A run was banked: adds what it earned to rides and returns it.
   const earn = (rides, run) => { const got = RIDES.filter(o => !rides.includes(o.id) && o.won(run)); rides.push(...got.map(o => o.id)); rides.sort((a, b) => RIDES.findIndex(o => o.id === a) - RIDES.findIndex(o => o.id === b)); return got; };

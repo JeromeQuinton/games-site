@@ -184,8 +184,8 @@
   function street(news) {
     const kept = mode === 'street' && $('places').children.length ? $('places').scrollLeft : null; mode = 'street'; run = null; away = null; only('street'); document.documentElement.dataset.place = save.loc; const here = save.bags.filter(b => b.loc === save.loc), place = L[save.loc];
     $('news').textContent = news || place.rule; $('news').hidden = !news && save.runs > 2 && (innerHeight < 600 || save.rooms[save.loc].some(Boolean)); /* a very small phone has no room for it after the first runs */ $('street').classList.toggle('vet', save.runs > 2);
-    $('places').replaceChildren(...Object.entries(L).map(([id, l]) => { const open = save.keys.includes(id), b = el('button'); b.append(tileOf(id), el('span', '', l.name.replace('The ', ''))); if (!open) b.append(el('small', '', save.tried.includes(id) ? n(C.KEYS[id]) : 'Free')); b.setAttribute('aria-pressed', id === save.loc);
-      b.addEventListener('click', () => visit(id)); return b; })); along(kept);
+    const held = $('places').contains(document.activeElement); $('places').replaceChildren(...Object.entries(L).map(([id, l]) => { const open = save.keys.includes(id), b = el('button'); b.append(tileOf(id), el('span', '', l.name.replace('The ', ''))); if (!open) { const used = save.tried.includes(id); b.append(el('small', '', used ? n(C.KEYS[id]) : 'Free')); b.classList.toggle('shut', used); b.setAttribute('aria-label', `${l.name.replace('The ', '')}. ${used ? `Closed. The keys cost ${n(C.KEYS[id])}` : 'The first break-in is free'}`); } b.setAttribute('aria-pressed', id === save.loc);
+      b.addEventListener('click', () => visit(id)); return b; })); along(kept); if (held) $('places').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); /* the keyboard keeps its place */
     const top = Math.max(innerHeight < 600 ? 5 : C.T.top, ...here.map(b => b.floor)), rows = [];
     for (let f = top; f > 0; f--) {
       const label = C.isTop(f) ? place.top.name : C.isShow(f) ? place.names.show : '', li = el('li', label ? C.isTop(f) ? 'show top' : 'show' : ''); const signs = here.filter(b => b.floor === f).length, win = el('span', 'win'); if (label && signs < 2) win.append(el('span', '', signs ? label.replace(/^The /, '') : label)); li.append(el('b', '', f), win);
@@ -205,6 +205,7 @@
     for (const [id, on, out] of [['less', l, b => b.left < box.left - 8], ['more', r, b => b.right > box.right + 8]]) { const b = $(id); b.hidden = !on; if (on) b.setAttribute('aria-label', `${some([...p.children].filter(c => out(c.getBoundingClientRect())).length || 1, 'more building')} this way`); }
   }
   for (const [id, way] of [['less', -1], ['more', 1]]) $(id).addEventListener('click', () => { const p = $('places'); glide(p.scrollLeft + way * p.clientWidth * 0.66); });
+  $('places').addEventListener('focusin', e => { const b = e.target, p = $('places'); if (b.matches(':focus-visible')) glide(p.scrollLeft + b.getBoundingClientRect().left - p.getBoundingClientRect().left - (p.clientWidth - b.offsetWidth) / 2); }); // the keyboard brings a half-hidden one into view
   $('places').addEventListener('scroll', ends, { passive: true });
   const tiles = {}, tileOf = id => { if (!tiles[id]) { const c = tiles[id] = el('canvas'); c.width = 190; c.height = 161; Street.tile(c, id); } return tiles[id]; };
   // The card for the next thing to save up for.

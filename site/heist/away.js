@@ -91,7 +91,7 @@
   const gone = t => { const u = clamp((t - 0.35) / 2.1), k = max(0, t - 0.35); return 92 * (k < 0.6 ? k * k / 1.2 : k - 0.3) + 190 * (u - sin(u * TAU) / TAU); }; // how far the city has moved
   const TALL = { magpie: 119, velvet: 94, dapper: 128, flourish: 98 }, AIR = id => id in TALL;
   // How much height above the roofs' edge each needs, and how far they reach behind them: the camera steps back until all of it is in the picture. This is the one place where anything is made to fit.
-  const NEED = { magpie: 256, velvet: 230, dapper: 254, flourish: 236, bicycle: 232, bath: 250, train: 282, swan: 280 }, BACK = { velvet: 80, flourish: 156, bicycle: 92, bath: 143, train: 117, swan: 160, sedan: 122, cake: 170 };
+  const NEED = { magpie: 256, velvet: 230, dapper: 254, flourish: 236, bicycle: 232, bath: 250, train: 282, swan: 280, book: 240, camera: 254 }, BACK = { velvet: 80, flourish: 156, bicycle: 92, bath: 143, train: 117, swan: 160, sedan: 122, cake: 170, book: 100, camera: 84 };
   const across = (t, a) => a + (200 - a) * out((t - 0.05) / 1.35), SPAN = 62; // SPAN: half the length of a hop
   function hop(x) { let h = 0, d = 0; for (const p of HOPS) { const k = ((x - HOME - p) % FORE + FORE + FORE / 2) % FORE - FORE / 2; if (abs(k) < SPAN && x > HOME - 90) { h = cos(k / SPAN * PI / 2); d = -k / SPAN; } } return { h: h * 34, d }; }
   function place(id, t, top, a) { // where the feet are and how they lean

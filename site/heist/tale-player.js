@@ -58,11 +58,13 @@ function Book(story) {
   // Reading time: long enough for a slow reader, never shorter than the picture needs.
   // With somebody telling it, the page waits for the voice instead.
   const secs = p => { const i = story.pages.indexOf(p); return Math.max(p.secs || 0, Teller.has(i) ? Teller.need(i) : (p.words || '').split(/\s+/).length / 2.3 + 2.4); };
-  function fit() { const r = pic.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; document.dispatchEvent(new Event('repaint')); }
+  // Before the page has its shape the picture is only a sliver, and nothing can be drawn on that.
+  let room = false;
+  function fit() { const r = pic.getBoundingClientRect(); room = r.width >= 120 && r.height >= 120; const d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; document.dispatchEvent(new Event('repaint')); }
     // `under`: extra ground below a wide picture, for the words to lie on when the phone is sideways.
     const U = story.under && w > h * 1.1 ? story.under : 0; scale = Math.min(w / SW, h / (SH + U)); view = { w: w / scale, h: h / scale }; view.x = (SW - view.w) / 2; view.y = (SH + U - view.h) / 2; }
   function paint(p, time) { g.save(); g.setTransform(scale, 0, 0, scale, -view.x * scale, -view.y * scale); g.beginPath(); g.rect(view.x, view.y, view.w, view.h); g.clip(); p.draw(g, view, calm ? (p.still ?? secs(p) * .7) : time, { calm, scale }); g.restore(); }
-  function frame() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (page < 0) { paint({ draw: story.cover, still: 2 }, t); return; }
+  function frame() { if (!room) return; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (page < 0) { paint({ draw: story.cover, still: 2 }, t); return; }
     const p = story.pages[page], k = prev < 0 ? 1 : clamp(t / TURN); if (k >= 1) { prev = -1; paint(p, t); return; }
     // While a page turns, the old one is a still copy, so only one picture is ever being drawn.
     const old = () => g.drawImage(buf, view.x, view.y, view.w, view.h);
@@ -70,7 +72,7 @@ function Book(story) {
   // A slow phone gets a slightly softer picture instead of a jerky one, twice at most.
   let slow = 0, count = 0;
   const pace = ms => { if (ms > 250 || page < 0) return; slow += ms; if (++count < 45) return; if (slow / count > 25 && fine > .6) { fine *= .78; if (prev < 0) fit(); } slow = count = 0; };
-  function tick(now) { pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!frozen && !document.hidden) { if (!paused) t += dt; frame(); if (page >= 0 && !over && !paused) { Teller.keep(page, t); const s = secs(story.pages[page]); dots.children[page].style.setProperty('--k', clamp(t / s)); if (t >= s && !Teller.busy) go(page + 1); } } requestAnimationFrame(tick); }
+  function tick(now) { requestAnimationFrame(tick); pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!frozen && !document.hidden) { if (!paused) t += dt; frame(); if (page >= 0 && !over && !paused) { Teller.keep(page, t); const s = secs(story.pages[page]); dots.children[page].style.setProperty('--k', clamp(t / s)); if (t >= s && !Teller.busy) go(page + 1); } } }
   cover.onclick = () => { cover.hidden = true; document.body.classList.add('on'); go(0); };
   stage.onclick = e => { if (page < 0) return; if (over) return shut(); e.clientX < innerWidth * .28 ? go(Math.max(0, page - 1)) : go(page + 1); };
   addEventListener('keydown', e => { if (page < 0) return; if (e.key === 'ArrowRight') go(page + 1); else if (e.key === 'ArrowLeft') go(Math.max(0, page - 1)); else if (e.key === 'Escape') shut(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); hold(!paused); } });
