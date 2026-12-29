@@ -83,7 +83,7 @@ Effects.join(function (K) {
       // and back: three steps up to a warm chord, a pat on the lapel
       'we-guest': S => { S.duck(.6, 1.1); [2, 4, 5].forEach((k, i) => { S.note('clarinet', S.scale(k), i * .12, i > 1 ? .5 : .11, .26, { wet: .25 }); S.note('celesta', S.scale(k) + 12, i * .12, .5, .22, { wet: .35 }); }); S.chord.forEach((m, i) => S.note('strings', m + 12, .26, .75, .1, { wet: .4, pan: (i - 1) * .3 })); S.note('glock', S.scale(9), .42, .6, .2, { wet: .4 }); S.buf('cloth0', N.cloth(0), .3, .2); },
       'we-mend': (S, o) => S.note('celesta', S.scale([1, 2, 3][o.k || 0] ?? 3), 0, .35, .1 + (o.k || 0) * .02, { wet: .35 }), // the ring filling round your feet
-      'we-eye': S => { S.note('guitar', S.scale(4), 0, .12, .24, { wet: .2 }); S.note('guitar', S.scale(4) + 1, .1, .22, .2, { slide: .6, wet: .2 }); }, // somebody is looking
+      'we-eye': S => { const k = [4, 5, 3][turn('we-eye', 3)]; S.note('guitar', S.scale(k), 0, .12, .24, { wet: .2 }); S.note('guitar', S.scale(k) + 1, .1, .22, .2, { slide: .6, wet: .2 }); }, // somebody is looking
       'we-seen': (S, o) => Voices.sing(S, { who: 'wedding' + (/^(chief|dozy)$/.test(o.who) ? '-' + o.who : ''), mood: o.who === 'dozy' ? 'woke' : 'spot', vol: .9 }),
       'we-shriek': S => { S.duck(.4, .7); Voices.sing(S, { who: 'aunt', mood: 'weshriek', vol: 1, wet: .3 }); },
       // The First Dance
@@ -103,8 +103,8 @@ Effects.join(function (K) {
       'we-mothers': S => { S.duck(.65, 1.4); const c = S.chord; [[c[0] - 12, 0, -.7], [c[1] - 12, .42, .7]].forEach(([m, t, pan]) => { for (const up of [0, 12]) S.note('brass', m + up, t, .36, .26, { slide: 1, pan, wet: .3 }); S.note('tuba', m, t, .5, .36, { pan }); buf(S, 'we-stomp', {}, .5, { at: t, wet: .2 }); }); c.forEach(m => { S.note('brass', m, .86, .6, .16, { wet: .35 }); S.note('strings', m + 13, .86, .8, .06, { wet: .4 }); }); S.note('timp', c[0] - 12, .86, .9, .45); },
       'we-stamp': (S, o) => { const k = Math.min(3, o.k || 0); S.duck(.3, .35); buf(S, 'we-stomp', o, .62, { rate: 1.05 + k * .1 }); S.note('oboe', S.scale(3 + k), 0, .12, .24, { wet: .15 }); S.note('oboe', S.scale(5 + k), .1, .16, .26, { slide: 1, wet: .15 }); },
       'we-charge': (S, o) => { S.duck(.4, .6); buf(S, 'we-gallop', o, .6); S.note('brass', S.chord[0] - 12, 0, .55, .34, { slide: -3, wet: .2 }); S.note('tuba', S.chord[0] - 12, 0, .5, .3, { slide: -3 }); },
-      'we-tramp': (S, o) => buf(S, 'we-stomp', o, .2 * (o.near ?? 1), { rate: (o.k ? .92 : .8) + turn('we-tramp', 2) * .07 }),
-      'we-pew': (S, o) => { S.duck(.4, .5); buf(S, 'we-pew', o, .58, { wet: .25 }); }, 'we-thud': (S, o) => { buf(S, 'we-skirts', o, .3, { rate: .8 }); buf(S, 'thump', o, .6, { at: .05, rate: .75 }); S.note('timp', S.chord[0] - 12, .05, .3, .25); },
+      'we-tramp': (S, o) => buf(S, 'we-stomp', o, .2 * (o.near ?? 1), { rate: (o.k ? .92 : .8) + turn('we-tramp', 3) * .06 }),
+      'we-pew': (S, o) => { S.duck(.4, .5); buf(S, 'we-pew', o, .58, { wet: .25, rate: 1 + turn('we-pew', 3) * .07 }); }, 'we-thud': (S, o) => { buf(S, 'we-skirts', o, .3, { rate: .8 }); buf(S, 'thump', o, .6, { at: .05, rate: .75 }); S.note('timp', S.chord[0] - 12, .05, .3, .25); },
       'we-argue': S => { S.duck(.6, .9); buf(S, 'we-hats', {}, .74, { wet: .25 }); for (const [k, pan] of [[0, -.4], [1, .4]]) S.note('accordion', S.chord[0] + 12 + k, 0, .26, .26, { slide: -4, pan, wet: .2 }); S.note('timp', S.chord[0] - 12, 0, .7, .45); [7, 9, 6, 8].forEach((k, i) => S.note('celesta', S.scale(k), .3 + i * .1, .2, .13, { wet: .3 })); },
       // the owners: a dress and trainers, a scooter, and the punch
       'we-bride': (S, o) => { S.duck(.45, .9); buf(S, 'we-dash', o, .42, { at: .1, rate: .9 }); buf(S, 'we-skirts', o, .34, { at: .3 }); buf(S, 'we-dash', o, .46, { at: .62, rate: 1.1 }); S.note('strings', S.chord[0] + 12, 0, .8, .15, { slide: 1, wet: .3 }); S.note('strings', S.chord[1] + 12, 0, .8, .12, { slide: 2, wet: .3 }); },

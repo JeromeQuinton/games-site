@@ -69,7 +69,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 .card strong{display:block;font:400 19px/1.2 'Lilita One',system-ui,sans-serif}
 .card em{display:block;font:800 14px/1.35 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
 .card[aria-pressed=true]{border-color:var(--gold);background:#ffffff2e}
-.harder{display:grid;gap:7px;margin-top:9px;padding-top:11px;border-top:2px solid #c8964a80}.harder>strong{font:900 21px/1.1 var(--serif)}.harder p{margin:0}#cards,#tricks{display:grid;gap:7px}.card.lift{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:10px;align-content:center;min-height:118px;background:linear-gradient(100deg,#3a1c14,#6b3418)}.card.lift strong{align-self:end;color:#ffe0a0}.card.lift small{align-self:start}.card.lift canvas{grid-column:2;grid-row:1/3;width:92px;height:108px;align-self:center}.card.lift[aria-pressed=true]{background:linear-gradient(100deg,#7c1a2c,#a85a20)}.ahead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.ahead>span{display:flex;flex-direction:column;padding:4px 6px;border-radius:7px;background:#0005;font:600 13px/1.3 'Nunito Sans',system-ui,sans-serif}.ahead b{font-weight:800}.ahead i{font-style:normal}.ahead i:empty{display:none}.ahead u{text-decoration:none;font-weight:800;color:var(--gold)}.ahead .lost{font-weight:800}@media(max-height:680px){#sheet.pick.ways #stats{display:none}}
+.harder{display:grid;gap:7px;margin-top:9px;padding-top:11px;border-top:2px solid #c8964a80}.harder>strong{font:900 21px/1.1 var(--serif)}.harder p{margin:0}#cards,#tricks{display:grid;gap:7px}.card.lift{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:10px;align-content:center;min-height:118px;background:linear-gradient(100deg,#3a1c14,#6b3418)}.card.lift strong{align-self:end;color:#ffe0a0}.card.lift small{align-self:start}.card.lift canvas{grid-column:2;grid-row:1/3;width:92px;height:108px;align-self:center}.card.lift[aria-pressed=true]{background:linear-gradient(100deg,#7c1a2c,#a85a20)}.ahead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.ahead>span{display:flex;flex-direction:column;padding:4px 6px;border-radius:7px;background:#0005;font:600 13px/1.3 'Nunito Sans',system-ui,sans-serif}.ahead b{font-weight:800}.ahead i{font-style:normal}.ahead i:empty{display:none}.ahead u{text-decoration:none;font-weight:800;color:var(--gold)}.ahead .lost{font-weight:800}@media(max-height:680px){#sheet.well.ways #stats{display:none}}
 #tricks{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tricks p{grid-column:1/-1}
 #tricks .card{padding:8px}
@@ -78,7 +78,9 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 .story{list-style:none;margin:6px 0 0;padding:0;font:600 14px/1.35 'Nunito Sans',system-ui,sans-serif}
 .story li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid #ffffff38}
 .story b{white-space:nowrap}
+.card.mishap{overflow:hidden}.mishap>.scene{display:block;width:calc(100% + 26px)!important;max-width:none;height:72px!important;margin:-9px -13px 6px;object-fit:cover;background:#2b1216}.mishap>.scene.low{height:52px!important}.mishap.slim>.scene{height:56px!important;margin-bottom:5px}.mishap.slim>.scene.low{height:40px!important}#sheet .mishap>strong:nth-child(2),#wall .mishap>strong{font-size:17px;line-height:1.2;text-wrap:balance}.worth{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font:600 14px/1.35 'Nunito Sans',system-ui,sans-serif}.worth b{font-weight:800;color:var(--gold)}.gifts>.worth{display:flex;margin:0!important}
 .story i{display:block;font-weight:600;font-style:italic;opacity:.82}
+.mishap:has(>.whole){position:relative;scroll-margin:70px 0 calc(104px + env(safe-area-inset-bottom))}button.whole{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:inherit;background:none;box-shadow:none}button.whole::after{content:'';position:absolute;right:13px;top:14px;width:9px;height:9px;border:solid #ffe9b8;border-width:0 3px 3px 0;transform:rotate(45deg);filter:drop-shadow(0 1px 2px #000)}.open>button.whole::after{top:19px;transform:rotate(225deg)}.mishap>.story[hidden]{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two button{min-height:64px}
 #hud{position:fixed;inset:calc(5px + env(safe-area-inset-top)) 0 auto;margin:auto;width:min(430px,100%);padding:0 12px;display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:center;pointer-events:none}
@@ -120,7 +122,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #shop button[aria-pressed=true],#decor button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--gold)}
 #shop button[aria-pressed=true] em,#decor button[aria-pressed=true] em{color:#7a4a00}
 #shop .far,#decor .far{opacity:.86}
-#wall,#papers{display:grid;gap:7px}#roomNew{margin:0;padding:9px 11px;border-left:4px solid #ffc83d;border-radius:9px;background:#0004;font-size:15px;line-height:1.35}#allPapers{min-height:46px;font-size:17px}
+#wall,#papers{display:grid;gap:7px}#roomNew{margin:0;padding:9px 11px;border-left:4px solid #ffc83d;border-radius:9px;background:#0004;font-size:15px;line-height:1.35}#allPapers,#allStories{min-height:46px;font-size:17px}
 #styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#styles p{grid-column:1/-1;margin:0}#styles .card{padding:8px 6px;text-align:center}#styles strong{font-size:16px}#styles .stars{color:var(--gold)}
 .paper{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:3px 10px;align-items:center;background:#f7f0df;color:#241a26;border-color:#f7f0df;border-radius:3px}.paper .mast{grid-column:1/-1;border-bottom:2px solid #241a26;font:800 13px/1.5 'Nunito Sans',system-ui,sans-serif;text-align:center}.paper strong{font-size:21px;line-height:1.12;text-wrap:balance}.paper canvas{width:62px;height:72px;background:#d9cfb8;filter:grayscale(1) contrast(1.1)}
 #rooms{display:flex;gap:4px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;padding:6px 0;background:#10404a}#rooms button{position:relative;flex:1 1 auto;min-height:46px;padding:4px 1px;font-size:clamp(14px,4.4vw,19px)}#rooms button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}#rooms .new:after{content:"New";position:absolute;right:-3px;top:-8px;padding:1px 6px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 12px/1.35 'Nunito Sans',system-ui,sans-serif}
@@ -161,18 +163,27 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 @media(max-height:700px){#street #start{min-height:50px}#start span{height:50px}#start:before,#start:after{top:-1px}.trio button,.trio .own{min-height:52px;font-size:16px}#street{gap:4px}}
 
 #sheet .gifts{display:grid;gap:2px}.gifts strong~strong{margin-top:7px}@media(max-height:520px){.gifts>strong:first-child+small{display:none}#sheet .gifts{padding-top:6px;padding-bottom:6px}.gifts>div{margin-top:4px!important}#sheet .gifts canvas{width:34px;height:34px}#sheet .gifts button{padding-bottom:3px;min-height:90px}.gifts strong~strong{margin-top:0}}.gifts>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.gifts button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:112px;padding:5px 3px 8px;border-radius:9px;background:linear-gradient(#24606a,#123a45);color:#f7ecd2;border:2px solid #c8964a80;box-shadow:none;text-align:center;font:900 16px/1.12 var(--serif)}.gifts canvas{width:58px;height:58px}.gifts button small{font-size:14px;line-height:1.22;margin-top:3px}.gifts button[aria-pressed=true]{background:linear-gradient(#7c1a2c,#4d0f1d);border-color:#ffe0a0}.gifts button[aria-pressed=true]:after{content:"✓";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#ffe0a0;color:#2a1408;font:900 16px/22px system-ui,sans-serif}@media(max-height:600px){#cards .gifts{order:-1}.gifts canvas{width:44px;height:44px}.gifts button{min-height:96px}}.card.surprise{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 10px;align-items:center}.surprise canvas{width:54px;height:54px;grid-row:1/4}
+#casefile{display:grid;gap:7px;min-width:0}#casefile:empty{display:none}.card.club{border-left:5px solid #58c48a}.card.club em{color:#a9efc6!important}.card.club .where{margin-top:4px;opacity:.8;font-style:italic}.card.fold{position:relative;min-height:78px;padding-left:76px}.fold canvas{position:absolute;left:10px;top:8px;width:58px;height:58px}.fold:after{content:'Open';display:block;margin-top:3px;font:800 14px/1.3 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}.fold[aria-expanded=true]:after{content:'Close'}.fold:has(.mark) strong{padding-right:48px}.fold .mark{position:absolute;right:8px;top:8px;padding:1px 7px;border-radius:7px;background:#ffc83d;color:#2a1408;font:800 13px/1.4 'Nunito Sans',system-ui,sans-serif}.postbody{display:grid;gap:7px}.postbody[hidden],.boardbody[hidden]{display:none}.postbody p{margin:0}
+.boardbody{position:relative;padding:14px 8px 12px;border:7px solid #7a4a26;border-radius:6px;background:radial-gradient(#8a5a2c66 1px,#0000 1.6px) 3px 5px/11px 13px,radial-gradient(#e9c08a66 1px,#0000 1.6px) 8px 2px/17px 11px,#c08a50}.boardbody ul{list-style:none;margin:0;padding:0;display:grid;font-size:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:16px 9px;align-items:start}.boardbody li{position:relative;z-index:1;padding:11px 7px 8px;background:#fbf3dc;color:#2a1408;box-shadow:0 3px 5px #0006;font:600 14px/1.28 'Nunito Sans',system-ui,sans-serif;overflow-wrap:anywhere}.boardbody li:nth-child(4n+1){transform:rotate(-1.6deg)}.boardbody li:nth-child(4n+2){transform:rotate(1.2deg) translateY(7px)}.boardbody li:nth-child(4n+3){transform:rotate(1.7deg)}.boardbody li:nth-child(4n){transform:rotate(-1deg) translateY(6px)}.boardbody li canvas{display:block;width:100%;height:auto}.boardbody li b{display:block;margin-top:3px;font:italic 900 17px/1.12 var(--serif);color:#a3233a}.boardbody li.done b{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#2a140899}.boardbody li.done:after{content:'It was you ✓';display:block;margin-top:3px;font:900 16px/1.1 var(--serif);color:#1f6a48}.boardbody svg{position:absolute;left:0;top:0;pointer-events:none}.boardbody .front{z-index:2}.boardbody path{fill:none;stroke:#d32f3f;stroke-width:2}.boardbody circle{fill:#d32f3f;stroke:#5e0f1a;stroke-width:1.5}
 /* the art deco look over every sheet, card and button */
 :root{--serif:Alegreya,Georgia,serif;--brass:#c8964a;--navy:#0c2029}
 button{font:800 20px/1.1 var(--serif);font-variant-numeric:lining-nums;background:linear-gradient(#17414b,#0c2831);color:#f7ecd2;border:2px solid var(--brass);border-radius:9px}
 button.go{background:linear-gradient(#fff0b8,#f0c55e 42%,#d9982f 82%,#f0cd74);color:#4a0d18;border-color:#6b431b;font-style:italic;font-weight:900}
 .stick .go{font-size:27px;box-shadow:0 4px 0 #6b431b}
 h1,h2{font-family:Limelight,var(--serif);letter-spacing:.01em}h2{font-size:27px;line-height:1.12;color:#ffe9b8}h3{font:900 23px/1.1 var(--serif);color:#ffe9b8;display:flex;align-items:center;gap:10px}h3:after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,var(--brass),#c8964a00)}.row h3{flex:1}
-dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-numeric:lining-nums}.card strong,#styles strong,#tricks strong{font-size:20px}dd{font-size:25px;color:#ffe9b8}#purse{font-size:24px}
+dd,.card strong,#purse{font-family:var(--serif);font-weight:900;font-variant-numeric:lining-nums}.card strong,#styles strong,#tricks strong{font-size:20px}dd{font-size:25px;color:#ffe9b8}@media(max-width:380px){#sheet dd.long{font-size:19px;line-height:29px}}#purse{font-size:24px}
 .card,#shop button,#decor button,#thieves button,.drop{background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}
 .card[aria-pressed=true]{background:linear-gradient(#7c1a2c,#4d0f1d);border-color:#ffe0a0}
 #thieves button{font-size:18px}#thieves button[aria-pressed=true],#shop button[aria-pressed=true],#decor button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}
 #hideout{background:radial-gradient(120% 60% at 50% 0,#16505a,#0a2028 70%,#081820)}#room{border:2px solid var(--brass);border-radius:9px}
 #sheet{background:linear-gradient(#0000 0,#0a1c24 46%)}#sheet.free{background:linear-gradient(#0000 24%,#0a1c24 46%)}#sheet.solid{background:radial-gradient(120% 60% at 50% 0,var(--deep),#081820)}#sheet.pick{background:linear-gradient(#0a1c2499 0,#0a1c24 32%)}
+/* the stairwell: what is at risk and what is on offer, one figure under the other */
+.well #title{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 9px;align-items:center;padding:4px 11px 4px 7px;border:2px solid #c8964a80;border-radius:9px;background:#06141bd9;font:900 20px/1.15 var(--serif)}.well #title canvas{width:44px;height:44px;grid-row:1/4}.well #title:not(:has(small)) canvas{grid-row:1}.well #title small{grid-column:2/-1;grid-row:2;font:600 14px/1.25 'Nunito Sans',system-ui,sans-serif;color:var(--cream)}.well #title .mine{grid-row:3;font-weight:800;color:#8ff0ea}
+.well #title b,.sum b{font:900 27px/1 var(--serif);font-variant-numeric:lining-nums;color:#ffe9b8}.well #lead:not([hidden]){font-size:15px;line-height:1.3}.well #tricks:empty{display:none}#sheet.pick.well dl{display:flex;justify-content:space-between;padding:0 11px;border:0;background:none}#sheet.well dl div{flex-direction:row;align-items:center;gap:7px}#sheet.well dd{font-size:18px}
+.offer{display:flow-root}.offer{position:relative}.offer:before{content:attr(data-sum);float:right;visibility:hidden;height:40px;padding-left:46px;font:900 27px/1 var(--serif);font-variant-numeric:lining-nums}.ways .offer:before{min-width:86px}.sum{position:absolute;right:11px;top:8px;display:grid;grid-template-columns:auto auto;gap:0 6px;align-items:center;justify-items:end}.sum canvas{width:32px;height:32px;grid-row:1/3}.sum b,.sum i{grid-column:2}.sum i{font:600 14px/1.15 'Nunito Sans',system-ui,sans-serif}.well .lift small b{font:900 20px/1 var(--serif);color:#ffe9b8}
+.well .card[aria-pressed]{position:relative}.well .card[aria-pressed=true]:after{content:"✓";position:absolute;left:-7px;top:-8px;width:21px;height:21px;border-radius:50%;background:#ffe0a0;color:#2a1408;font:900 15px/21px system-ui,sans-serif;text-align:center}
+.well .ahead{margin-top:4px}@media(max-width:379px){.sum canvas{display:none}.offer:before{padding-left:8px}.offer>strong,.well #title{font-size:18px}.well #title{grid-template-columns:38px minmax(0,1fr) auto}.well #title canvas{width:38px;height:38px}}@media(min-width:400px){.well .drop small{white-space:nowrap}}
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){#sheet.well{display:grid;grid-template:auto auto auto auto minmax(min-content,1fr) auto/minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px 14px;padding-left:max(14px,calc(50% - 400px));padding-right:max(14px,calc(50% - 400px))}#sheet.well>*{width:auto;grid-column:1}#sheet.well #title{margin:0}.well .drop{font-size:16px;padding:0 10px}.well .drop span{white-space:nowrap}#sheet.well #cards{grid-column:2;grid-row:1/-1}#sheet.well .two{grid-row:6;align-self:end}#sheet.well:has(#tricks .card) #tricks{grid-column:2;grid-row:1/4}#sheet.well:has(#tricks .card) #cards{grid-row:4/-1}}
 #sheet.free h2,#sheet.free #lead{text-shadow:0 1px 6px #0a1c24,0 0 3px #0a1c24}#sheet.pick #left{background:linear-gradient(#2f9a96,#17606a);color:#fffaf0;border-color:#8fe0d8}#sheet dl,#sheet.pick dl{padding:8px 13px;border-radius:9px;background:#06141bb0;border:1.5px solid #c8964a80}
 #lesson>div{background:linear-gradient(#fff6dc,#ecd6a4);border:3px solid var(--brass);border-radius:12px;box-shadow:0 0 0 3px #1c1019,0 8px 22px #000a}#lesson h2,#lesson h3{color:#5d1022}#lesson h3:after{content:none}#lesson canvas{background:radial-gradient(#2f7f82,#0f3a42);border:2px solid var(--brass);border-radius:9px}
 #hud b{font:900 25px/1 var(--serif);font-variant-numeric:lining-nums}#hud #cash{font-size:29px}#hint{background:#0a1c24f2;border:1.5px solid #c8964a90}#move{background:conic-gradient(#ffd666 calc(var(--n,0)*1%),#ffffff2e 0)}#move canvas,#about canvas{background:radial-gradient(#b8304b,#5d1022)}
@@ -216,6 +227,9 @@ button.paper{font-weight:600;padding:9px 13px}.paper .mast{grid-row:1;text-align
 @media(max-height:600px){.jleaf .jpic{width:66%;margin:0 auto}}
 @media(max-height:480px) and (min-width:520px){.jbook{width:min(680px,100%)}.jleaf{display:grid;grid-template-columns:42% minmax(0,1fr);grid-auto-rows:min-content;column-gap:14px}.jleaf>*{grid-column:2}.jleaf .jpic{grid-column:1;grid-row:1/9;width:100%}#journal .jleaf h3{margin-top:0}}
 button.jnew{text-align:left}
+.opts h3{margin-top:8px}.opts .card strong{font-size:19px}.said:empty{display:none}.said{padding:9px 12px;border-left:4px solid var(--gold);border-radius:4px;background:#06141b;font-weight:700}#title:focus{outline:0}
+.code{width:100%;min-height:96px;padding:10px;border:2px solid var(--brass);border-radius:9px;background:#06141b;color:#f7ecd2;font:600 16px/1.35 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;word-break:break-all;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.code:focus{outline:3px solid #fff;outline-offset:2px}
+.both{width:100%;table-layout:fixed;border-collapse:collapse;font-size:17px;font-variant-numeric:lining-nums tabular-nums}.both th,.both td{padding:7px 6px;border-bottom:1.5px solid #c8964a60;text-align:right;overflow-wrap:anywhere}.both th:first-child{text-align:left}.both tr:first-child th{color:#ffe9b8;vertical-align:bottom}.both th:first-child{width:35%}@media(max-width:340px){.both{font-size:16px}.both th,.both td{padding:3px 4px}.both tr:first-child th{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -243,7 +257,7 @@ button.jnew{text-align:left}
 <canvas id="room" width="1200" height="810" aria-label="Shelves showing the loot you have banked"></canvas>
 <div id="chat" hidden></div>
 <h3>Thieves</h3>
-<p class="small">Tap one to play as them. Banked loot earns them stars. Jobs bring in new thieves.</p>
+<p class="small">Tap one to play as them. <span id="crewHelp">Banked loot earns them stars. Jobs bring in new thieves.</span></p>
 <div id="thieves"></div>
 <div id="about" class="card"></div>
 <div id="clothes" role="group" aria-label="Clothes" hidden></div>
@@ -262,7 +276,7 @@ button.jnew{text-align:left}
 <p id="shopLine" class="small" role="status"></p>
 <div id="shop"></div>
 </div>
-<div class="den" data-room="journal"><div id="journal"></div></div>
+<div class="den" data-room="journal"><div id="casefile"></div><div id="journal"></div></div>
 <div class="den" data-room="museum">
 <h3>Museum of Mistakes</h3>
 <p id="oopsLine" class="small"></p>
@@ -331,8 +345,11 @@ button.jnew{text-align:left}
 <script src="cabinet.js"></script>
 <script src="den.js"></script>
 <script src="feel.js"></script>
+<script src="antics.js"></script>
 <script src="framed.js"></script>
+<script src="peep.js"></script>
 <script src="gifts.js"></script>
+<script src="slapstick.js"></script>
 <script src="cake.js"></script>
 <script src="outfits.js"></script>
 <script src="costumes-a.js"></script>
@@ -340,6 +357,7 @@ button.jnew{text-align:left}
 <script src="costumes-c.js"></script>
 <script src="palace.js"></script>
 <script src="royals.js"></script>
+<script src="landmarks.js"></script>
 <script>Deco.dress(Sprites, Scenery); Outfits.dress(Sprites, Deco)</script>
 <script src="press.js"></script>
 <script src="journal.js"></script>
@@ -347,6 +365,21 @@ button.jnew{text-align:left}
 <script src="vane.js"></script>
 <script src="wedding-vane.js"></script>
 <script src="house-palace.js"></script>
+<script src="society.js"></script>
+<script src="society-art.js"></script>
+<script src="society-board.js"></script>
+<script>if (!window.Society || !window.SocietyBoard) { Society = { load: o => ({ club: o && o.club && typeof o.club === 'object' ? o.club : {} }), after: () => null, says: () => null, news: () => false, seen() {}, looked() {} }; SocietyBoard = { show() {} }; } // the story sits out when a file of it is missing, and nothing else minds
+</script>
+<script src="carry.js"></script>
+<script src="mishap.js"></script>
+<script>
+  // Stand-ins for files that only change how things look, in case one didn't load: the game is played, drawn and saved without it.
+  if (!window.Antics) window.Antics = { under() {}, over() {}, lean() {}, shift: () => ({ x: 0, y: 0 }) };
+  if (!window.Peep) window.Peep = { thief: (g, who, run, t, view, o) => Sprites.thief(g, who, o) };
+  if (!window.Slapstick) window.Slapstick = { shown: (run, d) => d, put: (g, d, draw) => draw(g), owned: (run, o, still, paint, g, id, q) => paint(g, id, q) };
+  if (!window.Landmarks) window.Landmarks = { ready() {}, floor() {}, wall() {} };
+  if (!window.Mishap) window.Mishap = { card(chain, { value = chain.reduce((s, c) => s + c.add, 0), weight = 5, tag, small } = {}) { const d = document.createElement('div'), c = chain.at(-1), put = (t, s) => { const e = document.createElement(t); e.textContent = s; d.append(e); }; d.className = 'card mishap'; put('strong', `${c.cpu ? c.name : 'You'} lost it on floor ${c.floor}`); put('small', `Worth ${Math.round(value).toLocaleString('en-GB')}, weighs ${weight}`); for (const s of [tag, small]) if (s) put('small', s); return d; } };
+</script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -29,5 +29,43 @@
       clear() { gaps.length = at = 0; }
     };
   }
-  root.Feel = { fly, star, pace };
+  // The one signal for a narrow escape, read by anything that wants to show relief. why: 'hand' (a chaser within reach of you falls behind), 'light' (a guard who had
+  // half noticed you loses sight of you), 'leap' (you land a leap begun while chased), 'shave' (the rules' own Close shave: a chaser gives up), 'stairs' (you reach the
+  // stairs while chased). ago: seconds since. 'hand' and 'light' come at most every two seconds and never beside a tip. Reads the run after each step and never writes to it.
+  const narrowEscape = { why: '', ago: 99 };
+  const HAND = 26, GONE = 9, LIGHT = 0.45, FELL = 0.12;
+  function narrow() {
+    const kept = new WeakMap(); let rest = 0, bold = false;
+    const tell = s => { narrowEscape.why = s.why; narrowEscape.ago = 0; rest = 2; return s; };
+    return (run, dt, evs) => {
+      rest -= dt; if (evs.some(e => e.type === 'tip' || e.type === 'caught' || e.type === 'spotted' || e.type === 'bonk')) rest = Math.max(rest, 0.6);
+      let out = null, sure = null; const F = run.floor;
+      for (const e of evs) { if (e.type === 'leap') bold = !!e.hunted; else if (e.type === 'land') { if (bold) sure = { why: 'leap' }; bold = false; } else if (e.type === 'tip' && (e.why === 'shave' || e.why === 'escape')) sure = { why: e.why === 'shave' ? 'shave' : 'stairs' }; }
+      for (const list of [F.guards, F.owner ? [F.owner] : [], F.mob]) for (const g of list) {
+        const d = Math.hypot(g.x - run.x, g.y - run.y), a = g.alert || 0; let m = kept.get(g); if (!m) kept.set(g, m = { near: 99, top: 0, was: 0, x: 0, y: 0 });
+        if (g.dizzy > 0 || g.ghost || g.mode === 'sleep' || run.leap || run.power || run.stun > 0) { m.near = 99; m.top = 0; m.was = a; continue; }
+        if (g.mode === 'chase' && d < HAND && d < m.near) m.near = d; else if (d > 70) m.near = 99;
+        if (m.near < 99 && d > m.near + GONE) { m.near = 99; out = out || { why: 'hand', g }; }
+        if (g.mode === 'chase' || m.was - a > 0.1) m.top = 0; else if (a > m.top) m.top = a; else if (m.top >= LIGHT && a < m.top - FELL) { m.top = 0; out = out || { why: 'light', g }; }
+        m.was = a;
+      }
+      if (run.over) { bold = false; return null; } return sure ? tell(sure) : out && rest <= 0 ? tell(out) : null;
+    };
+  }
+  // One soft push of the view and back, never a shake. Quick out, slow home.
+  function nudge() { let t = 1, x = 0, y = 0; return { go(dx, dy, k) { const d = Math.hypot(dx, dy) || 1; x = dx / d * k; y = dy / d * k; t = 0; }, tick(dt) { t = Math.min(1, t + dt / 0.38); }, get x() { return x * Math.sin(Math.PI * Math.sqrt(t)); }, get y() { return y * Math.sin(Math.PI * Math.sqrt(t)); } }; }
+  // A ring of dust puffs rolling out along the floor and thinning away. One entry, however many puffs. gold: a few glints among them.
+  const dust = (x, y, n, wide, r = 5, gold = 0) => ({ x, y, t: 0, life: 0.45, draw(g, u) {
+    const e = 1 - (1 - u) ** 3, far = 9 + wide * e, dot = (i, m, k, up, size, c) => { const a = i * TAU / m + n; g.fillStyle = c; g.beginPath(); g.arc(x + Math.cos(a) * far * k, y + Math.sin(a) * far * k * 0.45 - up, size, 0, TAU); g.fill(); };
+    g.save(); g.globalAlpha = 0.8 * (1 - u) ** 1.3; for (let i = 0; i < n; i++) dot(i, n, 0.85 + i * 7 % 4 * 0.1, 3 * e, r * (0.6 + 0.6 * e) * (0.8 + i % 3 * 0.2), '#fff6e2'); for (let i = 0; i < gold; i++) dot(i + 0.4, gold, 1.1, 26 * Math.sin(u * Math.PI), 3 * (1 - u) + 0.6, '#ffd23f'); g.restore();
+  } });
+  // A throw that hits is seen to hit: the item is at their head within a tenth of a second, while everything holds still for the blow, and drops to where the rules put it.
+  const flying = new WeakMap(), SOAR = 0.1;
+  function hurl(l, foe) {
+    const a = { x: l.from.x, y: l.from.y - 24 }, b = { x: foe.x, y: foe.y - 40 }, it = { ...l, x: 0, y: 0, on: false }, p = { x: l.x, y: l.y, t: 0, life: 0.4 }; flying.set(l, p);
+    p.draw = g => { const up = Math.min(1, p.t / SOAR), k = Math.max(0, (p.t - SOAR) / (p.life - SOAR)), x = up < 1 ? a.x + (b.x - a.x) * up : b.x + (l.x - b.x) * k, y = up < 1 ? a.y + (b.y - a.y) * up : b.y + (l.y - b.y) * k * k - Math.sin(k * Math.PI) * 12; g.save(); g.translate(x, y); g.rotate(up < 1 ? up * 2 : 2 - 2 * k); root.Scenery.item(g, it, 0); g.restore(); };
+    return p;
+  }
+  const aloft = l => { const p = flying.get(l); return !!p && p.t < p.life; };
+  root.Feel = { fly, star, pace, narrowEscape, narrow, nudge, dust, hurl, aloft };
 })(typeof window === 'undefined' ? globalThis : window);

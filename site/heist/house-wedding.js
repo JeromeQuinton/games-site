@@ -14,7 +14,7 @@
     guest(e, S, run) { S.pop(inside(run.x, 60, 300), run.y - 96, 'A guest again', MINT); S.burst(run.x, run.y - 20, 12); S.buzz([15, 25, 15]); },
     shriek(e, S, run) { S.shake(0.3); S.buzz([50, 30, 70]); ringed(S, e.x, e.y - 16, 250, 0.7); if (once(run, 'shriek')) S.hint('A great-aunt saw you take it. The ushers are coming!', 4); },
     whirl(e, S, run) { S.buzz([25, 60, 15, 60, 15]); S.shout(inside(e.x, 70, 290), e.y - 84, 'Shall we?', HAT, 26); if (once(run, 'whirl')) S.hint('Push the way you want to fly.', 2.5); },
-    flung(e, S) { S.buzz(25); S.shake(0.15); S.shout(inside(e.x, 60, 300), e.y - 62, 'Wheee!', GOLD, 34); S.burst(e.x, e.y - 10, 10); },
+    flung(e, S) { S.buzz(25); S.shake(0.15); S.shout(inside(e.x, 60, 300), e.y - 62, 'Round we go!', GOLD, 34); S.burst(e.x, e.y - 10, 10); },
     whirled(e, S, run) { S.star(run.x, run.y - 68, 38, '#ffd9d2'); S.hold(0.1); S.shake(0.4); S.buzz([60, 40, 90]); S.shout(inside(run.x, 90, 270), run.y - 50, 'Mind my toes!', '#ff8a9d', 28); S.burst(run.x, run.y - 14, 14); if (e.lost) S.hint('You dropped something. Go back for it, or run?', 4); },
     polka(e, S) { S.hold(0.18); S.shake(0.4); S.buzz([40, 30, 60]); S.after(300, () => S.shout(180, 250, 'RUN!', GOLD, 64)); S.hint('The band has struck up a polka, and the swan is melting. Get to the stairs!', 4); },
     melt(e, S, run) { const left = Math.round(e.ice * 100), y = run.y - 82; if (!S.calm()) for (let i = 0; i < 3; i++) S.spark(run.x, run.y - 40, '#bfe9fb', 60, 0.6, 2.5); if (left === 50) S.pop(inside(run.x, 90, 270), y, `Half melted. Now ${S.n(e.v)}`, ICE); else if (left === 40) S.pop(inside(run.x, 90, 270), y, `Mostly puddle. Still ${S.n(e.v)}`, ICE); else if (left % 10 === 0) S.pop(inside(run.x, 90, 270), y, `Now ${S.n(e.v)}`, ICE); },

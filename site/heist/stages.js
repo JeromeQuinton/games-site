@@ -207,7 +207,7 @@
     // True when this stage has painted its own floor.
     floor(id, g, F) { const f = plain(F) && FLOOR[id][lookOf(F)]; if (f) { f(g); if (lookOf(F) === 3) moonlight(id, g, F); g.lineCap = 'butt'; } return !!f; },
     // Dog, vault and dark floors keep their own carpet, laid as a great rug with the stage's floor showing round it.
-    edge(id, g, F) { const s = lookOf(F), f = s && !plain(F) && FLOOR[id][s]; if (!f) return; const p = new Path2D(); p.rect(0, 0, W, H); p.roundRect(41, 51, 278, 458, 6); g.save(); g.clip(p, 'evenodd'); f(g); g.restore(); g.lineCap = 'butt'; for (const [c, w, d] of [['#0a0810a0', 7, 0], [TRIM[id][s][1], 2.6, 0], [TRIM[id][s][1] + '90', 1, 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.roundRect(41 + d, 51 + d, 278 - d * 2, 458 - d * 2, 6); g.stroke(); } },
+    edge(id, g, F) { root.Landmarks.floor(id, g, F); const s = lookOf(F), f = s && !plain(F) && FLOOR[id][s]; if (!f) return; const p = new Path2D(); p.rect(0, 0, W, H); p.roundRect(41, 51, 278, 458, 6); g.save(); g.clip(p, 'evenodd'); f(g); g.restore(); g.lineCap = 'butt'; for (const [c, w, d] of [['#0a0810a0', 7, 0], [TRIM[id][s][1], 2.6, 0], [TRIM[id][s][1] + '90', 1, 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.roundRect(41 + d, 51 + d, 278 - d * 2, 458 - d * 2, 6); g.stroke(); } },
     wall(id, g, F) { const f = WALL[id][lookOf(F)]; if (f) f(g, F); return !!f; },
     trim(id, F, was) { const t = TRIM[id][lookOf(F)]; return t ? t.slice(0, 2) : was; },
     light(id, F, was) { const t = TRIM[id][lookOf(F)]; return t ? t[2] : was; },

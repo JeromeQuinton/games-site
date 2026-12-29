@@ -142,6 +142,7 @@ function cue(name, o, e, run, thief) {
   const own = OWN[run.loc] && OWN[run.loc].cue && OWN[run.loc].cue(name, { ask, me, x, by, who: g, boss, o, e, run }); if (own !== undefined) return own;
   if (name === 'grab') { held = held > 0 ? held - 1 : rand() < .5 ? 0 : 1; if (held) return null; const a = ask(me, 'good', { x, after: .1 }); held = a ? 2 : 0; return a; }
   if (name === 'bag' && bags++ % 2) return null; if (name === 'treasure' || name === 'bag') return ask(me, 'prize', { x, after: .1 }); if (name === 'escape') return ask(me, 'away', { after: .15 }); if (name === 'caught') return ask(me, 'hurt', { after: .05 }, 'caught');
+  if (name === 'phew') return ask(me, 'good', { x, after: .05 }, 'lose'); // a chirp of relief
   if (name === 'swapped') return ask(me, 'reveal', { x, after: .1 });
   if (POWER.has(name)) return ask(me, 'power', { x, after: .12 }); if (OUCH.has(name)) return ask(me, 'hurt', { x, after: .04 });
   if (e.type === 'rivalHit') return ask('rival', 'hit', { x, after: .06 }); if (name === 'rival' || name === 'rival-take') return ask('rival', 'hello', { x }); if (name === 'rival-out') return ask('rival', 'out', { x });

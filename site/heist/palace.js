@@ -164,7 +164,7 @@
     floor(g, F) {
       const s = now = of(F), plain = !['dog', 'vault', 'dark'].includes(F.kind); FLOOR[s](g); g.lineCap = 'butt'; if (!plain) { rug(g, F.kind); for (const [c, w, d] of [['#0a0810a0', 7, 0], [TRIM[s][1], 2.6, 0], [G + '80', 1, 5]]) line(g, 41 + d, 51 + d, 278 - d * 2, 458 - d * 2, 6, c, w); }
       if (s === 3 && plain) { g.save(); g.globalCompositeOperation = 'lighter'; for (const x of BAYS) if (free(F, x, 12) && (BAYS.indexOf(x) + F.f) % 2) for (const k of [-1, 1]) { const a = x + k * 7, d = (x - 180) * 0.06 - 14; g.fillStyle = grad(g, 0, 0, 0, 92, '#7fa6ee38', '#7fa6ee00'); g.beginPath(); g.moveTo(a - 6, 0); g.lineTo(a + 6, 0); g.lineTo(a + 9 + d + k * 3, 92); g.lineTo(a - 9 + d + k * 3, 92); g.fill(); } g.restore(); }
-      edging(g, TRIM[s][0], TRIM[s][1]); finish(g, F, TRIM[s][2], SPOTS, 0.28);
+      root.Landmarks.floor('palace', g, F); edging(g, TRIM[s][0], TRIM[s][1]); finish(g, F, TRIM[s][2], SPOTS, 0.28);
     },
     wall(g, F) { WALL[of(F)](g, F); }, blocks: Object.assign([0, 1, 2, 3, 4, 5].map(kit), { throne: (g, b) => painted(g, 'palace-throne', b, 0, k => throne(k, b.w, b.h), 0) })
   };
