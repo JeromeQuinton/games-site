@@ -175,7 +175,7 @@
     const roll = n => { let r = rng(seed * 31 + n * 977)(); for (const [k, p] of LOCATIONS[loc].floors) if ((r -= p) < 0) return k; return 'plain'; };
     const k = roll(f); return k !== 'plain' && f > 3 && kindOf(loc, seed, f - 1) === k ? 'plain' : k;
   }
-  const guardsOn = (loc, f, kind) => kind === 'top' ? 1 : kind === 'show' ? 2 : f === 1 ? 1 : Math.max(1, Math.min(5, 2 + Math.floor((f - 2) / 3.4)) - (f >= (LOCATIONS[loc].from || 6) ? LOCATIONS[loc].fewer : 0));
+  const guardsOn = (loc, f, kind) => kind === 'top' ? 1 : kind === 'show' ? LOCATIONS[loc].staff || 2 : f === 1 ? 1 : Math.max(1, Math.min(5, 2 + Math.floor((f - 2) / 3.4)) - (f >= (LOCATIONS[loc].from || 6) ? LOCATIONS[loc].fewer : 0));
   const ownerOn = (seed, f, kind) => kind === 'vault' || (kind !== 'show' && kind !== 'top' && kind !== 'dog' && (f === 1 || f === 3 || (f > 3 && rng(seed * 53 + f * 401)() < 0.5)));
   function makeGuard(f, route, at, dog, x, y) {
     return { x, y, dir: Math.PI / 2, route, leg: (at + 1) % route.length, wait: 0, mode: 'patrol', alert: 0, lost: 0, busy: 0, path: [], think: 0, dog, walk: 58 + Math.min(34, f * 2.6), run: Math.min(160, 112 + f * 3.2) * (dog ? 1.08 : 1), see: dog ? 0 : Math.min(140, 84 + f * 6), dizzy: 0, tough: 0 };
@@ -1077,7 +1077,7 @@
   function tip(run, share, why, ev) { const v = money(base(run.f) * share * (run.perk.tips || 1)); if (!run.load[0] || run.load[0].kind !== 'coins') run.load.unshift({ kind: 'coins', w: 0, v: 0, used: true }); run.load[0].v += v; ev.push({ type: 'tip', why, v }); if (why !== 'bow' && why !== 'flowers') brave(run, 0.22, ev); }
   // Hit by loot: no moving, seeing or catching. tough stops it happening again straight away.
   function dizzy(g, dt) { g.tough -= dt; if (g.dizzy <= 0) return false; g.dizzy -= dt; g.moving = 0; if (g.dizzy <= 0) g.clap = false; if (g.dizzy <= 0 && g.mode === 'chase' && !g.thing) { g.mode = 'look'; g.busy = 0; g.wait = 1; g.alert = 0; g.path = []; } return true; }
-  function noise2(run, p, r, ev, why) { for (const g of run.floor.guards) if (g.dizzy <= 0 && dist(g, p) < r) hear(run.floor, g, p, ev, why); }
+  function noise2(run, p, r, ev, why) { r *= run.floor.echo || 1; for (const g of run.floor.guards) if (g.dizzy <= 0 && dist(g, p) < r) hear(run.floor, g, p, ev, why); }
   // The owner always knows who has their treasure, but only while it is in the bag.
   function owner(run, o, dt, ev) {
     const F = run.floor; if (!o || dizzy(o, dt) || sip(F, o, dt)) return; if (plug(run.loc).owner && plug(run.loc).owner(run, o, dt, ev)) return;
@@ -1098,7 +1098,7 @@
     const far = o.shout0; if (far && (o.shout -= dt) <= 0) { o.shout = 2.4; ev.push({ type: 'shout', o }); noise2(run, o, far, ev, 'shout'); }
     if (dist(o, run) < R * 2 - 1 && run.grace <= 0) nab(run, ev, o);
   }
-  const lure = (run, p, r, ev, why) => { const F = run.floor; for (const g of F.guards) if (g.dizzy <= 0 && dist(g, p) < r && !sees(F, g, run)) { if (g.mode === 'chase') { g.mode = 'look'; g.alert = 0; } hear(F, g, p, ev, why); } };
+  const lure = (run, p, r, ev, why) => { const F = run.floor; r *= F.echo || 1; for (const g of F.guards) if (g.dizzy <= 0 && dist(g, p) < r && !sees(F, g, run)) { if (g.mode === 'chase') { g.mode = 'look'; g.alert = 0; } hear(F, g, p, ev, why); } };
   function crack(run, ev, q = 1) { jolt(run, q, ev); for (const l of run.load) if (l.kind === 'china') { l.v = money(l.v * 0.6); ev.push({ type: 'crack', v: l.v }); } }
   // The wedding cake. Every turn at speed makes it wobble, and slowing down or running straight steadies it. When it wobbles too far the top tier slides
   // off behind you, a third of its value and weight with it, and the first person after you slips on the icing. A tap in a chase throws the top tier.
@@ -1323,7 +1323,7 @@ flurry(run, to, ev);
       else if (foe) { foe.dizzy = 1.8 + (run.perk.stun || 0); foe.tough = 5; run.stats.fooled++; run.stats.bonks++; ev.push({ type: 'bonk', g: foe, x: foe.x, y: foe.y }); }
       if (it.kind === 'china') { ev.push({ type: 'smash', x: to.x, y: to.y, china: true }); noise2(run, to, 200, ev, 'throw'); }
       else F.loot.push({ ...it, x: to.x, y: to.y, on: false, from: { x: run.x, y: run.y }, cool: 0.7, ...(it.kind === 'penguin' ? { act: 6, dir: run.dir } : it.kind === 'clock' ? { act: 5 } : it.kind === 'jelly' ? { bounce: 3 } : {}) }); if (['penguin', 'clock'].includes(it.kind)) run.stats.toys++; ev.push({ type: 'throw', x: to.x, y: to.y, v: it.v });
-      for (const g of F.guards) if (g.dizzy <= 0 && dist(g, to) < (it.kind === 'parrot' ? 230 : 125)) { if (g.mode === 'chase' && !sees(F, g, run)) g.mode = 'look'; hear(F, g, to, ev, 'throw'); if (g.why === 'throw' && g.mode === 'look') run.stats.fooled++; }
+      for (const g of F.guards) if (g.dizzy <= 0 && dist(g, to) < (it.kind === 'parrot' ? 230 : 125) * (F.echo || 1)) { if (g.mode === 'chase' && !sees(F, g, run)) g.mode = 'look'; hear(F, g, to, ev, 'throw'); if (g.why === 'throw' && g.mode === 'look') run.stats.fooled++; }
     }
     for (let i = F.loot.length - 1; i >= 0; i--) { const l = F.loot[i]; if (!(l.cool > 0) && dist(l, run) < reach(run, l)) { F.loot.splice(i, 1); l.act = l.bounce = 0; if (doing(run, 'light') && !l.used && l.w > 1) l.w = Math.ceil(l.w / 2); run.load.push(l); if (plug(run.loc).took) plug(run.loc).took(run, l, ev); if (l.big && !F.called) { F.called = true; F.open = false; F.ride = T.ride[F.loc]; ev.push({ type: 'called' }); } if (l.wired) { l.wired = false; F.laser = { y: Math.min(H, run.y + T.sweep.gap), from: Math.min(H, run.y + T.sweep.gap), v: T.sweep.v, wait: T.sweep.wait, on: false, hit: false }; F.alarm = true; ev.push({ type: 'armed' }); } if (l.storm) { l.storm = false; F.storm = F.alarm = true; ev.push({ type: 'storm' }); noise2(run, run, 600, ev, 'crash'); } if (l.encore) { l.encore = false; F.alarm = true; F.traps.beat = 1.15; F.traps.warn = 0.6; ev.push({ type: 'encore' }); noise2(run, run, 600, ev, 'crash'); } if (l.ride) { l.ride = false; F.alarm = true; ev.push({ type: 'whistle' }); noise2(run, run, 600, ev, 'whistle'); } if (!l.used) { l.w += law(run).add || 0; F.taken++; brave(run, l.treasure || l.prize ? 0.2 : 0.1, ev); } l.used = true; ev.push({ type: 'take', item: l }); if (l.bag && okGift(l.bag.gift) && !l.met) { l.met = true; ev.push({ type: 'gift', id: l.bag.gift, bag: l.bag, spare: surprise(run) !== l.bag }); } if (F.taken >= (F.need || T.need) && !F.open && F.ride <= 0) { F.open = true; ev.push({ type: 'open' }); } } }
     if (input.trick) useTrick(run, ev); tricks(run, dt, ev); twin(run, dt, ev);
