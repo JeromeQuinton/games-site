@@ -37,14 +37,14 @@
   // Lying flat (see surprise.js): half way through he tries to get up, and thinks better of it.
   const heave = (all, left) => { const e = all - left, a = all * 0.42; return all > 1.5 && e > a && e < a + 0.6 ? sin((e - a) / 0.6 * PI) : 0; };
   // Where a hat ends and a face begins, the hair under it, and the trousers.
-  const KIT = { hotel: [-51, '#5a2c1a', '#223240'], museum: [-49.4, '#4a2c1c', '#222c4a'], factory: [-51, '#6a3a1c', '#f6efe0'], ship: [-50.6, '#2a1a14', '#23407a'], theatre: [-51, '#1f1310', '#252040'], palace: [-49, '#4a2c22', '#1c2036'], wedding: [-51, '#3a2420', '#3a4048'], library: [-47.8, '#f0bd94', '#64492f'], studio: [-51, '#6b3418', '#46261a'], hand: [-49.6, '#23151e', '#1c1c28'] };
+  const KIT = { hotel: [-51, '#5a2c1a', '#223240'], museum: [-49.4, '#4a2c1c', '#222c4a'], factory: [-51, '#6a3a1c', '#f6efe0'], ship: [-50.6, '#2a1a14', '#23407a'], theatre: [-51, '#1f1310', '#252040'], palace: [-49, '#4a2c22', '#1c2036'], wedding: [-51, '#3a2420', '#3a4048'], library: [-47.8, '#f0bd94', '#64492f'], studio: [-51, '#6b3418', '#46261a'], hand: [-49.6, '#23151e', '#1c1c28'], sleuth: [-49.8, '#59606e', '#3a3144'] };
   const cut = (g, x, y, w, h, f) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
   function put(g, d, draw, still) {
     const s = see.get(d), o = s && s.view === d && s.pose; if (!o) { draw(g); return; }
     if (o.act === 'flat') { if (!still) g.rotate(o.way * heave(o.all, o.left) * 0.35); draw(g); return; }
     // A dog sits by going down behind: what would be under the floor isn't drawn.
     if (o.sat > 0.02) { g.beginPath(); g.rect(-60, -110, 120, 111.6); g.clip(); }
-    if (o.px) g.translate(o.px, 0); g.rotate(o.rot); g.scale(o.sx, o.sy); if (o.px) g.translate(-o.px, 0); const [line, hair, leg] = KIT[d.hand ? 'hand' : s.loc] || KIT.hotel, big = d.type === 'chief' ? 1.15 : 1, Y = line * big, f = look(d.dir), w = f.flip ? -1 : 1;
+    if (o.px) g.translate(o.px, 0); g.rotate(o.rot); g.scale(o.sx, o.sy); if (o.px) g.translate(-o.px, 0); const [line, hair, leg] = KIT[d.hand ? 'hand' : d.type === 'sleuth' ? 'sleuth' : s.loc] || KIT.hotel, big = d.type === 'chief' ? 1.15 : 1, Y = line * big, f = look(d.dir), w = f.flip ? -1 : 1;
     if (o.act === 'sit' && o.seat > 0.02) {
       const q = o.seat, dn = 12 * q * big, bk = f.face === 'side' ? -7 * q * w : 0, hip = -12.5 * big; if (f.face !== 'side') for (const k of [-1, 1]) { L(g, `M${k * 3} ${-9} L${k * (5 + 2 * q)} -4`, INK, 8.4); L(g, `M${k * 3} -9 L${k * (5 + 2 * q)} -4`, leg, 6); if (f.face === 'up') oval(g, k * 7.4, -2, 4.4, 3, INK); }
       g.save(); g.translate(bk, dn); cut(g, -60, -110, 120, 110 + hip, () => capped(g, o, draw, Y, hair, big)); g.restore();

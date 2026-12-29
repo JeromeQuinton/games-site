@@ -143,7 +143,7 @@
   const beat = (t, rate) => { const f = TAU / rate; return floor(((num(t) % f) + f) % f / f * 12) / 12 * f; };
 
   // A guard on the round, and nothing else on their mind.
-  const easy = (run, d) => { const F = run.floor; return d.mode === 'patrol' && !(d.alert > 0) && !(d.dizzy > 0) && !(d.duped > 0) && !(d.admire > 0) && !(d.peer > 0) && !d.tea && !d.clap && !d.conga && !d.odd && !d.hand && !d.pose && !d.post && !d.duty && !d.tv && !d.mark && !d.fix && !d.shush && !d.thing && !d.prey && !F.alarm && !(F.air && F.air.weep > 0) && !run.over && !run.gone && !(F.tune && root.Core && root.Core.hushed && root.Core.hushed(F)); };
+  const easy = (run, d) => { const F = run.floor; return d.mode === 'patrol' && d.type !== 'sleuth' && !(d.alert > 0) && !(d.dizzy > 0) && !(d.duped > 0) && !(d.admire > 0) && !(d.peer > 0) && !d.tea && !d.clap && !d.conga && !d.odd && !d.hand && !d.pose && !d.post && !d.duty && !d.tv && !d.mark && !d.fix && !d.shush && !d.thing && !d.prey && !F.alarm && !(F.air && F.air.weep > 0) && !run.over && !run.gone && !(F.tune && root.Core && root.Core.hushed && root.Core.hushed(F)); };
   const lit = (run, d) => d.see > 0 && !!root.Core && root.Core.sees(run.floor, d, run);
   function guard(g, run, who, d, t, still, draw) {
     const plain = () => root.Slapstick ? root.Slapstick.put(g, d, draw, still) : draw(g); if (!run || !run.floor || !who || !rich(still)) return plain(); const i = run.floor.guards ? run.floor.guards.indexOf(who) : 0, f = look(num(who.dir)), face = KEY[f.face];

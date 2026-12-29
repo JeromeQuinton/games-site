@@ -207,7 +207,7 @@
   // The cards for the end of that run. Those earned in the first three runs are kept quiet, and announced at the end of the fourth.
   function news(save, run, who, out = true) { const got = out ? earn(save.rides, run) : []; return save.runs < 4 ? [] : save.runs === 4 ? save.rides.map(byId).filter(o => save.ride[who] !== o.id) : got; }
   // Those the wardrobe may show. One that belongs to a building waits until somebody has been inside.
-  const shown = save => RIDES.filter(o => !o.at || [save.rides, save.keys, save.tried].some((a, i) => Array.isArray(a) && a.includes(i ? o.at : o.id)));
+  const open = (o, save, had) => !o.at || [had, save.keys, save.tried].some((a, i) => Array.isArray(a) && a.includes(i ? o.at : o.id)), shown = save => RIDES.filter(o => open(o, save, save.rides)); // the outfits ask open too
   // Saved progress: rides [earned], ride { thief: vehicle }. Anything missing, unknown or not earned is dropped, and that thief leaves in their own way.
   function load(old) { const had = plain(old) && Array.isArray(old.rides) ? old.rides : [], rides = RIDES.map(o => o.id).filter(id => had.includes(id)), R = plain(old) && plain(old.ride) ? old.ride : {}, ride = {}; for (const { id } of C.THIEVES) if (Object.hasOwn(R, id) && rides.includes(R[id])) ride[id] = R[id]; return { rides, ride }; }
   const using = {}, put = ride => { for (const k in using) delete using[k]; Object.assign(using, ride); }, taken = who => Object.hasOwn(using, who) ? byId(using[who]) || null : null;
@@ -237,5 +237,5 @@
     function card(o, who) { const d = el('div', 'card hop job done'), b = el('button'); b.dataset.hop = o.id; b.dataset.who = who; label(b); b.addEventListener('click', () => { pick(who, o.id); document.querySelectorAll('[data-hop]').forEach(label); }); d.append(model(76, 90, who, o.id), el('strong', '', `New getaway: ${o.full}`), el('small', '', o.note), b); return d; }
     return { row, card };
   }
-  const api = { RIDES, byId, earn, news, shown, load, put, taken, page }; if (typeof module !== 'undefined') module.exports = api; root.Rides = api;
+  const api = { RIDES, byId, earn, news, open, shown, load, put, taken, page }; if (typeof module !== 'undefined') module.exports = api; root.Rides = api;
 })(globalThis);

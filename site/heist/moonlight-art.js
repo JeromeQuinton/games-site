@@ -255,6 +255,7 @@
     // the noise ring, and how far the stone's glow is noticed
     if (run.ring > 3) { k.beginPath(); k.arc(run.x, run.y, run.ring, 0, TAU); k.fillStyle = '#c8d4ff1c'; k.fill(); k.lineWidth = run.tile ? 3.5 : 2; k.strokeStyle = run.tile ? '#ff9d5c' : '#e6ecffc8'; k.stroke(); }
 
+    if (root.HeatArt) root.HeatArt.under(k, run, t, still); // the detective's dotted path, on the floor but over the dark
     for (const b of F.blocks) if (b.art === 'moon') add(b.y + b.h, () => {
       const c = pieces(b, z), X = b.x + X0, Y = b.y + Y0; let sum = 0; const at = [];
       for (let i = 0; i < 7; i++) { const x = b.x + b.w * i / 6, y = b.y + b.h + 1.5; let a = 0; for (const l of lights) { if (l.y > b.y + b.h) a = max(a, falls(F, l, x, y)); if (i === 0 && l.x < b.x) a = max(a, 0.75 * falls(F, l, b.x - 1.5, b.y + b.h * 0.7)); if (i === 6 && l.x > b.x + b.w) a = max(a, 0.75 * falls(F, l, b.x + b.w + 1.5, b.y + b.h * 0.7)); } at.push(a); sum += a; }
@@ -283,7 +284,7 @@
       const e = 1.25; rim = pad(rim, z)[0]; const v = rim.getContext('2d'); v.setTransform(1, 0, 0, 1, 0, 0); for (const a of [-e, e]) v.drawImage(one, a * z, 0); v.globalCompositeOperation = 'source-in'; v.fillStyle = MOON; v.fillRect(0, 0, rim.width, rim.height); for (const b of [-e, e]) lay(k, rim, X, Y + b);
       if (T < 1) { q.globalCompositeOperation = 'source-atop'; q.globalAlpha = (M.shade ? 0.66 : 0.5) * (1 - T); q.fillStyle = '#1c2360'; q.fillRect(0, 0, one.width, one.height); q.globalAlpha = 1; } lay(k, one, X, Y);
     });
-    draws.sort((a, b) => a[0] - b[0]).forEach(d => d[1]());
+    draws.sort((a, b) => a[0] - b[0]).forEach(d => d[1]()); if (root.HeatArt) root.HeatArt.over(k, run, t, still);
     // Behind something tall the thief still shows, faintly, so nobody loses themselves.
     if (!gone && F.blocks.some(b => b.y + b.h > run.y && b.y + b.h - 62 < run.y && run.x > b.x - 14 && run.x < b.x + b.w + 14 && b.high)) { k.globalAlpha = 0.45; lay(k, one, run.x, run.y + 6 - up); k.globalAlpha = 1; }
     if (!still) for (const l of F.loot) if (l.kind !== 'moonstone') { const u = (t * 0.5 + l.x * 0.13) % 1; if (u < 0.16) { const s = sin(u / 0.16 * PI) * 5, x = l.x + 7, y = l.y - (l.on ? 13 : 0) - 9; P(k, `M${x} ${y - s} L${x + 1} ${y - 1} L${x + s} ${y} L${x + 1} ${y + 1} L${x} ${y + s} L${x - 1} ${y + 1} L${x - s} ${y} L${x - 1} ${y - 1}Z`, '#fff6dc'); } }

@@ -418,7 +418,7 @@
     if (was > 10 && F.dark <= 10) { const g = F.guards.filter(g => !g.dog && g.mode === 'patrol' && g.dizzy <= 0).sort((a, b) => dist(a, at) - dist(b, at))[0]; if (g) { g.fix = true; hear(F, g, at, ev, 'dark'); } }
     if (F.dark > 0 && F.guards.some(g => g.fix && dist(g, at) < 18)) F.dark = 0; if (F.dark <= 0) { F.dark = 0; ev.push({ type: 'light' }); }
   }
-  const sight = (F, g) => F.dark > 0 ? g.see * 0.5 : g.see;
+  const sight = (F, g) => F.out > 0 ? 0 : F.dark > 0 ? g.see * 0.5 : g.see;
   const aim = (c, t) => { c.dir = c.base + Math.sin(t * 0.8 + c.ph) * 0.75; };
   function cameras(run, dt, ev) {
     const F = run.floor; for (const c of F.cams) {
@@ -715,10 +715,12 @@
   }
   const onTile = (F, p) => F.tiles.some(t => p.x > t.x && p.x < t.x + t.w && p.y > t.y && p.y < t.y + t.h);
 
+  // Tougher heists and better gadgets (heat.js) fill these in. Without that file nothing here changes anything.
+  const HOOK = { better: () => false, fitted: () => false, tiptoe: () => false, alt: () => false, secs: () => 1 };
   const weight = load => Math.max(0, load.reduce((s, i) => s + i.w, 0)), value = load => load.reduce((s, i) => s + i.v, 0);
   const pace = (load, extra = 0, slow = T.slow) => Math.max(T.minSpeed, 1 / (1 + slow * (weight(load) + extra)));
   const loud = (load, extra = 0) => Math.min(T.noiseCap, T.noise + T.noisePer * (weight(load) + extra));
-  const extra = run => run.trick ? TRICKS[run.trick.id].w : 0, burden = run => (run.power && run.power.id === 'light' ? 0 : weight(run.load)) + extra(run), has = (run, id) => run.kit.includes(id), doing = (run, id) => !!run.power && run.power.id === id, speed = run => doing(run, 'light') ? 1.12 : pace(run.load, extra(run), (has(run, 'straps') ? 0.009 : T.slow) * (run.perk.strong || 1)), noise = run => (doing(run, 'fade') ? 0 : doing(run, 'zoom') ? 1.4 : 1) * loud(doing(run, 'light') ? [] : run.load, extra(run)) * (run.perk.hush || 1) * (law(run).loud || 1) * odds(run, 'loud') * (has(run, 'slippers') ? 0.67 : 1), holds = (run, kind) => run.load.some(l => l.kind === kind);
+  const extra = run => run.trick ? TRICKS[run.trick.id].w : 0, burden = run => (run.power && run.power.id === 'light' ? 0 : weight(run.load)) + extra(run), has = (run, id) => run.kit.includes(id), doing = (run, id) => !!run.power && run.power.id === id, speed = run => doing(run, 'light') ? 1.12 : pace(run.load, extra(run), (has(run, 'straps') ? HOOK.better(run, 'straps') ? 0.005 : 0.009 : T.slow) * (run.perk.strong || 1)), noise = run => (doing(run, 'fade') ? 0 : doing(run, 'zoom') ? 1.4 : 1) * loud(doing(run, 'light') ? [] : run.load, extra(run)) * (run.perk.hush || 1) * (law(run).loud || 1) * odds(run, 'loud') * (has(run, 'slippers') ? HOOK.better(run, 'slippers') ? 0.55 : 0.67 : 1) * (run.softly > 0 ? 0 : 1), holds = (run, kind) => run.load.some(l => l.kind === kind);
   // Leaving something behind on the stairs. `without` says what the bag would be like, `ditch` does it. Coins weigh nothing and stay.
   const canDitch = i => i && i.kind !== 'coins', feel = run => ({ v: value(run.load), w: burden(run), speed: Math.min(1, speed(run)), noise: Math.min(1, noise(run) / T.noiseCap) });
   const without = (run, k) => feel({ ...run, power: null, load: run.load.filter((_, i) => i !== k) }), precious = (run, k) => { const i = run.load[k]; return !!(i.prize || i.treasure || i.bag || run.ask && i.kind === run.ask || i.v >= value(run.load) / 4); };
@@ -727,7 +729,7 @@
 
   // gentle: a first run, with nobody but the sleeping owner on floor 1.
   function newRun(loc, seed, bags, kit = [], gentle = false, perk = {}, rule = null, ask = null) {
-    const run = { ask, rule: ruleOf(rule) ? rule : null, loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { raided: 0, chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, stirred: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swaps: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0, squeaks: 0, popped: 0, pongs: 0 } };
+    const run = { ask, rule: ruleOf(rule) ? rule : null, loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc && (b.sec || 1) <= (perk.sec || 1)), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { raided: 0, chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, stirred: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swaps: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0, squeaks: 0, popped: 0, pongs: 0 } };
     Object.assign(run.stats, plug(loc).stats, run.stats); enter(run, kit.includes('lift') && run.kit.includes('lift') ? 3 : 1); run.from = run.f; return run;
   }
   const free = run => run.bags.filter(b => !run.load.some(i => i.bag === b));
@@ -968,9 +970,9 @@
     if (o.talk) { const was = run.say || 0; run.say = was + dt; if (was < o.talk - 1.2 && run.say >= o.talk - 1.2) ev.push({ type: 'ahem' }); if (run.say >= o.talk) { run.say = 0; ev.push({ type: 'opinion' }); noise2(run, run, 165, ev, 'squawk'); } }
     if (o.melt) { const was = Math.ceil(l.left * 6); l.left -= dt / o.melt; const now = Math.ceil(l.left * 6); if (now < was) l.w = Math.max(0, l.w - 1); if (l.left <= 0) { run.load.splice(k, 1); ev.push({ type: 'melted' }); } else if (now < was) ev.push({ type: 'drip', left: now }); }
   }
-  // extra: a building's ordinary loot is worth that much more, but never in the daily heist, which has to pay what it always has. Floor 1 is left alone: it is made before a run knows it is the daily one.
-  const paid = (F, run) => { const k = run.daily || F.f < 2 || F.show ? 1 : LOCATIONS[run.loc].extra || 1; if (k !== 1) for (const l of F.loot) if (l.kind !== 'bag') l.v = money(l.v * k); return F; };
-  const peek = (run, f, show) => show === 'lift' ? pledge(twist(liftFloor(run, f), run)) : twist(asked(paid(plan(run, f, show), run), run), run);
+  // extra: a building's ordinary loot is worth that much more, and risky: what lies behind the lift and on its showpiece floor, but never in the daily heist, which has to pay what it always has. Floor 1 is left alone: it is made before a run knows it is the daily one.
+  const paid = (F, run) => { const L = LOCATIONS[run.loc], k = run.daily || F.f < 2 || isTop(F.f) ? 1 : (F.lift || F.show ? L.risky : L.extra) || 1; if (k !== 1) for (const l of F.loot) if (l.kind !== 'bag') l.v = money(l.v * k); return F; };
+  const peek = (run, f, show) => HOOK.floor ? HOOK.floor(peek0(run, f, show), run) : peek0(run, f, show), peek0 = (run, f, show) => show === 'lift' ? pledge(twist(paid(liftFloor(run, f), run), run)) : twist(asked(paid(plan(run, f, show), run), run), run);
   const plan = (run, f, show) => sideOn(run, f) ? wayUp(run, f) : ease(uncaked(makeFloor(run.loc, run.seed, f, free(run), show, run.alert, run.green), run), run.fresh, run.seed);
   // Two ways up. After floor 4 three buildings have a second staircase, which covers floors 5 to 7 and meets the usual way again below floor 8.
   // The usual way is untouched. The other way has floors of its own, made from another seed, so everyone with the same seed gets the same two.
@@ -1040,7 +1042,7 @@
       g.moving = 0; g.think -= dt; if (!g.picked && !run.framed && d < 30 && run.grace <= 0) { g.picked = true; run.stats.pockets++; tip(run, 1.2, 'wallet', ev); }
       if (run.grace <= 0 && (d < R * 2 - 2 || (run.ring > 12 && d < ears * 0.75 + R))) { g.mode = 'look'; g.wait = 1.6; g.busy = 0; g.why = 'steps'; g.path = []; g.dizzy = 0.6; ev.push({ type: 'woke', g }); } return;
     }
-    if (!g.dog && !g.picked && !run.framed && g.mode === 'patrol' && run.grace <= 0 && d < 32 && Math.abs(angDiff(Math.atan2(run.y - g.y, run.x - g.x), g.dir)) > 1.9) { g.picked = true; run.stats.pockets++; tip(run, 0.8, 'wallet', ev); }
+    if (!g.dog && !g.picked && !run.framed && g.mode === 'patrol' && run.grace <= 0 && d < 32 && Math.abs(angDiff(Math.atan2(run.y - g.y, run.x - g.x), g.dir)) > (HOOK.fitted(run, 'gloves', 1) ? 1 : 1.9)) { g.picked = true; run.stats.pockets++; tip(run, 0.8, 'wallet', ev); }
     if (whiff(run, g, d, dt, ev)) return;
     if (g.admire > 0) { g.moving = 0; g.dir += angDiff(Math.atan2(run.y - g.y, run.x - g.x), g.dir) * Math.min(1, dt * 7); if ((g.admire -= dt) <= 0 || !run.posed) { g.admire = 0; if (run.posed) { run.stats.posed++; tip(run, 0.7, 'pose', ev); } } else return; }
     if (run.wrapped > 0 && look && !g.gift) { g.gift = true; run.stats.posed++; ev.push({ type: 'admire', g, gift: true }); }
@@ -1048,7 +1050,7 @@
     if (run.framed && look && fooled && g.mode !== 'chase' && !g.peered && !(g.duped > 0) && !(run.framed.looks >= FRAME.looks)) { inspect(run, g, ev); return; }
     if (run.posed && fooled && look && g.mode === 'patrol' && !g.admired) { g.admired = true; g.admire = 1.3; g.alert = 0; ev.push({ type: 'admire', g }); return; }
     g.think -= dt; g.moving = 1;
-    if (seen) g.alert = Math.min(1, g.alert + dt / (T.seen * (has(run, 'hat') ? 1.8 : 1) * (holds(run, 'balloons') ? 0.6 : 1) / odds(run, 'glow') * (0.6 + 0.8 * d / g.see))); else g.alert = Math.max(0, g.alert - dt * 0.9);
+    if (seen) g.alert = Math.min(1, g.alert + dt / (T.seen * (F.keen || 1) * (has(run, 'hat') ? 1.8 : 1) * (holds(run, 'balloons') ? 0.6 : 1) / odds(run, 'glow') * (0.6 + 0.8 * d / g.see))); else g.alert = Math.max(0, g.alert - dt * 0.9);
     if (g.alert >= 1 && g.mode !== 'chase') { g.mode = 'chase'; g.why = ''; g.lost = 0; g.think = 0; run.stats.chased++; ev.push({ type: 'spotted', g }); }
     if (run.grace <= 0 && run.ring > 12 && d < ears + R && g.think <= 0) { g.think = 0.4; if (g.dog && g.mode !== 'chase') run.stats.chased++; if (g.mode === 'patrol' && hushed(F)) run.stats.coughs++; hear(F, g, g.dog ? run : voice(run), ev, 'steps'); }
     if (g.mode === 'chase') {
@@ -1066,7 +1068,8 @@
   function spill(run, g, ev) { run.stats.jewels++; run.floor.loot.push({ kind: 'case', w: 2 + (run.floor.more || 0), v: g.jewels, x: g.x, y: g.y, cool: 0.35, from: { x: g.x, y: g.y - 14 } }); g.jewels = 0; ev.push({ type: 'jewels', g }); }
   function nab(run, ev, by) {
     if (by.hand || by.soft) { knock(run, ev, 'heckled', by); run.grace = Math.max(run.grace, 1.1); return; } // stage hands only want the props back
-    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = by.how ? by.how : run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' && by.why && by.why !== 'decoy' ? by.why === 'light' ? 'Caught in the spotlight' : by.why === 'camera' ? 'Caught on camera' : 'Far too noisy' : 'Walked into a guard'; return; }
+    if (HOOK.nab && HOOK.nab(run, ev, by)) return;
+    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = by.how ? by.how : run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' && by.why && by.why !== 'decoy' ? by.why === 'light' ? 'Caught in the spotlight' : by.why === 'camera' ? 'Caught on camera' : by.why === 'clue' ? 'Found by the detective' : by.why === 'mate' ? 'Met a guard coming to help' : 'Far too noisy' : 'Walked into a guard'; return; }
     const F = run.floor, p = { x: run.x, y: run.y }, best = run.load.filter(l => l.kind !== 'coins').sort((a, b) => b.v - a.v)[0], near = [...F.guards, F.owner, ...F.mob].filter(o => o && o.mode !== 'sleep');
     run.smoked = true; run.grace = 1.5; run.framed = null; run.hold = 0; for (const o of near) if (dist(o, p) < 110) { o.dizzy = 2.5; o.tough = 5; }
     // You reappear a short way back. Your best item stays where you vanished, and you can go back for it.
@@ -1135,7 +1138,7 @@
     }
   }
   function panel(run, dt, ev) {
-    const p = run.floor.panel; if (!p || p.done || run.moving || run.leap || dist(run, { x: p.at, y: p.y }) > 24) return;
+    const p = run.floor.panel; if (!p || p.done) return; const quick = HOOK.better(run, 'lockpick'); if ((!quick && run.moving) || run.leap || dist(run, { x: p.at, y: p.y }) > (quick ? 32 : 24)) return; if (quick) p.left = 0;
     if ((p.left -= dt * (has(run, 'lockpick') ? 3 : 1)) <= 0) { p.done = true; run.alert = 0; run.stats.panels++; if (run.floor.t < T.wary) run.floor.stage = 0; ev.push({ type: 'panel' }); }
   }
   // Leaving a floor: was there a chase, or did nobody notice a thing?
@@ -1179,7 +1182,7 @@
       if (!F.show) F.guards.forEach((g, i) => { const c = i % 2; g.route = corners(c, 3 - (1 - c) * Math.floor(r() * 2), 1 + (i % 2), 4); if (i % 2) g.route.reverse(); g.leg = Math.floor(r() * 4); if (g.mode === 'patrol') home(F, g); });
     }
     if (F.backups < 2 && F.t > T.backup + F.backups * 16 && dist(run, F.start) > 170) {
-      F.backups++; const rt = corners(0, 3, 1, 4), g = makeGuard(F.f, rt, 3, false, F.start.x, F.start.y); g.dir = -Math.PI / 2; g.path = route(F, g, rt[g.leg]); F.guards.push(g); ev.push({ type: 'backup' }); const x = ruleOf(run.rule); if (x && x.guard) x.guard(g);
+      F.backups++; const rt = corners(0, 3, 1, 4), g = makeGuard(F.f, rt, 3, false, F.start.x, F.start.y); g.dir = -Math.PI / 2; g.path = route(F, g, rt[g.leg]); F.guards.push(g); ev.push({ type: 'backup' }); const x = ruleOf(run.rule); if (x && x.guard) x.guard(g); if (HOOK.late) HOOK.late(run, g);
     }
   }
 
@@ -1202,7 +1205,7 @@
   }
 
   // ---- special moves
-  function brave(run, q, ev) { if (!run.perk.move || run.power || swapping(run.floor) || run.nerve >= 1) return; run.nerve = Math.min(1, run.nerve + q * (has(run, 'fizz') ? 1.8 : 1)); if (run.nerve > 0.995) { run.nerve = 1; ev.push({ type: 'ready' }); } }
+  function brave(run, q, ev) { if (!run.perk.move || run.power || swapping(run.floor) || run.nerve >= 1) return; run.nerve = Math.min(1, run.nerve + q * (has(run, 'fizz') ? 1.8 : 1) * (run.perk.quick || 1)); if (run.nerve > 0.995) { run.nerve = 1; ev.push({ type: 'ready' }); } }
   const foes = F => [...F.guards, ...(F.owner ? [F.owner] : []), ...F.mob].filter(g => g.mode !== 'sleep');
   // Flourish's double. It lives on the floor and not in run.power, because many rules look away while a power is running (spotlights, trapdoors, the portrait) and here they must not.
   // near: closer than this a second press does nothing, so a double tap can't waste it. after: how long the double lasts once touched or swapped. face, blind: how near, and for how many seconds, people get cards in the face.
@@ -1210,7 +1213,7 @@
   const whirled = F => !!(F.waltz && F.waltz.got); // in a dancer's arms: no special move until they let go
   const stuck = S => !!S && !!((S.load && !S.load.g) || S.got === true || (S.got && S.got.me)); // in the bath, the cannon or the hook
   // A faceful of cards for anyone too close, owners too, at each press.
-  function flurry(run, at, ev) { for (const g of foes(run.floor)) if (!g.ghost && g.dizzy <= 0 && g.tough <= 0 && dist(g, at) < TWIN.face) { if (g.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } g.dizzy = TWIN.blind; g.tough = TWIN.blind + 1; ev.push({ type: 'bonk', g, x: g.x, y: g.y, cards: true }); } }
+  function flurry(run, at, ev) { for (const g of foes(run.floor)) if (!g.ghost && g.dizzy <= 0 && g.tough <= 0 && dist(g, at) < (HOOK.alt(run, 'swap') ? 170 : TWIN.face)) { if (g.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } g.dizzy = TWIN.blind; g.tough = TWIN.blind + 1; ev.push({ type: 'bonk', g, x: g.x, y: g.y, cards: true }); } }
   function standIn(run, secs, ev) { const t = run.floor.twin = { x: run.x, y: run.y, dir: run.dir, left: secs, secs, think: 0, done: false, want: false, met: [] }; run.power = null; run.grace = Math.max(run.grace, 1); beckon(run, t, 0, ev, true); flurry(run, t, ev); }
   // You land exactly where the double stands, or not at all.
   const canSwap = run => { const F = run.floor, t = F.twin; return swapping(F) && !stuck(F.stunt) && !whirled(F) && !(run.leap && run.leap.high) && dist(run, t) >= TWIN.near && clear(F, t, t, R - 1.5); };
@@ -1238,9 +1241,9 @@ flurry(run, to, ev);
     if (fell || (!t.want && (t.left -= dt) <= 0)) { F.twin = null; ev.push({ type: 'twinEnd', x: t.x, y: t.y, fell, done: t.done }); }
   }
   function usePower(run, ev) {
-    const id = run.perk.move, F = run.floor; if (swapping(F)) return swap(run, ev); if (!id || run.power || run.nerve < 1 || run.leap || run.ride || stuck(F.stunt) || whirled(F)) return; const secs = MOVES[id].secs * (run.perk.far || 1);
+    const id = run.perk.move, F = run.floor; if (swapping(F)) return swap(run, ev); if (!id || run.power || run.nerve < 1 || run.leap || run.ride || stuck(F.stunt) || whirled(F)) return; const secs = MOVES[id].secs * (run.perk.far || 1) * HOOK.secs(run);
     run.nerve = 0; run.stun = 0; run.grace = Math.max(run.grace, 0.6); run.power = { id, left: secs, secs }; run.stats.moves++; ev.push({ type: 'power', id }); if (id === 'swap') standIn(run, secs, ev);
-    if (id === 'bow') { const crowd = foes(F).filter(g => dist(g, run) < 190); for (const g of crowd) { g.dizzy = secs; g.tough = secs + 1; g.clap = true; g.dir = Math.atan2(run.y - g.y, run.x - g.x); } if (crowd.length) tip(run, 0.4 * Math.min(4, crowd.length), 'bow', ev); }
+    if (id === 'bow') { const crowd = foes(F).filter(g => HOOK.alt(run, 'bow') || dist(g, run) < 190); for (const g of crowd) { g.dizzy = secs; g.tough = secs + 1; g.clap = true; g.dir = Math.atan2(run.y - g.y, run.x - g.x); } if (crowd.length) tip(run, 0.4 * Math.min(4, crowd.length), 'bow', ev); }
     if (id === 'tea') { const at = { x: run.x, y: run.y }; F.tea = { ...at, left: secs }; for (const g of foes(F)) if (dist(g, at) < 230) { g.tea = true; g.path = route(F, g, at); g.alert = 0; } }
     if (id === 'fade') for (const g of F.guards) { g.alert = 0; if (g.mode === 'chase') { g.mode = 'look'; g.busy = 0; g.wait = 1.6; g.path = []; } }
   }
@@ -1252,12 +1255,12 @@ flurry(run, to, ev);
   function powers(run, dt, ev) {
     const F = run.floor, p = run.power; if (F.tea && (F.tea.left -= dt) <= 0) F.tea = null; if (!p) return; p.left -= dt;
     if (p.id === 'glide') { run.grace = Math.max(run.grace, 0.3); const q = { x: run.x, y: run.y }; for (let i = 0; i < 3; i++) push(F, q, R); if (p.left <= 0 && dist(q, run) > 13 && p.left > -1.2) return; if (p.left <= 0) { run.x = q.x; run.y = q.y; } } // don't come down on a wardrobe
-    if (p.id === 'zoom') { run.grace = Math.max(run.grace, 0.12); for (const g of foes(F)) if (dist(g, run) < 26 && g.dizzy <= 0) { if (g.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } g.dizzy = 2.6; g.tough = 4; ev.push({ type: 'bonk', g, x: g.x, y: g.y, bowl: true }); } }
+    if (p.id === 'zoom' || p.id === 'glide' && HOOK.alt(run, 'glide')) { run.grace = Math.max(run.grace, 0.12); for (const g of foes(F)) if (dist(g, run) < 26 && g.dizzy <= 0) { if (g.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } g.dizzy = 2.6; g.tough = 4; ev.push({ type: 'bonk', g, x: g.x, y: g.y, bowl: true }); } }
     if (p.id === 'fade') run.lit = 0;
     if (p.left <= 0) { run.power = null; ev.push({ type: 'powerEnd', id: p.id }); }
   }
   // How far loot will jump. Nothing that wakes somebody up is grabbed from a distance.
-  const reach = (run, l) => { const near = has(run, 'gloves') ? 38 : 21; return l.treasure || l.prize || l.big ? near : doing(run, 'light') ? 66 : doing(run, 'glide') ? 44 : near; };
+  const reach = (run, l) => { const near = has(run, 'gloves') ? HOOK.better(run, 'gloves') ? 48 : 38 : 21; return l.tug ? 130 : l.treasure || l.prize || l.big ? near : doing(run, 'light') ? HOOK.alt(run, 'light') ? 115 : 66 : doing(run, 'glide') && !HOOK.alt(run, 'glide') ? 44 : near; };
 
   // Running flat out in one direction builds stride: a little more speed, and enough of it to leap furniture.
   const LOW = b => !['pillar', 'safe', 'castle', 'pool'].includes(b.look) && !b.high;
@@ -1308,7 +1311,7 @@ flurry(run, to, ev);
     else if (!run.leap) run.stride = Math.max(0, run.stride - dt * 5);
     if (run.ride || doing(run, 'glide')) run.belt = false; else if (!run.leap) { const free = { x: run.x, y: run.y }; leap(run, dt, ev, m); if (!run.leap) { belts(run, dt); deck(run, dt, ev); vents(run, ev); train(run, dt, ev); push(F, run, R); if (dist(run, free) > T.speed * 0.5 * dt) run.stride = Math.max(0, run.stride - dt * 6); } } else leap(run, dt, ev, m);
     run.moving = run.ride ? 1 : m > 0.08 ? m : 0; board(run, ev); run.tile = onTile(F, run);
-    const want = run.ride ? 120 : run.moving ? (run.cover ? 0.3 : 1) * Math.min(T.noiseCap, noise(run) * (F.creak ?? 1) * (run.tile ? L.tiles : L.quiet) * (plug(run.loc).loud ? plug(run.loc).loud(run) : 1) * (F.tune ? hushed(F) ? T.tune.loud : T.tune.soft : 1) * (1 - 0.55 * Math.abs(leanAt(F))) * (run.trick && run.trick.id === 'wrap' && run.trick.left > 0 ? 0.2 : 1)) * Math.pow(m, 1.8) : 0; run.ring += (want - run.ring) * Math.min(1, dt * 9);
+    const want = run.ride ? 120 : run.moving && !HOOK.tiptoe(run, m) ? (run.cover ? 0.3 : 1) * Math.min(T.noiseCap, noise(run) * (F.creak ?? 1) * (run.tile ? L.tiles : L.quiet) * (plug(run.loc).loud ? plug(run.loc).loud(run) : 1) * (F.tune ? hushed(F) ? T.tune.loud : T.tune.soft : 1) * (1 - 0.55 * Math.abs(leanAt(F))) * (run.trick && run.trick.id === 'wrap' && run.trick.left > 0 ? 0.2 : 1)) * Math.pow(m, 1.8) : 0; run.ring += (want - run.ring) * Math.min(1, dt * 9);
     powers(run, dt, ev); pose(run, dt, ev, input.toss); laser(run, dt, ev); traps(run, dt, ev); safe(run, dt, ev); panel(run, dt, ev); folk(run, dt, ev); lights(run, dt, ev); stunts(run, dt, ev); lifted(run, dt, ev); frame(run, dt, ev, input.toss);
     run.calm -= dt; if (lit(F, run) && !hid(run) && !run.power && run.grace <= 0 && run.calm <= 0) run.lit += dt / T.lit; else run.lit = Math.max(0, run.lit - dt * 1.5);
     if (run.lit >= 1) { run.lit = 0; run.calm = 2; run.stats.lit++; ev.push({ type: 'lit' }); F.guards.slice().sort((a, b) => dist(a, run) - dist(b, run)).slice(0, 2).forEach(g => hear(F, g, run, ev, 'light')); }
@@ -1335,7 +1338,7 @@ flurry(run, to, ev);
     for (const g of F.guards) { guard(run, g, dt, ev); if (run.over) { ev.push({ type: 'caught', g }); return ev; } }
     for (const g of F.guards) if (g.mode === 'sleep') g.slept = true; else if (g.slept) { g.slept = false; run.stats.stirred++; } // a dozing guard, however it was woken
     run.hunted = F.guards.some(g => g.mode === 'chase') || !!(F.owner && F.owner.mode === 'chase') || F.mob.some(o => o.mode === 'chase');
-    if (plug(run.loc).after) plug(run.loc).after(run, dt, ev); if (run.hunted) { run.chasing = (run.chasing || 0) + dt; run.stats.chase = Math.max(run.stats.chase, run.chasing); run.stats.crowd = Math.max(run.stats.crowd, foes(F).filter(o => o.mode === 'chase').length); } else run.chasing = 0; // for the Museum of Mistakes
+    if (HOOK.after) HOOK.after(run, dt, ev); if (plug(run.loc).after) plug(run.loc).after(run, dt, ev); if (run.hunted) { run.chasing = (run.chasing || 0) + dt; run.stats.chase = Math.max(run.stats.chase, run.chasing); run.stats.crowd = Math.max(run.stats.crowd, foes(F).filter(o => o.mode === 'chase').length); } else run.chasing = 0; // for the Museum of Mistakes
     if (F.open && !run.leap && !(doing(run, 'glide') && run.y > 40) && Math.abs(run.x - F.stairs.x) < 19 && run.y < F.stairs.y + 19) { if (run.hunted) { run.stats.dares++; tip(run, 1, 'escape', ev); } remember(run, ev); run.atStairs = true; run.power = null; ev.push({ type: 'stairs' }); }
     return ev;
   }
@@ -1451,17 +1454,17 @@ flurry(run, to, ev);
   // One square a floor: green when nobody saw you, yellow when somebody did, red where you were caught.
   function dailyText(title, d, n = String) { const q = d.marks.map(m => m ? '🟩' : '🟨').join('') + (d.out ? '' : '🟥'), when = new Date(d.day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); return `${title}, ${when}\n${LOCATIONS[d.loc].name.replace('The ', '')}, as ${THIEVES.find(t => t.id === d.who).name}\n${(x => x ? `Tonight: ${x.name}\n` : '')(ruleOf(dailyOf(d.day).rule))}${q}\n${d.out ? `Out with ${n(d.total)}` : `Caught on floor ${d.f}${d.total ? ` with ${n(d.total)}` : ''}`}`; }
   function settle(run, how, all, r, thief = 'You', next = null, gift = null) {
-    const news = [], sent = [], held = run.load.map(i => i.bag).filter(Boolean), coins = value(run.load.filter(i => i.kind === 'coins')), kept = how === 'caught' ? coins : 0, total = value(run.load) - kept, away = all.filter(b => b.loc !== run.loc);
+    const news = [], sent = [], held = run.load.map(i => i.bag).filter(Boolean), coins = value(run.load.filter(i => i.kind === 'coins')), kept = how === 'caught' ? coins : 0, total = value(run.load) - kept, lies = run.perk.sec || 1, away = all.filter(b => b.loc !== run.loc || (b.sec || 1) > lies);
     let bags = run.bags.filter(b => !held.includes(b)).map(b => { const { gift, ...x } = b; return gift && !(run.sprung && run.surprise === b) ? { ...x, gift } : x; });
     for (const b of bags) if (!b.cpu) b.runs--;
     for (const b of bags.filter(b => !b.cpu && b.runs <= 0)) {
       const by = NAMES.filter(n => !b.chain.some(c => c.name === n))[Math.floor(r() * 6)]; bags.splice(bags.indexOf(b), 1);
       if (r() < 0.5) news.push({ type: 'gone', value: b.value, by, ...(b.gift ? { gift: b.gift } : {}) });
-      else { const up = Math.min(T.top, b.floor + 1 + Math.floor(r() * 2)), nb = makeBag(run.loc, up, [...told(b), { name: by, add: money(base(up) * (1 + r() * 2)), floor: up, cpu: true, how: ending(r, run.loc, b.chain) }], { yours: true }); bags = bags.filter(x => x.floor !== up || !x.cpu); bags.push(nb); news.push({ type: 'passed', value: nb.value, by, floor: up, ...(b.gift ? { gift: b.gift } : {}) }); sent.push([nb, news.at(-1), b.value]); }
+      else { const up = Math.min(T.top, b.floor + 1 + Math.floor(r() * 2)), nb = makeBag(run.loc, up, [...told(b), { name: by, add: money(base(up) * (1 + r() * 2)), floor: up, cpu: true, how: ending(r, run.loc, b.chain) }], { yours: true, ...(b.sec ? { sec: b.sec } : {}) }); bags = bags.filter(x => x.floor !== up || !x.cpu); bags.push(nb); news.push({ type: 'passed', value: nb.value, by, floor: up, ...(b.gift ? { gift: b.gift } : {}) }); sent.push([nb, news.at(-1), b.value]); }
     }
     if (how === 'caught' && total > 0) {
       const chains = held.map(told).sort((a, b) => sum(b) - sum(a)).flat(), own = total - held.reduce((s, b) => s + b.value, 0);
-      bags = bags.filter(b => b.floor !== run.f || !b.cpu); bags.push(makeBag(run.loc, run.f, [...chains, { name: 'You', as: thief, add: own, floor: run.f, cpu: false, ...(run.how ? { how: run.how } : {}) }], { cpu: false, runs: T.bagRuns, name: 'You' }));
+      bags = bags.filter(b => b.floor !== run.f || !b.cpu); bags.push(makeBag(run.loc, run.f, [...chains, { name: 'You', as: thief, add: own, floor: run.f, cpu: false, ...(run.how ? { how: run.how } : {}) }], { cpu: false, runs: T.bagRuns, name: 'You', ...(lies > 1 ? { sec: lies } : {}) }));
     }
     const cpu = bags.filter(b => b.cpu && !b.yours); if (cpu.length > 3 && r() < 0.35) bags.splice(bags.indexOf(cpu[Math.floor(r() * cpu.length)]), 1);
     for (const [nb, n, v] of sent) if (!bags.includes(nb)) { n.type = 'gone'; n.value = v; delete n.floor; } // another bag took its place at once, so don't send anybody to look for it
@@ -1474,5 +1477,5 @@ flurry(run, to, ev);
     Object.assign(NAMED, p.named); Object.assign(WAYS, p.ways); Object.assign(THING, p.things); Object.assign(SEEN, p.seen); Object.assign(TALE, p.tales); for (const k of p.unfit || []) (RULES[k].not = RULES[k].not || []).push(B.id); if (p.barnaby) BARNABY.unshift(...p.barnaby); if (p.talk) TALK.unshift(...p.talk); if (p.vane) { enlist(B.id, p.vane); for (const a of p.vane.asks) THING[a.id] = a.name; }
   }
   const api = { VANES, ODD, TALE_OF, oddOf, okVane, askOf, chapters, asked, PLUG, plug, DEBUT, homeOf, turnsOf: turns, GIFTS, okGift, surprise, packed, tuck, soon, told, LIFT, liftAt, oddRoom, bowl, rollBall, RULES, HARD, hardOf, law, okHard, STAR, OPEN, ruleOf, twist, WAY, fork, ahead, dayOf, dailyOf, okDaily, okRunDaily, dailyText, ease, STUNT, STUNTS, foamy, foes, TWIN, canSwap, RETIRED, VANE, BARNABY, MOODS, moodOf, barnaby, PAIRS, leapAhead, chat, TALK, canDitch, feel, without, precious, ditch, THING, hushed, tuneIn, trapAt, trapState, FOLK, GAP, loopAt, party, hid, sight, FRAME, CAKE, MOOD, STYLES, STYLE, MARKS, styleOf, headline, ENDS, ending, leanAt, WAVE, waveX, dry, ARM, BELT, beltAt, carAt, TOOLS, CARRY, KEYS, TROUBLE, OWNERS, NAMED, ownerOn, own, push, W, H, R, XS, YS, T, ITEMS, NODES, THIEVES, MOVES, RANKS, rankOf, perkOf, doing, TRICKS, offers, give, burden, speed, noise, LOCATIONS, JOBS, linked, isTop, robbed, BASE, rng, base, makeFloor, peek, kindOf, isShow, guardsOn, newRun, midway, landing, enter, step, weight, value, pace, loud, settle, fill, makeBag, clear, route, sees, dist, laneState, spotAt, lit, onTile };
-  if (typeof module !== 'undefined') module.exports = api; api.kit = { ...api.kit, angDiff, tip, noise2, corners, makeGuard, place, money, hear }; root.Core = api;
+  if (typeof module !== 'undefined') module.exports = api; api.kit = { ...api.kit, angDiff, tip, noise2, corners, makeGuard, place, money, hear }; api.HOOK = HOOK; api.kit = { ...api.kit, angDiff, noise2, corners, makeGuard, place, money, hear, has }; root.Core = api;
 })(globalThis);

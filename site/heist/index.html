@@ -114,7 +114,7 @@ dd{margin:0;font:400 23px/1.15 'Lilita One',system-ui,sans-serif}
 #thieves button:last-child:nth-child(3n+1){grid-column:1/-1}#thieves canvas{width:62px;height:78px}#thieves small{font-size:13px}#thieves .locked canvas{filter:brightness(0) opacity(.45)}
 .card.job strong{font-size:18px}.card.vane{border-left:5px solid #c79bff}.card.vane em{color:#d9baff}.card.vane.done{border-color:var(--gold)}.card.odd{min-height:78px;padding-left:76px;position:relative}.card.odd canvas{position:absolute;left:10px;top:10px;width:58px;height:58px}.card.odd em{color:#ffd9a0}.card.tale strong{font-size:16px;font-weight:400;line-height:1.35}.paper .note{grid-column:1/-1;border-top:1px solid #241a2640;padding-top:5px;margin-top:3px;font-style:italic}.paper.ad p{grid-column:1/-1;margin:2px 0;font-size:17px;line-height:1.3}.card.done{border-color:var(--gold)}
 #purse{font:400 22px/1 'Lilita One',system-ui,sans-serif;color:var(--gold)}
-.row{display:flex;justify-content:space-between;align-items:baseline}
+.row{display:flex;justify-content:space-between;align-items:baseline;column-gap:10px}
 #shop,#decor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #shop button,#decor button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;align-content:start;align-items:center;text-align:left;padding:8px;font-size:17px;background:#ffffff1c;color:var(--cream);border:3px solid #0000}
 #shop canvas,#decor canvas{width:46px;height:46px}
@@ -226,10 +226,15 @@ button.paper{font-weight:600;padding:9px 13px}.paper .mast{grid-row:1;text-align
 .share pre{margin:0;font:800 17px/1.45 'Nunito Sans',system-ui,sans-serif;white-space:pre-wrap;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 :is(#clothes,#rides) .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}:is(#clothes,#rides) button{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:3px;min-height:44px;padding:5px 1px 6px;font-size:clamp(13.5px,4vw,16px);line-height:1.02;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;color:#f7ecd2}:is(#clothes,#rides) button span{display:grid;flex:1;place-items:center}:is(#clothes,#rides) canvas{width:72px;max-width:100%}:is(#clothes,#rides) button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}:is(#clothes,#rides) .locked{border-style:dashed;background:linear-gradient(#3b7c82,#1d4a54)}:is(#clothes,#rides) .locked canvas{filter:brightness(0) opacity(.72)}:is(#clothes,#rides) ul{list-style:none;margin:7px 0 0;padding:0;font-size:14px;line-height:1.3}:is(#clothes,#rides) li{padding:3px 0;text-wrap:pretty}:is(#clothes,#rides) li b{color:#ffdf8a}:is(#clothes,#rides) li.lit{color:#fff;text-decoration:underline;text-underline-offset:3px}#rides .rail{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#rides .rail:has(>:nth-child(6)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 20px)/4.55);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px;margin:-3px}#rides .rail>*{scroll-snap-align:center}#rides button{font-size:clamp(13px,3.6vw,16px)}
 :is(.robe,.hop){display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;align-items:center}:is(.robe,.hop) canvas{width:76px;height:90px;grid-row:1/4}:is(.robe,.hop) strong{align-self:end}:is(.robe,.hop) button{justify-self:start;min-height:44px;font-size:18px;padding:6px 18px}:is(.robe,.hop) .on{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0}
+#clothes .rail:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#clothes .rail:has(>:nth-child(5)) button{padding-inline:0;font-size:clamp(13px,3.4vw,15px);letter-spacing:-.05em}
 :is(#clothes,#rides) .rail span{overflow-wrap:anywhere;max-width:100%}
+/* the way up from the parlour, and the roof terrace */
+#sides{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:2px solid #c8964a80;border-radius:12px;background:#06141b}#sides[hidden]{display:none}#sides button{min-height:44px;padding:2px;font-size:18px;border:0;border-radius:8px;background:none;color:#f7ecd2;box-shadow:none}#sides button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408}#roof{position:relative;border:2px solid var(--brass);border-radius:9px;overflow:hidden;touch-action:pan-y}#terrace{display:block;width:100%}#spots button{position:absolute;min-height:0;margin:0;padding:0;border:0;border-radius:9px;background:none;box-shadow:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}#spots button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#hatch{display:block;width:100%;padding:0 0 10px;overflow:hidden;text-align:center;background:linear-gradient(#153c46,#0c2831);border:2px solid #d9a856;border-radius:9px;color:#f7ecd2}#hatch[hidden]{display:none}#hatch canvas{display:block;width:100%;height:auto;aspect-ratio:12/5;margin-bottom:7px}#hatch strong{display:block;font:900 21px/1.15 var(--serif);color:#ffe9b8}#hatch small{display:block;margin:1px 8px 0;font-size:15px}#hatch em{display:block;margin-top:3px;font:800 17px/1.25 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}#hatch.aim{border-color:#ffc83d;box-shadow:0 0 0 3px #ffc83d80}
 /* five rooms, side by side */
 #rooms{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}#rooms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:3px 0 4px;font-size:clamp(13px,3.7vw,16px);line-height:1.05;white-space:nowrap}#rooms .new:after{right:0}#rooms canvas{width:26px;height:26px;display:block}
-@media(max-width:340px){#decor button{grid-template-columns:34px minmax(0,1fr)}#decor canvas{width:34px;height:34px}:is(#clothes,#rides) button{font-size:13px;letter-spacing:-.03em}}
+@media(max-width:356px){#clothes .rail:has(>:nth-child(5)){gap:3px;margin-inline:-8px}#clothes .rail:has(>:nth-child(5)) span{margin-inline:-2px;max-width:none}}
+@media(max-width:340px){#decor button{grid-template-columns:34px minmax(0,1fr)}#decor canvas{width:34px;height:34px}:is(#clothes,#rides) button{font-size:13px;letter-spacing:-.03em}/* on the smallest phones only the easiest goal and the tapped one are printed; the rest are still read out */:is(#clothes,#rides) li:not(:first-child,.lit){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}:is(#clothes,#rides) p:has(~ul>:nth-child(2)):after{content:' Tap one to see how.'}}
 @media(max-width:380px){#rooms{width:calc(100% + 16px)!important;margin:0 -8px;gap:3px}#rooms button{border-width:1.5px}}
 /* the thief's journal: a notebook in the crew's own hand */
 #journal{position:relative;padding:12px 12px 16px 20px;border:2px solid var(--brass);border-radius:5px 12px 12px 5px;color:#2b1a1f;font-family:'Nunito Sans',system-ui,sans-serif;background:linear-gradient(90deg,#5d1022 0 8px,#2a0710 8px 9.5px,#0000 9.5px),linear-gradient(90deg,#0000 9px,#b39a6a66 10px,#0000 22px),linear-gradient(#fbf4e2,#efe2c2);box-shadow:inset 0 0 0 1px #0a1c24,0 3px 0 #0a1c2480}
@@ -259,6 +264,9 @@ button.jnew{text-align:left}
 @media(prefers-reduced-motion:reduce){#front.wait.early:before,#front.wait.early:after,#soon{transition:none}}
 /* the big moments of a regular player (moments.js) */
 #moment{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#moment canvas{position:absolute;inset:0;width:100%;height:100%}#moment p{position:absolute;left:16px;right:16px;bottom:calc(11vh + env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none}#moment strong{display:block;font:400 clamp(28px,8.6vw,42px)/1.08 Limelight,var(--serif);color:#ffe3a3;text-shadow:0 2px 0 #1c1019,0 0 14px #1c1019,0 0 4px #1c1019}#moment span{display:block;margin-top:7px;font-size:17px;font-weight:700;color:#fff6e4;text-shadow:0 1px 3px #1c1019,0 0 8px #1c1019}
+#tower .tag.deep{opacity:.8}#about .ways{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#about .ways .card{margin:0;text-align:left}#about .ways p{grid-column:1/-1;margin:2px 0}#secure{margin:0 0 6px}#secure[hidden],#gear[hidden]{display:none}#secure>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#secure button{min-height:60px;padding:5px 3px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:16px;line-height:1.1;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}#secure b{font-weight:800}#secure small{font:700 12.5px/1.2 'Nunito Sans',system-ui,sans-serif;color:#ffd95e}#secure .lv{display:flex;gap:4px;height:11px}#secure .lv i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb8a8,#d92f45 60%);border:1.5px solid #1c1019}#secure button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ecd6a4);color:#2a1408;border-color:#ffe0a0;box-shadow:0 0 0 2px #ffc83d}#secure button[aria-pressed=true] small{color:#7a4a00}#secure .shut{border-style:dashed;color:#cfc6b2}#secure .shut i{background:none;border-color:#cfc6b2}#secure p{margin:5px 0 0;min-height:2.5em;text-align:center;font:600 14px/1.25 'Nunito Sans',system-ui,sans-serif;color:#f7ecd2;text-wrap:balance}@media(min-width:350px){#secure p{min-height:1.25em}}@media(max-width:340px){#purse{font-size:20px}}/* with levels to choose, the ways to the hideout and the jobs stay in sight above Break in */#street:has(#secure:not([hidden])) .trio{order:1}#street:has(#secure:not([hidden])) #daily{order:2}#street:has(#secure:not([hidden])) .stick{order:3}#street:has(#secure:not([hidden])) #links{order:4}@media(max-height:900px){#secure{margin:0}#secure button{min-height:46px;padding:3px 1px;grid-template-columns:auto auto;column-gap:5px;justify-content:center;align-items:center;font-size:clamp(14px,4.2vw,16px)}#secure b{grid-area:1/1/2/3;white-space:nowrap}#secure small{white-space:nowrap}#secure .lv{gap:2px;height:8px}#secure .lv i{width:8px;height:8px;border-width:1px}#secure p{margin-top:3px;font-size:13px}}@media(max-height:700px){#street:has(#secure:not([hidden])) #tower,#street.vet:has(#secure:not([hidden])) #tower{--roof:38px;--door:32px}}@media(max-height:600px){#street:has(#secure:not([hidden])) #tower,#street.vet:has(#secure:not([hidden])) #tower{--roof:36px;--door:28px}}@media(max-height:900px) and (max-width:350px){#secure button{column-gap:3px}#secure .lv{gap:1px;height:6px}#secure .lv i{width:6px;height:6px}}
+#gear h3{margin:10px 0 7px}#gear{margin-bottom:14px}#gear>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#gear button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;text-align:left;min-height:62px;padding:6px 8px;font-size:17px;line-height:1.1;background:linear-gradient(#153c46e6,#0c2831e6);border:2px solid #c8964a80;border-radius:9px;color:#f7ecd2}#gear canvas{width:46px;height:46px}#gear em{display:block;margin-top:2px;font:800 13.5px/1.2 'Nunito Sans',system-ui,sans-serif;color:var(--gold)}
+.gadget .better,.gadget .picks>*{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left}.gadget .better canvas,.gadget .picks canvas{width:60px;height:60px;grid-row:1/span 3}.gadget .picks{display:grid;gap:8px}.gadget .better>span{display:grid}.gadget .picks>*>:not(canvas){grid-column:2}
 </style>
 </head>
 <body>
@@ -273,6 +281,7 @@ button.jnew{text-align:left}
 <div id="row"><div id="places" role="group" aria-label="Buildings"></div><button id="less" hidden><i></i></button><button id="more" hidden><i></i></button></div>
 <p id="news" role="status"></p>
 <div id="tower"><canvas id="scene" aria-hidden="true"></canvas><ol id="floors"></ol></div>
+<div id="secure" role="group" hidden></div>
 <button id="daily" class="daily" hidden></button>
 <div class="trio"><button id="toHideout"><canvas id="face" width="150" height="180"></canvas><span><span id="faceName"></span><small id="faceLine"></small></span></button><button id="goal"></button><div id="next"></div></div>
 <div class="stick"><button id="start" class="go"><span>Break in</span></button></div>
@@ -305,6 +314,7 @@ button.jnew{text-align:left}
 <div class="den" data-room="workshop">
 <div class="row"><h3>Workshop</h3><b id="purse"></b></div>
 <p id="shopLine" class="small" role="status"></p>
+<div id="gear" hidden></div>
 <div id="shop"></div>
 </div>
 <div class="den" data-room="journal"><div id="tales"></div><div id="casefile"></div><div id="journal"></div></div>
@@ -348,7 +358,7 @@ button.jnew{text-align:left}
 <script>
   // The title picture is shown as soon as its own file and its lettering are here. A gold line fills while the other files come; the buttons follow when the game can answer them.
   (() => {
-    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 98; let n = 0;
+    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 105; let n = 0;
     try { if (!window.Deco || (JSON.parse(localStorage.getItem('omf:1')) || {}).run) return; } catch { return; }
     const show = () => { if (window.game || !front.classList.contains('wait')) return; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (!w || !h) return; art.width = w; art.height = h; Deco.title.font = 1; Deco.title(art.getContext('2d'), w, h, performance.now() / 1000, matchMedia('(prefers-reduced-motion: reduce)').matches); front.classList.add('early'); };
     const ask = () => document.fonts.load('60px Limelight').then(f => { if (f.length) show(); else if (!window.game) setTimeout(ask, 60); }).catch(() => {}); if (document.fonts) ask();
@@ -360,6 +370,7 @@ button.jnew{text-align:left}
 <script src="rules-library.js"></script>
 <script src="rules-studio.js"></script>
 <script src="core.js"></script>
+<script src="heat.js"></script>
 <script src="moonlight.js"></script>
 <script src="band.js"></script>
 <script src="voices.js"></script>
@@ -419,6 +430,7 @@ button.jnew{text-align:left}
 <script src="costumes-a.js"></script>
 <script src="costumes-b.js"></script>
 <script src="costumes-c.js"></script>
+<script src="costumes-d.js"></script>
 <script src="rides.js"></script>
 <script src="palace.js"></script>
 <script src="royals.js"></script>
@@ -426,6 +438,7 @@ button.jnew{text-align:left}
 <script src="away.js"></script>
 <script src="moments.js"></script>
 <script>Deco.dress(Sprites, Scenery); Outfits.dress(Sprites, Deco)</script>
+<script src="heat-art.js"></script>
 <script src="moonlight-art.js"></script>
 <script src="moonlight-words.js"></script>
 <script>
@@ -457,13 +470,18 @@ button.jnew{text-align:left}
 <script src="mishap.js"></script>
 <script src="mishap-studio.js"></script>
 <script src="landing.js"></script>
+<script src="roof-art.js"></script>
+<script src="roof.js"></script>
+<script src="terrace.js"></script>
 <script>
   // Stand-ins for files that only change how things look, in case one didn't load: the game is played, drawn and saved without it.
   if (!window.Antics) window.Antics = { under() {}, over() {}, lean() {}, shift: () => ({ x: 0, y: 0 }) };
   if (!window.Peep) window.Peep = { thief: (g, who, run, t, view, o) => Sprites.thief(g, who, o) };
   if (!window.Slapstick) window.Slapstick = { shown: (run, d) => d, put: (g, d, draw) => draw(g), owned: (run, o, still, paint, g, id, q) => paint(g, id, q) };
-  if (!window.Rides) window.Rides = { load: old => ({ rides: old && Array.isArray(old.rides) ? old.rides : [], ride: old && old.ride && typeof old.ride === 'object' ? old.ride : {} }), put() {}, news: () => [], taken: () => null, page: () => ({ row() {}, card: () => '' }) };
+  if (!window.Rides) window.Rides = { load: old => ({ rides: old && Array.isArray(old.rides) ? old.rides : [], ride: old && old.ride && typeof old.ride === 'object' ? old.ride : {} }), put() {}, open: o => !o.at, news: () => [], taken: () => null, page: () => ({ row() {}, card: () => '' }) };
   if (!window.Night) window.Night = { load: old => old && old.night ? { night: old.night } : {}, after: was => was, choose: () => [], paint: () => [] };
+  if (!window.Roof) window.Roof = { RATIO: 1.05, draw() {}, hits: () => [], thumb() {}, hatch() {}, busy: () => false };
+  if (!window.Terrace) window.Terrace = { load: old => old && old.roof && typeof old.roof === 'object' ? { roof: old.roof } : {}, want: () => [], news: () => false, page: () => ({ show: () => false, hint: () => '', go() {}, rest() {}, frame() {}, icon() {} }) };
   if (!window.Landmarks) window.Landmarks = { ready() {}, floor() {}, wall() {} };
   if (!window.Mishap) window.Mishap = { card(chain, { value = chain.reduce((s, c) => s + c.add, 0), weight = 5, tag, small } = {}) { const d = document.createElement('div'), c = chain.at(-1), put = (t, s) => { const e = document.createElement(t); e.textContent = s; d.append(e); }; d.className = 'card mishap'; put('strong', `${c.cpu ? c.name : 'You'} lost it on floor ${c.floor}`); put('small', `Worth ${Math.round(value).toLocaleString('en-GB')}, weighs ${weight}`); for (const s of [tag, small]) if (s) put('small', s); return d; } };
 </script>
@@ -480,6 +498,8 @@ button.jnew{text-align:left}
 <script src="house-library.js"></script>
 <script src="hideout-studio.js"></script>
 <script src="house-studio.js"></script>
+<script src="heat-room.js"></script>
+<script>if (!window.Heat || !window.HeatRoom || !window.HeatArt) { Heat = { load: () => ({}), onOf: () => 1, perk: (p, s, k) => k > 1 ? { ...p, sec: k } : p, opened: () => 0, LEVELS: [0, 1, 1, 1], ALT: {}, topOf: () => 3, set() {}, rank: (s, id, k) => k, want: () => [], AHEAD: () => [], move: (s, t, m) => m, famed() {}, known: () => false }; HeatRoom = { LESSONS: {}, row() {}, bench() {}, line: () => '', event: () => false, near: () => '', rank: () => false, after: () => 'Top rank' }; if (window.Core && Core.HOOK) for (const k of ['floor', 'late', 'nab', 'after']) delete Core.HOOK[k]; } // without these files every building is at level 1</script>
 <script src="game.js"></script>
 <script src="moments-city.js"></script>
 <script src="moments-crew.js"></script>

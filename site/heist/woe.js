@@ -4,7 +4,7 @@
   const whole = (v, most) => Number.isFinite(v) && v > 0 ? Math.min(most, Math.floor(v)) : 0, obj = o => !!o && typeof o === 'object' && !Array.isArray(o), ok = k => /^[a-z][a-z0-9]{1,15}$/.test(k) && !(k in {});
 
   // ---- what caught them. core.js says it in words (run.how); the wall keeps a short code. Words it doesn't know, from a building with its own guards, are kept as they are.
-  const PLAIN = { 'Outrun by a guard': 'chase', 'Heard by a dog': 'dog', 'Caught in the spotlight': 'light', 'Caught on camera': 'camera', 'Far too noisy': 'noise', 'Walked into a guard': 'walk' };
+  const PLAIN = { 'Outrun by a guard': 'chase', 'Heard by a dog': 'dog', 'Caught in the spotlight': 'light', 'Caught on camera': 'camera', 'Far too noisy': 'noise', 'Walked into a guard': 'walk', 'Found by the detective': 'sleuth', 'Met a guard coming to help': 'mate' };
   const low = s => s[0].toLowerCase() + s.slice(1), sleeper = how => Object.keys(C.NAMED).find(k => /^[A-Z]/.test(C.NAMED[k]) && how === `Woke ${low(C.NAMED[k])}`);
   function code(how) { if (typeof how !== 'string' || !how) return ''; if (Object.hasOwn(PLAIN, how)) return PLAIN[how]; const id = sleeper(how), odd = Object.keys(C.LIFT.ends).find(k => C.LIFT.ends[k] === how); return id ? 'woke:' + id : odd ? 'odd:' + odd : how.slice(0, MOST.text); }
   // Back to the game's own words. Null when they aren't known: nothing was written down, or it came from a building that isn't here.
@@ -16,6 +16,8 @@
     light: ['lamp', 'A guard came to see who was in the spotlight, and stayed to take a bow.', 'You were caught in the spotlight. The guard wanted a turn in it.'],
     camera: ['photo', 'The camera saw you and called a guard. It’s the best photo it ever took.', 'The camera called a guard. It had waited all night for something to happen.'],
     noise: ['tin', 'A guard came to see what the noise was, and screamed louder than you did.', 'A guard heard something and came to look. They had hoped it was the tea trolley.'],
+    sleuth: ['glass', 'The detective followed the clues straight to you. The clues were your feet.', 'The detective found you, wrote it all down, and lost the pencil.'],
+    mate: ['whistle', 'A guard came running to help a friend, and found you instead.', 'One guard called for help. For once, somebody actually came.'],
     walk: ['plaster', 'You and a guard walked into each other. The guard needed the plaster.', 'You bumped into a guard, who said sorry first and then remembered.'],
     '': ['label', 'Nobody wrote down how. The guard couldn’t find a pencil.', 'Nobody wrote down how. Every guard says it was them.']
   };
@@ -67,10 +69,14 @@
   function sum(save, loc) { const F = floors(save.woe, loc), k = F.reduce((s, f) => s + save.woe[loc][f][0], 0); return !k ? save.woeAt ? 'No catches on record here. The guards are looking for the paperwork.' : 'Never caught here. The guards say you’re just shy.' : `Caught here ${k > 2 ? `${n(k)} times` : times(k)}${save.woeAt ? ' that we know of' : ''}${save.daily && save.daily.n > 0 ? ', not counting daily heists' : ''}. Tap ${k > 1 ? 'a' : 'the'} mark to see how.`; }
 
   // ---- the marks, each about 40 across with 0,0 in the middle. They differ in outline, so colour is never needed.
-  const CALLED = { plaster: 'Two plasters', sandwich: 'The chalk outline of a sandwich', bone: 'A bone with a bow', lamp: 'A stage light', photo: 'A photo of you', tin: 'A noisy tin can', nightcap: 'A nightcap', lift: 'A lift button', flag: 'A flag with a frown', label: 'An empty label', boot: 'A shiny boot', telly: 'A sad television', gold: 'A gold rosette' };
+  const CALLED = { glass: 'A magnifying glass', whistle: 'A guard’s whistle', plaster: 'Two plasters', sandwich: 'The chalk outline of a sandwich', bone: 'A bone with a bow', lamp: 'A stage light', photo: 'A photo of you', tin: 'A noisy tin can', nightcap: 'A nightcap', lift: 'A lift button', flag: 'A flag with a frown', label: 'An empty label', boot: 'A shiny boot', telly: 'A sad television', gold: 'A gold rosette' };
   const D = root.Deco, INK = '#1c1019', TAU = Math.PI * 2, { part, stroke, grad, gold } = D || {};
   const oval = (g, x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); }, turned = (g, a, f) => { g.save(); g.rotate(a); f(); g.restore(); };
   const ART = {
+    // The detective's magnifying glass.
+    glass: g => { stroke(g, 'M6 6 L17 17', INK, 9); stroke(g, 'M8 8 L16.4 16.4', '#a8672f', 5); oval(g, -4, -4, 15.4, 15.4, INK); oval(g, -4, -4, 13.4, 13.4, '#f0c766'); oval(g, -4, -4, 10, 10, '#cfeef2'); stroke(g, 'M-10 -5 A7 7 0 0 1 -5 -10', '#ffffff', 2.6); },
+    // A whistle, blown for a friend.
+    whistle: g => { part(g, 'M-4 -9 H19 V-1 H9 A11 11 0 1 1 -12 -2 C-11 -6 -8 -9 -4 -9Z', grad(g, 0, -9, 0, 14, '#ffe08a', '#c98a2c'), [['M-2 -6 H16', '#fff3c4', 2]]); oval(g, -1, 3, 4.4, 4.4, INK); oval(g, -1, 3, 2.6, 2.6, '#8a5a34'); stroke(g, 'M-14 -13 L-19 -18 M-6 -15 L-7 -21 M-17 -6 L-22 -7', INK, 3); },
     // Two plasters, crossed.
     plaster: g => { for (const a of [-0.8, 0.72]) turned(g, a, () => { part(g, 'M-14 -6 H14 A6 6 0 0 1 14 6 H-14 A6 6 0 0 1 -14 -6Z', grad(g, 0, -6, 0, 6, '#ffd9ac', '#eeb280', '#c98852'), [['M-14 -3.6 H13', '#ffefd6', 1.6]], 1.8); part(g, 'M-6 -6 H6 V6 H-6Z', '#fff3dd', [['M-6 3.4 H6 V7 H-6Z', '#dcc39c']], 1.1); for (const [x, y] of [[-2.4, -2], [2.4, -2], [-2.4, 2.2], [2.4, 2.2], [-11, 0], [11, 0]]) oval(g, x, y, 0.95, 0.95, '#8c5630'); }); },
     // The sandwich a guard dropped, chalked round like any other victim.

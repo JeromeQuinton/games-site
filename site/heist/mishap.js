@@ -105,6 +105,8 @@
     'Lost own lookalike contest': [96, '', 'coming second to a double', k => { k.plinth(-44, 24, 12); k.plinth(16, 24, 26); k.me(-44, { y: -12 }); k.me(16, { y: -26, s: 0.82, sack: 0 }); k.medal(16, -46); k.mark(-70, -58, '?'); }],
     // caught by somebody
     'Walked into a guard': [55, '', 'nose to nose with a guard', k => { k.guard(26, { dark: 1 }); k.me(-18, { face: 'side' }); k.rays(5, -36, 13); k.stars(4, -70); }],
+    'Found by the detective': [79, 'was', 'under the detective’s magnifying glass', k => { k.glow(-30, -30, 40, '255,233,168', 0.6); if (root.HeatArt) k.at(36, 0, () => root.HeatArt.sleuth(k.g, { dir: Math.PI, m: 0, t: 0.12, chase: true })); else k.guard(36); k.me(-34); k.mark(2, -66, '!'); }],
+    'Met a guard coming to help': [57, '', 'between two guards who are friends', k => { k.guard(62); k.guard(-70, { flip: 1, dark: 1 }); k.me(-10, { face: 'side' }); k.mark(24, -68, '!'); }],
     'Gave a guard an excuse': [58, '', 'explaining it all to a guard', k => { k.guard(44); k.me(-32, { face: 'side', sack: 0 }); k.hand(-12, -36); k.mark(4, -66, '…'); }],
     'Caught in the spotlight': [50, 'was', 'frozen in a spotlight', k => { k.spot(-14, 1); k.me(-14); k.mark(18, -60, '!'); }],
     'Heard by a dog': [45, 'was', 'tiptoeing past a dog with sharp ears', k => { k.me(-44, { face: 'side', run: 1, flip: 1 }); k.dog(34, { s: 1.15 }); k.mark(28, -52, '!'); }],

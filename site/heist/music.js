@@ -181,13 +181,22 @@
       else if (to < 3 && was >= 3) { lift = 0; if (!still) { drum('choke', next, .25); [12, 10, 7, 3].forEach((k, i) => mus(S.band.answer, S.key + (S.minor ? k : [12, 9, 7, 4][i]), next + i * .16, .15, .12, -.3)); } }
     }
     function shade(k = .1) { const at = now(), f = level >= 3 ? 16000 : level >= 2 ? 6500 + near * 6000 : level ? 3400 + near * 5500 : 1500; lid.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate * .45), at, .12); bus.gain.setTargetAtTime(given ? 0 : .9 * (level < 1 && SONGS[song].low || SONGS[song][level < 3 ? 'calm' : 'full'] || 1) * [1, .97, 1, 1.05, 1.08][stage], at, k); tense.gain.setTargetAtTime(given || level >= 3 || level < 1 ? 0 : near ** 1.4 * .95 + (level >= 2 ? .18 : 0), at, k); } // low (the stairs), calm and full make the tunes equally loud on a phone: test/loudness.js
-    // Recorded tunes, where there are any: the title, and the Grand Hotel with one for calm and one for a chase. While one plays the band rests, notes it had already begun included, and the effects take its key.
-    let tuned = null; const NEXT = { den: root.ReelTitle, away: root.ReelTitle }, REELS = { title: { calm: [root.ReelTitle, 60] }, hotel: { calm: [root.ReelCalm, 57], chase: [root.ReelChase, 55] } };
+    // Recorded tunes, listed in reel.js: which song has one, for calm and for a chase, and its key. While one plays the band rests, notes it had already begun included, and the effects take its key.
+    // A song with no recording for a chase may hurry its calm one: played faster and a little louder, so it climbs by that many semitones.
+    let tuned = null, later = '', seen = '', seenAt = 0; const TUNES = root.Tunes || {}, REELS = [...new Set(Object.values(TUNES).flatMap(T => [T.calm, T.chase]).filter(Boolean).map(t => t.reel))], AWAY = { title: 1, den: 1, away: 1 };
+    const cast = () => { const T = TUNES[song]; return !T ? null : want < 3 ? T.calm || null : T.chase || (T.calm && T.hurry ? { ...T.calm, up: T.hurry } : null); };
+    // What is likely to be wanted next is fetched ahead, but never before the tune that is wanted now.
+    function ahead() {
+      const get = (p, k) => { const T = TUNES[p]; if (T && T[k]) T[k].reel.ready(ctx); }, both = p => { get(p, 'calm'); get(p, 'chase'); }, t = now();
+      if (song === 'title') { const p = shown(); if (p !== seen) { seen = p; seenAt = t; } if (t - seenAt > 1.2) get(p, 'calm'); if (t - seenAt > 2.5) get(p, 'chase'); if (t - seenAt > 5) get('den', 'calm'); return; } // not every building somebody flicks past
+      seen = ''; if (AWAY[song]) return get('title', 'calm');
+      both(song); if (host !== song) both(host); /* the lift's odd rooms lead back here */ const also = TUNES[song] && TUNES[song].also; if (also) both(also); if (later && later !== song) get(later, 'calm'); if (want < 1 || want >= 3) get('away', 'chase');
+    }
     function recorded() {
-      let got = null, over = false; if (NEXT[song]) NEXT[song].ready(ctx); for (const p in REELS) for (const k in REELS[p]) { const [reel, key] = REELS[p][k], yes = p === song && (k === 'chase') === want >= 3; if (reel && p === host && p !== song) reel.ready(ctx); /* the lift's odd rooms lead back here */ if (reel && reel.want(ctx, gate, yes, want < 1 ? .65 : want === 2 ? 1.25 : 1)) { got = key; over = reel.on; } }
-      if (over !== given) { given = over; shade(over ? .03 : .01); }
-      if (got === null) { if (tuned !== null) { n = 0; tuned = null; } return false; }
-      tuned = got; if (level !== want) { level = want; shade(); } chord = [0, 3, 7].map(k => fold(got + k, 55, 71)); n = 0; next = now() + .05; return true;
+      const mine = cast(), up = mine && mine.up || 0; let has = false; for (const q of REELS) { const yes = !!mine && q === mine.reel, on = q.want(ctx, gate, yes, want < 1 ? .65 : want === 2 ? 1.25 : up ? 1.3 : 1, 2 ** (up / 12)); if (yes) has = on; }
+      const over = has && mine.reel.on; if (over || !has) ahead(); if (over !== given) { given = over; shade(over ? .03 : .01); }
+      if (!has) { if (tuned) { n = 0; tuned = null; } return false; }
+      tuned = { key: mine.key + up, minor: !!mine.minor }; if (level !== want) { level = want; shade(); } chord = [0, tuned.minor ? 3 : 4, 7].map(k => fold(tuned.key + k, 55, 71)); n = 0; next = now() + .05; return true;
     }
     function schedule(until) {
       if (!tape && root.Recorded && recorded()) return;
@@ -198,8 +207,8 @@
       }
     }
     /* ---------- what an effect is given ---------- */
-    const desk = { get chord() { return chord; }, get key() { return tuned ?? SONGS[song].key + lift + rise(); }, get minor() { return !!SONGS[song].minor; }, get place() { return host; }, get level() { return level; }, rand,
-      scale(k) { const s = SONGS[song].minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return (tuned ?? SONGS[song].key + lift + rise()) + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
+    const desk = { get chord() { return chord; }, get key() { return tuned ? tuned.key : SONGS[song].key + lift + rise(); }, get minor() { return tuned ? tuned.minor : !!SONGS[song].minor; }, get place() { return host; }, get level() { return level; }, rand,
+      scale(k) { const s = desk.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]; return desk.key + 12 + s[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5); },
       // The music makes room for a big sound. Dips that overlap keep to the deepest one still going, and each hands over to the next. Hits in a row hold the music down between them, so it doesn't pump, and it comes back more slowly.
       duck(v, secs) { v = clamp(+v || 0, 0, .9); secs = clamp(+secs || 0, 0, 6); if (!v) return; const t = now(), from = sunk(t), row = t < calm && t > struck + .05; struck = t; if (row) secs += .35; v = deep = t < calm ? Math.max(v, row ? deep * .9 : deep) : v; dips = dips.filter(d => d[1] > t); dips.push([v, t + secs]); dips.sort((a, b) => a[1] - b[1]); calm = Math.max(calm, t + secs + .4);
         let g = Math.max(...dips.map(d => d[0])); sank = from; bends = [[t, 1 - g, 1 - g > from ? .12 : .012]]; dips.forEach((d, i) => { const rest = Math.max(0, ...dips.slice(i + 1).map(q => q[0])); if (rest < g) { bends.push([d[1], 1 - rest, .3], [d[1] + .12, 1 - rest, row ? .22 : .17]); g = rest; } });
@@ -207,7 +216,7 @@
     let dips = [], bends = [], sank = 1, calm = 0, struck = -9, deep = 0; const sunk = t => bends.reduce((x, [at, to, k], i) => at > t ? x : to + (x - to) * Math.exp(-(Math.min(t, (bends[i + 1] || [1e9])[0]) - at) / k), sank); // where the dip has got to
     const me = {
       out, desk,
-      off() { for (const p in REELS) for (const k in REELS[p]) if (REELS[p][k][0] && !(p === song && (k === 'chase') === want >= 3)) REELS[p][k][0].want(ctx, gate, false); }, // with the sound off, a tune that is no longer wanted still stops, or it would be heard for a moment when the sound comes back
+      off() { const mine = cast(); for (const q of REELS) if (!mine || q !== mine.reel) q.want(ctx, gate, false); }, soon(p) { later = p; }, // with the sound off, a tune that is no longer wanted still stops, or it would be heard for a moment when the sound comes back
       // Somebody reads aloud: the tune bows its head until they have finished. Under a short call the effects do too, because a jingle often starts with it, and most of all on the end card, where nothing is out to get you.
       // Under a long line they stay as they are, or a warning would be lost: test/recorded-loud.js
       speak(b, done) { const s = ctx.createBufferSource(), a = node(0, squash), t = now(); let over = false; const bend = (to, at, k) => [lull, fx].forEach((q, i) => { q.gain.cancelScheduledValues(at); q.gain.setTargetAtTime(to[i], at, k); }); s.buffer = b; s.connect(a); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(1, t + .02); bend([.2, b.duration > 3 ? 1 : want < 1 ? .2 : .4], t, .09); const up = () => { if (over) return false; over = true; const n = now(); bend([1, 1], n, .25); return true; }; s.onended = () => { if (up() && done) done(); }; s.start(t); return { stop() { if (!up()) return; const n = now(); a.gain.cancelScheduledValues(n); a.gain.setTargetAtTime(0, n, .02); s.stop(n + .15); } }; },
@@ -257,7 +266,7 @@
     // A building in a file of its own brings its tunes and the ring of its rooms: see Effects.join.
     join(B) { if (B.song) SONGS[B.id] = B.song; HALLS[B.id] = B.hall || HALLS.hotel; for (const k in B.songs || {}) { SONGS[k] = { odd: true, ...B.songs[k] }; HALLS[k] = B.halls && B.halls[k] || HALLS[B.id]; } },
     warm(p) { coming = p; }, // the lift is here: get its room ready while the player decides
-    follow(run, mode, thief, dt) { const f = run && run.f || 0; root.Music.climb(!f ? 2 : f > 9 ? 4 : f > 6 ? 3 : f > 3 ? 2 : 1); if (run !== inside) { inside = run; if (run) rest = performance.now() + 1000; } if (ready()) { warm(run ? run.loc : place, thief); if (coming && SONGS[coming]) { askBand(coming); warm(coming, ''); } coming = ''; } else early(thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
+    follow(run, mode, thief, dt) { const f = run && run.f || 0; root.Music.climb(!f ? 2 : f > 9 ? 4 : f > 6 ? 3 : f > 3 ? 2 : 1); if (run !== inside) { inside = run; if (run) rest = performance.now() + 1000; } if (ready()) { warm(run ? run.loc : place, thief); if (coming && SONGS[coming]) { askBand(coming); warm(coming, ''); live.soon(coming); } coming = ''; } else early(thief); if (ready() && Effects.follow) Effects.follow(root.Music, run, mode, thief, dt); },
     // For the newsreader: a recording made ready, and read out. speak gives back { stop }, or null when there is no sound to be had.
     decode(x) { return ac ? new Promise((yes, no) => { const p = ac.decodeAudioData(x, yes, no); if (p && p.catch) p.catch(no); }) : Promise.reject(Error('no sound yet')); }, speak(b, done) { return ready() ? live.speak(b, done) : null; },
     toggle(v) { on = v; if (live) live.out.gain.setTargetAtTime(v ? .85 : 0, ac.currentTime, .01); },

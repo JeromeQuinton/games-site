@@ -128,7 +128,7 @@
   // ---- the room. Pictures are painted a little in each frame, and only while the room is open: first what is near the screen, then the rest while nobody is scrolling.
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   let host = null, met = [], cards = new Map(), heads = null, wait = [], busy = false, page = null, eye = null, hid = [], moved = 0, below = [];
-  const J = () => root.Journal, all = () => J().LIST.filter(e => !hid.includes(e.group)), open = id => met.includes(id), shown = () => host && host.offsetParent !== null;
+  const J = () => root.Journal, all = () => J().LIST.filter(e => !hid.includes(e.group) && !hid.includes(e.id)), open = id => met.includes(id), shown = () => host && host.offsetParent !== null;
   const SLICE = 5, begin = () => { if (!busy) { busy = true; requestAnimationFrame(work); } }; root.document?.addEventListener('scroll', () => { moved = performance.now(); }, { capture: true, passive: true });
   function work() {
     const t0 = performance.now(), left = () => SLICE - (performance.now() - t0); if (!shown()) { busy = false; return; } if (below.length) return requestAnimationFrame(work);
@@ -147,12 +147,12 @@
     eye = root.IntersectionObserver ? new IntersectionObserver(all => { for (const x of all) { const k = cards.get(x.target.dataset.id); if (k && (k.near = x.isIntersecting)) want(k); } }, { rootMargin: '260px 0px' }) : null;
     for (const [id, title] of J().GROUPS) if (!hid.includes(id)) {
       const s = el('section'), t = el('h4'), a = el('span', '', title), c = el('em'), grid = el('div', 'jgrid'), go = el('button', 'jgo'), gc = el('em'); t.append(a, c); t.tabIndex = -1; s.append(t, grid); body.append(s); if (body.children.length > 1) { s.hidden = true; below.push(s); } go.append(el('span', '', title), gc); go.addEventListener('click', () => { for (const x of below.splice(0)) x.hidden = false; t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); }); list.append(go); heads.group[id] = [c, gc, go];
-      for (const e of J().LIST) if (e.group === id) { const b = el('button', 'jcard'), pic = el('span', 'jpic'), cv = el('canvas'), name = el('strong'), sub = el('small'); b.dataset.id = e.id; cv.width = 336; cv.height = 252; cv.setAttribute('aria-hidden', 'true'); pic.append(cv); b.append(pic, name, sub); grid.append(b); const k = { e, b, c: cv, name, sub, met: null, done: false, near: !eye }; cards.set(e.id, k); b.addEventListener('click', () => turn(e.id, b)); if (eye) eye.observe(b); }
+      for (const e of all()) if (e.group === id) { const b = el('button', 'jcard'), pic = el('span', 'jpic'), cv = el('canvas'), name = el('strong'), sub = el('small'); b.dataset.id = e.id; cv.width = 336; cv.height = 252; cv.setAttribute('aria-hidden', 'true'); pic.append(cv); b.append(pic, name, sub); grid.append(b); const k = { e, b, c: cv, name, sub, met: null, done: false, near: !eye }; cards.set(e.id, k); b.addEventListener('click', () => turn(e.id, b)); if (eye) eye.observe(b); }
     }
   }
   // Opens the room. ids: what has been met. fresh: which of those are new since the last look. size: how big the game is drawing.
   function show(d, ids, fresh = [], size = 0, hides = []) {
-    if (size > 0) S = Math.max(2, size); met = ids; if (host !== d || hid.join() !== hides.join()) { hid = hides; build(d); } shut(); const total = all().length; heads.n.textContent = `${J().count(met)} of ${total} met`; heads.bar.style.width = `${100 * J().count(met) / total}%`; for (const id in heads.group) { const text = `${J().count(met, id)} of ${J().total(id)}`; for (const x of heads.group[id].slice(0, 2)) x.textContent = text; heads.group[id][2].classList.toggle('jfull', J().count(met, id) === J().total(id)); }
+    if (size > 0) S = Math.max(2, size); met = ids; if (host !== d || hid.join() !== hides.join()) { hid = hides; build(d); } shut(); const list = all(), had = list.filter(e => open(e.id)); heads.n.textContent = `${had.length} of ${list.length} met`; heads.bar.style.width = `${100 * had.length / list.length}%`; for (const id in heads.group) { const [n, of] = [had, list].map(a => a.filter(e => e.group === id).length); for (const x of heads.group[id].slice(0, 2)) x.textContent = `${n} of ${of}`; heads.group[id][2].classList.toggle('jfull', n === of); }
     for (const [id, k] of cards) fill(k, open(id), fresh.includes(id)); begin();
   }
   function shut() { if (!page) return; const { d, from, big } = page; page = null; wait = wait.filter(k => k !== big); d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }

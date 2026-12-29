@@ -1,4 +1,4 @@
-// Outfits: looks only. No rule may read what a thief is wearing. The drawings are in costumes-a.js, costumes-b.js and costumes-c.js.
+// Outfits: looks only. No rule may read what a thief is wearing. The drawings are in costumes-a.js to costumes-d.js.
 ((root) => {
   // An outfit: { who, dye, under, over }. dye swaps the thief's own paint, '#rrggbb' to another colour or to 'none' (left out).
   // under(g, q) paints behind the thief and over(g, q) in front, both moving with the body: 0,0 is the feet, facing right.
@@ -15,22 +15,22 @@
   // Called round the body by cast.js and deco.js. The sack stays outside, so it always looks the same.
   function on(g, id, q) { const L = LOOKS[id]; if (!L) return null; if (L.under) { g.save(); L.under(g, q); g.restore(); } const bare = dye(g, L.dye); return () => { bare(); if (L.over) { g.save(); L.over(g, q); g.restore(); } }; }
   const worn = {}; // who: outfit
-  // ---- the wardrobe: three for each thief, easy first. won: asked once, when a run that isn't a daily one is banked. A thief with none here has no clothes row.
+  // ---- the wardrobe: three for each thief, easy first, and a fourth for some. won: asked once, when a run that isn't a daily one is banked. A thief with none here has no clothes row.
   const C = root.Core || (typeof require === 'function' ? require('./core.js') : null), has = (r, ...kinds) => r.load.some(i => kinds.includes(i.kind)), floors = r => r.took ? r.took.length : C.robbed(r), at = (r, loc, k) => r.loc === loc && floors(r) >= k; // a floor counts once something was taken there, the same as on the street
   const WARDROBE = [
     { id: 'seagull', who: 'magpie', name: 'Seagull', goal: 'Pick two pockets in one run', won: r => r.stats.pockets >= 2, note: 'Mine. Mine. Mine.' },
-    { id: 'flamingo', who: 'magpie', name: 'Flamingo', goal: 'Fool two guards by posing', won: r => r.stats.posed >= 2, note: 'Stands on one leg. Nobody dares ask why.' },
+    { id: 'flamingo', who: 'magpie', name: 'Flamingo', goal: 'Fool a guard by posing', won: r => r.stats.posed >= 1, note: 'Stands on one leg. Nobody dares ask why.' },
     { id: 'goose', who: 'magpie', name: 'Golden Goose', goal: 'Bring home five gold bars', won: r => r.load.filter(i => i.kind === 'gold').length >= 5, note: 'The egg isn’t for sharing.' },
     { id: 'pyjamas', who: 'velvet', name: 'Cat’s Pyjamas', goal: 'Rob two floors. Nobody chases you, nobody wakes', won: r => floors(r) >= 2 && !r.stats.chased && !r.stats.woken, note: 'Dressed for work and for bed.' },
     { id: 'filmstar', who: 'velvet', name: 'Film Star', goal: 'Escape two people chasing you at once', won: r => r.stats.crowd >= 2, note: 'Fans. They follow one everywhere.' },
     { id: 'opera', who: 'velvet', name: 'Opera Night', goal: 'Leave the Royal Theatre with 10,000', won: r => r.loc === 'theatre' && C.value(r.load) >= 10000, note: 'Leaving early is terribly rude. Leaving rich is not.' },
     { id: 'dino', who: 'pocket', name: 'Small Dinosaur', goal: 'Rob three floors of the Night Museum', won: r => at(r, 'museum', 3), note: 'The label says ‘Do not touch’. Quite right.' },
-    { id: 'bee', who: 'pocket', name: 'Bumblebee', goal: 'Leap over furniture eight times in one run', won: r => r.stats.leaps >= 8, note: 'Too heavy to fly. Nobody has mentioned it.' },
+    { id: 'bee', who: 'pocket', name: 'Bumblebee', goal: 'Leap over furniture six times in one run', won: r => r.stats.leaps >= 6, note: 'Too heavy to fly. Nobody has mentioned it.' },
     { id: 'astronaut', who: 'pocket', name: 'Astronaut', goal: 'Reach the top floor and get out', won: r => C.isTop(r.f), note: 'One small step. They’re all small steps.' },
     { id: 'holiday', who: 'dapper', name: 'On Holiday', goal: 'Rob three floors of the Grand Hotel', won: r => at(r, 'hotel', 3), note: 'Socks and sandals. The real crime.' },
     { id: 'jester', who: 'dapper', name: 'Court Jester', goal: 'Fool or flatten people five times in one run', won: r => r.stats.fooled + r.stats.posed + r.stats.swept >= 5, note: 'The bells are not ideal for burglary.' },
     { id: 'pirate', who: 'dapper', name: 'Pirate', goal: 'Steal the ghost pirate’s goblet, no guard chasing you', won: r => has(r, 'goblet') && !r.stats.chased, note: 'The parrot is wooden. So is the acting.' },
-    { id: 'hotdog', who: 'biscuit', name: 'Hot Dog', goal: 'Bring home something to eat', won: r => has(r, 'cheese', 'honey', 'jelly', 'sandwich'), note: 'Has been trying to eat it all evening.' },
+    { id: 'hotdog', who: 'biscuit', name: 'Hot Dog', goal: 'Bring home something to eat', won: r => has(r, 'cheese', 'honey', 'jelly', 'sandwich', 'cake', 'gateau', 'crisps'), note: 'Has been trying to eat it all evening.' },
     { id: 'sheep', who: 'biscuit', name: 'Sheep', goal: 'Rob four floors without waking anybody', won: r => floors(r) >= 4 && !r.stats.woken, note: 'Baa. Sorry. Woof.' },
     { id: 'constable', who: 'biscuit', name: 'Constable Biscuit', goal: 'Be chased four times and still get out', won: r => r.stats.chased >= 4, note: 'Investigating himself. No leads. Hates leads.' },
     { id: 'rock', who: 'nan', name: 'Rock and Roll Nan', goal: 'Wake two people up and still get out', won: r => r.stats.woken >= 2, note: 'Turn it down? She can’t hear you, dear.' },
@@ -38,7 +38,12 @@
     { id: 'super', who: 'nan', name: 'Super Nan', goal: 'Rob eight floors in one run', won: r => floors(r) >= 8, note: 'Knitted the cape herself. Mind the draught.' },
     { id: 'rabbit', who: 'flourish', name: 'The Rabbit', goal: 'Slip out of three floors unseen', won: r => r.stats.unseen >= 3, note: 'Pulled themself out of the hat. Took a bow.' },
     { id: 'genie', who: 'flourish', name: 'Genie', goal: 'Ride a trolley and still get out', won: r => r.stats.rides >= 1, note: 'The flying carpet is at the cleaner’s.' },
-    { id: 'disco', who: 'flourish', name: 'Mirror Ball', goal: 'Get out with 9,000. Nobody chases you', won: r => C.value(r.load) >= 9000 && !r.stats.chased, note: 'Dressed to avoid attention. Has misunderstood.' }
+    { id: 'disco', who: 'flourish', name: 'Mirror Ball', goal: 'Get out with 9,000. Nobody chases you', won: r => C.value(r.load) >= 9000 && !r.stats.chased, note: 'Dressed to avoid attention. Has misunderstood.' },
+    // One building's own: at says which, and the wardrobe keeps it back until somebody has been inside.
+    { id: 'king', at: 'palace', who: 'dapper', name: 'King of Hearts', goal: 'Get announced by trumpet at the Royal Palace', won: r => r.loc === 'palace' && r.stats.announced >= 1, note: 'Never bluffs. It’s written all over him.' },
+    { id: 'flowers', at: 'wedding', who: 'biscuit', name: 'Flower Dog', goal: 'Get two people to pose for a photo at the Grand Wedding', won: r => r.loc === 'wedding' && r.stats.smiled >= 2, note: 'Asked to throw petals. Has eaten the petals.' },
+    { id: 'owl', at: 'library', who: 'magpie', name: 'Wise Owl', goal: 'Shut a chaser in a sliding shelf at the Grand Library', won: r => r.loc === 'library' && r.stats.filed >= 1, note: 'Too-whit. To who? To me.' },
+    { id: 'box', at: 'studio', who: 'pocket', name: 'Television', goal: 'Set off the clapperboard at the Television Studio', won: r => r.loc === 'studio' && r.stats.cues >= 1, note: 'Used to be a box. The remote is also a box.' }
   ], byId = id => WARDROBE.find(o => o.id === id);
   // Only what has been drawn is ever offered, so a missing picture is a missing row and not an empty box.
   const drawn = o => !!LOOKS[o.id] && LOOKS[o.id].who === o.who, of = who => WARDROBE.filter(o => o.who === who && drawn(o));

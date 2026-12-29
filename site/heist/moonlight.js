@@ -56,7 +56,8 @@
   // Which floor of a run is the moonlit one, if any. Never in the daily, under a harder rule or up the other stairs. run.moonAt names a floor outright, for tests.
   const at = run => root.Moonlight.off ? 0 : run.moonAt || (run.moonlit === true && run.loc === 'hotel' && !run.daily && !run.rule && !run.side && rng(run.seed * 1787 + 31)() < 0.3 ? 6 : 0);
   const wants = (run, f, show) => !show && at(run) === f;
-  const floor = (run, f) => make(run.seed, f, run.loc, run.alert, run.bags.filter(b => !run.load.some(l => l.bag === b)));
+  // A tougher heist changes this floor like any other, so it goes through the same hook as core.js.
+  const floor = (run, f) => { const F = make(run.seed, f, run.loc, run.alert, run.bags.filter(b => !run.load.some(l => l.bag === b))); return C.HOOK && C.HOOK.floor ? C.HOOK.floor(F, run) : F; };
   const step = C.step, peek = C.peek, enter = C.enter;
   C.step = (run, input, dt) => { if (!run.floor.moon || run.over || run.atStairs) return step(run, input, dt); before(run); const ev = step(run, input, dt); after(run, dt, ev); return ev; };
   C.peek = (run, f, show) => wants(run, f, show) ? floor(run, f) : peek(run, f, show);

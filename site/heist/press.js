@@ -46,7 +46,7 @@
   }
   function building(g, e, x, G, z) { const F = root.Street.front, R = 116, n = 2, y1 = R + n * 30, T = y1 + 84; if (!e.loc || !F) return; g.save(); // the liner's own small moon is left out 
     g.translate(x, G - (y1 + 84 * 0.72) * z); g.scale(z, z); g.beginPath(); const low = y1 + 84 * 0.72 + 12; e.loc === 'ship' ? g.clip(new Path2D(`M-20 -20 H219 L225 57 H260 V76 H293 V100 H320 V${low} H-20Z`)) : (g.rect(-20, -20, 340, low + 20), g.clip()); F(g, e.loc, 300, T, R, n, 30); g.restore(); }
-  const captor = e => { const w = e.why || '', id = Object.values(C.OWNERS).flat().map(o => o[0]).concat('king').find(k => w === `Woke ${C.NAMED[k][0].toLowerCase()}${C.NAMED[k].slice(1)}`); return id ? { id } : /dog$/.test(w) ? { dog: 1 } : {}; };
+  const captor = e => { const w = e.why || '', id = Object.values(C.OWNERS).flat().map(o => o[0]).concat('king').find(k => w === `Woke ${C.NAMED[k][0].toLowerCase()}${C.NAMED[k].slice(1)}`); return id ? { id } : /dog$/.test(w) ? { dog: 1 } : w === 'Found by the detective' && root.HeatArt ? { sleuth: 1 } : {}; };
   const loot = (g, kind, x, y, z, a) => inked(g, x, y, z, null, 80, 66, 18, k => root.Scenery.raw(k, { x: 0, y: 0, kind, on: false }, 0), a);
   // The light they stand in stays inside the frame. They don't.
   const cast = (w, h, e) => { const q = captor(e), z = h / (e.wear === 'rabbit' ? 106 : 92); return { q, z, x: w * (e.how === 'out' ? 0.77 : 0.735), y: h + 6, X: w * 0.42, s: z * (q.id ? 0.84 : 0.88) }; };
@@ -63,7 +63,7 @@
       if (!e.empty) for (const [a, b, r] of [[-62, -4, 0.2], [-75, -20, 1.1], [-56, -34, 0.6], [-86, -8, 0.3]]) { const u = x + a * z, v = y + b * z, k = 0.45 + r * 0.4; oval(g, u, v, 2.5 * z, 2.7 * z * k, INK); oval(g, u, v, 1.9 * z, 2.1 * z * k, '#ffd666'); oval(g, u - 0.4 * z, v - 0.4 * z, 0.8 * z, 0.7 * z * k, '#fff3cf'); }
       if (e.got) yield* loot(g, e.got, x - 32 * z, y - 46 * z, z * 0.8, -0.24); return yield* thief(e.empty ? { face: 'down' } : { face: 'side', m: 1 });
     }
-    yield* inked(g, X, y, s, null, 124, 108, 14, k => q.id ? S.owner(k, q.id, { id: q.id, dir: 0, m: 0, t: 0.35, mode: 'chase' }) : q.dog ? (k.scale(1.7, 1.7), S.dog(k, e.loc || 'hotel', { dir: 0, m: 0, t: 0.3, mode: 'chase' })) : S.guard(k, e.loc || 'hotel', { dir: 0, m: 0, t: 0, chase: true })); yield* thief({ face: 'down' });
+    yield* inked(g, X, y, s, null, 124, 108, 14, k => q.id ? S.owner(k, q.id, { id: q.id, dir: 0, m: 0, t: 0.35, mode: 'chase' }) : q.dog ? (k.scale(1.7, 1.7), S.dog(k, e.loc || 'hotel', { dir: 0, m: 0, t: 0.3, mode: 'chase' })) : q.sleuth ? root.HeatArt.sleuth(k, { dir: 0, m: 0, t: 0, chase: true }) : S.guard(k, e.loc || 'hotel', { dir: 0, m: 0, t: 0, chase: true })); yield* thief({ face: 'down' });
     if (e.got) { const lx = w * 0.915; yield* loot(g, e.got, lx, y - 12 * z, z * 0.66, 0.08); g.save(); g.translate(lx, y - 7 * z); g.rotate(-0.05); box(g, -62, -19, 124, 38, 3, INK); box(g, -60, -17, 120, 34, 3, '#fbf3dc'); g.fillStyle = RED; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = serif(23); g.fillText('EXHIBIT A', 0, 2, 112); g.restore(); }
   }
   // Ink dots, as if it had been through a very old press.

@@ -280,7 +280,7 @@
 
   // ---- the Crown, worn. Outfits already draws things that move with a thief, so the Crown is an outfit put on over the outfit.
   // [x, y, size, tilt] from the side, then from the front and behind. A hat keeps its brim and loses its dignity.
-  const HEADS = { magpie: [[2, -66, 0.66, 0.08], [0, -67, 0.68]], velvet: [[0, -68, 0.6, 0.04], [0, -69, 0.62]], pocket: [[0, -58, 0.62, 0.06], [0, -59, 0.64]], biscuit: [[4, -60, 0.68, 0.1], [0, -61, 0.7]], nan: [[-1, -66, 0.64, -0.08], [0, -67, 0.66]], flourish: [[0, -78, 0.62, 0.05], [0, -79, 0.62]], dapper: [[-1, -77, 0.64, -0.08], [0, -78, 0.66]] }, FIT = { rabbit: [[1, -67, 0.62, 0.05], [0, -68, 0.62]] };
+  const HEADS = { magpie: [[2, -66, 0.66, 0.08], [0, -67, 0.68]], velvet: [[0, -68, 0.6, 0.04], [0, -69, 0.62]], pocket: [[0, -58, 0.62, 0.06], [0, -59, 0.64]], biscuit: [[4, -60, 0.68, 0.1], [0, -61, 0.7]], nan: [[-1, -66, 0.64, -0.08], [0, -67, 0.66]], flourish: [[0, -78, 0.62, 0.05], [0, -79, 0.62]], dapper: [[-1, -77, 0.64, -0.08], [0, -78, 0.66]] }, FIT = { rabbit: [[1, -67, 0.62, 0.05], [0, -68, 0.62]], king: [[-1, -76, 0.6, -0.06], [0, -77, 0.6]], owl: [[-1, -73, 0.6, -0.08], [0, -74, 0.6]], box: [[4, -61, 0.7, 0.05], [0, -62, 0.7]] };
   const worn = (g, q, who, wear) => { const [x, y, k, a = 0] = (FIT[wear] || HEADS[who] || HEADS.dapper)[q.s ? 0 : 1]; at(g, x, y - 5, () => crown(g, k * 1.12), a + q.a * 0.05); };
   const crowned = (who, wear) => { const O = root.Outfits, id = (wear || who) + '+crown'; if (!O.LOOKS[id]) { const was = O.LOOKS[wear]; O.LOOKS[id] = { ...was, who, over(g, q) { if (was && was.over) { g.save(); was.over(g, q); g.restore(); } worn(g, q, who, wear); } }; } return id; };
   const wears = run => !!(run && run.floor && run.load && run.load.some(l => l.worn));

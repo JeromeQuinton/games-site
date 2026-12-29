@@ -266,6 +266,7 @@ const FX = {
   trapdoor: (S, o) => { S.duck(.3, .6); buf(S, 'switch', o, .4); buf(S, 'fall', o, .45, { at: .05 }); S.note('clarinet', S.scale(7), .05, .45, .19, { slide: -19 }); buf(S, 'thump', o, .35, { at: .5 }); },
   bowled: (S, o) => { S.duck(.35, .4); const w = turn('bowled', 3); for (let i = 0; i < 6; i++) S.hit((i + w) % 2 ? 'block' : 'block2', [[0, .02, .06, .09, .15, .22], [0, .03, .05, .11, .14, .25], [0, .015, .07, .1, .17, .2]][w][i], .4 - i * .04, { rate: .8 + ((i + w) * 5 % 4) * .12 }); },
   shrug: (S, o) => { S.duck(.25, .3); if (o.who === 'ghost') { buf(S, 'fall', o, .3, { wet: .5 }); S.note('ghost', S.scale(4), 0, .4, .17, { slide: 4, wet: .5 }); } else { buf(S, 'bonk', o, .35, { rate: .8 }); if (o.kind) knock(S, matter(o.kind, S.place), .015, .1); } },
+  clue: S => { S.duck(.3, .6); S.note('clarinet', S.scale(0), 0, .09, .17); S.note('clarinet', S.scale(2), .13, .09, .17); S.note('clarinet', S.scale(5), .26, .3, .2, { slide: 2 }); S.note('celesta', S.scale(9), .34, .4, .15, { wet: .4 }); }, // the detective: a-ha!
   admire: S => { S.note('celesta', S.scale(4), 0, .2, .16, { wet: .3 }); S.note('celesta', S.scale(6), .1, .35, .16, { wet: .3 }); }, woke: S => S.note('clarinet', S.scale(2), .1, .2, .16, { slide: 4 }),
   jewels: (S, o) => { many(S, 'coin', 3, o, .3); line(S, 'celesta', [5, 6, 7, 9, 10, 12].map(k => S.scale(k)), .045, .3, .15, o, { wet: .35 }); },
   camera: S => { S.duck(.3, .5); for (const t of [0, .17]) { S.hit('block2', t, .32, { rate: 1.5 }); S.note('toy', S.scale(9), t, .12, .38, { wet: .2 }); } buf(S, 'switch', {}, .25, { at: .34, rate: 1.4 }); },
@@ -384,7 +385,7 @@ const ROOMS = {
 // ---- turning events into sounds
 const HIT = { grabbed: 'grabbed', trampled: 'hurt', washed: 'splash', slapped: 'slapped', fell: 'fell', heckled: 'heckled', scooped: 'scooped', clonked: 'clonked', bopped: 'bopped', squashed: 'squashed', hooked: 'hooked' };
 const STUNT = new Set('rattling burst tipout through skid teeter clatter pump squeak letgo boing limp fuse boom plonk cane swish offstage'.split(' '));
-const SAME = new Set('squeaky spring whiff open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn wobble topple cakehit'.split(' '));
+const SAME = new Set('clue squeaky spring whiff open camera rival click safe admire aim clang swell wave storm bowout encore dim thump barrel slam charge thud armed laser zap whistle tick ring waddle splat crack jewels panel pinch scream crowd wrapped unwrap conga ride hop dark squawk plink lit backup pose leap land ready woke throw smoke wake shout hush tune crash blink caught tip shrug vent raise lower ache inspect worn wobble topple cakehit'.split(' '));
 const LIFTED = new Set('gate ding jackpot plunger launch bumper clack drain yip yap fetch fetched evening gasp cakedown munch snort grope swat smack blend wrongone moustache'.split(' '));
 const RENAME = { powerEnd: 'move-end', liftCome: 'lift-come', liftBell: 'lift-bell', liftShut: 'lift-shut', liftOpen: 'lift-open', liftArrive: 'lift-arrive', liftGone: 'lift-gone', swap: 'swapped', twinTouched: 'twin-touched', twinEnd: 'twin-end', trickEnd: 'trick-end', rivalTake: 'rival-take', rivalOut: 'rival-out', rivalHit: 'bonk', acting: 'understudy', star: 'spotlight', bump: 'train', called: 'signal', rattle: 'trolley', turn: 'creak', calm: 'settle', light: 'lights', crumple: 'unwrap' };
 const num = v => typeof v === 'number' && isFinite(v);
@@ -404,6 +405,7 @@ function sound(e, run, thief) {
   if (t === 'stairs') return [run.hunted || run.cold ? 'escape' : 'stairs', { f: run.f, who: thief }];
   if (t === 'spotted') return [kind === 'dog' ? 'dog-spots' : 'spotted', { ...o, who: kind }];
   if (t === 'gift') return [{ toy: 'squeaky', fish: 'whiff' }[e.id] || 'raise', o];
+  if (t === 'heard' && e.why === 'clue') return null; // the clue has a sound of its own
   if (t === 'heard') return kind === 'dog' ? ['growl', o] : [e.why === 'steps' ? 'huh' : 'hm', { ...o, who: kind }];
   if (t === 'bonk') return [e.trap ? 'trapdoor' : e.jelly ? 'jelly' : e.banana ? 'slip' : e.bowl ? 'bowled' : 'bonk', { ...o, who: kind, kind: BUMP[e.stunt] || (e.cards ? 'cards' : e.cake || e.icing ? 'cake' : thrown(run, e)) }];
   if (t === 'shrug') return [t, { ...o, who: kind, kind: thrown(run, e) }]; if (t === 'land') { return [t, { ...o, floor: true, hard: !!(run && run.tile) }]; }
