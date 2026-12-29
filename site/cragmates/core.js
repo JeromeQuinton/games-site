@@ -230,9 +230,9 @@ function upgrade(g, c, r, path = 0) { // path picks one of the two choices at le
   const spied = g.critters.filter(k => k.type === 'B' && marked(g, k).some(o => o.q === q && !o.safe)); g.coins -= cost; m.level++; if (m.level === 3) { m.path = path ? 1 : 0; g.tally.tops++; } m.max = MATES[m.kind].hp * (1 + .6 * (m.level - 1)); m.hp = m.max; m.nap = plan(g).nap; if (!g.trial) m.fresh = g.time; say(g, 'upgrade', { c, r, level: m.level, kind: m.kind, path: m.path }); if (g.critters.some(k => CRITTERS[k.type].frost && marked(g, k).some(o => o.q === q && !o.safe))) say(g, 'frosty', {}); const eluded = spied.filter(k => !marked(g, k).some(o => o.q === q)); if (eluded.length) { for (const k of eluded) k.gaze = TELL.B; say(g, 'dodge', { c, r }); } return true;
 }
 // ---------- one champion a run ----------
-// From wave 5 a level 3 mate can be made champion, one at a time. It keeps its level 3 choice and works "fast" times as fast. Thrum has nothing to hurry but others, so its beat is "drum" times as strong instead.
+// From wave 5 a level 3 mate can be made champion, one at a time. It keeps its level 3 choice and works "fast" times as fast. Thrum has nothing to hurry but others, so its beat is "drum" times as strong instead. Fern only pricks what bites it, so three times as fast did nothing for most of a tower: as champion its thorns reach everything within "thorns" ledges.
 // When it turns to stone, beaten or not, it leaves level 3 stone and another may be made at the same price. Not in the lesson or a score run.
-const CHAMPION = { cost: 400, from: 5, fast: 3, drum: 2 };
+const CHAMPION = { cost: 400, from: 5, fast: 3, drum: 2, thorns: 1.5 };
 const champion = g => g.cells.flat().find(q => q && q.mate && q.mate.champ) || null;
 const canCrown = (g, c, r) => { const q = cell(g, c, r); return !g.over && !g.trial && !g.lesson && g.wave >= CHAMPION.from && g.coins >= CHAMPION.cost && !!q && !!q.mate && q.mate.level === 3 && !champion(g); };
 function crown(g, c, r) {
@@ -520,7 +520,7 @@ function matesAct(g) {
     if (extra(g).lone && paired(q, 'slide') && !g.critters.some(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c) < .55)) {   // nothing below it, so the second boulder goes alone
       const busy = s => g.critters.filter(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s)) { g.rocks.push({ x: q.c + s, y: cy, v: 2, d: M.power * p * extra(g).lone * (1 + .2 * (g.up.boulder || 0)), met: {}, big: 1, chain: { n: 0 } }); did = true; }
     }
-    if (m.kind === 1) { did = true; if (top && m.hp < m.max) { m.hp = Math.min(m.max, m.hp + 4); if (g.time >= (m.shown || 0)) { m.shown = g.time + 2; say(g, 'show3', { c: q.c, r: q.r, look: 'bloom' }); } } if (alt && g.critters.some(k => k.biting && k.at === q)) say(g, 'show3', { c: q.c, r: q.r, look: 'thorn' }); for (const k of g.critters) if (k.biting && k.at === q) { hurt(g, k, M.power * p * (alt ? 2.5 : 1), true); k.slow = .8; } }
+    if (m.kind === 1) { did = true; if (top && m.hp < m.max) { m.hp = Math.min(m.max, m.hp + 4); if (g.time >= (m.shown || 0)) { m.shown = g.time + 2; say(g, 'show3', { c: q.c, r: q.r, look: 'bloom' }); } } if (alt && g.critters.some(k => k.biting && k.at === q)) say(g, 'show3', { c: q.c, r: q.r, look: 'thorn' }); for (const k of g.critters) if (k.biting && k.at === q || m.champ && !k.fall && !k.rush && Math.hypot(k.x - q.c, k.y - cy) < CHAMPION.thorns) { hurt(g, k, M.power * p * (alt ? 2.5 : 1), true); k.slow = .8; } }
     if (m.kind === 2) {
       const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m)).sort((a, b) => lit(b) - lit(a) || rank(b) - rank(a) || b.y - a.y);
       for (const k of near.slice(0, alt ? 2 : m.level)) { if (alt || top) say(g, 'show3', { c: q.c, r: q.r, x: k.x, y: k.y, look: alt ? 'far' : 'triple' }); g.shots.push({ x: q.c, y: cy, to: k, look: alt ? 'far' : top ? 'triple' : undefined, heavy: alt, bright: paired(q, 'eyes'), lucky: paired(q, 'lucky'), d: M.power * p * (alt ? best(g).far : top ? best(g).three : m.level > 1 ? .75 : 1) * (1 + .2 * (g.up.paws || 0)) }); did = true; m.face = k.x < q.c ? -1 : 1; }
@@ -547,6 +547,18 @@ function matesAct(g) {
 function wayRound(g, k, r) { let best = null, far = 9; for (let c = 0; c < COLS; c++) { const q = cell(g, c, r); if (q && q.stone) continue; const d = Math.abs(c - k.x) - (Math.sign(c - k.x) === k.side ? .1 : 0); if (d < far) { far = d; best = c; } } return best; }
 // Where a critter climbing column c ends up if this ledge holds stone: the nearest open columns, or none when it has to bite its way through. "open" is a column about to lose its stone.
 function detour(g, c, r, open) { const free = [0, 1, 2, 3, 4].filter(i => i !== c && (i === open || !(cell(g, i, r) || {}).stone)), d = Math.min(...free.map(i => Math.abs(i - c))); return free.filter(i => Math.abs(i - c) === d); }
+const rams = (g, k) => !!(CRITTERS[k.type].ram || k.type === 'n' && g.dares.includes('eat'));
+function nip(g, q, k) { const K = CRITTERS[k.type], ram = rams(g, k); return K.bite * (k.giant === true ? GIANT.bite : 1) * .5 * (1 + (g.endless ? .06 * g.wave : .25 * Math.min(5, g.stage))) * (ram && q.stone ? 1.6 : 1); }
+// The stones that will break within "secs" if nothing changes, each with the time it has left. For the last warning only: it changes nothing.
+const LAST = 1.8;
+function failing(g, secs = LAST) {
+  const out = []; if (g.over) return out;
+  for (const q of g.cells.flat()) if (q && q.stone) {
+    let hp = q.stone.hp; const bites = []; for (const k of g.critters) { if (k.fall || k.held > 0 || k.push || k.to !== null) continue; let at = -1; if (k.biting && k.at === q) at = Math.max(0, k.wait); else if (rams(g, k) && Math.round(k.x) === q.c && k.y < q.r && !(k.slip > 0)) { const lone = !g.cells.some((row, r) => r < q.r && r > k.y - .5 && row[q.c] && (row[q.c].mate || row[q.c].stone)); if (lone) at = (q.r - .2 - k.y) / (k.speed * (k.slow > 0 ? .45 : 1)) + Math.max(0, k.wait); } if (at >= 0) for (; at <= secs; at += .5) bites.push([at, nip(g, q, k)]); }
+    for (const [at, d] of bites.sort((a, b) => a[0] - b[0])) if ((hp -= d) <= 0) { out.push({ q, left: at }); break; }
+  }
+  return out;
+}
 function hitCell(g, q, d) {
   if (q.stone) { q.stone.hp -= d; q.stone.hurt = 0; if (q.stone.hp <= 0) { say(g, 'smash', { c: q.c, r: q.r, look: q.stone.look }); q.stone = null; } }
   else if (q.mate) { q.mate.hp -= d * (kept(g, 'glass') ? 2.5 : 1); q.mate.hurt = 0; if (q.mate.hp <= 0) petrify(g, q.c, q.r); }
@@ -569,7 +581,7 @@ function climb(g, k) {
   if (q && low && q.stone && K.hop) { k.leap = 1.15; say(g, 'hop', { x: k.x, y: k.y }); touch(g, q, k); return; }
   if (q && low && q.stone && !ram) { const c2 = wayRound(g, k, r); if (c2 !== null) { k.to = c2; if (k.touched !== q.stone) { k.touched = q.stone; g.tally.turned = (g.tally.turned || 0) + 1; say(g, 'turn', { c: q.c, r, to: c2, x: k.x, y: k.y, mine: !!q.stone.mine }); touch(g, q, k); } return; } }
   if (q && (low && q.stone || q.mate && !q.stone && k.y < r + .55)) {
-    k.biting = true; k.at = q; k.wait -= DT; if (k.wait <= 0) { k.wait = .5; say(g, 'bite', { c: q.c, r: q.r, stone: !!q.stone }); if (q.stone) { touch(g, q, k); if (k.fall) return; } hitCell(g, q, K.bite * (k.giant === true ? GIANT.bite : 1) * .5 * (1 + (g.endless ? .06 * g.wave : .25 * Math.min(5, g.stage))) * (ram && q.stone ? 1.6 : 1)); } return;
+    k.biting = true; k.at = q; k.wait -= DT; if (k.wait <= 0) { k.wait = .5; say(g, 'bite', { c: q.c, r: q.r, stone: !!q.stone }); if (q.stone) { touch(g, q, k); if (k.fall) return; } hitCell(g, q, nip(g, q, k)); } return;
   }
   k.y += v; if (K.pinch && Math.floor(k.y) > k.high) { k.high = Math.floor(k.y); const n = Math.min(g.coins, PINCH.take(g.wave)); if (n > 0) { g.coins -= n; k.sack += n; say(g, 'pinch', { x: k.x, y: k.y, n }); } }
 }
@@ -685,7 +697,7 @@ const endlessPay = g => 1 + Math.floor(g.wave * .9) + (g.wave > 5 ? 1 : 0) + 5 *
 // What stone did in this run, in a line for the player. Empty when it did nothing.
 function deeds(g) { const n = g.tally.turned || 0, s = g.tally.slammed || 0, many = k => `${k} critter${k === 1 ? '' : 's'}`; return n && s ? `Your stone turned ${many(n)} aside, and your slams knocked off ${s}.` : n ? `Your stone turned ${many(n)} aside.` : s ? `Your slams knocked off ${many(s)}.` : ''; }
 function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) + fell(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special === 2 ? 0 : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
-root.Rules = { NIGHT, leapers, HERD, herd, FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, ENCORES, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
+root.Rules = { failing, LAST, NIGHT, leapers, HERD, herd, FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, ENCORES, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
 Object.assign(root.Rules, { MERCY, lenient, CHAMPION, champion, canCrown, crown });
 if (typeof module !== 'undefined') module.exports = root.Rules;
 })(globalThis);

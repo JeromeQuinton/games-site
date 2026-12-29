@@ -5,7 +5,16 @@ const TAU = Math.PI * 2, sprites = {}; let glows = [], stars = [], chunks = [], 
 if (root.document) document.addEventListener('repaint', () => { for (const k in sprites) delete sprites[k]; });
 function sprite(c) { let s = sprites[c]; if (!s) { s = sprites[c] = document.createElement('canvas'); s.width = s.height = 128; const q = s.getContext('2d'), G = q.createRadialGradient(64, 64, 0, 64, 64, 64); G.addColorStop(0, c + 'ff'); G.addColorStop(.35, c + '77'); G.addColorStop(1, c + '00'); q.fillStyle = G; q.fillRect(0, 0, 128, 128); } return s; }
 const lamp = (x, X, Y, r, c, a) => { x.globalAlpha = Math.max(0, Math.min(1, a)); x.drawImage(sprite(c), X - r, Y - r, r * 2, r * 2); };
+// The lanterns light the wall all night, and their lights lie over one another. So the row is painted as one picture for each step of its flicker, and only that is blended on to the wall.
+const STEPS = 16, DOTS = .5, WIDE = 124; let row = { key: '', pics: [] };
+if (root.document) document.addEventListener('repaint', () => { row = { key: '', pics: [] }; });
+function lit(xs, c, n) {
+  const key = c + xs.join(); if (row.key !== key) row = { key, pics: [] }; if (row.pics[n]) return row.pics[n];
+  const left = Math.min(...xs) - WIDE, s = document.createElement('canvas'); s.width = Math.ceil((Math.max(...xs) + WIDE - left) * DOTS); s.height = WIDE * 2 * DOTS; const q = s.getContext('2d'); q.scale(DOTS, DOTS); q.translate(-left, WIDE); q.globalCompositeOperation = 'lighter';
+  xs.forEach((X, i) => lamp(q, X, 0, 118 + Math.sin(n / STEPS * TAU + i * 2) * 6, c, .27)); return row.pics[n] = { s, left, w: s.width / DOTS, h: WIDE * 2 };
+}
 root.Fx = {
+  lanterns(x, xs, Y, now, c) { if (!xs.length) return; const p = lit(xs, c, Math.floor(now / 230 / TAU * STEPS) % STEPS); x.globalAlpha = 1; x.globalCompositeOperation = 'lighter'; x.drawImage(p.s, p.left, Y - WIDE, p.w, p.h); x.globalCompositeOperation = 'source-over'; },
   set calm(v) { calm = v; },
   clear() { glows = []; stars = []; chunks = []; cracks = []; beams = []; wash = null; },
   glow(X, Y, r, c, T = .35, a = .9) { if (glows.length < 26) glows.push({ X, Y, r, c, t: 0, T, a: calm ? a * .4 : a }); },

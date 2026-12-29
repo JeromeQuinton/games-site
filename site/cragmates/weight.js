@@ -27,10 +27,11 @@ const LINES = [
   [[[13, -11.5], [9.5, -6], [12, 0]], [[-19, -9.5], [-14, -13], [-11, -8.5], [-6.5, -4.5], [-8, 0]], [[11.5, -21.5], [16, -19.5], [19, -22]]],
   [[[-14, -13], [-15.5, -18.5], [-10.5, -23], [-12.5, -30]], [[-6.5, -4.5], [0, -2.5], [5, -4.5], [9.5, -6]], [[-10.5, -23], [-4, -21.5], [2, -24.5], [6.5, -26]], [[13, -11.5], [19, -9]]]];
 const BITES = [[], [], [[[23, -36], [13, -36], [15, -29.5], [18.5, -28], [19.5, -22.5], [24, -21]]], [[[-24, 4], [-24, -8], [-18, -7], [-15.5, -3], [-11, -1.8], [-10, 4]], [[-15, -37], [-13.5, -30], [-10, -28], [-8, -31], [-6, -37]]]];
+const FRAME = [[-32, -50], [-12, -46], [-6, -54], [4, -46], [32, -50], [29, -30], [35, -23], [29, -15], [32, 3], [10, 0], [3, 6], [-8, 0], [-32, 3], [-29, -18], [-35, -26], [-29, -33]];
 const trail = (q, p) => { q.beginPath(); p.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); };
 function worn(q, look, stage) {
   A.statue(q, { x: 0, y: 0, look, shape: 'step' }, 'me'); q.lineCap = q.lineJoin = 'round'; q.globalCompositeOperation = 'source-atop';
-  for (let i = 0; i < stage; i++) for (const p of LINES[i]) { const w = (i === 0 ? 1 : .8) * (1.5 + stage * .45); q.save(); q.translate(.9, .9); q.strokeStyle = '#fff3d6b0'; q.lineWidth = w; trail(q, p); q.stroke(); q.restore(); q.strokeStyle = '#120c14'; q.lineWidth = w; trail(q, p); q.stroke(); }
+  for (let i = 0; i < stage; i++) for (const p of LINES[i]) { const w = (i === 0 ? 1 : .8) * (1.5 + stage * .45); q.save(); q.translate(1.1, 1); q.strokeStyle = '#fff6e0f0'; q.lineWidth = w + .7; trail(q, p); q.stroke(); q.restore(); q.strokeStyle = '#120c14'; q.lineWidth = w; trail(q, p); q.stroke(); }
   for (let i = 0; i <= stage; i++) for (const p of BITES[i]) { q.globalCompositeOperation = 'destination-out'; trail(q, p); q.closePath(); q.fill(); q.globalCompositeOperation = 'source-atop'; q.strokeStyle = '#d9cdb4'; q.lineWidth = 5; trail(q, p); q.stroke(); q.strokeStyle = INK; q.lineWidth = 2.6; trail(q, p); q.stroke(); }
 }
 const wornPic = (look, stage) => pic(`worn${look}-${stage}-${A.STONES.me.a}@${C.res}`, BOX, C.res, q => worn(q, look, stage));
@@ -52,6 +53,8 @@ root.Weight = {
   clear() { puffs = []; chips = []; shards = []; rings = []; thumps = []; spots = []; aims.clear(); heat = 0; bank = .17; },
   // Paints the damaged stones and their pieces for one mate, so none has to be painted in the middle of a fight.
   warm(x, look) { C.scale(x); for (const s of [1, 2, 3]) wornPic(look, s); CUT.forEach((_, i) => piece(look, i)); },
+  // The dust, grit and streak every tower shares, in this tower's colour.
+  prime(ledge) { tone = C.mix(ledge, '#fff0d4', .62); for (const n of [0, 1, 2]) { puff(n); chip(n); } streak(); },
   step(dt) {
     heat = Math.max(0, heat - dt * 1.1); bank = Math.min(.17, bank + dt * .12); for (const l of [puffs, chips, shards, rings, thumps]) for (const o of l) o.t += dt;
     for (const o of puffs) if (o.t > 0) { o.X += o.vx * dt; o.Y += o.vy * dt; const k = Math.max(0, 1 - dt * 4.5); o.vx *= k; o.vy *= k; } for (const o of chips) { o.X += o.vx * dt; o.Y += o.vy * dt; o.vy += 1150 * dt; o.a += o.w * dt; }
@@ -77,6 +80,12 @@ root.Weight = {
   sway(s) { if (calm || s.hp / s.max >= GOING) return 0; const beat = now % 1100 / 1000; return Math.sin(s.hurt * 30) * Math.exp(-s.hurt * 3.4) * .1 + (beat < .4 ? Math.sin(beat * 47) * .035 * (1 - beat / .4) : 0); },
   // Draws a stone at 0,0 as worn as it is. "s" is the stone from the rules.
   stone(x, s, X, Y) { const n = stageOf(s), was = stones.get(s); if (was !== n) { stones.set(s, n); if (was !== undefined && n > was) { say('crack', n); rubble(X + (n === 2 ? 20 : -16), Y - 34, some(2 + n), 90, 120, .8 + n * .1); dust(X + (n === 2 ? 22 : -18), Y - 30, 0, -10, .6, .45); } } if (s.hp / s.max < GOING && s.hurt < 4) { const turn = Math.floor(now / 1100); if (turn !== rocked) { rocked = turn; say('grind'); } } if (!n) return A.statue(x, { x: 0, y: 0, look: s.look, shape: 'step' }, 'me'); C.scale(x); lay(x, wornPic(s.look, n)); },
+  // In words, for the panel of a stone that has been tapped.
+  words(s) { const n = stageOf(s); return n ? `${['', 'Cracked', 'Badly cracked', 'Nearly broken'][n]}: ${Math.max(1, Math.round(s.hp / s.max * 100))}% of its strength left.` : ''; },
+  // The last warning: a jagged frame and split corners round a stone that is about to go. Drawn over everything, because critters and banners crowd round it.
+  last(x, X, Y) {
+    const on = calm || now % 320 < 200, j = calm ? 0 : Math.sin(now / 24) * 1.6; x.save(); x.translate(X + j, Y); x.lineJoin = 'round'; for (const [c, w] of [[INK, 9], [on ? '#ffffff' : '#ff9a2e', 4.5]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); FRAME.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.stroke(); } x.restore();
+  },
   bite(s, X, Y) { if (s && stageOf(s) > 1) rubble(X + rnd(-22, 22), Y - rnd(4, 30), 1, 60, 80, .7); },
   // The stone comes apart. "floors" are the ledges below it, which the pieces knock on their way down.
   smash(x, look, X, Y, floors) { C.scale(x); const n = calm ? 3 : busy() ? 4 : 5; for (let i = 0; i < n && room(shards, 'shards'); i++) { const [a, b] = MID[i]; shards.push({ p: piece(look, i), X: X + a * Z, Y: Y + b * Z, vx: a * rnd(3.5, 6.5) + rnd(-16, 16), vy: -rnd(90, 190) + b * 3, a: 0, w: (a < 0 ? -1 : 1) * rnd(1.5, 6), t: -.02 * i, hops: 0, floors }); } roll(X, Y, some(4), 110, .95); for (let i = 0; i < some(3); i++) dust(X + rnd(-20, 20), Y - rnd(12, 34), rnd(-26, 26), -rnd(10, 40), rnd(.8, 1.15), rnd(.45, .7)); rubble(X, Y - 20, some(7), 170, 240); },

@@ -7,9 +7,9 @@ function rim(c) { let s = rims[c]; if (!s) { s = rims[c] = document.createElemen
 root.Clear = {
   get on() { return on; }, reset() { on = front = false; folk = []; alarm = []; marks = null; },
   // Called once a picture. A boss counts for three. "at" is the height of the red marks over open columns, if there are any.
-  look(g, at = null) {
+  look(g, at = null, going = []) {
     marks = at;    folk = g.over ? [] : g.critters.filter(k => !k.fall && !k.rush && k.y > -.4); const n = folk.reduce((t, k) => t + (k.boss ? 3 : 1), 0); on = n >= (on ? CALM + 1 : CROWD); front = n >= (front ? FEW - 1 : FEW);
-    alarm = g.wind.dir ? [...Array(g.wind.rows)].map((_, i) => g.wind.row + i) : []; for (const k of folk) if (typeof k.aim === 'number' && root.Rules.CRITTERS[k.type].frost) alarm.push(k.aim, ...(k.also == null ? [] : [k.also]));
+    alarm = [...going.map(o => o.q.r), ...(g.wind.dir ? [...Array(g.wind.rows)].map((_, i) => g.wind.row + i) : [])]; for (const k of folk) if (typeof k.aim === 'number' && root.Rules.CRITTERS[k.type].frost) alarm.push(k.aim, ...(k.also == null ? [] : [k.also]));
     if (!g.over) for (const k of folk) if (k.boss) { const K = root.Rules.CRITTERS[k.type], at = root.Rules.foretell(g, k); if (at == null || K.frost) continue; if (K.weave) alarm.push(at.r - .5); else for (const { q, safe } of root.Rules.marked(g, k)) if (!safe) alarm.push(q.r + (q.stone ? .3 : -.1)); }
   },
   // Dark waves hide the wall, so effects stay in front there: they are part of the light.
