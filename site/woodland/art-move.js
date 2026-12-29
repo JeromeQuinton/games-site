@@ -7,6 +7,8 @@ const OLD = { run: 'walk', windup: 'ready', swing1: 'attack', swing2: 'attack', 
 const COUNT = { idle: 6, run: 8, windup: 5, swing1: 9, swing2: 9, swing3: 9, cast: 7, shoot: 7, dodge: 8, hurt: 4, stun: 6, fall: 7, cheer: 8, drum: 8, guard: 1, shiver: 6, hug: 7, sit: 4, fly: 13 }, LOOPS = { idle: LOOP, run: STEP, stun: TAU / 2.5, cheer: TAU / 7, drum: TAU / 12, shiver: TAU / 48 };
 for (const id of ['stag', 'starter', 'bell', 'engine', 'root']) BIG[id + '-calm'] = BIG[id];
 const kept = new Map(); let px = 0; const LIMIT = 26e6;
+// How finely to paint a kept picture. In the wood it goes by the foe's own size, not by how far the camera leans in or how it is squashed this instant, or every blow would paint the whole crowd again.
+const grain = (now, z) => { const A = root.Art, own = z * (A.grain || 0), q = now * (A.still || 1); return own && Math.abs(q / own - 1) < .4 ? own : q; };
 // One kept picture. BOX is width, height, and where the feet are, in figure units.
 const BOX = { pedlar: [300, 230, 150, 192], peddler: [300, 230, 150, 192], stag: [460, 420, 200, 350], bell: [340, 340, 170, 285], engine: [360, 340, 170, 285], root: [380, 360, 190, 300], starter: [320, 280, 160, 225] }, MID = [204, 186, 90, 152], LYING = [280, 230, 190, 180], boxOf = (type, act) => BOX[type] || (act === 'fall' ? LYING : MID);
 // A named foe wears something, so its picture has more room round it: left, above, right, below.
@@ -61,8 +63,14 @@ const edges = new Map(); let tiny; const TINY = 5; function trim(B, put) {
   const a = tiny.getImageData(0, 0, w, h).data; if (!a) return [B[2], B[3], B[0], B[1]]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < 0) return [B[2], B[3], B[0], B[1]];
   x0 = Math.max(0, x0 * TINY - 8); y0 = Math.max(0, y0 * TINY - 8); x1 = Math.min(B[0], x1 * TINY + TINY + 8); y1 = Math.min(B[1], y1 * TINY + TINY + 8); return [B[2] - x0, B[3] - y0, x1 - x0, y1 - y0];
 }
+const keyOf = (type, act, f, back, d, white, carry, named) => type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d;
+// Painting a pose for the first time is slow, and a big blow can want thirty at once. After the first few of a frame, a foe holds the pose it was in until the next frame. A warning is never late.
+const held = new Map(); function soon(type, act, f, back, d, white, carry, named) {
+  const who = keyOf(type, '', '', back, d, white, carry, named), was = held.get(who), A = root.Art; if (A.spent > 8 && act !== 'windup' && !kept.has(keyOf(type, act, f, back, d, white, carry, named))) { if (white) return null; if (was && kept.has(was)) return kept.get(was); }
+  const from = performance.now(), n = kept.size, c = picture(type, act, f, back, d, white, carry, named); if (act !== 'windup' && !white) held.set(who, keyOf(type, act, f, back, d, white, carry, named)); if (kept.size !== n) A.spent = (A.spent || 0) + performance.now() - from; return c;
+}
 function picture(type, act, f, back, d, white, carry = false, named = -1) {
-  const key = type + act + f + (back ? 'b' : '') + (white ? 'w' : '') + (carry ? 'c' : '') + (named >= 0 ? 'n' + named + '/' : '') + d; let c = kept.get(key); if (c) { return c; }
+  const key = keyOf(type, act, f, back, d, white, carry, named); let c = kept.get(key); if (c) { return c; }
   const n = count(type, act), loop = LOOPS[act], p = loop ? 0 : n > 1 ? f / (n - 1) : 0, t = loop ? f / n * loop : .9, r = rigNow(act === 'drum' ? 'idle' : act, p, t), fig = CAST[type]; r.cast = r.cast || 0; r.blink = act === 'idle' && f === 4 && type.length % 2 === 0; if (act === 'idle') r.blink = false; const ready = act === 'windup', turn = ready && WIND[type] ? WIND[type](r, 1 - (1 - p) ** 3) : null, now = ready && f === n - 1 && !white;
   const B = named >= 0 ? roomOf(type, act) : boxOf(type, act), args = { t: act === 'run' ? f / n * TAU / 9 * 2 : t, pose: OLD[act], p, type, act, carry }, eyes = [];
   const put = (g, size, x, y, note) => { g.save(); g.scale(size, size); g.translate(x, y); if (turn) { g.translate(turn[3], turn[4]); g.rotate(turn[0]); g.scale(turn[1], turn[2]); } draw(g, k => { k.back = back; k.eyes = note; if (named >= 0) root.ArtWild.dress(k, named, type, fig, { ...r }, args); else fig(k, { ...r }, args); k.back = false; k.eyes = null; }, white ? '#fff8e8' : null, 9); g.restore(); };
@@ -214,10 +222,10 @@ function actor(g, type, x, y, size, o = {}) {
     if (o.back && r.trail) trail(g, r, tint); draw(g, k => hero(k, r, type, { t, gear, back: o.back }), null, 9); if (!o.back && r.trail) trail(g, r, tint); if (o.full && live && root.ArtFoes.FULL[type] && act !== 'fall' && act !== 'dodge') { g.save(); root.ArtFoes.FULL[type](g, t, r); g.restore(); } if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .4; draw(g, k => hero(k, r, type, { t, gear, back: o.back }), '#fff8e8', 9); } g.restore();
   } else {
     const M = o.foe && o.foe.side === 'foe' && o.foe.id ? acting(type, act, t, face, !!o.back, o, tall) : null, show = M && M.as || act;
-    const n = count(type, show), loop = LOOPS[show], f = loop ? Math.floor(((t + (o.seed || 0) * .37) / loop % 1 + 1) % 1 * n) : Math.min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = Math.min(3, Math.max(.4, Math.ceil(Math.hypot(m.a, m.b) * 5) / 5)), back = !!o.back; g.save(); g.scale(face, 1);
+    const n = count(type, show), loop = LOOPS[show], f = loop ? Math.floor(((t + (o.seed || 0) * .37) / loop % 1 + 1) % 1 * n) : Math.min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = Math.min(3, Math.max(.4, Math.ceil(grain(Math.hypot(m.a, m.b), z) * 5 - .001) / 5)), back = !!o.back; g.save(); g.scale(face, 1);
     if (act === 'windup') { halo(g, 6, -tall * .55, tall * .8, '#ff4a3a', .75 * p); }
-    const nm = root.ArtWild ? root.ArtWild.kind(o.named) : -1, pic = picture(type, show, f, back, d, false, carry, nm); if (M) { g.translate(M.x, M.y); if (M.r) g.rotate(M.r); g.scale(M.w, M.h); }
-    laid(g, pic, d, M, tall); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; laid(g, picture(type, show, f, back, d, true, carry, nm), d, M, tall, true); g.globalAlpha = a; } if (M && M.look && pic.eyes) looks(g, pic.eyes, M, t, tall); if (M && M.bits >= 0 && !(root.Art.lite > 1)) litter(g, LITTER[type], M.bits, tall); g.restore();
+    const nm = root.ArtWild ? root.ArtWild.kind(o.named) : -1, pic = soon(type, show, f, back, d, false, carry, nm); if (M) { g.translate(M.x, M.y); if (M.r) g.rotate(M.r); g.scale(M.w, M.h); }
+    laid(g, pic, d, M, tall); if (o.flash > 0) { g.globalAlpha = a * clamp(o.flash) * .7; const lit = soon(type, show, f, back, d, true, carry, nm); if (lit) laid(g, lit, d, M, tall, true); g.globalAlpha = a; } if (M && M.look && pic.eyes) looks(g, pic.eyes, M, t, tall); if (M && M.bits >= 0 && !(root.Art.lite > 1)) litter(g, LITTER[type], M.bits, tall); g.restore();
   }
   if (under > 0 && under < 1) g.restore(); g.globalAlpha = a; if (live) { if (under) live.mole(g, t, under); if (act === 'drum') live.drummer(g, t); if (type === 'snail' && o.domed) live.snail(g, t, (o.domed === true ? 2.3 : o.domed) * 52 / z); } for (const s of o.status || []) if (STATUS[s]) { g.save(); STATUS[s](g, t, tall); g.restore(); } g.restore();
 }

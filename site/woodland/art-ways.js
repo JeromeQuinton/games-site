@@ -35,7 +35,7 @@ function crescent(g, R, from, to, w, c) { const m = (from + to) / 2, q = 2 * (R 
 const WAYS = {
   shade(g, s, o, t) {
     const A = root.ArtGear; if (!A || !root.ArtKit) return false; const who = A.WHO[o.who] ? o.who : 'sorrel', act = STEPS[o.act] ? o.act : 'idle', n = STEPS[act], loop = ROUND[act], p = unit(o.p), k = unit(or(o.k, 1)), dir = o.dir || 0, face = cos(dir) < 0 ? -1 : 1, z = s * 1.17 / 100;
-    const f = loop ? floor((t / loop % 1 + 1) % 1 * n) : min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = min(2, max(.4, Math.ceil(Math.hypot(m.a, m.b) * z * 5) / 5)), fade = min(1, k * 5) * (k < .3 ? .8 + sin(t * 18) * .2 : 1), swing = act === 'swing1' || act === 'swing2' || act === 'swing3';
+    const f = loop ? floor((t / loop % 1 + 1) % 1 * n) : min(n - 1, Math.round(p * (n - 1))), m = g.getTransform(), d = min(2, max(.4, Math.ceil(Math.hypot(m.a, m.b) * (root.Art.still || 1) * z * 5 - .001) / 5)), fade = min(1, k * 5) * (k < .3 ? .8 + sin(t * 18) * .2 : 1), swing = act === 'swing1' || act === 'swing2' || act === 'swing3';
     g.globalAlpha *= fade; const all = g.globalAlpha; g.scale(z, z); g.globalAlpha = all * .75; oval(g, 0, 2, 46, 15, NIGHT); oval(g, -26 * face + sin(t * 3) * 4, 6, 26, 8, NIGHT);
     // Smoke comes off its back.
     for (let i = 0; i < 3; i++) { const u = (t * .7 + i / 3) % 1; g.globalAlpha = all * .75 * (1 - u); oval(g, (-22 - u * 26) * face, -24 - i * 14 - u * 34, 9 - u * 6, 9 - u * 6, '#7A5FCB'); }

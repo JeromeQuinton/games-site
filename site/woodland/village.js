@@ -3,7 +3,7 @@
 const R = root.VillageRules, D = root.VillageData;
 let G, el, view, g, W = 0, H = 0, raf = 0, ground = null, t0 = 0, said = 0, sheet = null, loop = null, staged = new Set(), pops = {}, sparks = [], walkers = [], pressed = {};
 const S = () => G.save, V = () => R.own(S()), T = () => (performance.now() - t0) / 1000;
-const quests = () => G.quests().map(q => q.quest), prog = () => R.progress(S(), quests());
+let known = null; const quests = () => G.quests().map(q => q.quest), prog = () => known || R.progress(S(), quests()); // known: worked out once for each picture
 const L = root.Loot; let Bag;
 const memories = () => Object.values(root.Content.memories);
 // Moves that no quest hands out are learned by the fire.
@@ -243,13 +243,13 @@ const bakery = () => R.open(S(), prog(), 'mill');
 const lifeOf = (w, t) => { const l = talk && talk.line >= 0 && talk.c.say[talk.line], b = D.LOTS.find(q => t - pops[q.id] < 7), n = w.i || 0; return { me: w, folk: walkers, calm: G.calm, say: l && l[0] === w.id ? { at: talk.at + n, mood: /!/.test(l[1]) ? 'happy' : 'calm' } : null, hear: l && talk.who.includes(w) ? {} : null, press: pressed.id === w.id && t < pressed.until + 1.6, fresh: b ? [b.x] : null }; };
 const spotOf = w => { if (w.id === 'owl') { const inn = pos(D.LOTS[0]), k = size(D.LOTS[0]) / 100; return [inn[0] - 29 * k, inn[1] - 66 * k, 1, false]; } return [px(w.x), w.y * H, w.face || 1, !!w.go]; };
 // Buildings are redrawn twelve times a second, a few on each frame, and copied in between. Phones stay cool that way.
-let shots = {}, turn = 0;
+let shots = {}, turn = 0, wait = null; // wait: on a slow phone, the pictures that keep their old look for this frame
 const raw = (x, id, state, a, b, z, o) => { if (!real() || root.Art.building(x, id, state, a, b, z, o) === false) hut(x, id, state, a, b, z, o); };
 // Kept pictures: most things are redrawn a few times a second and copied in between.
 function kept(id, look, a, b, w, hh, foot, t, draw) {
   const r = Math.min(2, devicePixelRatio || 1), key = [look, w].join(); let c = shots[id];
   if (!c || c.key !== key) { c = shots[id] = { key, at: -1, n: turn++, cv: document.createElement('canvas') }; c.cv.width = w * r; c.cv.height = hh * r; }
-  if (c.at < 0 || (!G.calm && t - c.at > .08 + c.n % 5 * .008)) { c.at = t; const x = c.cv.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, hh); draw(x, w / 2, hh * foot); }
+  if (c.at < 0 || (!G.calm && !(wait && wait.has(c)) && t - c.at > .08 + c.n % 5 * .008)) { const from = performance.now(); c.at = t; const x = c.cv.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, hh); draw(x, w / 2, hh * foot); g.drawImage(c.cv, a - w / 2, b - hh * foot, w, hh); c.ms = performance.now() - from; return; }
   g.drawImage(c.cv, a - w / 2, b - hh * foot, w, hh);
 }
 const VX = () => root.VillageExtras;
@@ -258,8 +258,13 @@ function built(id, state, a, b, z, o, live) {
   if (live) return all(g, a, b);
   kept(id, [state, o.paint, o.lit, n].join(), a, b, Math.ceil(z * (n ? 2.2 : 1.8)), Math.ceil(z * 2), .85, o.t, all);
 }
+// A slow phone would find every building due at once, every time, and get slower still. So the longest waiting go first, until a sixtieth of a second is a third spent.
+function queue() { const t = T(), due = Object.values(shots).filter(c => c.at >= 0 && t - c.at > .08 + c.n % 5 * .008).sort((a, b) => a.at - b.at); let ms = 0; wait = null; for (const c of due) if ((ms += c.ms || 0) > 5 && c !== due[0]) (wait = wait || new Set()).add(c); }
 function frame() {
-  raf = requestAnimationFrame(frame); if (document.hidden) return;
+  raf = requestAnimationFrame(frame); if (document.hidden || el.querySelector('.bg-bag')) return; // the bag covers everything
+  known = null; known = prog(); if (root.Art) root.Art.spent = 0; queue(); try { everything(); } finally { known = wait = null; }
+}
+function everything() {
   const r = Math.min(2, devicePixelRatio || 1), t = T(), s = S(), p = prog();
   if (sheet && !loop) { if (frame.skip = !frame.skip) return; }
   g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(ground, 0, 0, W, H);
