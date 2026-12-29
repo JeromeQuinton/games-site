@@ -727,7 +727,7 @@
 
   // gentle: a first run, with nobody but the sleeping owner on floor 1.
   function newRun(loc, seed, bags, kit = [], gentle = false, perk = {}, rule = null, ask = null) {
-    const run = { ask, rule: ruleOf(rule) ? rule : null, loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { raided: 0, chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swaps: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0, squeaks: 0, popped: 0, pongs: 0 } };
+    const run = { ask, rule: ruleOf(rule) ? rule : null, loc, seed, kit: kit.filter(k => k !== 'pockets').slice(0, CARRY + (kit.includes('pockets') ? 1 : 0)), gentle, perk, nerve: perk.head || 0, power: null, vented: false, posed: false, framed: null, hold: 0, ache: 0, stared: false, wob: 0, tilt: 0, side: null, crowd: false, cover: false, wrapped: 0, ride: null, still: 0, how: '', bump: 0, stun: 0, belt: false, smoked: false, banana: false, hunted: false, bags: bags.filter(b => b.loc === loc), f: 1, load: [], x: 0, y: 0, dir: -Math.PI / 2, ring: 0, moving: 0, lit: 0, calm: 0, over: null, atStairs: false, alert: 0, unseen: false, mark: 0, tock: 0, time: 0, trick: null, face: -Math.PI / 2, fuss: 0, stats: { raided: 0, chased: 0, fooled: 0, shows: 0, pockets: 0, posed: 0, lit: 0, bonks: 0, woken: 0, stirred: 0, safes: 0, vents: 0, rivals: 0, leaps: 0, moves: 0, swaps: 0, swept: 0, splash: 0, unseen: 0, shaves: 0, dares: 0, toys: 0, panels: 0, jewels: 0, hid: 0, wrapped: 0, conga: 0, rides: 0, darks: 0, screams: 0, acted: 0, ditched: 0, hung: 0, tiers: 0, coughs: 0, falls: 0, chase: 0, crowd: 0, squeaks: 0, popped: 0, pongs: 0 } };
     Object.assign(run.stats, plug(loc).stats, run.stats); enter(run, kit.includes('lift') && run.kit.includes('lift') ? 3 : 1); run.from = run.f; return run;
   }
   const free = run => run.bags.filter(b => !run.load.some(i => i.bag === b));
@@ -1047,7 +1047,7 @@
     if (run.posed && fooled && look && g.mode === 'patrol' && !g.admired) { g.admired = true; g.admire = 1.3; g.alert = 0; ev.push({ type: 'admire', g }); return; }
     g.think -= dt; g.moving = 1;
     if (seen) g.alert = Math.min(1, g.alert + dt / (T.seen * (has(run, 'hat') ? 1.8 : 1) * (holds(run, 'balloons') ? 0.6 : 1) / odds(run, 'glow') * (0.6 + 0.8 * d / g.see))); else g.alert = Math.max(0, g.alert - dt * 0.9);
-    if (g.alert >= 1 && g.mode !== 'chase') { g.mode = 'chase'; g.lost = 0; g.think = 0; run.stats.chased++; ev.push({ type: 'spotted', g }); }
+    if (g.alert >= 1 && g.mode !== 'chase') { g.mode = 'chase'; g.why = ''; g.lost = 0; g.think = 0; run.stats.chased++; ev.push({ type: 'spotted', g }); }
     if (run.grace <= 0 && run.ring > 12 && d < ears + R && g.think <= 0) { g.think = 0.4; if (g.dog && g.mode !== 'chase') run.stats.chased++; if (g.mode === 'patrol' && hushed(F)) run.stats.coughs++; hear(F, g, g.dog ? run : voice(run), ev, 'steps'); }
     if (g.mode === 'chase') {
       if (seen) { g.lost = 0; g.path = route(F, g, run); } else g.lost += dt;
@@ -1064,7 +1064,7 @@
   function spill(run, g, ev) { run.stats.jewels++; run.floor.loot.push({ kind: 'case', w: 2 + (run.floor.more || 0), v: g.jewels, x: g.x, y: g.y, cool: 0.35, from: { x: g.x, y: g.y - 14 } }); g.jewels = 0; ev.push({ type: 'jewels', g }); }
   function nab(run, ev, by) {
     if (by.hand || by.soft) { knock(run, ev, 'heckled', by); run.grace = Math.max(run.grace, 1.1); return; } // stage hands only want the props back
-    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' ? by.why === 'light' ? 'Caught in the spotlight' : 'Far too noisy' : 'Walked into a guard'; return; }
+    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' && by.why && by.why !== 'decoy' ? by.why === 'light' ? 'Caught in the spotlight' : by.why === 'camera' ? 'Caught on camera' : 'Far too noisy' : 'Walked into a guard'; return; }
     const F = run.floor, p = { x: run.x, y: run.y }, best = run.load.filter(l => l.kind !== 'coins').sort((a, b) => b.v - a.v)[0], near = [...F.guards, F.owner, ...F.mob].filter(o => o && o.mode !== 'sleep');
     run.smoked = true; run.grace = 1.5; run.framed = null; run.hold = 0; for (const o of near) if (dist(o, p) < 110) { o.dizzy = 2.5; o.tough = 5; }
     // You reappear a short way back. Your best item stays where you vanished, and you can go back for it.
@@ -1331,6 +1331,7 @@ flurry(run, to, ev);
     if (F.ride > 0 && (F.ride -= dt) <= 0) { F.open = true; ev.push({ type: 'arrived' }); } cameras(run, dt, ev); rival(run, dt, ev); boss(run, dt, ev);
     for (const o of F.owner ? [F.owner, ...F.mob] : F.mob) { owner(run, o, dt, ev); if (run.over) { ev.push({ type: 'caught', g: o }); return ev; } }
     for (const g of F.guards) { guard(run, g, dt, ev); if (run.over) { ev.push({ type: 'caught', g }); return ev; } }
+    for (const g of F.guards) if (g.mode === 'sleep') g.slept = true; else if (g.slept) { g.slept = false; run.stats.stirred++; } // a dozing guard, however it was woken
     run.hunted = F.guards.some(g => g.mode === 'chase') || !!(F.owner && F.owner.mode === 'chase') || F.mob.some(o => o.mode === 'chase');
     if (plug(run.loc).after) plug(run.loc).after(run, dt, ev); if (run.hunted) { run.chasing = (run.chasing || 0) + dt; run.stats.chase = Math.max(run.stats.chase, run.chasing); run.stats.crowd = Math.max(run.stats.crowd, foes(F).filter(o => o.mode === 'chase').length); } else run.chasing = 0; // for the Museum of Mistakes
     if (F.open && !run.leap && !(doing(run, 'glide') && run.y > 40) && Math.abs(run.x - F.stairs.x) < 19 && run.y < F.stairs.y + 19) { if (run.hunted) { run.stats.dares++; tip(run, 1, 'escape', ev); } remember(run, ev); run.atStairs = true; run.power = null; ev.push({ type: 'stairs' }); }
@@ -1343,8 +1344,10 @@ flurry(run, to, ev);
     trickster: { name: 'Trickster', text: 'You fooled, flattened or robbed five people' },
     daredevil: { name: 'Daredevil', text: 'Three close shaves, leaps or escapes in the middle of a chase' }
   }, STYLE = 100, MARKS = [1, 3, 8];
+  // Nobody chased, nobody woke. The pursuers on a top floor aren't counted in the stats, so its boss is asked instead.
+  const quiet = r => !r.stats.chased && !r.stats.woken && !(r.floor && r.floor.boss && r.floor.boss.mode !== 'sleep');
   function styleOf(run) {
-    const k = run.stats; if (robbed(run) < 2 || !run.load.some(i => i.kind !== 'coins')) return null; if (!k.chased && !k.woken) return 'ghost';
+    const k = run.stats; if (robbed(run) < 2 || !run.load.some(i => i.kind !== 'coins')) return null; if (quiet(run)) return 'ghost';
     const trick = (k.fooled + k.posed + k.pockets + k.swept + k.toys + k.jewels) / 5, dare = (k.shaves + k.dares) / 3; return Math.max(trick, dare) < 1 ? null : trick > dare ? 'trickster' : 'daredevil';
   }
   // Tomorrow's front page, made only from things that really happened.
@@ -1362,7 +1365,7 @@ flurry(run, to, ev);
       else {
         if (thing) L.push(`${W0} Makes Off with ${thing}`, /’s |est |^(Last|Most) /.test(thing) ? `Missing: ${thing}` : `Have You Seen This ${thing}?`); if (load.some(i => i.kind === 'piano' || i.kind === 'parrot')) L.push(`${at} Guards ‘Definitely Heard Something’`); if (load.length > 9) L.push(`${at} Reopens with No Furniture Left to Steal`);
         if (TALE[run.tale]) L.push(TALE[run.tale]); if (plug(run.loc).news) L.push(...plug(run.loc).news(run, how)); if (plug(run.loc).lines) L.push(...plug(run.loc).lines(run, k)); if (k.swaps) L.push(k.fooled ? `Guard Arrests Playing Card, ‘It Looked Just Like Them’` : `${at} Thief Vanishes, Takes a Bow`, `${at} Thief in Two Places at Once`); if (k.toys > 1) L.push(`Guards Spend Night Chasing Toys Round ${at}`); if (k.hid) L.push(`Night Tour of ${at} Ends with One Extra Tourist`); if (k.wrapped) L.push('Guards Wave Through ‘Lovely Big Present’'); if (k.conga) L.push('Guards Join Conga Line, Lose Burglar'); if (k.rides > 1) L.push(`Runaway Trolley Seen Doing Forty in ${at}`); if (k.darks) L.push(`${at} Blames Robbery on ‘Dodgy Light Switch’`); if (k.screams) L.push(`Sleepwalker’s Scream Heard in France`); if (k.posed > 1 && !k.wrapped) L.push(`New ${at} Statue ‘Looked a Lot Like Burglar’`); if (k.hung) L.push(`Eyes of New ${at} Portrait ‘Follow You Round Room’`); if (k.popped) L.push('Guard Arrests Burglar Made of Paper'); if (k.pongs) L.push('Guards Blame Each Other for Smell of Fish'); if (k.squeaks > 1) L.push(`${at} Guards Hunt Giant Mouse`); if (load.some(i => i.kind === 'cake')) L.push(`Wedding Goes Ahead without Cake`); if (k.tiers) L.push(`Icing Found All Over ${at}. Guards ‘Slipping’`); if (k.ditched) L.push(`Burglar Leaves Loot on Stairs, Blames Knees`); if (k.pockets > 2) L.push(`${at} Guards Cannot Find Their Wallets`); if (k.acted > 1) L.push('Understudy Arrested, Gets Rave Reviews'); if (run.loc === 'theatre' && isTop(run.f)) L.push(`${W0} Steals Show, Then Ruby`); if (run.loc === 'theatre' && k.swept) L.push('Guards Vanish through Trapdoor, Audience Cheers'); if (run.loc === 'ship' && k.swept > 1) L.push('Guards Flattened by Barrels. Again'); if (k.dares > 2) L.push(`Burglar Clears Sofa ‘Like a Horse’, Say Guards`);
-        if (!k.chased && !k.woken) L.push(`${at} Robbed. Nobody Noticed until Breakfast`); if (isTop(run.f)) L.push(`${W0} Empties ${at} from Top to Bottom`); if (!L.length) L.push(`${W0} Slips out of ${at} with Full Bag`, `${at} Robbed by ${W0}`);
+        if (quiet(run)) L.push(`${at} Robbed. Nobody Noticed until Breakfast`); if (isTop(run.f)) L.push(`${W0} Empties ${at} from Top to Bottom`); if (!L.length) L.push(`${W0} Slips out of ${at} with Full Bag`, `${at} Robbed by ${W0}`);
       }
     }
     return L[Math.floor(r() * L.length)];
@@ -1371,7 +1374,7 @@ flurry(run, to, ev);
   const homed = (r, how) => how === 'banked', took = r => r.load.filter(i => i.kind !== 'coins').length, had = (r, k) => r.load.some(i => i.kind === k);
   // Inspector Barnaby, under the headline. [what must be true, the words]. When nothing special happened he speaks for himself, and he slowly loses his calm
   // as the player's runs add up: sure of himself, then cross, then impressed, then obsessed.
-  const clean = (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r);
+  const clean = (r, h) => homed(r, h) && quiet(r) && took(r);
   const BARNABY = [
     [clean, 'Inspector Barnaby suspects a breeze.'], [clean, '‘Nothing happened here,’ says Inspector Barnaby, beside an empty shelf.'], [(r, h, w) => homed(r, h) && w === 'nan', 'Inspector Barnaby rules out a mastermind. He suspects an unusually organised pensioner.'], [(r, h, w) => homed(r, h) && w === 'biscuit', 'Inspector Barnaby questioned a dog and has no further questions.'],
     [(r, h, w) => homed(r, h) && w === 'flourish', 'Inspector Barnaby picked a card. It was his own warrant card.'], [r => r.stats.swaps, 'Inspector Barnaby arrested one of them. It was the other one.'],
@@ -1402,7 +1405,7 @@ flurry(run, to, ev);
     ['flourish', 0, r => r.stats.rides, 'You made an entrance on a trolley, R. I’m furious.'], ['flourish', 1, r => r.stats.woken, 'I woke somebody up. An audience, at last.'], ['flourish', 0, r => r.stats.woken, 'You woke them and then left, R? Always finish the act.'], ['flourish', 1, r => r.stats.falls, 'I meant to use the trapdoor. Tell everyone.'],
     ['any', 1, r => r.stats.hung, 'I hid behind a portrait. They said the eyes were its best bit.'],
     ['any', 1, r => r.stats.popped, 'A paper me jumped out of that bag. The guard arrested it.'], ['nan', 0, r => r.stats.pongs, 'You smell of fish, R. Coat on the line, please.'], ['any', 1, r => r.stats.pongs, 'It was the bag that smelled. Not me. The bag.'], ['any', 1, r => r.stats.squeaks, 'The bag squeaked. I told the guard it was my knees.'],
-    ['any', 0, r => r.stats.chased > 3, 'That was a lot of chasing, R. Did you introduce yourself?'], ['velvet', 0, (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r), 'Nobody chased you, R. I’m almost proud.'], ['velvet', 1, (r, h) => homed(r, h) && !r.stats.chased && !r.stats.woken && took(r), 'Nobody chased me. Nobody woke. Lovely evening.'],
+    ['any', 0, r => r.stats.chased > 3, 'That was a lot of chasing, R. Did you introduce yourself?'], ['velvet', 0, (r, h) => homed(r, h) && quiet(r) && took(r), 'Nobody chased you, R. I’m almost proud.'], ['velvet', 1, (r, h) => homed(r, h) && quiet(r) && took(r), 'Nobody chased me. Nobody woke. Lovely evening.'],
     ['any', 1, r => r.vane, 'Lord Vane sent a thank-you note. It’s longer than the robbery.'], ['nan', 0, r => r.vane, 'That Lord Vane wants a hobby, R. A normal one.'], ['magpie', 0, r => r.vane, 'He’ll put it in a cabinet, R. We could visit it. At night.'],
     ['any', 1, r => r.smoked, 'Then I threw the smoke bomb and left. I do like an exit.'], ['any', 1, r => r.stats.leaps > 3, 'I jumped over all of it. Who puts furniture there?'], ['pocket', 0, (r, h) => homed(r, h) && weight(r.load) > 18, 'That’s a heavy bag, R. Can I sit in it?'],
     // These can always be said, whatever happened.

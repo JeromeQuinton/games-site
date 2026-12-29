@@ -76,7 +76,7 @@ function read(text) {
 // Things bought or earned that the game here has never heard of: it is older than the one that made the code, and would lose them.
 function lost(from, to) {
   const gone = (a, b, c) => list(a).some(k => typeof k === 'string' && !list(b).includes(k) && !list(c).includes(k)), away = plain(to.away) ? to.away : {};
-  return ['keys', 'tried', 'jobs', 'tools', 'robes'].some(k => gone(from[k], to[k], away[k])) || gone((from.den || {}).own, (to.den || {}).own) || typeof from.thief === 'string' && from.thief !== to.thief;
+  return ['keys', 'tried', 'jobs', 'tools', 'robes', 'rides'].some(k => gone(from[k], to[k], away[k])) || gone((from.den || {}).own, (to.den || {}).own) || typeof from.thief === 'string' && from.thief !== to.thief;
 }
 // Fields a newer version may have added. They are kept as they are. `mine` lists those the game keeps in its own way.
 const spare = (old, mine = []) => plain(old) ? Object.fromEntries(Object.entries(old).filter(([k]) => !(k in {}) && !mine.includes(k))) : {};

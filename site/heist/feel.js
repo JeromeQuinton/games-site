@@ -67,5 +67,12 @@
     return p;
   }
   const aloft = l => { const p = flying.get(l); return !!p && p.t < p.life; };
-  root.Feel = { fly, star, pace, narrowEscape, narrow, nudge, dust, hurl, aloft };
+  // Is the phone keeping up? Feel.spare is false while it isn't, and the drawing files then leave out their extras (idle habits, moving rooms, swings, puffs). Slow means under about 40
+  // pictures a second for a second and a half; well again means over 52 for six seconds. A phone that has struggled three times keeps to the plain drawing until the page is opened again.
+  function sense() {
+    let mean = 16, bad = 0, good = 0, times = 0; root.Feel.spare = true;
+    return ms => { if (!(ms > 0 && ms < 250)) return root.Feel.spare; mean += (Math.min(ms, 80) - mean) * Math.min(1, ms / 400); const s = ms / 1000; bad = mean > 25 ? bad + s : 0; good = mean < 19.2 ? good + s : 0;
+      if (root.Feel.spare && bad > 1.5) { root.Feel.spare = false; times++; good = 0; } else if (!root.Feel.spare && good > 6 && times < 3) { root.Feel.spare = true; bad = 0; } return root.Feel.spare; };
+  }
+  root.Feel = { fly, star, pace, narrowEscape, narrow, nudge, dust, hurl, aloft, sense, spare: true };
 })(typeof window === 'undefined' ? globalThis : window);

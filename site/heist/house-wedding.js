@@ -10,16 +10,16 @@
   const thawed = k => k > 0.95 ? 'still frozen' : k > 0.7 ? 'dripping' : k > 0.45 ? 'half melted' : 'mostly puddle';
 
   const EVENTS = {
-    cover(e, S, run) { S.hold(0.08); S.shake(0.25); S.buzz([30, 30, 60]); S.shout(inside(run.x, 110, 250), run.y - 96, e.by ? 'They saw that!' : 'So much for that!', WARM, 26); if (once(run, 'cover')) S.hint('Your cover’s blown. Lose them for three seconds and you’re a guest again.', 5); },
+    cover(e, S, run) { S.hold(0.08); S.shake(0.25); S.buzz([30, 30, 60]); S.shout(inside(run.x, 110, 250), run.y - 96, e.by ? 'They saw that!' : 'So much for that!', WARM, 26); if (once(run, 'cover')) S.hint('Your cover’s blown. Lose them for three seconds!', 5); },
     guest(e, S, run) { S.pop(inside(run.x, 60, 300), run.y - 96, 'A guest again', MINT); S.burst(run.x, run.y - 20, 12); S.buzz([15, 25, 15]); },
-    shriek(e, S, run) { S.shake(0.3); S.buzz([50, 30, 70]); ringed(S, e.x, e.y - 16, 250, 0.7); if (once(run, 'shriek')) S.hint('A great-aunt saw you take it. The ushers are coming!', 4); },
+    shriek(e, S, run) { S.shake(0.3); S.buzz([50, 30, 70]); ringed(S, e.x, e.y - 16, 250, 0.7); if (once(run, 'shriek')) S.hint('A great-aunt saw! The ushers are coming.', 4); },
     whirl(e, S, run) { S.buzz([25, 60, 15, 60, 15]); S.shout(inside(e.x, 70, 290), e.y - 84, 'Shall we?', HAT, 26); if (once(run, 'whirl')) S.hint('Push the way you want to fly.', 2.5); },
     flung(e, S) { S.buzz(25); S.shake(0.15); S.shout(inside(e.x, 60, 300), e.y - 62, 'Round we go!', GOLD, 34); S.burst(e.x, e.y - 10, 10); },
     whirled(e, S, run) { S.star(run.x, run.y - 68, 38, '#ffd9d2'); S.hold(0.1); S.shake(0.4); S.buzz([60, 40, 90]); S.shout(inside(run.x, 90, 270), run.y - 50, 'Mind my toes!', '#ff8a9d', 28); S.burst(run.x, run.y - 14, 14); if (e.lost) S.hint('You dropped something. Go back for it, or run?', 4); },
-    polka(e, S) { S.hold(0.18); S.shake(0.4); S.buzz([40, 30, 60]); S.after(300, () => S.shout(180, 250, 'RUN!', GOLD, 64)); S.hint('The band has struck up a polka, and the swan is melting. Get to the stairs!', 4); },
+    polka(e, S) { S.hold(0.18); S.shake(0.4); S.buzz([40, 30, 60]); S.after(300, () => S.shout(180, 250, 'RUN!', GOLD, 64)); S.hint('The swan is melting. Get to the stairs!', 4); },
     melt(e, S, run) { const left = Math.round(e.ice * 100), y = run.y - 82; if (!S.calm()) for (let i = 0; i < 3; i++) S.spark(run.x, run.y - 40, '#bfe9fb', 60, 0.6, 2.5); if (left === 50) S.pop(inside(run.x, 90, 270), y, `Half melted. Now ${S.n(e.v)}`, ICE); else if (left === 40) S.pop(inside(run.x, 90, 270), y, `Mostly puddle. Still ${S.n(e.v)}`, ICE); else if (left % 10 === 0) S.pop(inside(run.x, 90, 270), y, `Now ${S.n(e.v)}`, ICE); },
     smile(e, S, run) { S.hold(0.06); S.buzz([15, 20, 40]); ringed(S, e.x, e.y - 14, 175); S.burst(e.x, e.y - 40, 10); if (once(run, 'smile')) S.hint('Everybody’s posing. Go!', 3); },
-    toss(e, S, run) { S.buzz([20, 100, 20, 100, 30, 80, 40]); S.shout(inside(e.x, 90, 270), Math.max(40, e.y - 84), 'Here it comes!', HAT, 24); if (once(run, 'toss')) S.hint('Here comes the bouquet. Stay out of its shadow!', 3); },
+    toss(e, S, run) { S.buzz([20, 100, 20, 100, 30, 80, 40]); S.shout(inside(e.x, 90, 270), Math.max(40, e.y - 84), 'Here it comes!', HAT, 24); if (once(run, 'toss')) S.hint('Stay out of the bouquet’s shadow!', 3.2); },
     catch(e, S) { S.shake(0.12); S.buzz(20); S.burst(e.x, e.y - 12, 16); S.shout(inside(e.x, 60, 300), e.y - 40, 'Catch it!', '#fff', 26); },
     heap(e, S) { if (!e.n) { S.burst(e.x, e.y - 10, 8); return; } S.shake(0.4); S.buzz([40, 20, 60]); for (let i = 0; i < 14; i++) S.spark(e.x, e.y - 14, ['#f2a7a4', '#fff8e8', '#6d9450'][i % 3], 170, 0.8, 4); S.shout(inside(e.x, 70, 290), e.y - 100, e.n > 1 ? 'Pile-up!' : 'Got it!', GOLD, 32); },
     stamp(e, S) { S.shake(0.12); S.buzz(15); ringed(S, e.x, e.y, 40, 0.35); },
@@ -32,9 +32,10 @@
   const H = {
     notes: { waltz: 'Touch a couple and they’ll whirl you away. The ice swan melts, so be quick.' },
     top: 'The Ring is on the altar, and both mothers are watching it.',
+    nudge: { guest: 'No eye over your head? Then help yourself.' },
     voice: { bestman: 'My speech!', grandpa: 'Ma teef!', bride: 'Right.' },
     lessons: K => ({
-      guest: ['You look like a guest', 'Walk where you like, torches and all. Just don’t let anyone see you take something. An open eye over your head means somebody is looking.', [g => { g.fillStyle = '#fff0a690'; g.beginPath(); g.moveTo(-34, -18); g.lineTo(52, -50); g.lineTo(52, 12); g.fill(); at(g, -44, 4, 1.1, () => root.Sprites.guard(g, 'wedding', { dir: 0, m: 0, t: 0 })); at(g, 28, 18, 0.9, () => root.Sprites.thief(g, K.me(), { face: 'down', m: 0, t: 0, w: 0 })); eye(g, 28, -66); }], 'If they do see, lose them for three seconds and you’re a guest again. Dogs are never fooled.'],
+      guest: ['You look like a guest', 'Walk where you like, torches and all. Just don’t be seen taking things: an open eye over your head means somebody is looking. If they see you, lose them for three seconds.', [g => { g.fillStyle = '#fff0a690'; g.beginPath(); g.moveTo(-34, -18); g.lineTo(52, -50); g.lineTo(52, 12); g.fill(); at(g, -44, 4, 1.1, () => root.Sprites.guard(g, 'wedding', { dir: 0, m: 0, t: 0 })); at(g, 28, 18, 0.9, () => root.Sprites.thief(g, K.me(), { face: 'down', m: 0, t: 0, w: 0 })); eye(g, 28, -66); }], 'After that you’re a guest again. Dogs are never fooled.'],
       aunt: ['Great-aunts', 'They never get up, but they miss nothing. Steal in front of one and she’ll shriek for the ushers. Wait until she looks the other way.', [g => { if (art().aunt) at(g, 0, 8, 1.3, () => art().aunt(g, { x: 0, y: 0, dir: Math.PI / 2, base: Math.PI / 2, see: 0, k: 0, shriek: 0, dizzy: 0 }, 0, true)); }]],
       waltz: ['The first dance', 'Touch a couple and they whirl you round, then you fly the way you’re pushing. Nobody can catch you while you dance. The ice swan melts in your bag, so don’t hang about.', [g => { if (art().couple) at(g, -36, 4, 1.1, () => art().couple(g, { x: 0, y: 0, k: 0, turn: 0 }, 0, true)); }, K.pic('swan', 36, 0, 1.2)]],
       topWedding: ['Speak now', 'Lift the Ring and both mothers rise. Each one stamps, then charges in a straight line. Get them to run into each other and they’ll stop to argue.', [g => { if (art().mum) for (const side of [-1, 1]) at(g, side * 42, 6, 0.8, () => art().mum(g, { x: 0, y: 0, side, dir: side < 0 ? 0 : Math.PI, mode: 'aim', t: 0 }, 0, true)); }, K.pic('ring', 0, -2, 0.9)]],

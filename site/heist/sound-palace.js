@@ -54,7 +54,7 @@ Effects.join(function (K) {
 
   /* ---------- effects. The warnings (itch, breath) climb for as long as the picture's; what they warn of lands low ---------- */
   const fx = {
-    'pa-itch': (S, o) => { const v = o.near ?? 1; S.duck(.55 * v, .8); buf(S, 'pa-boot', o, .95 * v, { wet: .15 }); [0, 1, 2, 3].forEach(i => S.note('oboe', S.scale(i + 1), i * .19, .1, (.29 + i * .05) * v, { wet: .2 })); },
+    'pa-itch': (S, o) => { const v = o.near ?? 1; S.duck(.55 * v, .8); buf(S, 'pa-boot', o, .95 * v, { wet: .15 }); [0, 1, 2, 3, 4, 5, 6].forEach(i => S.note('oboe', S.scale(i + 1), i * .19, .1, (.29 + i * .03) * v, { wet: .2 })); },
     'pa-bolt': (S, o) => { S.duck(.4, .5); buf(S, 'pa-heels', o, .85, { rate: .85 }); S.note('timp', S.chord[0] - 12, .1, .6, .42); S.note('brass', S.chord[0] - 12, .1, .32, .4, { slide: -2, wet: .2 }); S.note('mute', S.chord[0], .1, .3, .26, { slide: -2, wet: .2 }); for (let i = 0; i < 4; i++) S.hit('block', .2 + i * .075, .2 - i * .025, { rate: .7 }); },
     'pa-skid': (S, o) => { const v = o.near ?? 1; buf(S, 'skid', o, .34 * v, { rate: .82 }); buf(S, 'pa-heels', o, .2 * v, { at: .3, rate: 1.1 }); S.buf('cloth0', N.cloth(0), .55, .16 * v); S.note('clarinet', S.scale(3), .5, .22, .13 * v, { slide: -4, wet: .2 }); }, // and the hat put straight
     'pa-heel': (S, o) => buf(S, 'pa-heels', o, .3 * (o.near ?? 1), { rate: 1 - turn('pa-heel', 3) * .04 }),

@@ -93,5 +93,5 @@
     const left = o.left ?? 8; if (left <= 0) return; const v = Math.abs(Math.floor(o.seed ?? (o.x || 0) * 3 + (o.y || 0) * 5)) % 6, m = g.getTransform(), was = g.globalAlpha;
     g.globalAlpha = was * Math.min(1, left); g.drawImage(pic('patch' + v, size(Math.hypot(m.a, m.b)), -19, -12, 38, 24, k => splat(k, v), 0), -19, -12, 38, 24); g.globalAlpha = was;
   }
-  root.Cake = { loot, carried, reach, patch };
+  root.Cake = { loot, carried, reach, patch, sleeve };
 })(globalThis);

@@ -92,10 +92,16 @@
     taster: { y: -90, wide: 0.08, cut: (k, j) => [[-70, -130, 140, 76.6, 0, 1 + j * 9, -k * 0.24, 0, -54, 1 + 0.12 * j]], under: g => dome(g, -53.4, 12, 6, '#8a4f2a'), over: (g, k, j) => { for (const [x, y, z] of [[-24, -62, 3], [25, -66, 3.4], [-19, -80, 2.4], [20, -84, 2.6]]) { const X = x * (1.4 - j * 0.4), Y = y - j * 5; oval(g, X, Y, z + 1.1, z + 0.8, INK); oval(g, X, Y, z, z - 0.3, '#7a4220'); } } },
     bestman: { y: -80, cut: (k, j) => [top(-55, j * 5, k * 0.2)], under: g => dome(g, -55, 9, 4, '#b35a26'), over: (g, k, j) => { const o = 1 - j; for (const [x, y, c] of [[-17, -62, '#8fd0c4'], [-9, -76, '#fbf3e0'], [2, -82, '#f0d27a'], [12, -74, '#f2b8ac'], [19, -60, '#8fd0c4']]) at(g, x * (1 + o * 0.35), y + o * 6, k + x, () => { box(g, -3.2, -2.6, 6.4, 5.2, 0.8, INK); box(g, -2.2, -1.6, 4.4, 3.2, 0.5, c); }); } },
     grandpa: { y: -78, cut: (k, j) => [top(-55, 1 + j * 8, k * 0.24), [-70, -21, 140, 51, k * 2.4, 0, 0, 0, 0]], under: g => dome(g, -55, 9, 4, '#f3ccb0'), over: (g, k, j, f) => { if (f.u) return; const x = f.c + 3 + 15 * j, y = -42 - 5 * j; at(g, x, y, k * 0.3, () => { P(g, 'M-7 -4 H7 V4.6 H-7Z', INK); box(g, -6, -3.2, 12, 2.4, 1, '#e58aa4'); box(g, -5, -1.4, 10, 1.9, 0.4, '#fffdf4'); box(g, -5, 1.2, 10, 1.6, 0.4, '#fffdf4'); box(g, -6, 2.4, 12, 1.6, 0.8, '#e58aa4'); }); } },
+    novelist: { y: -78, cut: (k, j) => [[-70, -130, 140, 73, 0, 0, k * 0.1, 0, -57, 1.16 + 0.14 * j]], under: g => dome(g, -56, 13, 4, '#5a3222') },
+    cat: { y: -72, cut: k => [[-14, -130, 16, 70, 0, 0, k * 0.5, -1, -60, 1.14], [12, -130, 17, 70, 0, 0, -k * 0.5, 17, -60, 1.14]], under: g => { for (const x of [-2, 17]) oval(g, x, -58.4, 4, 3, '#e8812c'); } },
+    professor: { y: -60, cut: (k, j) => [top(-41.2, 2 + j * 10, k * 0.26)], under: g => dome(g, -41, 9.4, 5, '#f6f2ea') },
+    quizzer: { y: -82, cut: (k, j) => [top(-65, 2 + j * 11, k * 0.3)], under: (g, k, j, f) => { dome(g, -64.4, 12.4, 6.4, f.u ? '#d99a6c' : '#f0b483'); L(g, 'M-6 -68 Q-2 -70 3 -69', '#fff0dc', 1.6); } },
+    soapstar: { y: -88, cut: (k, j) => [[-70, -130, 140, 87, 0, 0, k * 0.1, 0, -43, 1.08 + 0.1 * j]] },
+    weatherman: { y: -100, wide: 0.09, cut: (k, j) => [[-70, -28, 140, 58, 0, -1, k * 0.42, 1, -28, 1.06]] }, // the umbrella tugs, the legs kick
     bride: { y: -80, cut: (k, j) => [[-13, -100, 26, 43.6, 0, 1 + j * 9, k * 0.26, 0, -57], [-70, -30, 140, 60, 0, 0, k * 0.05, 0, 0, 1 + 0.1 * j]], under: g => dome(g, -58, 8.4, 6, '#2a1a1c'), over: (g, k, j) => { for (const [x, y] of [[-20, -58], [-12, -76], [13, -78], [21, -60]]) { const X = x * (1.3 - j * 0.3), Y = y + (1 - j) * 8; oval(g, X, Y, 3.6, 2.8, INK); oval(g, X, Y, 2.6, 1.9, '#ffc9c4'); } } }
   };
-  // Anybody without a twitch of their own: head, middle and feet all shiver different ways.
-  const ANY = { y: -66, cut: (k, j) => [[-70, -130, 140, 92, k * 3, j * 4, k * 0.14, 0, -38], [-70, -38, 140, 22, -k * 3, 0, 0, 0, 0], [-70, -16, 140, 46, 0, 0, 0, 0, 0]] };
+  // Anybody without a twitch of their own: the top half swells and sways on the lower, joined at the waist so that nobody comes apart.
+  const ANY = { y: -72, cut: (k, j) => [[-70, -130, 140, 100, 0, 0, k * 0.05, 0, -30, 1.05 + 0.05 * j]] };
   const at = (g, x, y, a, f) => { g.save(); g.translate(x, y); g.rotate(a); f(); g.restore(); };
   const swing = x => ({ k: cos(x * PI * 3) * (1 - x * 0.35), j: (0.65 + 0.35 * cos(x * PI * 3)) * (1 - x * 0.3) });
   // How far through the twitch an owner is: 0 on the very first picture of 'wake', and null when there is none. Whatever the wait, more than half of it is left for the leap.

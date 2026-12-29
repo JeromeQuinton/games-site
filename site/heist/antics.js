@@ -16,7 +16,7 @@
 
   // Once a frame, from the drawing time. Anything odd about the time only means a frame in which nothing happens.
   function tick(run, t, still, who) {
-    if (still) { all.delete(run); return null; }
+    if (still || (root.Feel && root.Feel.spare === false)) { all.delete(run); return null; }
     let S = all.get(run); if (!S || S.F !== run.floor) { all.set(run, S = fresh(run, t)); return S; }
     const gap = t - S.t; S.t = t; if (!(gap > 0)) { if (gap < 0) calm(S); return S; } if (gap > 0.25) calm(S);
     const dt = min(0.05, gap), A = wayOf(who); S.clock += dt; S.cool -= dt; S.since += dt;

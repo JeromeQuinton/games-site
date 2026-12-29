@@ -5,18 +5,18 @@
   const sentry = o => g => { rug(g); S.guard(g, 'palace', { dir: 1.57, m: 0, t: 0, ...o }); };
   const band = (g, xs) => { let k = 0; for (const x of xs) { g.save(); g.translate(x, 4); S.folk(g, 'band', k++, { dir: 0, m: 1, t: 0.2 }); g.restore(); } };
   const lessons = ({ pic, who, me }) => ({
-    sentry: ['A guard of honour', 'They’re not allowed to move. So walk on their carpet, slowly. Run, or take something off it, and that’s the excuse they’ve been waiting for.', [who(sentry({ post: 1, act: 'itch', eyes: 1 }), 0, 14, 0.95)], 'When a boot comes up, get off the carpet. They can only go as far as the dotted line.'],
+    sentry: ['A guard of honour', 'They can’t move, but they can hope. Never run on their carpet. To rob it, stand still on a corner until they salute, then help yourself. Anything else is the excuse they’re hoping for.', [who(sentry({ post: 1, act: 'itch', eyes: 1 }), 0, 14, 0.95)], 'When a boot comes up, run past the dotted line. Off the carpet isn’t far enough.'],
     herald: ['The herald', 'Come close and they take a deep breath. Then everybody on the floor hears about you. Get away first, or throw something down the trumpet.', [who((g, o) => S.folk(g, 'herald', 0, o), 0, 4, 1.4, { dir: 0, m: 0, t: 0, puff: 2 })]],
     parade: ['The Changing of the Guard', 'Don’t bump into the band. Slip into a space and stop: you march along with them, and nobody sees you. The golden carriage is in the middle.', [g => band(g, [-48, -26, 40, 62]), g => { g.translate(8, 4); S.thief(g, me(), { dir: 0, m: 1, t: 0.1, w: 0 }); }]],
     topPalace: ['Long Live You', 'Put the Crown on and every guard has to bow. But seven corgis want it back. If one takes it, catch that corgi, or throw something for it to fetch.', [pic('regalia', 0, -4, 1.4)]]
   });
   const event = (e, K) => {
     const o = e.o, g = e.g, run = K.run();
-    if (e.type === 'itch') { K.buzz([12, 30, 12, 30, 12, 30, 20]); K.shake(0.1); if (e.why === 'toy') K.pop(g.x, g.y - 72, 'Litter!', '#ffb3a0'); else K.shout(g.x, g.y - 78, e.why === 'ran' ? 'Running?!' : 'Oh, YES!', '#fff', 26); if (run.stats.excuses < 3) K.hint('Get off the carpet!', 2); }
+    if (e.type === 'itch') { K.buzz([12, 30, 12, 30, 12, 30, 20]); K.shake(0.1); if (e.why === 'toy') K.pop(g.x, g.y - 72, 'Litter!', '#ffb3a0'); else K.shout(g.x, g.y - 78, e.why === 'ran' ? 'Running?!' : 'Oh, YES!', '#fff', 26); if (run.stats.excuses < 3) K.hint('Run! Past the dotted line!', 3); }
     else if (e.type === 'bolt') { K.buzz(40); if (!e.prey) K.shake(0.25); }
     else if (e.type === 'skid') { K.pop(g.x, g.y - 60, one(['As you were.', 'Hmph.', 'So close.']), '#fff'); K.burst(g.x, g.y, 5); return true; }
     else if (e.type === 'attention') K.burst(g.x, g.y, 4);
-    else if (e.type === 'salute') { K.buzz(20); K.shout(g.x, g.y - 78, 'Sir! Madam!', '#ffd95e', 24); if (run.stats.saluted < 3) K.hint('While they salute, nothing is an excuse. Help yourself.', 3); }
+    else if (e.type === 'salute') { K.buzz(20); K.shout(g.x, g.y - 78, 'Sir! Madam!', '#ffd95e', 24); if (run.stats.saluted < 3) K.hint('Saluting! Help yourself.', 3.4); }
     else if (e.type === 'trod') K.pop(g.x, g.y - 60, one(['Hmm.', 'Lovely walking.', 'Carry on.']), '#fff');
     else if (e.type === 'bonk' && (e.honour || e.parade || e.stunt === 'carpet')) { K.hold(0.12); K.shake(0.25); K.buzz(35); K.star(e.x, e.y - 66, 46); K.shout(e.x, e.y - 60, e.honour ? 'Sorry! Wrong one!' : e.parade ? 'Keep in step!' : 'Whoa!', '#ffd95e', 30); K.burst(e.x, e.y - 30, 12); return true; }
     else if (e.type === 'breath') { K.buzz([10, 60, 10, 60, 20]); K.pop(o.x, o.y - 66, 'Hhhhuuu…', '#fff'); }
@@ -25,7 +25,7 @@
     else if (e.type === 'stuffed') { K.buzz(25); K.shout(o.x, o.y - 70, 'Mmmpf!', '#ffd95e', 30); K.burst(o.x, o.y - 30, 10); }
     else if (e.type === 'unroll') { K.hold(0.05); K.shake(0.3); K.buzz([30, 20, 60]); K.shout(e.x < 180 ? 90 : 270, e.y - 66, 'Mind your backs!', '#fff', 26); }
     else if (e.type === 'ta') { K.shout(e.x < 180 ? 60 : 300, e.y - 62, 'Ta-da!', '#ffd95e', 34); K.party(e.x, e.y - 14, 12); K.buzz(30); }
-    else if (e.type === 'ranks') { K.pop(run.x, run.y - 66, 'In step', '#8ff0ea'); if (run.stats.ranks < 3) K.hint('Stop, and you march along. Nobody sees you here.', 3); }
+    else if (e.type === 'ranks') { K.pop(run.x, run.y - 66, 'In step', '#8ff0ea'); if (run.stats.ranks < 3) K.hint('Stop, and you march along unseen.', 3.2); }
     else if (e.type === 'double') { K.shake(0.3); K.buzz([40, 30, 40]); K.shout(180, 150, 'Double time!', '#ffd95e', 34); }
     else if (e.type === 'trodden' || e.type === 'cuffed') { K.star(run.x, run.y - 68, 38, '#ffd9d2'); K.hold(0.12); K.shake(0.45); K.buzz([60, 40, 90]); K.shout(run.x, run.y - 50, e.type === 'trodden' ? 'Left, right, ow!' : 'Give it back!', '#ff8a9d', 30); K.burst(run.x, run.y, 14); return true; }
     else if (e.type === 'boss' && o.id === 'crown') { K.hold(0.2); K.shake(0.3); K.buzz([40, 30, 60]); K.shout(180, 190, 'All rise!', '#ffd95e', 44); return true; }
@@ -41,7 +41,8 @@
   };
   (root.Houses = root.Houses || {}).palace = {
     notes: { parade: 'The band marches round the golden carriage. Cross where there’s a space.' }, top: 'The Crown is on its cushion. So are seven corgis.', prize: { carriage: 'the golden carriage' }, tips: { medal: 'A medal!' },
-    voice: { queen: 'Teddy!!', taster: 'My spoon!', ambassador: 'My signature!' }, lessons, event,
+    nudge: { sentry: 'If a boot comes up, run past the dotted line.' },
+    voice: { queen: 'Teddy!!', taster: 'My spoon!', ambassador: 'My signature!' }, lessons, event, woe: { 'Gave a guard an excuse': ['boot', 'You gave a guard of honour an excuse. They had polished that boot for years.', 'A guard of honour got to run at last. They cried a little.'] },
     once: F => [[F.guards.some(d => d.post), 'sentry']]
   };
   // ---- three things for Lord Vane, standing on 0,0

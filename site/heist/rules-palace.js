@@ -43,7 +43,7 @@
     // Run across it, lift something on it or drop something on it, and that is the excuse they have waited for: they shake, turn red, and bolt at you,
     // but only as far as the dotted line. Stand still on the carpet for a moment and they salute, and while they salute nothing is an excuse.
     // post: x, y, r the carpet; at where they stand; far how far they may go; rest until they can salute again.
-    const POST = { r: 30, lane: 24, far: 150, itch: 0.8, hold: 0.1, still: 0.65, salute: 3.4, again: 8, v: 236, last: 1.5, skid: 0.8, pick: 0.8 }, DUTY = { post: 'post', itch: 'itch', march: 'march', bolt: 'chase' };
+    const POST = { r: 30, lane: 24, far: 150, itch: 1.4, hold: 0.1, still: 0.65, salute: 3.4, again: 8, v: 236, last: 1.5, skid: 0.8, pick: 0.8 }, DUTY = { post: 'post', itch: 'itch', march: 'march', bolt: 'chase' };
     const box = (d, p) => Math.max(Math.abs(p.x - d.x), Math.abs(p.y - d.y));
     const onRug = (d, p) => box(d, p) < d.r;
     function posts(F, q, rich) {
@@ -66,6 +66,7 @@
     function excuse(run, g, why, ev) { if (g.duty !== 'post' || g.salute > 0 || g.dizzy > 0) return; g.duty = 'itch'; g.t = POST.itch; g.u = 0; g.post.ran = 0; g.post.why = why; run.stats.excuses++; ev.push({ type: 'itch', g, why }); }
     const stand = g => { const m = g.duty === 'bolt' && g.prey ? 'bolt' : DUTY[g.duty]; if (g.mode !== m) { g.mode = m; g.path = []; if (g.duty === 'march' && g.wait > POST.skid) g.wait = 0; } }; // a noise also sets wait, which here is how long they still skid // noises send ordinary guards looking. These aren't allowed to
     const SORRY = { ran: 'You ran on a guard of honour’s carpet. That was the excuse they had waited for.', took: 'You took something off a guard of honour’s carpet and were still inside the dotted line.', toy: 'Something of yours landed on a guard of honour’s carpet.' };
+    const TIP = { ran: 'Walk on a red carpet, don’t run. Once a boot goes up, run past the dotted line.', took: 'Stand still on a corner of the carpet until they salute. Then help yourself.', toy: 'Throw things well away from red carpets. Once a boot goes up, run past the dotted line.' };
     function sentry(run, g, dt, ev) {
       const F = run.floor, d = g.post, gone = doing(run, 'fade'), air = run.leap || run.ride || doing(run, 'glide') || stuck(F.stunt), on = !air && onRug(d, run);
       if (dizzy(g, dt) || sip(F, g, dt)) { if (g.duty !== 'post' || dist(g, d.at) > 4) { g.duty = 'march'; g.prey = null; g.path = []; g.wait = 0; } return; }
@@ -86,7 +87,7 @@
         const to = g.prey || (gone ? null : mark(run, g, ev)); g.t -= dt; g.think -= dt; g.moving = 1; if (g.think <= 0 && to) { g.think = 0.08; g.path = route(F, g, to); }
         const still = go(F, g, g.run, dt); let end = g.t <= 0 || dist(g, d) > d.far - 14 || (still && !to);
         for (const k of foes(F)) if (k !== g && !k.ghost && k.dizzy <= 0 && dist(k, g) < 19) { if (k.mode !== 'patrol') { run.stats.bonks++; run.stats.fooled++; } k.dizzy = 2.8; k.tough = 5; run.stats.toppled++; ev.push({ type: 'bonk', g: k, x: k.x, y: k.y, honour: true }); if (k.post) { g.dizzy = 2.8; g.tough = 5; } if (k === g.prey) end = true; }
-        if (!g.prey && !gone && dist(g, run) < R * 2 - 1 && run.grace <= 0) { nab(run, ev, g); if (run.over) { run.how = 'Gave a guard an excuse'; g.say = SORRY[d.why] || SORRY.ran; g.tip = 'Walk on a red carpet, don’t run. Once a boot goes up, get outside the dotted line.'; } return; }
+        if (!g.prey && !gone && dist(g, run) < R * 2 - 1 && run.grace <= 0) { nab(run, ev, g); if (run.over) { run.how = 'Gave a guard an excuse'; g.say = SORRY[d.why] || SORRY.ran; g.tip = TIP[d.why] || TIP.ran; } return; }
         if (end) { if (!g.prey && dist(g, run) < 75) { run.stats.shaves++; if (F.shaves++ < 2) tip(run, 0.6, 'shave', ev); } g.duty = 'march'; g.prey = null; g.wait = POST.skid; g.path = []; ev.push({ type: 'skid', g }); } return;
       }
       if (g.wait > 0) { if (g.wait > POST.skid - 0.35) g.skid = g.wait; else g.hat = 0.1; const v = Math.max(0, g.wait - POST.skid + 0.35) * 200 * dt; g.wait -= dt; const p = { x: g.x + Math.cos(g.dir) * v, y: g.y + Math.sin(g.dir) * v }; push(F, p, R); g.x = p.x; g.y = p.y; return; }
