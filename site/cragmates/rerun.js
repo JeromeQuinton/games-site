@@ -3,8 +3,8 @@
 (function (root) {
 const R = root.Rules || require('./core.js'), Ranks = root.Ranks || require('./ranks.js');
 const named = o => Ranks.level(o.rank);
-// What a run, or the challenges chosen on the map, would be kept as. An empty string for an ordinary run, with or without dares. A score run also counts as Heroic, so it is looked at first.
-function write({ trial, endless, special, rank, dares = [] }) { return trial ? 'trial' : endless ? 'endless' : special ? special === 2 ? 'special2' : 'special' : rank ? ['heroic' + rank, ...R.DARES.map(d => d.id).filter(id => dares.includes(id))].join(' ') : ''; }
+// What a run, or the challenges chosen on the map, would be kept as. An empty string for an ordinary run, with or without dares, and for the Boss Climb (3), which has its own sign on the map. A score run also counts as Heroic, so it is looked at first.
+function write({ trial, endless, special, rank, dares = [] }) { return trial ? 'trial' : endless ? 'endless' : special ? special === 3 ? '' : special === 2 ? 'special2' : 'special' : rank ? ['heroic' + rank, ...R.DARES.map(d => d.id).filter(id => dares.includes(id))].join(' ') : ''; }
 // The same the other way round, or null for anything damaged. A dare that has since gone from the game is left out.
 function read(v) {
   if (typeof v !== 'string' || v.length > 200) return null; const [kind, ...rest] = v.split(' '), o = { trial: false, endless: false, special: false, rank: 0, dares: [] };

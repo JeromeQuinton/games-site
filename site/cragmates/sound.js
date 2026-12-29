@@ -139,7 +139,7 @@ const MOTIF = {
 for (const M of Object.values(MOTIF)) M.say = M.say.split(' ').map(w => { const [s, c, l] = w.split(':'), [i, up] = c.split('+'); return [+s, +i, +(up || 0), +l]; });
 let cue = null, told = {};
 // The next boss, how near it is (0 to 1) and how many bars lie between calls. Late critters may still climb while the next wave is about to start.
-const formed = g => !!(root.Rules && root.Rules.second && root.Rules.rankOf && root.Rules.rankOf(g) > 1);
+const formed = (g, b) => !!(root.Rules && root.Rules.doubled && root.Rules.doubled(g, b));
 function ahead(g) {
   if (!g || g.over || g.hold || level < 2) return null; const line = g.queue || [], q = line.filter(k => k && MOTIF[k.type]).sort((a, b) => a.at - b.at)[0];
   if (q) { const d = Math.max(0, q.at - g.time) || 0; if (d < 1.3 || boss && d > 9) return null; return { who: q.type, hunt: true, near: clamp(1 - d / 20), every: d > 14 ? 3 : d > 7 ? 2 : 1 }; }
@@ -153,7 +153,7 @@ function fitted(M, S, b) {
 function tell(s, S, b, t) {
   try {
     if (cue && (boss !== cue.wall || cue.g !== run || run.over || level < 2)) { const p = cue.bus.gain, now = ac.currentTime; p.setValueAtTime(1, now); p.linearRampToValueAtTime(0, now + .06); cue = null; }
-    if (s === 0) { cue = null; const a = ahead(run); if (!a) { told = {}; return; } if (told.who !== a.who || told.g !== run) told = { who: a.who, g: run, bars: 9 }; if (++told.bars < a.every) return; told.bars = 0; const M = MOTIF[a.who], bus = ac.createGain(); bus.connect(musicBus); cue = { ...a, g: run, wall: boss, k: M.k, twice: formed(run), at: fitted(M, S, b), v: M.v * [.2, .24, .3, .36][energy] * (a.hunt ? 1 + .5 * a.near : 1.15) * (boss ? 2 : 1) * FRONT, bus }; }
+    if (s === 0) { cue = null; const a = ahead(run); if (!a) { told = {}; return; } if (told.who !== a.who || told.g !== run) told = { who: a.who, g: run, bars: 9 }; if (++told.bars < a.every) return; told.bars = 0; const M = MOTIF[a.who], bus = ac.createGain(); bus.connect(musicBus); cue = { ...a, g: run, wall: boss, k: M.k, twice: formed(run, a.who), at: fitted(M, S, b), v: M.v * [.2, .24, .3, .36][energy] * (a.hunt ? 1 + .5 * a.near : 1.15) * (boss ? 2 : 1) * FRONT, bus }; }
     if (!cue) return; const c = cue.at[s], [k, m, lane] = MOTIF[cue.who].drum, x = cue.hunt ? loud(lane[s]) : 0; if (c && cue.twice) note(cue.k, c[0], t + S16 * 2, cue.v * .6, S16 * (c[1] + (HELD.has(cue.k) ? -.1 : 2)), cue.bus); if (c) note(cue.k, c[0], t, cue.v, S16 * (c[1] + (HELD.has(cue.k) ? -.1 : 2)), cue.bus); if (x) note(k, m, t, x * (.35 + .35 * cue.near), S16 * 1.5, cue.bus);
   } catch (e) { cue = null; oops(e); }
 }
@@ -496,7 +496,7 @@ const Sound = root.Sound = {
     if (feast && feast.g !== g) feastEnd();
     run = g; ends = last; place = PLACES[g.stage] || PLACES[0]; tune = place[0]; key = place[1]; chord = SONGS[tune].chords[0]; heat = shine = 0; boss = known = paid = null; fresh = {}; FX.lamps = 0; heardAt = {}; choiceAt = 0;
     const special = g.special && (root.Rules ? root.Rules.plan(g) : root.Battles && root.Battles.SPECIALS[g.stage]), S = special || root.Rules && root.Rules.STAGES[g.stage]; twist = special ? TWIST[special.id.replace(/2$/, '')] || null : null;
-    const waves = !S ? '' : g.endless ? 'BY' + BOSS[S.map] : S.waves.join('').replace(/b/g, 'B'); land = Math.max(0, ['temple', 'summit', 'kettle', 'wood'].indexOf(place[0])); page = 'run'; second = false; ready([twist && twist.band || tune, ...[...BOSS].filter(b => waves.includes(b)).map(b => formed(g) ? b + 2 : b)]);
+    const waves = !S ? '' : g.endless ? 'BY' + BOSS[S.map] : S.waves.join('').replace(/b/g, 'B'); land = Math.max(0, ['temple', 'summit', 'kettle', 'wood'].indexOf(place[0])); page = 'run'; second = false; ready([twist && twist.band || tune, ...[...BOSS].filter(b => waves.includes(b)).map(b => formed(g, b) ? b + 2 : b)]);
   },
 // The map. "stage" is the tower picked there, whose instruments are carved while the player looks around.
   home(stage, tab = 'map') { if (feast) feastEnd(); const p = PLACES[stage], was = land; if (run || tab !== page) idle = 0; run = twist = null; level = 1; page = tab; if (p) land = ['temple', 'summit', 'kettle', 'wood'].indexOf(p[0]); if (land !== was) idle = 0; const h = land ? 'home' + land : 'home'; ready(p ? [h, p[0]] : [h]); if (asleep && ac) this.wake(); },

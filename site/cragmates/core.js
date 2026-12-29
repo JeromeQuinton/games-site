@@ -1,7 +1,7 @@
 // Rules of the defence game. No drawing, sound or storage, so it can be tested on its own.
 // Columns run 0 to 4. Heights are in ledges: a critter at y = 2.5 is halfway up the third ledge.
 (function (root) {
-const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js');
+const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js'), Climb = root.Climb || require('./climb.js'), Treasure = root.Treasure || require('./treasure.js');
 const COLS = 5, ROWS = 6, BEAT = 60 / 128, DT = 1 / 60, LIGHTS = 5;
 // Mates act on the beat: "every" is counted in beats of the music.
 // "fights" marks the mates that can hold a column. "paths" is the choice of two at level 3; "key" is the unlock that brings a mate.
@@ -69,7 +69,7 @@ const BOSS = ['B', 'Y', 'Z', 'W'];
 // Wave 7 of an ordinary run is a pack: tough critters close together, with Menders among them. Shots can't keep up with the healing, but one slam hits them all. The Ramhorns at the back are there because players who ignored stone won more runs without them: the mates they lost left stone that helped against the boss. In STAGES order. Not in Heroic, score runs, specials or Endless.
 const HERD = { wave: 7, near: .5, lists: ['hhhhr hhhhr', 'hhddhh hhdhh', 'hhhdddhhh hhddhh', 'iiddiir iidiir', 'iiddiir iidiir', 'hhhdddhhhr iiidddiiirr', 'oodoo oo', 'oodoo ooo', 'ooddoo odo', 'hhddhh ttt'] };
 const herd = (g, w) => w === HERD.wave && !g.heroic && !g.trial && !g.special && !g.endless && !g.lesson ? HERD.lists[g.stage] : null;
-const plan = g => g.special ? (g.special === 2 ? ENCORES : SPECIALS)[g.stage] : STAGES[g.stage];
+const plan = g => g.special === Climb.ID ? Climb.PLAN : g.special ? (g.special === 2 ? ENCORES : SPECIALS)[g.stage] : STAGES[g.stage];
 const mapOf = g => MAPS[STAGES[g.stage].map];
 const SHOP = [
   { id: 'purse', name: 'Deep pockets', tell: 'Start with 30 more coins', cost: [3, 6, 10] },
@@ -113,7 +113,7 @@ const bunched = g => g.brisk ? Math.max(BRISK.least, 1 - BRISK.step * Math.max(0
 const MERCY = { until: 10, cost: 3, leave: 1 }, lenient = (g, k) => g.endless && (k ? k.came : g.wave) <= MERCY.until;
 // Ordinary towers a save has "firm", those it keeps as they were (they rise with the ranks, by less than the ranks give), and the storm levels above Heroic 3. Score runs, special battles and Endless never use any of these.
 const harder = g => g.trial || g.special || g.endless || g.lesson ? 1 : rankOf(g) > 3 ? Ranks.STORMS[rankOf(g) - 4] * Ranks.EACH[g.stage] * Gear.load(g) : g.heroic ? 1 : g.firm ? Ranks.FIRM[g.stage] : Ranks.keptUp(g.ranks, g.stage);
-const GUSTY = 1.04, toughness = g => harder(g) * tough(g), tough = g => g.endless ? (1 + .5 * Math.max(0, g.wave - 2)) * 1.1 ** Math.max(0, g.wave - 9) * steeper(g) * (STAGES[g.stage].map === 2 ? 1.25 : 1) : (g.heroic ? (STAGES[g.stage].hero || 2) * (rankOf(g) > 2 ? RANKS.grip : 1) : 1) * plan(g).tough * (plan(g).wind && !g.trial && !g.special ? GUSTY : 1) * (1 + plan(g).grow * Math.max(0, g.wave - 2));
+const GUSTY = 1.04, toughness = g => harder(g) * tough(g), tough = g => g.endless ? (1 + .5 * Math.max(0, g.wave - 2)) * 1.1 ** Math.max(0, g.wave - 9) * steeper(g) * (STAGES[g.stage].map === 2 ? 1.25 : 1) : (g.heroic ? (STAGES[g.stage].hero || 2) * (rankOf(g) > 2 ? RANKS.grip : 1) : 1) * plan(g).tough * (g.special === Climb.ID ? Climb.fit(g.up, g.wave) : 1) * (plan(g).wind && !g.trial && !g.special ? GUSTY : 1) * (1 + plan(g).grow * Math.max(0, g.wave - 2));
 // ---------- putting a run away and picking it up again. Score runs are left out, so everyone's stay fair ----------
 // An Endless run is saved when a wave is cleared, with nothing left climbing. Any other run can be saved in the middle of a fight, critters and all. "rand" is where the random numbers had got to, so the same waves follow.
 const PACK = 1, KEPT = ['stage', 'up', 'team', 'bring', 'steam', 'loom', 'keep', 'rest', 'offer', 'theme', 'time', 'coins', 'lights', 'full', 'driveCost', 'wind', 'wave', 'gap', 'paid', 'lost', 'charge', 'nextId', 'seen', 'leaks', 'shoveAt', 'tally', 'cells', 'told', 'brisk', 'runs', 'ranks', 'gear'], KEPT2 = ['firm', 'dares', 'special', 'heroic', 'rank', 'gift', 'giftAt', 'bag', 'show', 'dug', 'sore', 'critters', 'queue', 'webs', 'list', 'drive', 'bug', 'bugAt'];   // the second list is for runs with an end
@@ -137,7 +137,7 @@ const leapers = (g, n) => { if (g.stage !== NIGHT.stage || n < NIGHT.from || n >
 const night = (g, n) => { let left = leapers(g, n); if (!left) return null; const list = plan(g).waves[n - 1].split(' '); for (const o of NIGHT.swap[n]) if (left) { list[list.indexOf(o)] = 'J'; left--; } for (const i of NIGHT.at.slice(0, left)) list.splice(i, 0, 'J'); return list.join(' '); };
 const waveOf = (g, n) => herd(g, n) || night(g, n) || (g.stage === SMALL.stage && n === SMALL.wave && !g.trial && !g.heroic && !g.special ? SMALL.list : plan(g).waves[n - 1]);
 const lastWave = g => g.endless ? Infinity : plan(g).waves.length, isBoss = g => /[BYZW]/.test(g.list || '');
-function offer(g) { const open = KEEPSAKES.filter(k => !k.bold && (k.id === 'lamp' ? g.lights < g.full : kept(g, k.id) < 3)), bold = g.rest > REST ? KEEPSAKES.filter(k => k.bold && !kept(g, k.id)) : [], three = bold.length ? [bold[Math.floor(g.rand() * bold.length)].id] : []; while (three.length < 3 && open.length) three.push(open.splice(Math.floor(g.rand() * open.length), 1)[0].id); g.rest += REST; if (!three.length) return; g.offer = three; g.hold = true; say(g, 'offer', {}); }
+function offer(g) { const open = KEEPSAKES.filter(k => !k.bold && (k.id === 'lamp' ? g.lights < g.full : kept(g, k.id) < 3)), bold = g.rest > REST ? KEEPSAKES.filter(k => k.bold && !kept(g, k.id)) : [], three = bold.length ? [bold[Math.floor(g.rand() * bold.length)].id] : []; while (three.length < 3 && open.length) three.push(open.splice(Math.floor(g.rand() * open.length), 1)[0].id); g.rest += plan(g).rests || REST; if (!three.length) return; g.offer = three; g.hold = true; say(g, 'offer', {}); }
 function choose(g, id) { if (!g.offer || !g.offer.includes(id)) return false; g.keep[id] = kept(g, id) + 1; if (id === 'lamp') g.lights = Math.min(g.full, g.lights + 1); g.offer = null; g.hold = false; g.gap = 4; say(g, 'kept', { id }); return true; }
 
 // ---------- the Goldbug: nothing on the tower can hit it, only the player's finger ----------
@@ -189,10 +189,10 @@ function start(stage = 0, up = {}, seed = 1, dares = [], kit = {}) {
   if (kit.trial) { up = { ...TRIAL.up }; dares = []; seed = 4100 + stage; kit = { trial: true, heroic: true, team: TRIAL.teams[STAGES[stage].map], power: TRIAL.power }; }
   if (dares.includes('bare')) up = Object.fromEntries(Object.entries(up).filter(([k]) => !SHOP.some(o => o.id === k)));
   if (kit.special) dares = [];
-  const full = dares.includes('one') ? 1 : LIGHTS + (up.keeper || 0), g = { stage, up, trial: !!kit.trial, special: kit.special === 2 && ENCORES[stage] ? 2 : !!kit.special, gift: null, giftAt: 0, bag: [], score: 0, team: kit.team || null, bring: kit.power || 'rockfall', endless: !!kit.endless, heroic: !!kit.heroic, rank: Math.min(Ranks.most, +kit.heroic || 0), ranks: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.ranks }, gear: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.gear }, firm: !!kit.firm, sore: !!kit.sore, dug: 0, steam: { t: 15, cols: [], last: [] }, webs: [], loom: { t: 12, aim: null }, keep: {}, rest: REST, offer: null, theme: null, list: '', bug: null, bugAt: 0, rand: rng(seed), time: 0, ...(kit.trial ? { lane: rng(seed + 1), sky: rng(seed + 2), luck: rng(seed + 10) } : {}), coins: 220 + 30 * (up.purse || 0), lights: full, full, dares, drive: 0, driveCost: 60, wind: { t: 16, dir: 0, row: 0 }, wave: 0, queue: [], gap: 3.5, charge: 0, over: null,
+  const full = dares.includes('one') ? 1 : LIGHTS + (up.keeper || 0), g = { stage, up, trial: !!kit.trial, special: kit.special === Climb.ID ? Climb.ID : kit.special === 2 && ENCORES[stage] ? 2 : !!kit.special, gift: null, giftAt: 0, bag: [], score: 0, team: kit.team || null, bring: kit.power || 'rockfall', endless: !!kit.endless, heroic: !!kit.heroic, rank: Math.min(Ranks.most, +kit.heroic || 0), ranks: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.ranks }, gear: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.gear }, firm: !!kit.firm, sore: !!kit.sore, dug: 0, steam: { t: 15, cols: [], last: [] }, webs: [], loom: { t: 12, aim: null }, keep: {}, rest: REST, offer: null, theme: null, list: '', bug: null, bugAt: 0, rand: rng(seed), time: 0, ...(kit.trial ? { lane: rng(seed + 1), sky: rng(seed + 2), luck: rng(seed + 10) } : {}), coins: 220 + 30 * (up.purse || 0), lights: full, full, dares, drive: 0, driveCost: 60, wind: { t: 16, dir: 0, row: 0 }, wave: 0, queue: [], gap: 3.5, charge: 0, over: null,
     critters: [], rocks: [], shots: [], events: [], nextId: 1, seen: {}, leaks: [], hold: false, only: null, spot: null, lesson: null, shoveAt: 0, tally: { by: {}, shoves: 0, webs: 0, lit: 0, off: 0, best: 0, stones: 0, chosen: 0, bugs: 0, cooked: 0, pairs: [], kicks: 0, pulls: 0, song: 0, tops: 0, slam: 0, drives: 0, thawed: 0, high: false, coins: 0 },
     cells: MAPS[STAGES[stage].map].ledges.map((row, r) => [...row].map((ch, c) => ch === '#' ? { c, r, mate: null, stone: null } : null)) };
-  if (g.endless) g.brisk = 1; if (g.bring === 'rope') g.rope = Wreck.make();
+  if (plan(g).rests) { g.rest = plan(g).rests; g.coins += plan(g).purse; } if (g.endless) g.brisk = 1; if (g.bring === 'rope') g.rope = Wreck.make();
   if (plan(g).gift) { g.gift = { 0: 2, 2: 1, 1: 1 }; g.giftAt = plan(g).gift; } if (plan(g).dark) g.dark = g.rich = true;
   for (const [c, r, look] of plan(g).stones || []) g.cells[r][c].stone = newStone(g, look, 1, 1); if (plan(g).glow) g.dark = true;
   for (let i = 0; i < (up.friends || 0); i++) { const open = g.cells.slice(1, 4).flat().filter(q => q && !q.stone), q = open[Math.floor(g.rand() * open.length)]; q.stone = newStone(g, [1, 3, 2][i], 1, 1); }
@@ -215,7 +215,7 @@ function deal(g) { // the next free mate comes out of a shuffled bag of your tea
   if (!g.bag.length) g.bag = MATES.map((m, k) => k).filter(k => k !== 7 && k !== 10 && has(g, k)).concat(0, 2); const kind = g.bag.splice(Math.floor(g.rand() * g.bag.length), 1)[0]; g.gift[kind] = (g.gift[kind] || 0) + 1; say(g, 'gift', { kind });
 }
 function whyNot(g, kind, c, r) {
-  if (g.over || !has(g, kind)) return 'Not now';
+  if (g.over || g.treasure || !has(g, kind)) return 'Not now';
   if (g.only && !g.only.includes(kind)) return 'Follow the lesson for now';
   if (kind === 3 && !g.only && pipFull(g)) return count(g, fights) ? 'Two Pips for each fighter. Add a Tuff or Pebble first' : 'Pip can’t fight. Place Tuff or Pebble first';
   if (g.gift && !g.gift[kind]) return 'Wait until another one arrives';
@@ -423,7 +423,7 @@ const SORE = .75;   // the boss of a tower that has already beaten you there com
 function spawn(g, type, c, luck = g.rand) {   // "luck" is how a score run gives everyone's critters the same pace
   const giant = type === 'N', champ = type === 'R', small = type === 'b'; if (giant) type = 'n'; if (small) type = 'B'; if (champ) type = 'r'; const leaper = type === 'J'; if (leaper) type = 'j'; const nudger = type === 'Q'; if (nudger) type = 'q'; const K = CRITTERS[type], tough = toughness(g),grip = K.grip * tough * (giant ? GIANT.grip : champ ? CHAMPS.grip : leaper ? NIGHT.grip : nudger ? TRICK.big.grip : small ? plan(g).small || SMALL.grip : 1);
   const k = { id: g.nextId++, type, x: c, y: -.7, grip, max: grip, speed: K.speed * (g.dares.includes('fast') ? 1.2 : 1) * (.94 + luck() * .12), boss: !!K.boss, push: 0, leap: 0, mend: 1, start: grip, wait: .4, slow: 0, held: 0, burn: 0, hit: 9, slip: 0, gaze: 5, fall: null, biting: false, to: null, side: luck() < .5 ? -1 : 1 };
-  if (giant) { k.giant = true; k.speed *= GIANT.speed; } if (small) k.small = true; if (k.boss && g.endless) k.came = g.wave; if (champ) k.giant = 'ram'; if (leaper) k.giant = 'leap'; if (nudger) { k.giant = 'nudge'; k.speed *= TRICK.big.speed; } if (K.nudge) k.tries = TRICK.tries; if (K.pinch) { k.sack = 0; k.high = 0; } if (g.wave > 0 && g.wave < 3 && !g.trial) k.early = g.wave; if (k.boss && g.stage && !g.trial && !g.special && !g.endless && !g.heroic) { k.grip *= FIGHT.grip; k.max = k.start = k.grip; } if (g.sore && k.boss && !small) { k.grip *= SORE; k.max = k.start = k.grip; } if (k.boss && rankOf(g) > 1) { k.second = true; k.grip = k.max = k.start = grip * SECOND[g.stage]; } g.critters.push(k); const kind = small ? 'b' : type; if (!g.seen[kind]) { g.seen[kind] = 1; say(g, 'new', { type, small }); } return k;
+  if (giant) { k.giant = true; k.speed *= GIANT.speed; } if (small) k.small = true; if (k.boss && g.endless) k.came = g.wave; if (champ) k.giant = 'ram'; if (leaper) k.giant = 'leap'; if (nudger) { k.giant = 'nudge'; k.speed *= TRICK.big.speed; } if (K.nudge) k.tries = TRICK.tries; if (K.pinch) { k.sack = 0; k.high = 0; } if (g.wave > 0 && g.wave < 3 && !g.trial) k.early = g.wave; if (k.boss && g.stage && !g.trial && !g.special && !g.endless && !g.heroic) { k.grip *= FIGHT.grip; k.max = k.start = k.grip; } if (g.sore && k.boss && !small) { k.grip *= SORE; k.max = k.start = k.grip; } if (k.boss && doubled(g, type)) { k.second = true; k.grip = k.max = k.start = grip * (rankOf(g) > 1 ? SECOND[g.stage] : 1); } if (k.boss && plan(g).bosses) { const [hold, pace] = plan(g).bosses[type]; k.grip = k.max = k.start = grip * hold; k.speed *= pace; } g.critters.push(k); const kind = small ? 'b' : type; if (!g.seen[kind]) { g.seen[kind] = 1; say(g, 'new', { type, small }); } return k;
 }
 // Heroic: tougher critters, an extra group each wave that hunts for open columns, and a boss at wave 5 as well as the end.
 // Who climbs in the next two waves, in order of first appearance: [type, how many]. Endless makes its waves up as it goes, so it has no list.
@@ -445,7 +445,7 @@ function showpiece(g) {
 const CHAMPS = { from: 6, to: 9, per: 3, most: 2, grip: 4 };
 const champs = g => rankOf(g) !== 1 || g.special || g.endless || g.wave < CHAMPS.from || g.wave > CHAMPS.to ? 0 : Math.min(CHAMPS.most, Math.floor(g.cells.flat().filter(q => q && q.mate && q.mate.level === 3).length / CHAMPS.per));
 function startWave(g) {
-  const lane = g.lane || g.rand; let at = 0, last = -1; g.wave++; const pack = herd(g, g.wave), near = pack ? HERD.near : bunched(g); g.dug = 0; g.list = g.endless ? endlessWave(g, g.wave) : waveOf(g, g.wave); if (g.trial) g.list = g.list.replace(/ c+/g, ''); if (g.heroic) g.list = heroicWave(g, g.list) + ' !R'.repeat(champs(g)); const list = g.list.split(' '); if (!g.special && bugWave(g)) g.bugAt = g.time + (g.wave % 3 === 1 ? 5 : 2);
+  const lane = g.lane || g.rand; let at = 0, last = -1; g.wave++; const pack = herd(g, g.wave), near = pack ? HERD.near : plan(g).near || bunched(g); g.dug = 0; g.list = g.endless ? endlessWave(g, g.wave) : waveOf(g, g.wave); if (g.trial) g.list = g.list.replace(/ c+/g, ''); if (g.heroic) g.list = heroicWave(g, g.list) + ' !R'.repeat(champs(g)); const list = g.list.split(' '); if (!g.special && bugWave(g)) g.bugAt = g.time + (g.wave % 3 === 1 ? 5 : 2);
   for (let group of list) {
     const sneak = group[0] === '!'; if (sneak) { group = group.slice(1); at += 1.5; }   // "!" picks a column nothing guards, with a longer warning
     let c; do c = Math.floor(lane() * COLS); while (c === last); if (g.luck) last = c;   // in a score run the next column never depends on where an ambush went, or the columns after it would differ from player to player
@@ -456,15 +456,18 @@ function startWave(g) {
   const own = plan(g).show; if (own && !g.endless && !g.trial && g.wave === SHOW.from) { g.show = { kind: own, left: SHOW.hits, t: 0 }; say(g, 'show', { kind: own }); }
   g.gap = 13; say(g, 'wave', { n: g.wave, theme: g.endless ? g.theme : pack ? 'A pack' : null, next: herd(g, g.wave + 1) });
 }
-const canSend = g => !g.over && !g.lesson && g.wave > 0 && g.wave < lastWave(g) && !g.queue.length && !(g.endless && g.wave >= g.rest);
+// Endless and the Boss Climb stop every few waves for a keepsake.
+const stops = g => g.endless || !!plan(g).rests, doubled = (g, type) => rankOf(g) > 1 || !!plan(g).second && plan(g).second.includes(type);   // "doubled": does this boss come in its second form here?
+const canSend = g => !g.over && !g.treasure && !g.lesson && g.wave > 0 && g.wave < lastWave(g) && !g.queue.length && !(stops(g) && g.wave >= g.rest);
 const sendPay = g => 5 + Math.round(Math.max(0, g.gap) * 1.5);
 function send(g) { if (!canSend(g)) return false; points(g, TRIAL.send * sendPay(g)); earn(g, sendPay(g)); startWave(g); return true; }
 // Two helpers for the boss, and one more on the later stages, up the columns beside it.
 function call(g, k) {
-  if (k.called || k.small || !calls(g)) return; k.called = true; const type = CALLS[k.type], x = Math.round(k.x), cols = [x - 1, x + 1, x - 2, x + 2].filter(c => c >= 0 && c < COLS).slice(0, 2 + (g.stage % 3 > 1 ? 1 : 0));
+  if (k.called || k.small || !calls(g) && plan(g).call !== k.type) return; k.called = true; const type = CALLS[k.type], x = Math.round(k.x), cols = [x - 1, x + 1, x - 2, x + 2].filter(c => c >= 0 && c < COLS).slice(0, 2 + (g.stage % 3 > 1 ? 1 : 0));
   say(g, 'call', { x: k.x, y: k.y, type, boss: k.type }); cols.forEach((c, i) => { say(g, 'warn', { c, wait: .4 + i * .5, type }); g.queue.push({ at: g.time + 1.5 + i * .5, type, c }); }); g.queue.sort((a, b) => a.at - b.at);
 }
 function earn(g, n) { g.coins += n; g.tally.coins += n; }
+const hoard = { say, earn, DT, ROWS }, tapThief = (g, x, y) => Treasure.tap(g, x, y, hoard);   // for treasure.js
 
 // A boss fight always gives the player something to do. Each hit on a boss fills the power a little ("fill" is what a whole boss is worth), and a power knocks it back down by "knock" ledges, a little less each time ("tire") so that nobody can hold one there for ever. "grip" makes ordinary bosses after Dawn a little stronger, so that this help doesn't make the game easier for good players. Dawn's small boss gives half the fill ("small"). While a boss is in the top two rows, the power also fills by "rise" a second, because by then there may be nothing left to hit it with. Not in score runs.
 const FIGHT = { fill: .6, knock: .8, hard: .3, tire: .75, grip: 1.05, small: .5, rise: .05 }, help = g => rankOf(g) > 1 ? FIGHT.hard : 1;   // Heroic 2 and 3 get only part of the help
@@ -479,7 +482,7 @@ function hurt(g, k, d, heavy, chain) {
   if (chain.n === 4 && !chain.slid && kept(g, 'slide')) { chain.slid = true; const more = { n: 0, slid: true }; say(g, 'slide', {}); for (let c = 0; c < COLS; c++) g.rocks.push({ x: c, y: ROWS - .1, v: 2, d: 30 * Math.sqrt(toughness(g)), met: {}, big: 3, chain: more }); }
   const times = Math.min(5, chain.n), pay = k.rush ? RUSH_PAY : Math.round(CRITTERS[k.type].pay * (k.giant === true ? GIANT.pay : k.small ? SMALL.pay : 1) * times * (g.rich ? 2 : 1) * (k.mark > 0 && k.bounty ? 2 : 1) * (1 + .2 * kept(g, 'purse'))); earn(g, pay);
   k.fall = { v: 2.6, dx: (g.rand() - .5) * .5, chain, met: {} }; k.biting = false;
-  if (!k.rush) g.charge = Math.min(1, g.charge + (k.boss ? .5 : .045 + .015 * (times - 1)) * (1 + .3 * kept(g, 'spark'))); if (!k.rush) points(g, TRIAL.knock * CRITTERS[k.type].pay * times); g.tally.off++; if (k.mark > 0) g.tally.lit++; if (!k.rush && !k.small) g.tally.by[k.type] = (g.tally.by[k.type] || 0) + 1; if (!k.rush) g.tally.best = Math.max(g.tally.best, chain.n);
+  if (!k.rush) g.charge = Math.min(1, g.charge + (k.boss ? .5 : .045 + .015 * (times - 1)) * (1 + .3 * kept(g, 'spark'))); if (!k.rush) points(g, TRIAL.knock * CRITTERS[k.type].pay * times); g.tally.off++; if (k.boss && plan(g).rests) g.tally.down = [...Climb.down(g), { type: k.type, t: g.time }]; if (k.mark > 0) g.tally.lit++; if (!k.rush && !k.small) g.tally.by[k.type] = (g.tally.by[k.type] || 0) + 1; if (!k.rush) g.tally.best = Math.max(g.tally.best, chain.n);
   say(g, 'off', { x: k.x, y: k.y, type: k.type, chain: chain.n, pay, key: chain, rush: !!k.rush, big: !!k.giant });
   if (k.sack) { const back = Math.round(k.sack * PINCH.back); earn(g, back); say(g, 'sack', { x: k.x, y: k.y, pay: back }); k.sack = 0; }
   if (k.giant === true) for (let i = 0; i < GIANT.small; i++) { const o = spawn(g, 'n', Math.max(0, Math.min(COLS - 1, Math.round(k.x) + i - 1))); o.y = Math.max(-.5, k.y - .4); o.slip = .5; o.early = k.early; }
@@ -571,7 +574,7 @@ function wayRound(g, k, r) { let best = null, far = 9; for (let c = 0; c < COLS;
 function detour(g, c, r, open) { const free = [0, 1, 2, 3, 4].filter(i => i !== c && (i === open || !(cell(g, i, r) || {}).stone)), d = Math.min(...free.map(i => Math.abs(i - c))); return free.filter(i => Math.abs(i - c) === d); }
 const rams = (g, k) => !!(CRITTERS[k.type].ram || k.type === 'n' && g.dares.includes('eat'));
 const baked = (g, q) => !!q.stone && wears(g, 5, 'kiln') && g.cells.flat().some(o => o && o.mate && o.mate.kind === 5 && Math.hypot(o.c - q.c, o.r - q.r) < Gear.OVEN);
-function nip(g, q, k) { const K = CRITTERS[k.type], ram = rams(g, k); return (baked(g, q) ? Gear.KILN : 1) * K.bite * (k.giant === true ? GIANT.bite : 1) * .5 * (1 + (g.endless ? .06 * g.wave : .25 * Math.min(5, g.stage))) * (ram && q.stone ? 1.6 : 1); }
+function nip(g, q, k) { const K = CRITTERS[k.type], ram = rams(g, k); return (baked(g, q) ? Gear.KILN : 1) * K.bite * (k.giant === true ? GIANT.bite : 1) * .5 * (1 + (g.endless ? .06 * g.wave : .25 * Math.min(5, g.stage))) * (ram && q.stone ? 1.6 : 1) * (k.boss && plan(g).bosses ? plan(g).bosses[k.type][2] : 1); }
 // The stones that will break within "secs" if nothing changes, each with the time it has left. For the last warning only: it changes nothing.
 const LAST = 1.8;
 function failing(g, secs = LAST) {
@@ -689,16 +692,17 @@ function missiles(g) {
   g.shots = g.shots.filter(s => !s.done).concat(hop);
 }
 function step(g) {
-  if (g.over || g.hold) return; g.time += DT;
+  if (g.over || g.hold) return; if (g.treasure) return Treasure.step(g, hoard); g.time += DT;
   while (g.queue.length && g.queue[0].at <= g.time) { const s = g.queue.shift(); spawn(g, s.type, s.c, g.luck); }
   g.drive = Math.max(0, g.drive - DT); deal(g); weather(g); boiling(g); weaving(g); bugStep(g); matesAct(g); if (plan(g).glow) glowing(g); missiles(g); critters(g); echoes(g); running(g); showpiece(g); if (g.rope) Wreck.step(g, swinger, DT); if (g.critters.some(k => k.rush && !k.fall && k.y > (g.rope ? 4.6 : 5.1)) && !(g.rope && g.rope.swing)) { g.charge = 1; unleash(g); }
   if (g.lights <= 0) return finish(g, 'lost');
   if (g.queue.length || g.lesson) return;
   const waves = lastWave(g), clear = !g.critters.length;
-  if (clear && g.wave && g.paid !== g.wave) { g.paid = g.wave; const pay = 15 + g.wave * 5; earn(g, pay); points(g, TRIAL.clear * g.wave); say(g, 'clear', { n: g.wave, pay }); if (kept(g, 'saver')) { const more = Math.min(200, Math.floor(g.coins * .2)); if (more) { earn(g, more); say(g, 'saved', { pay: more }); } } g.gap = Math.min(g.gap, 3); if (g.endless && g.wave >= g.rest) return offer(g); }
+  if (clear && g.wave && g.paid !== g.wave) { g.paid = g.wave; const pay = 15 + g.wave * 5; earn(g, pay); points(g, TRIAL.clear * g.wave); say(g, 'clear', { n: g.wave, pay }); if (kept(g, 'saver')) { const more = Math.min(200, Math.floor(g.coins * .2)); if (more) { earn(g, more); say(g, 'saved', { pay: more }); } } g.gap = Math.min(g.gap, 3); if (stops(g) && g.wave >= g.rest && g.wave < waves) return offer(g); }
+  if (clear && Treasure.due(g, waves)) return Treasure.start(g, hoard);   // the bonus wave
   if (g.wave >= waves) { if (clear) finish(g, 'won'); return; }
   if (g.endless && g.wave >= g.rest && !clear && g.gap < -25 + DT * 2) { startWave(g); return; }   // the tower rests until the wall is clear, but not for ever
-  if (g.endless && g.wave >= g.rest && !clear) { g.gap -= DT; return; }
+  if (stops(g) && g.wave >= g.rest && !clear) { g.gap -= DT; return; }
   g.gap -= DT; if (g.gap <= 0) startWave(g);
 }
 // One line on the main reason a run was lost, most useful first.
@@ -723,8 +727,8 @@ const PAY = [0, 4, 8, 4, 8, 12, 6, 10, 14, 6];
 const endlessPay = g => 1 + Math.floor(g.wave * .9) + (g.wave > 5 ? 1 : 0) + 5 * Math.floor(Math.max(0, g.wave - 1) / 10);
 // What stone did in this run, in a line for the player. Empty when it did nothing.
 function deeds(g) { const n = g.tally.turned || 0, s = g.tally.slammed || 0, many = k => `${k} critter${k === 1 ? '' : 's'}`; return n && s ? `Your stone turned ${many(n)} aside, and your slams knocked off ${s}.` : n ? `Your stone turned ${many(n)} aside.` : s ? `Your slams knocked off ${many(s)}.` : ''; }
-function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) + fell(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special === 2 ? 0 : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
+function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) + fell(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special === Climb.ID ? Climb.amber(g) : g.special === 2 ? 0 : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
 root.Rules = { failing, LAST, NIGHT, leapers, HERD, herd, FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, ENCORES, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
-Object.assign(root.Rules, { swinger, TRICK, tricks, MERCY, lenient, CHAMPION, champion, canCrown, crown });
+Object.assign(root.Rules, { stops, doubled, swinger, TRICK, tricks, MERCY, lenient, CHAMPION, champion, canCrown, crown, tapThief });
 if (typeof module !== 'undefined') module.exports = root.Rules;
 })(globalThis);

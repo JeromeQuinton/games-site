@@ -2,7 +2,7 @@
 // "arrive" and "settle" are the real payout: results() in game.js calls them. "promise" plays the same two on a copy of the save with a made-up finished run, so the map can't promise anything else.
 // Tests: node --test test/prize.test.js, and test/prize.js <folder> <width> <height> on the page.
 (function (root) {
-const R = root.Rules || require('./core.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), Encores = root.Encores || require('./encores.js'), Builders = root.Builders || require('./builders.js'), Coach = root.Coach || (require('./coach.js'), root.Coach);
+const R = root.Rules || require('./core.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), Encores = root.Encores || require('./encores.js'), Climb = root.Climb || require('./climb.js'), Builders = root.Builders || require('./builders.js'), Coach = root.Coach || (require('./coach.js'), root.Coach);
 const FIRST = 5, num = n => n.toLocaleString('en-GB');   // amber, once, for the first win of a special battle. The harder ones pay Encores.PRIZE
 
 // ---------- what the save holds ----------
@@ -18,12 +18,12 @@ function arrive(save, g, meet) {
 }
 // Pays the run's own amber, then goals, medals and first wins, and keeps the wins that a tower's finish is read from. "fresh" lists what was paid once.
 function settle(save, g) {
-  const win = g.over === 'won', i = g.stage, two = g.special === 2, plain = !g.special && !g.endless && !g.trial, firstWin = !!g.special && win && !beaten(save, i, two); save.amber += g.amber;
+  const win = g.over === 'won', i = g.stage, two = g.special === 2, plain = !g.special && !g.endless && !g.trial, firstWin = !!g.special && g.special !== Climb.ID && win && !beaten(save, i, two); save.amber += g.amber;
   if (win && g.lights === g.full && g.full > 1 && plain) save.lit = { ...save.lit, [i]: 1 }; if (win && g.heroic && !g.trial) save.hero = { ...save.hero, [i]: Math.max(stars(save, i), g.rank) };
   const fresh = g.trial ? [] : R.GOALS.filter(o => !save.done[o.id] && (!o.need || save.up[o.need]) && o.test(g)); for (const o of fresh) { save.done[o.id] = 1; save.amber += o.amber; }
   if (g.trial) { const had = paid(save, i); save.score = { ...save.score, [i]: Math.max(top(save, i), g.score) }; for (let k = had; k < medals(save, i); k++) { fresh.push({ tell: `${R.TRIAL.names[k]} medal on ${R.STAGES[i].name}`, amber: R.TRIAL.amber[k] }); save.amber += R.TRIAL.amber[k]; } save.medal = { ...save.medal, [i]: medals(save, i) }; }
-  if (g.special && win) { save[book(two)] = { ...save[book(two)], [i]: Math.max(beaten(save, i, two) || 0, g.lights) }; if (firstWin) { const amber = two ? Encores.PRIZE : FIRST; fresh.push({ tell: `Won ${R.plan(g).name}`, amber }); save.amber += amber; } }
-  return { fresh, firstWin };
+  if (g.special && g.special !== Climb.ID && win) { save[book(two)] = { ...save[book(two)], [i]: Math.max(beaten(save, i, two) || 0, g.lights) }; if (firstWin) { const amber = two ? Encores.PRIZE : FIRST; fresh.push({ tell: `Won ${R.plan(g).name}`, amber }); save.amber += amber; } }
+  return { fresh, firstWin, climb: g.special === Climb.ID && Climb.keep(save, g) };
 }
 
 // ---------- the promise ----------
@@ -38,7 +38,7 @@ function pay(save, g) {
 // low: a win with one lantern left. high: with all of them. "had" is amber this challenge pays once and has already paid; it is said when nothing new is left.
 function promise(save, c) {
   if (c.endless) return null; const last = ended(save, c, 1), low = pay(save, last), high = pay(save, ended(save, c)), usual = ended(save, { stage: c.stage }, 1);
-  const had = c.trial ? 0 : R.GOALS.filter(o => (save.done || {})[o.id] && o.test(last) && !o.test(usual)).reduce((n, o) => n + o.amber, 0) + (c.special && beaten(save, c.stage, c.special === 2) ? c.special === 2 ? Encores.PRIZE : FIRST : 0);
+  const had = c.trial || c.special === Climb.ID ? 0 : R.GOALS.filter(o => (save.done || {})[o.id] && o.test(last) && !o.test(usual)).reduce((n, o) => n + o.amber, 0) + (c.special && beaten(save, c.stage, c.special === 2) ? c.special === 2 ? Encores.PRIZE : FIRST : 0);
   return { ...low, high: high.amber, had, lit: { once: high.once - low.once, finish: high.finish > low.finish ? high.finish : 0 } };
 }
 // Endless has no win, so it promises the next wave that pays something once, or the next bonus wave when there is none left. "from" is where a waiting run stands.
@@ -58,7 +58,7 @@ function words(save, c, from) {
     const i = c.stage, k = medals(save, i), owed = R.TRIAL.amber.slice(paid(save, i), k).reduce((a, b) => a + b, 0), more = thing(p).length ? ` and brings ${list(thing(p))}` : '';
     return `${k < 3 ? `${R.TRIAL.names[k]} is ${num(R.TRIAL.marks[i][k])}.` : 'You have the gold medal.'} ${owed ? `This run pays ${owed} amber you’re owed, and a` : k < 3 ? `It pays ${R.TRIAL.amber[k]} amber once, and a` : 'A'} win pays ${p.amber}${owed || k < 3 ? '' : ' amber'}${more}.`;
   }
-  const gets = joined(wage(p, p.high), thing(p)); let say = gets ? `Win ${gets}.` : '';
+  const gets = joined(wage(p, p.high), thing(p)); let say = gets ? `${c.special === Climb.ID ? Climb.PAYS : 'Win'} ${gets}.` : '';
   if (p.opens) say += ` It opens ranks ${p.opens - 1} and ${p.opens}.`; if (c.rank && !p.star) say += ` You already have its ${c.rank > Ranks.HERO ? 'mark' : 'star'}${Builders.step(save, c.stage) === 3 ? ` and ${Builders.NAMES[3]}` : ''}.`; else if (p.had && !p.once && !thing(p).length) say += gets ? ` You’ve already had its extra ${p.had} amber.` : `You’ve already had its ${p.had} amber, and it pays no more.`;
   const lit = list([p.lit.finish && Builders.NAMES[p.lit.finish], p.lit.once && `${p.lit.once} more amber once`].filter(Boolean)), more = lit && ` Every lantern lit gives ${lit}.`; return (say + (!c.special && (say + more).length <= ROOM ? more : '')).trim();
 }

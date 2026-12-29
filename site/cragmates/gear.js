@@ -22,8 +22,8 @@ const MEND = .15, CLAY = 3, BOOTS = .9, SKIP = .6, HOP = 1.2, HUSH = 1, STICK = 
 const SNAG = 1, THORN = 5, IVY = .05, CREEP = 1.5, COALS = 4, EMBER = 1.1, KILN = .67, OVEN = 1.6, SPLIT = 1, COINS = 2, PRICK = 1.5, IRON = 2, DENT = .5, LAND = .5;
 // The first six arrive one for each new star or storm mark, the rest one for every second.
 const FAST = 6, needs = i => i < FAST ? i + 1 : FAST + 2 * (i - FAST + 1);
-// Storm levels answer gear: critters hold on a little tighter for each piece the team brought. It takes back part of what a piece gives, never all of it.
-const STORM = 1.04, LOW = 1.02, load = g => (g.stage < 2 ? LOW : STORM) ** Object.keys(g.gear || {}).length;   // half as much on Dawn and Dusk, where most pieces give little back
+// Storm levels answer gear: critters hold on a little tighter for each of the first three pieces the team brings. Dawn and Dusk don't, because most pieces give little back there. No set may do worse than no gear.
+const STORM = 1.04, MOST = 3, load = g => g.stage < 2 ? 1 : STORM ** Math.min(MOST, Object.keys(g.gear || {}).length);
 const stars = save => Object.values(save.hero || {}).reduce((t, n) => t + (Number.isFinite(+n) ? +n : 0), 0);
 const owned = save => LIST.filter((_, i) => needs(i) <= stars(save));
 // How many more new stars or storm marks until the next find, or 0 when everything is found.
@@ -32,6 +32,6 @@ const has = (save, id) => owned(save).some(o => o.id === id);
 // What the team takes into a run: only pieces that are owned, on the right mate, at the right rank.
 const worn = (save, rank) => { const o = {}; for (const p of owned(save)) if ((save.gear || {})[p.kind] === p.id && rank(p.kind) >= SLOT) o[p.kind] = p.id; return o; };
 function mend(save) { const g = save.gear; for (const k in g || {}) if (!LIST.some(p => String(p.kind) === k && p.id === g[k])) delete g[k]; return save; }
-root.Gear = { SLOT, LIST, MEND, CLAY, BOOTS, SKIP, HOP, HUSH, STICK, WAKE, SNAG, THORN, IVY, CREEP, COALS, EMBER, KILN, OVEN, SPLIT, IRON, COINS, PRICK, DENT, LAND, needs, more, STORM, LOW, load, stars, owned, has, worn, mend };
+root.Gear = { SLOT, LIST, MEND, CLAY, BOOTS, SKIP, HOP, HUSH, STICK, WAKE, SNAG, THORN, IVY, CREEP, COALS, EMBER, KILN, OVEN, SPLIT, IRON, COINS, PRICK, DENT, LAND, needs, more, STORM, MOST, load, stars, owned, has, worn, mend };
 if (typeof module !== 'undefined') module.exports = root.Gear;
 })(globalThis);
