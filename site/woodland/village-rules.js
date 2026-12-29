@@ -90,7 +90,7 @@ function cook(save, a, b) {
   const dish = dishFor(a, b), v = own(save); if (!dish) { (v.flops = v.flops || {})[pairKey(a, b)] = true; return { dish: null }; }
   const first = !v.dishes[dish.id]; v.dishes[dish.id] = (v.dishes[dish.id] || 0) + 1;
   const meal = (save.heroes || []).includes(dish.fav), k = v.upgrades['long-table'] ? 1.25 : 1; save.meal = { dish: dish.id, hero: dish.fav, boost: Object.fromEntries(Object.entries(dish.boost).map(([s, n]) => [s, +(n * k).toFixed(3)])) };
-  return { dish, first, meal };
+  return { dish, first, meal, full: first && D.DISHES.every(d => v.dishes[d.id]) ? turnedUp(save, 'supper-table', .4) : '' };
 }
 // ---- notice board jobs, three pinned up at a time
 const jobs = (save, p) => D.ERRANDS.filter(e => !own(save).errands[e.id] && (!e.at || open(save, p, e.at)) && met(save, p, e.ch !== undefined ? { ch: e.ch } : { n: e.n })).slice(0, 3);
@@ -125,7 +125,13 @@ const count = { errands: save => Object.keys(own(save).errands).length, dishes: 
 // New Year's Eve from five in the evening, and all of New Year's Day, by the phone's own clock. It is only ever asked, never written down, so a wrong clock changes nothing but the view.
 const newYear = (d = new Date()) => d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 17 ? 'eve' : d.getMonth() === 0 && d.getDate() === 1 ? 'day' : '';
 // The first firework leaves a spark in a jar. It goes straight on to the green if there is room, and is marked as told, so no homecoming stops to announce it.
-function spark(save) { const v = own(save); if (v.newYear) return ''; v.newYear = true; if (v.shown && v.shown.orns && !v.shown.orns.includes('spark-jar')) v.shown.orns.push('spark-jar'); const full = standing(save).map(o => o.id), at = D.GREEN.filter(g => !full.includes(g.id)).sort((a, b) => Math.abs(a.x - .62) - Math.abs(b.x - .62))[0]; return at && stand(save, at.id, 'spark-jar') ? at.id : 'kept'; }
+const turnedUp = (save, id, x) => { const v = own(save); if (v.shown && v.shown.orns && !v.shown.orns.includes(id)) v.shown.orns.push(id); const full = standing(save).map(o => o.id), at = D.GREEN.filter(g => !full.includes(g.id)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; return at && stand(save, at.id, id) ? at.id : 'kept'; };
+function spark(save) { const v = own(save); if (v.newYear) return ''; v.newYear = true; return turnedUp(save, 'spark-jar', .62); }
+// The cookbook: every meal, how often it has been cooked, and whether anything in it can't have turned up yet. Counts were always kept, so an old save has its book already.
+const turned = (save, p, k) => { const v = own(save), g = D.SEEDS.find(x => x.id === k); return !!(v.bag[k] > 0 || (D.FISH[k] ? v.fish[k] : g ? p.n >= (g.n || 0) && p.ch >= (g.ch || 0) : true)); };
+const cookbook = (save, p) => { const v = own(save); return D.DISHES.map(d => ({ dish: d, n: v.dishes[d.id] || 0, met: (save.heroes || []).includes(d.fav), best: !!D.COOKBOOK[d.id].best, hint: D.COOKBOOK[d.id].hint, later: d.of.some(k => !turned(save, p, k)) })); };
+// What whoever loves it says: their favourite gets a second line, every other time.
+const relish = (save, d) => D.COOKBOOK[d.id].best && (own(save).dishes[d.id] || 0) % 2 === 0 ? D.COOKBOOK[d.id].best : d.say;
 // Every ornament with where it stands with the player: mine, or how far along. Ones that need the Wanted board wait until there is one with enough faces on it.
 function ornaments(save) {
   const v = own(save), faces = root.Content && root.Content.wanted, many = faces ? Object.keys(faces).length : 0;
@@ -309,5 +315,5 @@ const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.h
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+root.VillageRules = { cookbook, relish, newYear, spark, post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);

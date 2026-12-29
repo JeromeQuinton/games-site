@@ -621,9 +621,9 @@ Content.scene({ id:'first-campfire', place:'camp', lines:[
   ['kit','I saved the fire.','proud'],
   ['sorrel','You used my shield as a very expensive spoon.','calm'],
   ['purl','Where’s the bakery?','surprised'],
-  ['','Something very large tiptoes past the fire. It has a chimney.'],
-  ['baker','Could somebody STOP it, please? I’ve got a tray in!','worried'],
-  ['purl','Oh. There it is.','calm'] ] });
+  ['','Something very large tiptoes past the fire. It has a chimney.','',{'next-flour-road':false}],
+  ['baker','Could somebody STOP it, please? I’ve got a tray in!','worried',{'next-flour-road':false}],
+  ['purl','Oh. There it is.','calm',{'next-flour-road':false}] ] });
 Content.scene({ id:'last-warm-spark', place:'canopy', lines:[
   ['','A young owl, with a singed wing.'],
   ['kit','One warm spark left in the lantern. And the forge at home has been cold for years.','worried'] ],
@@ -670,7 +670,7 @@ Content.page({ id:'not-mine', title:'Things that aren’t mine', text:'A list in
 Content.chapter({ id:1, name:'Butterbank', theme:'butterbank', line:'The bakery has walked out, and it has taken the baker.' });
 const Q = Content.quest;
 Q({ id:'seed-path', chapter:1, order:1, name:'The Seed Path', blurb:'Something heavy walks up and down the wood.', map:{ x:.28, y:.84 }, steps:[ {area:'seed-path'}, {moment:'relight'}, {scene:'first-campfire'}, {give:{memory:'shield-toss'}} ] });
-Q({ id:'flour-road', chapter:1, order:2, name:'The Runaway Bakery', blurb:'The bakery left at dawn. Follow the flour.', map:{ x:.62, y:.64 }, steps:[ {area:'flour-road'} ] });
+Q({ id:'flour-road', chapter:1, order:2, joins:'moss', name:'The Runaway Bakery', blurb:'The bakery left at dawn. Follow the flour.', map:{ x:.62, y:.64 }, steps:[ {area:'flour-road'} ] });
 Q({ id:'millrace', chapter:1, order:3, name:'The Millrace', blurb:'The bakery is wading for the weir, and the baker’s still inside. Stop it.', map:{ x:.8, y:.4 }, steps:[ {give:{hero:'moss'}}, {area:'millrace'}, {give:{memory:'long-way-round'},if:{mill:'divert'}}, {give:{memory:'everybody-out'},if:{mill:'evacuate'}} ] });
 Q({ id:'nettlecombe', chapter:1, order:4, name:'Late for School', blurb:'The old stag wants to show you a school gate, in a village nobody remembers.', map:{ x:.38, y:.18 }, steps:[ {area:'nettlecombe'}, {scene:'guest-book'} ] });
 Q({ id:'cold-oven', chapter:1, order:5, optional:true, name:'The Cold Oven', blurb:'Purl froze the baker’s oven last winter, and has been practising an apology.', map:{ x:.14, y:.44 }, needs:{ 'quest-millrace':true }, steps:[ {scene:'cold-oven'}, {give:{memory:'warm-side'}} ] });

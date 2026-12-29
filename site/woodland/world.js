@@ -128,7 +128,8 @@ function elite(W, f, trait) {
 }
 
 // ---- hurting ----
-function hurt(W, u, n, by, o = {}) {
+// Embers left behind don't wake a guardian when there's nobody near.
+function hurt(W, u, n, by, o = {}) { if (u.guardian && !u.awake && o.quiet && bandOf(W).every(h => h.down || dist(h, u) > 12)) return 0;
   if (u.dead || u.down || n <= 0) return 0;
   if (u.side === 'hero') {
     if (u.dash > 0 || u.safe > 0 || W.over) { if (u.dash > 0 && !o.quiet) { const open = u.id === W.lead && by && !u.dodged; if (open) { u.dodged = true; u.counter = 1.6; u.cool = min(u.cool, 0); W.meter = min(1, W.meter + .06); if (u.knack.dodgeDecoy) bait(W, u.x, u.y, 1.8, u); } say(W, 'missed', { x: u.x, y: u.y, open }); } return 0; }
@@ -488,12 +489,14 @@ const clear2 = (W, a, b) => { const d = dist(a, b), n = Math.ceil(d * 2); if (d 
 // The heroes among everyone, found again only when the crowd itself changes: a hundred sleeping foes ask for them on every step.
 let crowd = null, many = 0, band = []; const bandOf = W => { const U = W.units; if (U !== crowd || U.length !== many) { crowd = U; many = U.length; band = heroes(W); } return band; };
 function quarry(W, f) { if (f.duel) { const l = lead(W); return l.down ? null : l; } if (f.feud) { let b = null, m = 12; for (const g of W.foes) if (g.feud && g.feud !== f.feud && dist(g, f) < m) { m = dist(g, f); b = g; } return b; } if (f.charm > W.t) { let b = null, m = 7; for (const g of W.foes) { const d = dist(g, f); if (g !== f && d < m) { m = d; b = g; } } if (b) return b; } if (f.afterT > 0) { const b = W.zones.find(z => z.id === f.after) || W.units.find(u => u.id === f.after && !u.down); if (b) return b; } if (f.D.thief) { const l = lead(W); if (!l.down) return l; } let t = null, m = 1e9; for (const h of bandOf(W)) if (!h.down) { const d = dist(h, f) - (h.id === W.lead ? .8 : 0); if (d < m) { m = d; t = h; } } return t; }
+// A guardian wakes once it can be seen: the leader is within 9 squares of it across and 4 up or down, which is what the smallest screens show, or any hero is within 4. The rule is in squares, so it is the same on every screen.
+const SEEN = { across: 9, along: 4, near: 4 }, inSight = (W, f, T, d) => { const l = lead(W); return d < SEEN.near && (d < 3 || clear(W, f, T)) || !l.down && abs(l.x - f.x) < SEEN.across && abs(l.y - f.y) < SEEN.along && clear(W, f, l); };
 function think(W, f, dt) {
   const st = f.st; f.want = [0, 0];
   if (st.sleep > 0 || W.over) return; const T = quarry(W, f); if (!T) return; const d = dist(f, T);
-  if (!f.awake) { if (d < (f.D.sight || 6) * W.mods.sight && (d < 3 || clear(W, f, T))) wake(W, f); return; }
+  if (!f.awake) { if (f.guardian ? inSight(W, f, T, d) : d < (f.D.sight || 6) * W.mods.sight && (d < 3 || clear(W, f, T))) wake(W, f); return; }
   if (st.stun > 0 || st.frozen > 0) { f.plan = null; return; }
-  if (f.guardian && d > (f.guardian.arena || 8) + 9) { f.awake = false; f.x = f.home.x; f.y = f.home.y; f.hp = f.max; W.fight = null; say(W, 'music', { name: W.area.music }); return; }
+  if (f.guardian && d > (f.guardian.arena || 8) + 9) { f.awake = false; f.plan = null; f.st = {}; f.x = f.home.x; f.y = f.home.y; f.hp = f.max; W.fight = null; say(W, 'music', { name: W.area.music }); return; }
   if (f.plan) { const p = f.plan; p.t += dt; if (p.t >= p.windup && !p.done) { p.done = true; blow(W, f, p); } if (p.run) p.run(dt); if (p.t >= p.windup + (p.time || .22)) { f.plan = null; f.rest = p.a.rest ?? 1.1; if (f.elite === 'quick') f.rest *= .6; } return; }
   if (f.carry && away(W, f, dt)) return; if (f.D.beat && drum(W, f, dt)) f.rest = max(f.rest, .1);
   f.dir += clamp(turn(f.dir, atan2(T.y - f.y, T.x - f.x)), -dt * (f.D.mirror ? 3.2 : 8), dt * (f.D.mirror ? 3.2 : 8)); f.rest -= dt * (f.fastT > W.t ? 1 + (f.fast || .35) * 1.6 : 1); for (const k in f.cds) f.cds[k] -= dt;

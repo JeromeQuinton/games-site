@@ -205,8 +205,8 @@ function hero(k, r, id, o) {
     else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
   }, r.sq));
 }
-// newDodges: Purl, Nim and Brass dodge in their own way in place of the roll. Off until it is chosen.
-root.ArtGear = { newDodges: false, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
+// newDodges: Purl, Nim and Brass dodge in their own way in place of the roll.
+root.ArtGear = { newDodges: true, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // ---- how each hero moves, one block each

@@ -22,6 +22,22 @@ const LOTS = [
 const OPENED = { kiln: 'The kiln hall is lit. Everyone has a mug they claim to have made.', inn: 'The windows lit themselves. Nobody has asked how.', forge: 'The forge is warm again. Something clanked.', garden: 'Moss has claimed the garden. Every puddle now has a name.', pool: 'The mill pool has cleared. The fish look smug.', sanctuary: 'The gate is open. It was never locked.', archive: 'Nim has alphabetised the shelves. And the dust.', market: 'The ferry market has tied up. It sells one oar.',
   bakery: ['Bread’s on the house. The house is over there.', 'It only wanders on Fridays now.', 'Mind the step. It moves.'],
   bathhouse: 'The bathhouse is open. Towels are compulsory. Pumpkins are banned.', school: 'The rescue school is open. First lesson: leaving.' };
+// The cookbook. hint: said until a meal has been cooked, without naming what goes in. best: whoever loves it loves it more than anything, and has something else to say the next time.
+const COOKBOOK = {
+  broth: { hint: 'Something orange and pointed, and something green. Both from the garden.' },
+  soup: { hint: 'A cool leaf, and something that grew in the damp.', best: 'Another Gerald. He’s very like his father.' },
+  twice: { hint: 'One vegetable. Then the same vegetable.' },
+  sticky: { hint: 'Something orange and pointed, and something your paws will regret.' },
+  toffee: { hint: 'Something that grew in the damp, and something a bee would miss.', best: 'I looked in your hat. Somebody’s had it. It was me.' },
+  pie: { hint: 'Something that grew in the damp, and a fish that winks.', best: 'I packed the enemy two slices. It’s only fair.' },
+  proper: { hint: 'A cool leaf, and a fish that winks.', best: 'Seconds were proposed, and carried.' },
+  small: { hint: 'The smallest fish there is. And its friend.' },
+  contraband: { hint: 'Something far too big for a pie, and something sweet.' },
+  stuffed: { hint: 'Something big, and something small to put inside it.', best: 'I checked the walls. Then I ate the walls.' },
+  brittle: { hint: 'Something a squirrel would hide, and something sticky.' },
+  tea: { hint: 'A cool leaf, and something picked by moonlight.', best: 'One cup, no sneezes. Again. I’m calling it science.' },
+  moontoast: { hint: 'Something sticky, and something picked by moonlight.' },
+  shout: { hint: 'Something very long from the pool, and something that bites back.' } };
 // Two ingredients each. boost helps the whole party on the next outing, and whoever loves the dish gets twice as much.
 const DISHES = [
   { id: 'broth', name: 'Garden broth', of: ['carrot', 'mint'], fav: 'sorrel', boost: { hp: .12 }, say: 'It tastes like being forgiven.' },
@@ -91,7 +107,8 @@ const ORNAMENTS = [
   { id: 'bun-statue', name: 'The unknown bun', by: { wanted: 6 }, how: 'Catch faces from the Wanted board', line: 'Eaten in the line of duty.' },
   { id: 'trophy-post', name: 'A post full of posters', by: { wanted: 9 }, how: 'Catch faces from the Wanted board', line: 'All caught. One’s asked for a copy.' },
   { id: 'merry-go-round', name: 'A small merry-go-round', by: { road: 12 }, how: 'Meet surprises on the road', line: 'Only five would fit. One insists it’s a statue.' },
-  { id: 'spark-jar', name: 'A jar of New Year', by: { newYear: 1 }, how: 'Set off a New Year firework', line: 'It’s still sparking. Nobody’s told it to stop.' }];
+  { id: 'spark-jar', name: 'A jar of New Year', by: { newYear: 1 }, how: 'Set off a New Year firework', line: 'It’s still sparking. Nobody’s told it to stop.' },
+  { id: 'supper-table', name: 'A table laid for supper', by: { dishes: 14 }, how: 'Fill the cookbook', line: 'There’s always room. Somebody just has to budge up.' }];
 // New coats for the houses on the hill. A tap in arranging gives the next one; the first is how they came.
 const COATS = [null, ['#FFF3D7', '#C9583F'], ['#CFE0F2', '#33506B'], ['#E3C6E0', '#7A3F6B'], ['#CFE0B0', '#3F7A4A'], ['#FFE1A3', '#B8582F'], ['#F7C6B6', '#8A2F4A'], ['#D8F0EA', '#2F6E72']];
 const FURNISH = [
@@ -285,5 +302,5 @@ const KNIGHT = { after: 6, x: .632, y: .606, s: 36, name: 'Prickle has sat down'
 // The practice yard stands here from the first visit, clear of every path.
 const YARD = { x: .795, y: .655 };
 const WAYS = ['ab', 'bc', 'cp', 'pq', 'qd', 'de', 'ef', 'qh', 'hi', 'ij', 'in', 'hj', 'bl', 'lk', 'km', 'mn'];
-root.VillageData = { NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
+root.VillageData = { COOKBOOK, NEWYEAR, KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, LETTERS, NAMES, TROPHY, TABS, TAB_SAYS };
 })(globalThis);
