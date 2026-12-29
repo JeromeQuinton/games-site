@@ -117,7 +117,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #dares .hero{grid-column:1/-1;background:linear-gradient(90deg,#c2264a90,#ff7a2e90)}#stages i.st{font-size:13px;letter-spacing:0;color:#b9d2ff;margin-left:5px;vertical-align:0}#stages [aria-pressed=true] i.st{color:#3a3f8f}#stages i.st::before{content:"";display:inline-block;width:8px;height:11px;margin-right:2px;vertical-align:-1px;background:currentColor;clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%,85% 0)}
 #dares .storm{grid-column:auto;background:linear-gradient(90deg,#3a3f8f90,#7a3fa090)}#dares .storm[aria-pressed=true]{background:linear-gradient(90deg,#3a3f8f,#7a3fa0)!important}
 .tag{display:inline-grid;place-items:center;flex:none;width:30px;height:27px;padding-top:2px;box-sizing:border-box;background:#dfe8ec;color:#17242b;font:800 17px Grandstander,"Trebuchet MS",sans-serif;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}.tag.copper{background:#ffb98a}.tag.gold{background:#ffe58a}
-#ranks{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#ffffff1c;text-align:left;line-height:1.25}#ranks[hidden]{display:none}#ranks span{flex:1}#ranks b,.grow{display:block;height:7px;margin-top:6px;border-radius:4px;background:#0004;overflow:hidden}#ranks b i,.grow i{display:block;height:100%;border-radius:4px;background:#9fd8ff}#ranks.up{background:#9fd8ff33}#ranks.up b i{background:var(--gold)}.faces button{position:relative}.faces .tag{position:absolute;top:3px;right:3px;width:26px;height:24px;font-size:15px}
+#ranks{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#ffffff1c;text-align:left;line-height:1.25}#ranks[hidden]{display:none}#ranks span{flex:1}#ranks b,.grow{display:block;height:7px;margin-top:6px;border-radius:4px;background:#0004;overflow:hidden}#ranks b i,.grow i{display:block;height:100%;border-radius:4px;background:#9fd8ff}#ranks.up{background:#9fd8ff33}#ranks.up b i{background:var(--gold)}.faces button{position:relative}#found{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#found[hidden]{display:none}#found li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:8px 12px 6px 8px}#found canvas{width:62px;height:62px;flex:none}#found b{display:block;font-weight:800;font-size:18px;color:#a3321a}#found em{display:block;font-style:normal;font-weight:800;margin-top:4px}#found button{width:100%;min-height:44px;margin:5px 0 3px;padding:4px 6px;font-size:16px;font-weight:800;border-radius:10px;background:var(--hot);color:#2b0c08}#kit h3{margin:10px 0 5px;font-size:17px;text-align:left}#kit h3 small{font-weight:600;font-size:14px;margin-left:8px;opacity:.85}.gear button{display:flex;flex-direction:column;align-items:center}.gear canvas{width:44px;height:44px}.gear i{font-style:normal;font-size:30px;line-height:44px;opacity:.7}.faces .tag{position:absolute;top:3px;right:3px;width:26px;height:24px;font-size:15px}
 #dares .hero[aria-pressed=true]{background:linear-gradient(90deg,#c2264a,#d1551c)}
 #pairs ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;text-align:left}#pairs li{background:var(--paper,#fff3d0);color:#1b3330;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px}#pairs li b{display:block;font-weight:800;font-size:17px}#pairs .hid{background:#ffffff24;color:var(--ink)}
 .calm #quake.ready,.calm #quake.rush,.calm #quake.cue,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready:not(.cue),.calm #quake.rush{box-shadow:0 0 0 3px #fff}
@@ -170,6 +170,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <p id="lead">Knock the critters off your tower. Turn mates to stone to steer the climb, then build on top of them.</p>
 <p id="why" hidden></p>
 <div id="ranks" role="status" hidden></div>
+<ul id="found" hidden></ul>
 <button id="spend" hidden></button><button id="harder" hidden></button><button id="daring" hidden></button>
 <ul id="meet" hidden></ul>
 <ul id="done" hidden></ul>
@@ -208,7 +209,9 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="tricks.js"></script>
 <script src="wreck.js"></script>
 <script src="ranks.js"></script>
+<script src="gear.js"></script>
 <script src="core.js"></script>
+<script src="gearlook.js"></script>
 <script src="tags.js"></script>
 <script src="press.js"></script>
 <script src="steps.js"></script>

@@ -2,7 +2,7 @@
 // "arrive" and "settle" are the real payout: results() in game.js calls them. "promise" plays the same two on a copy of the save with a made-up finished run, so the map can't promise anything else.
 // Tests: node --test test/prize.test.js, and test/prize.js <folder> <width> <height> on the page.
 (function (root) {
-const R = root.Rules || require('./core.js'), Ranks = root.Ranks || require('./ranks.js'), Encores = root.Encores || require('./encores.js'), Builders = root.Builders || require('./builders.js'), Coach = root.Coach || (require('./coach.js'), root.Coach);
+const R = root.Rules || require('./core.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), Encores = root.Encores || require('./encores.js'), Builders = root.Builders || require('./builders.js'), Coach = root.Coach || (require('./coach.js'), root.Coach);
 const FIRST = 5, num = n => n.toLocaleString('en-GB');   // amber, once, for the first win of a special battle. The harder ones pay Encores.PRIZE
 
 // ---------- what the save holds ----------
@@ -33,7 +33,7 @@ const begun = (save, c) => R.start(c.stage, save.up, 1, c.trial || c.endless || 
 function ended(save, c, lights, wave) { const g = begun(save, c); for (const q of g.cells.flat()) if (q) q.mate = q.stone = null; g.wave = wave || R.lastWave(g); g.lights = lights || g.full; R.finish(g, c.endless ? 'lost' : 'won'); g.score = 0; return g; }
 function pay(save, g) {
   const s = JSON.parse(JSON.stringify({ hints: {}, done: {}, up: {}, steps: 0, ...save, amber: 0 })), came = []; arrive(s, g, id => { s.up[id] = 1; came.push(id); }); const { fresh } = settle(s, g), grade = Builders.step(s, g.stage);
-  return { amber: g.amber, once: s.amber - g.amber, came: came.map(id => R.MATES.some(m => m.key === id) ? 'mate' : 'power'), star: stars(s, g.stage) > stars(save, g.stage) ? g.rank : 0, finish: grade > Builders.step(save, g.stage) ? grade : 0, opens: Ranks.cap(s) > Ranks.cap(save) ? Ranks.cap(s) : 0, fresh };
+  return { amber: g.amber, once: s.amber - g.amber, came: came.map(id => R.MATES.some(m => m.key === id) ? 'mate' : 'power'), star: stars(s, g.stage) > stars(save, g.stage) ? g.rank : 0, finish: grade > Builders.step(save, g.stage) ? grade : 0, gear: Gear.owned(s).length - Gear.owned(save).length, opens: Ranks.cap(s) > Ranks.cap(save) ? Ranks.cap(s) : 0, fresh };
 }
 // low: a win with one lantern left. high: with all of them. "had" is amber this challenge pays once and has already paid; it is said when nothing new is left.
 function promise(save, c) {
@@ -49,7 +49,7 @@ function reach(save, c, from = 0) {
 
 // ---------- the words ----------
 const list = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`, ROOM = 92, NTH = ['', 'a star', 'a second star', 'a third star', ...Ranks.STORMS.map((s, i) => `the ${Ranks.level(Ranks.HERO + i + 1)} mark`)];
-const thing = p => [p.star && NTH[p.star], p.finish && Builders.NAMES[p.finish], p.came.length > 1 && p.came.every(k => k === 'mate') ? 'two new mates' : list(p.came.map(k => `a new ${k}`))].filter(Boolean);
+const thing = p => [p.star && NTH[p.star], p.gear > 0 && 'new gear', p.finish && Builders.NAMES[p.finish], p.came.length > 1 && p.came.every(k => k === 'mate') ? 'two new mates' : list(p.came.map(k => `a new ${k}`))].filter(Boolean);
 const wage = (p, high = p.amber) => p.amber || high ? `${p.amber === high ? p.amber : `${p.amber} to ${high}`} amber${p.once ? `, plus ${p.once} once` : ''}` : p.once ? `${p.once} amber once` : '', joined = (first, more) => list([first, ...more].filter(Boolean));
 function words(save, c, from) {
   if (c.endless) { const p = reach(save, c, from); return `Reach wave ${p.wave} for ${joined(wage(p), thing(p))}.${p.none && !from ? ' Its one-off prizes are won.' : ''}`; }

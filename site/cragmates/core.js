@@ -1,7 +1,7 @@
 // Rules of the defence game. No drawing, sound or storage, so it can be tested on its own.
 // Columns run 0 to 4. Heights are in ledges: a critter at y = 2.5 is halfway up the third ledge.
 (function (root) {
-const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js');
+const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), Gear = root.Gear || require('./gear.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js');
 const COLS = 5, ROWS = 6, BEAT = 60 / 128, DT = 1 / 60, LIGHTS = 5;
 // Mates act on the beat: "every" is counted in beats of the music.
 // "fights" marks the mates that can hold a column. "paths" is the choice of two at level 3; "key" is the unlock that brings a mate.
@@ -112,11 +112,11 @@ const bunched = g => g.brisk ? Math.max(BRISK.least, 1 - BRISK.step * Math.max(0
 // It never takes the last lantern unless that is the only one lit.
 const MERCY = { until: 10, cost: 3, leave: 1 }, lenient = (g, k) => g.endless && (k ? k.came : g.wave) <= MERCY.until;
 // Ordinary towers a save has "firm", those it keeps as they were (they rise with the ranks, by less than the ranks give), and the storm levels above Heroic 3. Score runs, special battles and Endless never use any of these.
-const harder = g => g.trial || g.special || g.endless || g.lesson ? 1 : rankOf(g) > 3 ? Ranks.STORMS[rankOf(g) - 4] * Ranks.EACH[g.stage] : g.heroic ? 1 : g.firm ? Ranks.FIRM[g.stage] : Ranks.keptUp(g.ranks, g.stage);
+const harder = g => g.trial || g.special || g.endless || g.lesson ? 1 : rankOf(g) > 3 ? Ranks.STORMS[rankOf(g) - 4] * Ranks.EACH[g.stage] * Gear.load(g) : g.heroic ? 1 : g.firm ? Ranks.FIRM[g.stage] : Ranks.keptUp(g.ranks, g.stage);
 const GUSTY = 1.04, toughness = g => harder(g) * tough(g), tough = g => g.endless ? (1 + .5 * Math.max(0, g.wave - 2)) * 1.1 ** Math.max(0, g.wave - 9) * steeper(g) * (STAGES[g.stage].map === 2 ? 1.25 : 1) : (g.heroic ? (STAGES[g.stage].hero || 2) * (rankOf(g) > 2 ? RANKS.grip : 1) : 1) * plan(g).tough * (plan(g).wind && !g.trial && !g.special ? GUSTY : 1) * (1 + plan(g).grow * Math.max(0, g.wave - 2));
 // ---------- putting a run away and picking it up again. Score runs are left out, so everyone's stay fair ----------
 // An Endless run is saved when a wave is cleared, with nothing left climbing. Any other run can be saved in the middle of a fight, critters and all. "rand" is where the random numbers had got to, so the same waves follow.
-const PACK = 1, KEPT = ['stage', 'up', 'team', 'bring', 'steam', 'loom', 'keep', 'rest', 'offer', 'theme', 'time', 'coins', 'lights', 'full', 'driveCost', 'wind', 'wave', 'gap', 'paid', 'lost', 'charge', 'nextId', 'seen', 'leaks', 'shoveAt', 'tally', 'cells', 'told', 'brisk', 'runs', 'ranks'], KEPT2 = ['firm', 'dares', 'special', 'heroic', 'rank', 'gift', 'giftAt', 'bag', 'show', 'dug', 'sore', 'critters', 'queue', 'webs', 'list', 'drive', 'bug', 'bugAt'];   // the second list is for runs with an end
+const PACK = 1, KEPT = ['stage', 'up', 'team', 'bring', 'steam', 'loom', 'keep', 'rest', 'offer', 'theme', 'time', 'coins', 'lights', 'full', 'driveCost', 'wind', 'wave', 'gap', 'paid', 'lost', 'charge', 'nextId', 'seen', 'leaks', 'shoveAt', 'tally', 'cells', 'told', 'brisk', 'runs', 'ranks', 'gear'], KEPT2 = ['firm', 'dares', 'special', 'heroic', 'rank', 'gift', 'giftAt', 'bag', 'show', 'dug', 'sore', 'critters', 'queue', 'webs', 'list', 'drive', 'bug', 'bugAt'];   // the second list is for runs with an end
 const canPack = g => !g.trial && !g.over && !g.lesson && g.wave > 0 && (!g.endless || g.paid === g.wave && !g.critters.length && !g.queue.length);
 function pack(g) { if (!canPack(g)) return null; const s = { v: PACK, rand: g.rand.at() }; for (const k of g.endless ? KEPT : KEPT.concat(KEPT2)) s[k] = g[k]; if (!g.endless) s.critters = g.critters.filter(k => !k.fall).map(k => ({ ...k, at: spotOf(k.at), aim: spotOf(k.aim), also: spotOf(k.also), touched: null })); if (g.rope) { s.bring = 'rockfall'; s.rope = 1; } return JSON.parse(JSON.stringify(s)); }   // a run with the stone is written so that a copy from before it carries on with Rockfall
 const spotOf = v => v && v.mate !== undefined ? { cell: [v.c, v.r] } : v, cellOf = (g, v) => v && v.cell ? cell(g, ...v.cell) : v, sane = k => k && CRITTERS[k.type] && [k.x, k.y, k.grip].every(Number.isFinite);
@@ -189,7 +189,7 @@ function start(stage = 0, up = {}, seed = 1, dares = [], kit = {}) {
   if (kit.trial) { up = { ...TRIAL.up }; dares = []; seed = 4100 + stage; kit = { trial: true, heroic: true, team: TRIAL.teams[STAGES[stage].map], power: TRIAL.power }; }
   if (dares.includes('bare')) up = Object.fromEntries(Object.entries(up).filter(([k]) => !SHOP.some(o => o.id === k)));
   if (kit.special) dares = [];
-  const full = dares.includes('one') ? 1 : LIGHTS + (up.keeper || 0), g = { stage, up, trial: !!kit.trial, special: kit.special === 2 && ENCORES[stage] ? 2 : !!kit.special, gift: null, giftAt: 0, bag: [], score: 0, team: kit.team || null, bring: kit.power || 'rockfall', endless: !!kit.endless, heroic: !!kit.heroic, rank: Math.min(Ranks.most, +kit.heroic || 0), ranks: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.ranks }, firm: !!kit.firm, sore: !!kit.sore, dug: 0, steam: { t: 15, cols: [], last: [] }, webs: [], loom: { t: 12, aim: null }, keep: {}, rest: REST, offer: null, theme: null, list: '', bug: null, bugAt: 0, rand: rng(seed), time: 0, ...(kit.trial ? { lane: rng(seed + 1), sky: rng(seed + 2), luck: rng(seed + 10) } : {}), coins: 220 + 30 * (up.purse || 0), lights: full, full, dares, drive: 0, driveCost: 60, wind: { t: 16, dir: 0, row: 0 }, wave: 0, queue: [], gap: 3.5, charge: 0, over: null,
+  const full = dares.includes('one') ? 1 : LIGHTS + (up.keeper || 0), g = { stage, up, trial: !!kit.trial, special: kit.special === 2 && ENCORES[stage] ? 2 : !!kit.special, gift: null, giftAt: 0, bag: [], score: 0, team: kit.team || null, bring: kit.power || 'rockfall', endless: !!kit.endless, heroic: !!kit.heroic, rank: Math.min(Ranks.most, +kit.heroic || 0), ranks: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.ranks }, gear: kit.trial || kit.special || dares.includes('bare') ? {} : { ...kit.gear }, firm: !!kit.firm, sore: !!kit.sore, dug: 0, steam: { t: 15, cols: [], last: [] }, webs: [], loom: { t: 12, aim: null }, keep: {}, rest: REST, offer: null, theme: null, list: '', bug: null, bugAt: 0, rand: rng(seed), time: 0, ...(kit.trial ? { lane: rng(seed + 1), sky: rng(seed + 2), luck: rng(seed + 10) } : {}), coins: 220 + 30 * (up.purse || 0), lights: full, full, dares, drive: 0, driveCost: 60, wind: { t: 16, dir: 0, row: 0 }, wave: 0, queue: [], gap: 3.5, charge: 0, over: null,
     critters: [], rocks: [], shots: [], events: [], nextId: 1, seen: {}, leaks: [], hold: false, only: null, spot: null, lesson: null, shoveAt: 0, tally: { by: {}, shoves: 0, webs: 0, lit: 0, off: 0, best: 0, stones: 0, chosen: 0, bugs: 0, cooked: 0, pairs: [], kicks: 0, pulls: 0, song: 0, tops: 0, slam: 0, drives: 0, thawed: 0, high: false, coins: 0 },
     cells: MAPS[STAGES[stage].map].ledges.map((row, r) => [...row].map((ch, c) => ch === '#' ? { c, r, mate: null, stone: null } : null)) };
   if (g.endless) g.brisk = 1; if (g.bring === 'rope') g.rope = Wreck.make();
@@ -516,6 +516,7 @@ function light(g, k, secs, glow, bounty) { if (!(k.mark > 0)) { k.bounty = false
 // Stone that glows: whatever climbs close to it is lit, so everything hurts it more, and more again beside a second stone.
 const GLOWS = 2;
 function glowing(g) { const s = g.cells.flat().filter(q => q && q.stone); for (const k of g.critters) { if (k.fall || k.rush) continue; const n = Math.min(GLOWS, s.filter(q => Math.hypot(k.x - q.c, k.y - q.r - .3) < 1.5).length); if (!n) continue; if (k.mark > 0 && k.mark <= .3) { k.glow = 0; k.bounty = false; } light(g, k, .3, plan(g).glow * n); } }
+const wears = (g, kind, id) => !!g.gear && g.gear[kind] === id;   // gear.js
 const lit = k => k.mark > 0 ? 1 : 0, rank = k => k.type === 'd' ? 2 : k.type === 'm' ? 1 : 0;
 function matesAct(g) {
   drums = g.cells.flat().filter(q => q && (q.mate && q.mate.kind === 7 || q.stone && q.stone.look === 7));
@@ -523,26 +524,27 @@ function matesAct(g) {
     if (!q) continue; if (q.stone) stoneActs(g, q); const m = q.mate; if (!m) continue;
     const M = MATES[m.kind], beat = drum(q), p = power(q) * gain(m) * (plan(g).pairs && pairFor(m.kind, q) ? plan(g).pairs : 1) * beat.hard * (1 + .15 * kept(g, 'might')) * (kept(g, 'glass') ? 1.4 : 1), alt = m.level === 3 && m.path === 1, top = m.level === 3 && !alt; m.act += DT; m.hurt += DT; if (m.nap !== undefined && (m.nap -= DT) <= 0) { petrify(g, q.c, q.r, 'chosen'); continue; } if (m.ice > 0) { m.ice -= DT; continue; } if (m.dizzy > 0) { m.dizzy -= DT; continue; } m.wait -= DT * (g.drive ? 1.6 : 1) * (1 + beat.pace) * (1 + .1 * kept(g, 'quick')) * (m.champ && m.kind !== 7 ? CHAMPION.fast : 1); if (kept(g, 'heal') && m.hp < m.max) m.hp = Math.min(m.max, m.hp + m.max * .012 * kept(g, 'heal') * DT); if (m.wait > 0) continue;
     const cy = q.r + .45; let did = false;
-    if (m.kind === 0 && q.r < LOW) {   // low down, Tuff also stamps: a rumble along its own ledge row
+    const mortar = m.kind === 0 && wears(g, 0, 'mortar'), boots = m.kind === 0 && wears(g, 0, 'boots');
+    if (m.kind === 0 && (q.r < LOW || boots)) {   // low down, Tuff also stamps: a rumble along its own ledge row
       const row = g.critters.filter(k => !k.fall && k.type !== 'm' && Math.abs(k.x - q.c) < 2.4 && k.y > q.r - .4 && k.y < q.r + .9);
       if (row.length) { const chain = { n: 0 }; did = true; say(g, 'rumble', { c: q.c, r: q.r }); for (const k of row) { k.slow = .7; hurt(g, k, M.power * p * .6 * (1 + .2 * (g.up.boulder || 0)), true, chain); } }
     }
     if (m.kind === 0 && g.critters.some(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c) < .55)) {
-      const d = M.power * p * (1 + .2 * (g.up.boulder || 0)) * (alt ? 1.5 : 1), chain = { n: 0 }; g.rocks.push({ x: q.c, y: cy, v: 3, d, met: {}, big: alt ? 5 : m.level, keep: alt, chain, look: alt ? 'big' : top ? 'wide' : undefined }); did = true; if (alt || top) say(g, 'show3', { c: q.c, r: q.r, look: alt ? 'big' : 'wide' });
-      if (paired(q, 'slide')) { const busy = s => q.c + s < 0 || q.c + s >= COLS ? -1 : g.critters.filter(k => !k.fall && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s) > 0) g.rocks.push({ x: q.c + s, y: cy, v: 2, d, met: {}, big: 2, chain }); }
-      if (top) for (const s of [-1, 1]) if (q.c + s >= 0 && q.c + s < COLS) g.rocks.push({ x: q.c + s, y: cy, v: 2, d: d * .5, met: {}, big: 0, chain, look: 'wide' });
+      const d = M.power * p * (1 + .2 * (g.up.boulder || 0)) * (alt ? 1.5 : 1) * (boots ? Gear.BOOTS : 1), chain = { n: 0 }; g.rocks.push({ x: q.c, y: cy, v: 3, d, met: {}, mortar, big: alt ? 5 : m.level, keep: alt, chain, look: alt ? 'big' : top ? 'wide' : undefined }); did = true; if (alt || top) say(g, 'show3', { c: q.c, r: q.r, look: alt ? 'big' : 'wide' });
+      if (paired(q, 'slide')) { const busy = s => q.c + s < 0 || q.c + s >= COLS ? -1 : g.critters.filter(k => !k.fall && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s) > 0) g.rocks.push({ x: q.c + s, y: cy, v: 2, d, met: {}, mortar, big: 2, chain }); }
+      if (top) for (const s of [-1, 1]) if (q.c + s >= 0 && q.c + s < COLS) g.rocks.push({ x: q.c + s, y: cy, v: 2, d: d * .5, met: {}, mortar, big: 0, chain, look: 'wide' });
     }
     if (extra(g).lone && paired(q, 'slide') && !g.critters.some(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c) < .55)) {   // nothing below it, so the second boulder goes alone
-      const busy = s => g.critters.filter(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s)) { g.rocks.push({ x: q.c + s, y: cy, v: 2, d: M.power * p * extra(g).lone * (1 + .2 * (g.up.boulder || 0)), met: {}, big: 1, chain: { n: 0 } }); did = true; }
+      const busy = s => g.critters.filter(k => !k.fall && k.type !== 'm' && k.y < cy && Math.abs(k.x - q.c - s) < .55).length, s = busy(1) > busy(-1) ? 1 : -1; if (busy(s)) { g.rocks.push({ x: q.c + s, y: cy, v: 2, d: M.power * p * extra(g).lone * (1 + .2 * (g.up.boulder || 0)) * (boots ? Gear.BOOTS : 1), met: {}, mortar, big: 1, chain: { n: 0 } }); did = true; }
     }
     if (m.kind === 1) { did = true; if (top && m.hp < m.max) { m.hp = Math.min(m.max, m.hp + 4); if (g.time >= (m.shown || 0)) { m.shown = g.time + 2; say(g, 'show3', { c: q.c, r: q.r, look: 'bloom' }); } } if (alt && g.critters.some(k => k.biting && k.at === q)) say(g, 'show3', { c: q.c, r: q.r, look: 'thorn' }); for (const k of g.critters) if (k.biting && k.at === q || m.champ && !k.fall && !k.rush && Math.hypot(k.x - q.c, k.y - cy) < CHAMPION.thorns) { hurt(g, k, M.power * p * (alt ? 2.5 : 1), true); k.slow = .8; } }
     if (m.kind === 2) {
       const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m)).sort((a, b) => lit(b) - lit(a) || rank(b) - rank(a) || b.y - a.y);
-      for (const k of near.slice(0, alt ? 2 : m.level)) { if (alt || top) say(g, 'show3', { c: q.c, r: q.r, x: k.x, y: k.y, look: alt ? 'far' : 'triple' }); g.shots.push({ x: q.c, y: cy, to: k, look: alt ? 'far' : top ? 'triple' : undefined, heavy: alt, bright: paired(q, 'eyes'), lucky: paired(q, 'lucky'), d: M.power * p * (alt ? best(g).far : top ? best(g).three : m.level > 1 ? .75 : 1) * (1 + .2 * (g.up.paws || 0)) }); did = true; m.face = k.x < q.c ? -1 : 1; }
+      for (const k of near.slice(0, alt ? 2 : m.level)) { if (alt || top) say(g, 'show3', { c: q.c, r: q.r, x: k.x, y: k.y, look: alt ? 'far' : 'triple' }); g.shots.push({ x: q.c, y: cy, to: k, clay: wears(g, 2, 'clay'), skip: wears(g, 2, 'skip'), look: alt ? 'far' : top ? 'triple' : undefined, heavy: alt, bright: paired(q, 'eyes'), lucky: paired(q, 'lucky'), d: M.power * p * (alt ? best(g).far : top ? best(g).three : m.level > 1 ? .75 : 1) * (1 + .2 * (g.up.paws || 0)) }); did = true; m.face = k.x < q.c ? -1 : 1; }
     }
     if (m.kind === 3) { const pay = harvest(g, q), was = tired(g); g.dug += pay; if (!was && tired(g)) say(g, 'tired', {}); earn(g, pay); if (alt) g.charge = Math.min(1, g.charge + .06); did = true; say(g, 'grow', { c: q.c, r: q.r, pay }); }
     if (m.kind === 9) { const n = [-1, 1].map(s => rollWay(g, q, s)), go = top ? [-1, 1].filter((s, i) => n[i]) : n[0] + n[1] ? [n[1] >= n[0] ? 1 : -1] : [], chain = { n: 0 }; for (const s of go) { did = true; m.face = s; g.rocks.push({ x: q.c, y: q.r + .22, r: q.r, roll: s, v: 0, d: M.power * p * (1 + .2 * (g.up.boulder || 0)), met: {}, big: m.level - 1, bounce: paired(q, 'skittle'), chain, look: top ? 'twin' : undefined }); } if (did) say(g, 'roll', { c: q.c, r: q.r }); }
-    if (m.kind === 4) { const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m, g)); if (near.length) { did = true; say(g, 'ring', { c: q.c, r: q.r, wide: alt, reach: reachOf(m, g) }); for (const k of near) { hurt(g, k, M.power * p, true); k.slow = alt ? best(g).slow : 1; if (!k.fall && !k.boss) k.y = Math.max(-.5, k.y - (top ? 1.15 : .45 + .15 * Math.min(2, m.level))); } } }
+    if (m.kind === 4) { const near = g.critters.filter(k => !k.fall && k.y > -.4 && Math.hypot(k.x - q.c, k.y - cy) < reachOf(m, g)), close = o => Math.hypot(o.c - q.c, o.r - q.r) < reachOf(m, g), woken = near.length && wears(g, 4, 'sun') ? g.cells.flat().filter(o => o && o.mate && o !== q && close(o)) : [], iced = wears(g, 4, 'sun') ? g.cells.flat().filter(o => o && o.mate && o.mate.ice > 0 && close(o)) : [], torn = wears(g, 4, 'sun') ? g.webs.filter(w => w.hp > 0 && close(w)) : []; for (const o of woken) o.mate.wait -= BEAT * Gear.WAKE; if (woken.length) say(g, 'sunny', { at: woken.map(o => [o.c, o.r]) }); for (const o of iced) thaw(g, o.c, o.r); for (const w of torn) tear(g, w, 1); if (near.length || iced.length || torn.length) { did = true; say(g, 'ring', { c: q.c, r: q.r, wide: alt, reach: reachOf(m, g) }); for (const k of near) { hurt(g, k, M.power * p, true); k.slow = alt ? best(g).slow : 1; if (wears(g, 4, 'hush')) { if (k.biting && !(k.hush > 0)) say(g, 'hush', { x: k.x, y: k.y }); k.hush = Gear.HUSH; } if (!k.fall && !k.boss) k.y = Math.max(-.5, k.y - (top ? 1.15 : .45 + .15 * Math.min(2, m.level))); } } }
     if (m.kind === 5) for (const w of g.webs) if (w.hp > 0 && Math.hypot(w.c - q.c, w.r - q.r - .3) < 1.75) { did = true; say(g, 'burn', { c: q.c, r: q.r, x: w.c, y: w.r }); tear(g, w, 1); break; }
     if (m.kind === 5) { const near = g.critters.filter(k => !k.fall && k.y > -.5 && Math.hypot(k.x - q.c, k.y - cy) < 1.75).sort((a, b) => lit(b) - lit(a) || b.y - a.y).slice(0, top ? 4 : 2); if (near.length) { did = true; for (const k of near) { say(g, 'burn', { c: q.c, r: q.r, x: k.x, y: k.y }); hurt(g, k, M.power * p * (paired(q, 'scorch') ? extra(g).scorch : 1), true); if (alt) { k.burn = 3; k.sear = M.power * p * .3; k.blue = true; } } } }
     if (m.kind === 6) { // drags the highest critters nearby into its own column, unless stone is in the way there
@@ -585,9 +587,9 @@ function climb(g, k) {
   if (k.held > 0 && !k.push) { k.held -= DT; return; }
   if (k.push) { const d = Math.sign(k.push) * Math.min(Math.abs(k.push), 4 * DT); k.x = Math.max(0, Math.min(COLS - 1, k.x + d)); k.push -= d; if (Math.abs(k.push) < 1e-6) { k.push = 0; if (!K.fly) k.x = Math.round(k.x); } return; }
   if (k.leap > 0) { const d = Math.min(k.leap, 2.6 * DT); k.leap -= d; k.y += d; return; }
-  if (K.swell && k.max < k.start * 3.2) { const d = k.start * K.swell * DT; k.max += d; k.grip += d; }
-  if (K.mend && (k.mend -= DT) <= 0) { k.mend = 1; let any = false; for (const o of g.critters) if (o !== k && !o.fall && o.grip < o.max && Math.hypot(o.x - k.x, o.y - k.y) < 1.6) { o.grip = Math.min(o.max, o.grip + K.mend * k.start / K.grip * (o.boss ? 2 : 1)); any = true; } if (any) say(g, 'mend', { x: k.x, y: k.y }); }
-  const v = k.speed * (k.slow ? .45 : 1) * DT, ram = K.ram || k.type === 'n' && g.dares.includes('eat');
+  if (K.swell && !(k.clay > 0) && k.max < k.start * 3.2) { const d = k.start * K.swell * DT; k.max += d; k.grip += d; }
+  if (K.mend && !(k.clay > 0) && (k.mend -= DT) <= 0) { k.mend = 1; let any = false; for (const o of g.critters) if (o !== k && !o.fall && !(o.clay > 0) && o.grip < o.max && Math.hypot(o.x - k.x, o.y - k.y) < 1.6) { o.grip = Math.min(o.max, o.grip + K.mend * k.start / K.grip * (o.boss ? 2 : 1)); any = true; } if (any) say(g, 'mend', { x: k.x, y: k.y }); }
+  const v = k.speed * (k.slow ? .45 : 1) * (k.clay > 0 ? Gear.STICK : 1) * DT, ram = K.ram || k.type === 'n' && g.dares.includes('eat');
   if (K.fly) { k.y += v; k.x = Math.max(0, Math.min(COLS - 1, k.x + Math.sin(g.time * 1.6 + k.id) * .9 * DT)); return; }
   if (!k.boss && !k.push) for (const w of g.webs) if (w.hp > 0 && Math.abs(k.x - w.c) < .12 && k.y >= w.r - .32 && k.y < w.r + .25 && !(k.rode && k.rode[w.id]) && !(cell(g, w.c + w.dir, w.r) || {}).stone) { k.rode = { ...k.rode, [w.id]: 1 }; k.x = w.c; k.push = w.dir; k.to = null; w.hurt = 0; say(g, 'swing', { c: w.c, r: w.r, dir: w.dir }); return; }
   if (K.weave) knit(g, k); else if (K.boil) grumble(g, k); else if (K.frost) breath(g, k); else if (K.boss) gaze(g, k);
@@ -596,7 +598,7 @@ function climb(g, k) {
   if (q && low && q.stone && K.hop) { k.leap = 1.15; say(g, 'hop', { x: k.x, y: k.y }); touch(g, q, k); return; }
   if (q && low && q.stone && !ram) { const c2 = wayRound(g, k, r); if (c2 !== null) { k.to = c2; if (k.touched !== q.stone) { k.touched = q.stone; g.tally.turned = (g.tally.turned || 0) + 1; say(g, 'turn', { c: q.c, r, to: c2, x: k.x, y: k.y, mine: !!q.stone.mine }); touch(g, q, k); } return; } }
   if (q && (low && q.stone || q.mate && !q.stone && k.y < r + .55)) {
-    k.biting = true; k.at = q; k.wait -= DT; if (k.wait <= 0) { k.wait = .5; say(g, 'bite', { c: q.c, r: q.r, stone: !!q.stone }); if (q.stone) { touch(g, q, k); if (k.fall) return; } hitCell(g, q, nip(g, q, k)); } return;
+    k.biting = true; k.at = q; if (k.hush > 0) return; k.wait -= DT; if (k.wait <= 0) { k.wait = .5; say(g, 'bite', { c: q.c, r: q.r, stone: !!q.stone }); if (q.stone) { touch(g, q, k); if (k.fall) return; } hitCell(g, q, nip(g, q, k)); } return;
   }
   k.y += v; if (K.pinch && Math.floor(k.y) > k.high) { k.high = Math.floor(k.y); const n = Math.min(g.coins, PINCH.take(g.wave)); if (n > 0) { g.coins -= n; k.sack += n; say(g, 'pinch', { x: k.x, y: k.y, n }); } }
 }
@@ -641,7 +643,7 @@ function gaze(g, k) { // the boss picks a mate, warns, then turns it to stone
 const bounce = (g, f, v, side) => { f.v = v; f.dx = (side || (g.rand() < .5 ? -1 : 1)) * (.9 + g.rand() * .6); };
 function critters(g) {
   for (const k of g.critters) {
-    k.hit += DT; if (k.mark > 0) k.mark -= DT;
+    k.hit += DT; if (k.mark > 0) k.mark -= DT; if (k.clay > 0) k.clay -= DT; if (k.hush > 0) k.hush -= DT;
     if (!k.fall && k.burn > 0) { const n = Math.ceil(k.burn * 2); k.burn -= DT; if (Math.ceil(k.burn * 2) < n) { say(g, 'sear', { x: k.x, y: k.y }); hurt(g, k, k.sear, true); } }
     if (!k.fall) { climb(g, k); if (k.y >= ROWS) { k.gone = true; if (CRITTERS[k.type].pinch) { say(g, 'fled', { x: k.x, n: k.sack }); continue; } const from = k.early || g.wave; if (from < 3 && !k.boss && (k.early ? g.lost >= from : g.lost === from)) { say(g, 'spare', { x: k.x }); continue; }   // the first two waves can only put out one lantern each, even if the third is called early, so one open column can't end a run. A boss is never let off
       g.lost = from; const took = k.boss && !k.small && lenient(g, k) ? Math.min(MERCY.cost, Math.max(1, g.lights - MERCY.leave)) : 0, n = took || (k.small ? SMALL.out : k.boss ? 99 : 1); g.lights = Math.max(g.lesson ? 1 : 0, g.lights - n); g.leaks.push({ type: k.type, c: Math.round(k.x), open: !guarded(g, Math.round(k.x), k.type === 'm'), ...k.small && { small: true }, ...took && { took } }); if (took && g.lights) g.tally.mercy = (g.tally.mercy || 0) + 1; say(g, 'leak', { x: k.x, type: k.type, small: k.small, ...k.came && { came: k.came }, ...took && { took } }); } continue; }
@@ -664,18 +666,19 @@ function missiles(g) {
     b.v += 20 * DT; const y0 = b.y; b.y -= b.v * DT; for (const w of g.webs) if (w.c === Math.round(b.x) && y0 > w.r && b.y <= w.r && !b.met['w' + w.id]) { b.met['w' + w.id] = 1; tear(g, w, Math.max(1, b.big)); if (w.hp > 0) { b.y = -9; say(g, 'caught', { c: w.c, r: w.r }); } }
     if (b.y < -5) continue;
     const row = Math.floor(b.y - .45) + 1, q = cell(g, b.x, row);
+    if (b.mortar && q && q.stone && y0 > row + .45 && b.y <= row + .45 && q.stone.hp < q.stone.max) { q.stone.hp = Math.min(q.stone.max, q.stone.hp + q.stone.max * Gear.MEND); say(g, 'patch', { c: q.c, r: q.r }); }
     if (!b.split && q && q.stone && q.stone.look === 0 && y0 > row + .45 && b.y <= row + .45) {   // Tuff's stone breaks a boulder into the columns beside it
       const d = b.d * .6 * might(q.stone); b.split = true; b.d *= .6; b.big = 0; q.stone.act = 0; say(g, 'split', { c: q.c, r: q.r });
-      for (const s of [-1, 1]) if (b.x + s >= 0 && b.x + s < COLS) born.push({ x: b.x + s, y: b.y, v: 2, d, met: {}, big: 0, chain: b.chain, split: true });
+      for (const s of [-1, 1]) if (b.x + s >= 0 && b.x + s < COLS) born.push({ x: b.x + s, y: b.y, v: 2, d, mortar: b.mortar, met: {}, big: 0, chain: b.chain, split: true });
     }
     for (const k of g.critters) if (!k.fall && k.type !== 'm' && !b.met[k.id] && Math.abs(k.x - b.x) < .55 && k.y < y0 + .3 && k.y > b.y - .3) { b.met[k.id] = 1; hurt(g, k, b.d, true, b.chain); if (!b.keep) b.d *= .8; }
   }
   g.rocks = g.rocks.filter(b => b.y > -1.2).concat(born);
-  for (const s of g.shots) {
+  const hop = []; for (const s of g.shots) {
     if (s.to.gone || s.to.fall) { s.done = true; continue; } const dx = s.to.x - s.x, dy = s.to.y - s.y, d = Math.hypot(dx, dy), v = 11 * DT;
-    if (d <= v) { s.done = true; if (s.bright) light(g, s.to, extra(g).secs, extra(g).eyes); hurt(g, s.to, s.d, !!s.heavy); if (s.lucky && s.to.fall) { const pay = CRITTERS[s.to.type].pay * extra(g).lucky; earn(g, pay); say(g, 'lucky', { x: s.to.x, y: s.to.y, pay }); } say(g, 'tick', { x: s.to.x, y: s.to.y, armour: s.to.type === 'h' }); } else { s.x += dx / d * v; s.y += dy / d * v; }
+    if (d <= v) { s.done = true; if (s.clay) { if (!(s.to.clay > 0) && (CRITTERS[s.to.type].swell || s.to.grip < s.to.max)) say(g, 'clay', { x: s.to.x, y: s.to.y }); s.to.clay = Gear.CLAY; } if (s.skip) { const o = g.critters.filter(o => o !== s.to && !o.fall && !o.rush && o.y > -.4 && Math.hypot(o.x - s.to.x, o.y - s.to.y) < Gear.HOP).sort((a, b) => Math.hypot(a.x - s.to.x, a.y - s.to.y) - Math.hypot(b.x - s.to.x, b.y - s.to.y))[0]; if (o) hop.push({ x: s.to.x, y: s.to.y, to: o, heavy: s.heavy, d: s.d * Gear.SKIP }); } if (s.bright) light(g, s.to, extra(g).secs, extra(g).eyes); hurt(g, s.to, s.d, !!s.heavy); if (s.lucky && s.to.fall) { const pay = CRITTERS[s.to.type].pay * extra(g).lucky; earn(g, pay); say(g, 'lucky', { x: s.to.x, y: s.to.y, pay }); } say(g, 'tick', { x: s.to.x, y: s.to.y, armour: s.to.type === 'h' }); } else { s.x += dx / d * v; s.y += dy / d * v; }
   }
-  g.shots = g.shots.filter(s => !s.done);
+  g.shots = g.shots.filter(s => !s.done).concat(hop);
 }
 function step(g) {
   if (g.over || g.hold) return; g.time += DT;
