@@ -600,7 +600,7 @@ Object.assign(Sound, {
     if (name.startsWith('duo-')) { const id = name.slice(4); if (!DUO[id]) name = 'duo'; else { if (!on.sound || now - (last[name] || -9) < .4) return 0; last[name] = now; const s = duet(id, keyShift()), len = DUO[id][0]; dip(.42, now, len * .8); const late = o.land && LANDS[id] ? o.land - LANDS[id] : 0, src = late < -.02 ? { x: ends(s.x.slice(Math.floor(-late * SR)), .012, .01) } : s; fire(buffer(src), 1, bus.fx, { pan: (o.pan || 0) * .5, at: now + Math.max(0, late) }); return len; } }
     if (name === 'knot-hit' || name === 'knot-gone') name += '-' + (FX['knot-hit-' + o.of] ? o.of : 'root');
     const big = [0, 1, 2, 3][clamp(o.n | 0 || 1, 1, 3)];
-    if (o.foe && KINDS[o.foe] || o.foe && GUARDS[o.foe]) { const f = o.foe, g = GUARDS[f];
+    if (o.foe && (KINDS[o.foe] || GUARDS[o.foe] || o.foe === 'last-knot')) { const f = o.foe === 'last-knot' ? 'root' : o.foe, g = GUARDS[f];
       if (g && prey && name === 'wake') { prey.woke = 1; prey.from = null; } if (g && name === 'big-down') prey = null;
       if (name === 'wake') return g ? emit('wake-' + f, now, o) : 0; if (name === 'elite' && g) { if (BIG[track]) stage++; return emit('turn-' + f, now, o); } if (name === 'big-down' && g) { calmed(f, now); emit(name, now, o); return emit('rest-' + f, now + .35, extra && extra.name === 'rest' ? Object.assign({}, o, { key: () => f === 'bell' ? extra.key + 3 : extra.key }) : o); }
       if (name === 'spot') { if (g || now - arrived < .16) return 0; const r = emit('foe-' + f, now, o); if (r) arrived = now; return r; }
