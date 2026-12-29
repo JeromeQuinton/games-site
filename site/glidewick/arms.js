@@ -20,6 +20,8 @@ const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const val = (S, k, d) => S.foes && k in S.foes ? S.foes[k] : d, put = (S, k, v) => { S.foes = Object.assign({}, S.foes, { [k]: v }); };
 // Which go the Lampeater is on, and how far into it.
 const leg = (S, o) => { const u = S.x - o.x; return { n: clamp(Math.floor(u / LEG), 0, 2), u: u - clamp(Math.floor(u / LEG), 0, 2) * LEG, all: u }; };
+// What it does on this go: 0 hovers, 1 charges, 2 goes to ground. And how many hits that go takes.
+const doing = (C, n) => C.goes ? C.goes[n] : n, tough = (C, n) => Math.max(1, Math.round(EATER[doing(C, n)] * (C.hard || 1)));
 const beaten = (S, i, n) => val(S, 'e' + i + n, 0) === 1;
 // Where a shadow is while you are at S.x. null: not here.
 function at(S, C, o, i) {
@@ -30,19 +32,19 @@ function at(S, C, o, i) {
   if (u < -2 || u > LEG * 3 + 10) return null; const q = leg(S, o), v = q.u, hurt = beaten(S, i, q.n) ? ease((S.x - val(S, 'x' + i + q.n, S.x)) / 9) : 0, gone = q.all > LEG * 3 - 8 ? ease((q.all - LEG * 3 + 8) / 14) : 0;
   // It backs off between goes, and when a go is won.
   const away = Math.max(hurt, gone, 1 - ease(v / 14), ease((v - LEG + 8) / 8)); let d = 13, h = 3.2;
-  if (q.n === 0) h = 3.3 + 1.6 * Math.sin(v * .11);
-  else if (q.n === 1) { const c = (1 - Math.cos((v - 14) * .26)) / 2; d = v < 14 ? 13 : 13 - 13.4 * c * c; h = 2.2; }
+  const m = doing(C, q.n); if (m === 0) h = 3.3 + 1.6 * Math.sin(v * .11);
+  else if (m === 1) { const c = (1 - Math.cos((v - 14) * .26)) / 2; d = v < 14 ? 13 : 13 - 13.4 * c * c; h = 2.2; }
   else { d = 7.5 + 2.2 * Math.sin(v * .14); h = 2; }
-  const x = S.x + d + away * 17; return { x, y: ground(C, x) - h - away * 5, out: away > .55, n: q.n };
+  const x = S.x + d + away * 17; return { x, y: ground(C, x) - h - away * 5, out: away > .55, n: q.n, m };
 }
 // Balls of dark, rolled at you along the road. Where each meets you is fixed.
 function balls(S, C, o, i, far = 0) {
   const out = [], u = S.x - o.x, add = (X, key) => { const d = X - S.x; if (d < (far ? -4 : -1) || d > BALL.tell || val(S, key, 0)) return; out.push({ X, key, d, live: d <= BALL.from }); };
-  if (o.k === 'caster') { for (let n = 0, X = 24; X < o.len; n++, X += 19) if (u > X - BALL.tell - 1 && u < X + 5) add(o.x + X, 'b' + i + n); }
-  else if (o.k === 'eater') { const q = leg(S, o); if (q.n !== 1 && !beaten(S, i, q.n)) for (let n = 0, X = q.n ? 34 : 30; X < LEG - 12; n++, X += q.n ? 21 : 19) add(o.x + q.n * LEG + X, 'b' + i + q.n + n); }
+  if (o.k === 'caster') { for (let n = 0, X = 24; X < o.len; n++, X += 19 / Math.max(1, C.hard || 1)) if (u > X - BALL.tell - 1 && u < X + 5) add(o.x + X, 'b' + i + n); }
+  else if (o.k === 'eater') { const q = leg(S, o), m = doing(C, q.n), far = 1 / Math.max(1, C.hard || 1); if (m !== 1 && !beaten(S, i, q.n)) for (let n = 0, X = m ? 34 : 30; X < LEG - 12; n++, X += (m ? 21 : 19) * far) add(o.x + q.n * LEG + X, 'b' + i + q.n + n); }
   for (const b of out) { const x = S.x + b.d * (1 + BALL.pace), p = at(S, C, o, i), k = clamp(b.d / BALL.from, 0, 1); b.x = x; const g = ground(C, x) - .9; b.y = p ? g + (p.y - g) * k * k * k : g; } return out;
 }
-const grown = (S, k) => S.grow ? S.grow[k] || 0 : 0, full = (S, k) => grown(S, k) ? KIND[k].more : KIND[k].full, ROLL = { speed: 24, reach: 20 };
+const grown = (S, k) => S.grow ? S.grow[k] || 0 : 0, full = (S, k) => { const n = grown(S, k) ? KIND[k].more : KIND[k].full; return !S.hard || S.hard === 1 ? n : Math.max(3, Math.round(n / S.hard)); }, ROLL = { speed: 24, reach: 20 };
 function drop(S) { S.arm = 0; S.amt = 0; S.slam = 0; }
 function grant(S, k) { S.arm = k; S.amt = full(S, k); S.slam = 0; S.hot = 0; S.armT = S.t; S.used = Object.assign({}, S.used, { [k]: 1 }); }
 function spend(S, n) { S.amt -= n; if (S.amt <= .001) { const k = S.arm; drop(S); S.ev.push(['armout', k]); } }
@@ -54,7 +56,7 @@ function strike(S, C, i, how, n = 1) {
   const o = C.items[i], p = at(S, C, o, i); if (!p || p.out) return false;
   if (FOE[o.k].hard && how === 'arrow') { S.ev.push(['glance', i, p]); return true; }
   if (o.k === 'eater') {
-    if (beaten(S, i, p.n)) return false; const key = 'h' + i + p.n, hp = val(S, key, EATER[p.n]) - n; put(S, key, hp); addFlow(S, .5); if (hp > 0) { S.ev.push(['struck', i, p]); return true; }
+    if (beaten(S, i, p.n)) return false; const key = 'h' + i + p.n, hp = val(S, key, tough(C, p.n)) - n; put(S, key, hp); addFlow(S, .5); if (hp > 0) { S.ev.push(['struck', i, p]); return true; }
     put(S, 'e' + i + p.n, 1); put(S, 'x' + i + p.n, S.x); S.eaten = (S.eaten || 0) + 1; const full = S.lights >= S.G.cap; if (!full) S.lights++; S.motes += 10; addFlow(S, 2); S.ev.push(['lamp', i, { x: p.x, y: p.y, n: S.eaten, full }]); if (S.eaten === 3) S.ev.push(['eaterdone', i, p]); return true;
   }
   const hp = val(S, 'h' + i, o.hp) - n; if (hp <= 0) free(S, C, i, how); else { put(S, 'h' + i, hp); S.ev.push(['struck', i, p]); } return true;
@@ -65,7 +67,7 @@ function burn(S, C, a, b) { for (const j of [a, b]) for (const i of near(C, j).i
 
 // Once a step, before the courier moves.
 function tick(S, C) {
-  const down = S.down, press = down && !S.adown, let_go = !down && S.adown; S.adown = down;
+  S.hard = C.hard; const down = S.down, press = down && !S.adown, let_go = !down && S.adown; S.adown = down;
   if (S.mode !== 'run') { if (S.arm) drop(S); S.shots = null; S.hot = 0; return; }
   const air = S.on < 0 && !S.ride && !S.carry && !S.swing && S.rope < 0;
   if (S.arm === 1 && let_go && !S.ride && S.amt >= 1 && S.t - (S.shotT || -9) > .3 /* a moment to draw again, so drumming the screen is no use */) { S.shots = (S.shots || []).concat({ t: 'arrow', x: S.x + 1, y: S.y - 1.3, x0: S.x, h: ground(C, S.x) - S.y + 1.3 }); S.ev.push(['shoot']); S.amt--; S.shotT = S.t; }
@@ -114,5 +116,5 @@ function meet(S, C) {
 // Makes a finished course into one with weapons and shadows.
 function finish(C) { C.foes = C.items.map((o, i) => o.t === 'foe' ? i : -1).filter(i => i >= 0); C.rockets = C.rockets || []; C.arms = 1; C.tick = tick; return C; }
 const tally = (S, C) => { const n = C.foes.filter(i => C.items[i].k !== 'eater'); return { freed: n.filter(i => S.got[i] === 1).length, all: n.length, eater: C.foes.some(i => C.items[i].k === 'eater'), lamps: S.eaten || 0 }; };
-root.Arms = { KIND, FOE, LEG, EATER, BALL, at, balls, ground, leg, beaten, val, spared, tick, finish, tally, clamp, full, grown };
+root.Arms = { KIND, FOE, LEG, EATER, BALL, at, balls, ground, leg, beaten, val, spared, tick, finish, tally, clamp, tough, doing, full, grown };
 })(globalThis);
