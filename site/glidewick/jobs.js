@@ -12,7 +12,7 @@ const JOBS = {
   wind: { who: 'Doctor Quill', kind: 'cure', n: 53, item: 'a cold flask', ask: 'It must arrive cold. The wind is behind you, mostly.', thanks: 'Still frosty. I had money on you.' },
   glass: { who: 'Ysolde', kind: 'show', n: 9, item: 'a very plain box', ask: 'It is only gloves. I just like to watch you from the balcony.', thanks: 'Ten out of ten. The gloves are also nice.' },
   star: { who: 'The Night Clerk', kind: 'glass', n: 1, item: 'a new lens', ask: 'For the big telescope. One knock and I am looking at nothing for a year.', thanks: 'There. That smudge? That is somewhere else entirely.' },
-  serpent: { who: 'Doctor Quill', kind: 'cure', n: 62, item: 'eel tonic', ask: 'For the big fellow, in fact. He has hiccups. You will notice.', thanks: 'Cured. The whole Pass slept through for the first time in a week.' },
+  serpent: { who: 'Doctor Quill', kind: 'cure', n: 62, item: 'eel tonic', ask: 'For the big one, in fact. She has hiccups. You will notice.', thanks: 'Cured. The whole Pass slept through for the first time in a week.' },
   tower: { who: 'Ysolde', kind: 'show', n: 9, item: 'a silk banner', ask: 'Fly it properly, all the way up. They will be watching from every window.', thanks: 'I have never heard glass applaud before.' },
   belt: { who: 'Gaffer Tull', kind: 'show', n: 6, item: 'his lucky spanner', ask: 'Shift starts when it gets here. Lads need cheering up, so make it good.', thanks: 'Whole floor stopped to look. Cost me an hour. Worth it.' },
   boom: { who: 'Ottoline', kind: 'glass', n: 1, item: 'a cake', ask: 'Through the cannons, yes. I did say it was a sturdy cake. It is not.', thanks: 'Not a crumb out of place. I shall pretend I was never worried.' },

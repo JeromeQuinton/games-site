@@ -1,14 +1,14 @@
 // Named moves: strings of different actions, spotted from what the rules report. Nothing here changes the ride.
 (function (root) {
 const LIST = [
-  { id: 'needle', name: 'Thread the Needle', how: 'Slip past a thorn or bell by a whisker, then land smoothly.', pay: 3 },
-  { id: 'silk', name: 'Silkskip', how: 'Bounce, glide, then land smoothly, all in one flight.', pay: 4 },
-  { id: 'song', name: 'Skipping Song', how: 'Three bounces in a row without touching the ground.', pay: 4 },
-  { id: 'gold', name: 'Goldthread', how: 'Three perfect moments, one soon after another.', pay: 5 },
-  { id: 'cloud', name: 'Cloudwalker', how: 'Use three different things in the air without landing: a bloom, a moth, wind, a line, a star post, a ring, a hoop.', pay: 6 },
-  { id: 'star', name: 'Star Dancer', how: 'Swing round two star posts without landing.', pay: 6, region: 1 },
-  { id: 'chase', name: 'Stormchaser', how: 'Two of cannon, lightning rod and magnet in one flight.', pay: 6, region: 2 },
-  { id: 'weave', name: 'Skyweaver', how: 'Five different actions in quick succession, with no hits or falls.', pay: 8 }
+  { id: 'needle', name: 'Thread the Needle', how: 'Slip past a thorn or bell by a whisker, then land smoothly.', did: 'A whisker past a thorn, then a smooth landing.', pay: 3 },
+  { id: 'silk', name: 'Silkskip', how: 'Bounce, glide, then land smoothly, all in one flight.', did: 'A bounce, a glide and a smooth landing.', pay: 4 },
+  { id: 'song', name: 'Skipping Song', how: 'Three bounces in a row without touching the ground.', did: 'Three bounces without touching the ground.', pay: 4 },
+  { id: 'gold', name: 'Goldthread', how: 'Three perfect moments, one soon after another.', did: 'Three perfect moments close together.', pay: 5 },
+  { id: 'cloud', name: 'Cloudwalker', how: 'Use three different things in the air without landing: a bloom, a moth, wind, a line, a star post, a ring, a hoop.', did: 'Three different things in one flight.', pay: 6 },
+  { id: 'star', name: 'Star Dancer', how: 'Swing round two star posts without landing.', did: 'Round two star posts in one flight.', pay: 6, region: 1 },
+  { id: 'chase', name: 'Stormchaser', how: 'Two of cannon, lightning rod and magnet in one flight.', did: 'Two machines in one flight.', pay: 6, region: 2 },
+  { id: 'weave', name: 'Skyweaver', how: 'Five different actions in quick succession, with no hits or falls.', did: 'Five different actions in quick succession.', pay: 8 }
 ];
 const AIR = new Set(['bloom', 'moth', 'wind', 'line', 'post', 'ring', 'cannon', 'bolt', 'magnet', 'hoop']), NAME = { bounce: 'bloom', stomp: 'moth', tail: 'wind', draft: 'wind', ring: 'ring', boom: 'cannon', strike: 'bolt', stick: 'magnet', hoop: 'hoop', skim: 'skim', clean: 'clean', perfect: 'perfect', gust: 'gust', launch: 'launch' };
 let air, posts, bounces, glide, glid, needle, golds, chain, off;

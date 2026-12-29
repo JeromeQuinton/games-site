@@ -263,7 +263,7 @@ const items = {
 };
 
 // ---- Candlemere, the town on the still lake
-const steps = [[3, 'First candle', 'Perrin lit the first candle in nine years.'], [7, 'Lamp boats', 'The lamp boats are out on the lake.'], [11, 'Chime house', 'The chime house rings the hours.'], [16, 'Soup kitchen', 'Everyone is talking over the soup.'], [21, 'Pale orchard', 'The pale orchard is humming.'], [26, 'Firefly school', 'The fireflies are taking pupils.'], [31, 'Choir', 'The choir remembered all the words.'], [36, 'Hollow', 'Hollow came down to drink.']];
+const steps = [[3, 'First candle', 'Perrin lit the first candle in nine years.'], [7, 'Lamp boats', 'The lamp boats are out on the lake.'], [11, 'Chime house', 'It rings the hours, and a few extra.'], [16, 'Soup kitchen', 'Everyone is talking over the soup.'], [21, 'Pale orchard', 'The pale orchard is humming.'], [26, 'Firefly school', 'The fireflies are taking pupils.'], [31, 'Choir', 'The choir remembered all the words.'], [36, 'Hollow', 'Hollow came down to drink.']];
 function village(g, W, full, H, time, total, pop) {
   const has = n => total >= steps[n][0], u = total / 36, s = Math.min(W, H * 1.5) / 30, k0 = g.createLinearGradient(0, 0, 0, H + 60); k0.addColorStop(0, mix('#1a1c3c', '#1c1250', u)); k0.addColorStop(.5, mix('#34385e', '#7a48b8', Math.min(1, u * 1.2))); k0.addColorStop(1, mix('#565c86', '#ffb8a0', Math.min(1, u * 1.4))); g.fillStyle = k0; g.fillRect(0, 0, W, full);
   const c = a => mix('#3c4068', a, Math.min(1, .34 + u * .8)); g.save(); g.translate(W / 2, H - s * 5.2); g.scale(s, s); g.lineCap = g.lineJoin = 'round';

@@ -461,6 +461,12 @@ const FX = {
   // A rocket that hit you: a dull bang and two notes down, where a smashed one rings upwards.
   struck: t => { duck(t, .35, .3); hit('kick', t, .42, .8, out); hiss(out, t, .3, .24, 1500, 'lowpass', 300); tone(out, 'triangle', 520, t, .26, .24, 110, 0, .003); [2, 0].forEach((c, i) => { const w = t + .12 + i * .13; tone(out, 'triangle', cn(c, w), w, .22, .13, 0, 1800, .004); }); },
   pop: t => { duck(t, .5, .2); tone(out, 'sine', 420, t, .07, .3, 1500, 0, .002); hiss(out, t, .05, .2, 2200); for (let i = 0; i < 4; i++) tone(out, 'sine', cn(6 - i, t) * 1.5, t + .05 + i * .035, .1, .07 - i * .01, cn(6 - i, t) * 1.9, 0, .003); const u = grid(t + .1, 2); ping(cn(3, u), u, .35, .11); },
+  // The postcard album. Paper first, then a little of the tune's own chord. A card slides in and is patted flat. A page is lifted and laid down. A kept card comes up on two soft bells.
+  // The prize waits for the card that won it to go in, so the two can be asked for together.
+  cardin: t => { hiss(out, t, .13, .2, 1500, 'bandpass', 4200); hit('wood', t + .13, .16, .8, out); tone(out, 'triangle', 420, t + .13, .07, .1, 300, 0, .002); [2, 4].forEach((c, i) => tone(out, 'sine', near1(cn(c, t + .17), 1100 + i * 350), t + .17 + i * .08, .3, .07, 0, 0, .003).connect(echo)); },
+  page: t => { hiss(out, t, .12, .22, 2600, 'bandpass', 5200); hiss(out, t + .09, .1, .28, 3600, 'bandpass', 1300); hit('wood', t + .17, .1, 1.3, out); },
+  cardout: t => { hiss(out, t, .08, .14, 1800, 'bandpass', 4800); [1, 3].forEach((c, i) => tone(out, 'sine', near1(cn(c, t), 880 + i * 330), t + .04 + i * .07, .42, .062 - i * .01, 0, 0, .006).connect(echo)); },
+  prize: t => { const u = t + .3; [2, 3, 4, 6].forEach((c, i) => { const w = u + i * .09, f = near1(cn(c, w), 780 + i * 260), last = i > 2; tone(out, 'triangle', f, w, last ? .75 : .2, .1, 0, 0, .003).connect(echo); tone(out, 'sine', f * 2, w, last ? .5 : .12, .035, 0, 0, .002); }); for (let i = 0; i < 4; i++) hiss(out, u + .3 + i * .07, .05, .035, 5200 + i * 500, 'bandpass'); },
   tap: t => tone(out, 'triangle', 700, t, .05, .1, 500), buy: t => [2, 4, 7, 9].forEach((d, i) => ping(k(d), t + i * .06, .25, .16)), grow: t => [0, 2, 4, 7, 9, 11, 14].forEach((d, i) => ping(k(d), t + i * .08, .8, .14))
 };
 // Outrun the Hush. It takes sound away: while it is close the song sinks under it and the drums thin out. pull is how far, from 0 to 1.
@@ -754,7 +760,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
     set(room.gain, before ? .8 + near2 * .8 : racing && !quietNow ? push < .1 ? CALM : LIFT : 1, before ? .15 : push > .1 ? .04 : .45);
     set(veil.frequency, lost ? 160 : back ? 500 : (moon ? 9000 : 18000) * (520 / 18000) ** Math.max(near, dim, pull * .75), back ? .05 : .09); set(hushG.gain, lost ? .5 : Math.max(near, pull * .7) * .45, .1);
     // The courier passes the place where a giant first shows, 31 before its stretch begins.
-    beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - 31; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); } }
+    beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - (C.giant.early || 34) + 3; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); } }
     const giant = !C.daily && root.Giants && root.Giants.find && root.Giants.find(C); if (giant && S.mode === 'run' && S.x - px < 3) { const x = giant[1] - 5.4; if (px <= x && S.x > x) root.Sound.play(giant[0]); }
     if (S.ev) for (const e of S.ev) if (e[0] === 'strike' && C.items[e[1]] && C.items[e[1]].heart) root.Sound.play('thrum');
     let close = false; if (S.mode === 'run' && !S.ride && S.x > px && S.x - px < 3) for (const i of root.Core.near(C, S.x).items) {

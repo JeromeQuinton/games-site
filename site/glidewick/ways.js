@@ -6,8 +6,8 @@ const small = w => w.replace(/^The /, 'the ');
 // q: marks (0 to 3 held here), done (delivered), rush (null where there is none), night, job (null where there is none), race. seen: which ways have been looked at.
 function list(q) {
   const out = [{ id: 'day', name: '☀ Day', open: true, note: `${q.marks} of 3`, go: q.done ? 'Ride by day' : 'Ride' }];
-  if (q.rush) { const r = q.rush; out.push({ id: 'rush', name: '» Rush', open: r.open, fresh: r.open && !r.seen, note: !r.open ? 'Locked' : r.time ? r.time : 'Untried', go: r.open ? 'Ride the Rush' : 'Rush is locked', tried: !!r.time, head: r.open ? 'The same road, faster' : here, text: r.open ? `${FAST} It keeps its own best time.` : `Then ride it faster. ${FAST}` }); }
-  { const n = q.night, left = 2 - q.marks; out.push({ id: 'night', name: '☾ Night', open: n.open, fresh: n.open && !n.seen, note: !n.open ? `${left} to go` : n.moon ? 'Won ✓' : n.time ? n.time : 'Untried', go: n.open ? 'Ride at night' : 'Night is locked', tried: !!n.time, head: n.open ? 'The same road in the dark' : `Opens with ${left === 1 ? 'one more mark' : 'two marks'} on this course`, text: n.open ? `${DARK} Bring 3 lights home for the moon mark.` : `The same road in the dark. ${DARK}` }); }
+  if (q.rush) { const r = q.rush; out.push({ id: 'rush', name: '» Rush', open: r.open, fresh: r.open && !r.seen && !r.time, note: !r.open ? 'Locked' : r.time ? r.time : 'Untried', go: r.open ? 'Ride the Rush' : 'Rush is locked', tried: !!r.time, head: r.open ? 'The same road, faster' : here, text: r.open ? `${FAST} It keeps its own best time.` : `Then ride it faster. ${FAST}` }); }
+  { const n = q.night, left = 2 - q.marks; out.push({ id: 'night', name: '☾ Night', open: n.open, fresh: n.open && !n.seen && !n.time, note: !n.open ? `${left} to go` : n.moon ? 'Won ✓' : n.time ? n.time : 'Untried', go: n.open ? 'Ride at night' : 'Night is locked', tried: !!n.time, head: n.open ? 'The same road in the dark' : `Opens with ${left === 1 ? 'one more mark' : 'two marks'} on this course`, text: n.open ? `${DARK} Bring 3 lights home for the moon mark.` : `The same road in the dark. ${DARK}` }); }
   if (q.job) { const j = q.job; out.push({ id: 'job', name: '✉ Job', open: j.open, fresh: j.open && !j.seen, note: !j.open ? 'Locked' : j.n ? 'Done ✓' : 'Waiting', go: j.open ? `Meet ${small(j.who)}` : 'Job is locked', who: j.open ? j.who : '', head: j.open ? `${j.who} needs ${j.item}` : here, text: j.open ? `${j.kind}. Pays ${j.n ? '20 sparks now.' : '80 sparks.'}` : `${j.who} will need ${j.item}.` }); }
   { const r = q.race, n = r.names.length, all = r.names.map((w, k) => k && k === n - 1 ? 'or ' + w : w).join(n > 2 ? ', ' : ' '); out.push({ id: 'race', name: '⚑ Race', open: true, fresh: r.fresh, note: !q.done ? 'A friend' : `${r.beaten} of ${r.of} won`, go: q.done ? 'Choose a rival' : 'Race a friend', head: q.done ? 'Outrun the Hush' + (n ? `, or race ${all}` : ', or race a friend') : 'Race a friend here', text: q.done ? r.next ? `${r.next.name} turns up once ${r.next.from} courses are delivered.` : 'You can race a friend here too.' : 'Rivals come out once you have delivered this course.' }); }
   return out;
@@ -27,9 +27,9 @@ function leads(q) {
   if (q.safe) add(2, 'safe', `${q.safe} is safe`, 'The Hush has gone quiet.');
   if (q.turned) add(2, 'turned', 'You outran the Hush', 'It came back for you, and you kept ahead.');
   if (q.secret && q.first) add(2, 'secret', 'You found the way', `${q.name} was never meant to be crossed.`);
-  if (q.delivered === 1 && q.first) add(2, 'delivery', 'Your first delivery', slips > 2 ? `${num(slips)} slips, and you kept going.` : '');
+  if (q.delivered === 1 && q.first) add(2, 'delivery', 'Your first delivery', 'Every road has three marks to win. Marks bring prizes.');
   if (q.moon) add(2, 'moon', 'The moon mark is yours', 'Three lights home in the dark.');
-  if (q.fresh) add(2, 'newmove', `Your first ${q.fresh}`, 'It is in your move book now.');
+  if (q.fresh) add(2, 'newmove', `Your first ${q.fresh}`, q.did || 'It is in your move book now.');
   if (got(2) && !slips) add(2, 'clean', q.night ? 'Clean in the dark' : q.cleans === 1 ? 'Your first clean ride' : q.first ? 'A clean first delivery' : 'First clean ride here', 'No falls and no hits.');
   if (got(1) && q.time <= q.swift) add(2, 'express', 'Express mark earned', one(one(q.swift) - one(q.time)) ? `${say(one(q.swift) - one(q.time))} to spare.` : 'Only just.');
   // 3. Records.
@@ -40,7 +40,7 @@ function leads(q) {
   if (q.giant) add(4, 'giant', `You outran ${q.giant}`, 'It never touched you.');
   if (q.thief) add(4, 'thief', 'You caught the thief', 'That was worth 25 sparks.');
   if (q.streak > 2) add(4, 'streak', `${q.streak} perfect landings in a row`);
-  if (q.now && !slips && !got(2)) add(4, 'again', 'Clean from start to end', 'No falls and no hits.');
+  if (q.now && !slips && !got(2)) add(4, 'again', 'Clean from start to end', 'Nothing laid a finger on you.');
   if (q.practice && !slips) add(4, 'again', 'No slips at all');
   if (moves.length > 1) add(4, 'moves', `${num(moves.length)} named moves in one ride`);
   if (q.job === 'again') add(4, 'job', `Job done for ${small(q.who)}`);
@@ -57,7 +57,7 @@ function leads(q) {
   if (q.smooth > 4) add(5, 'smooth', `${q.smooth} smooth landings`);
   if (!q.falls && q.hits) add(5, 'feet', 'Not one fall', 'You were hit, but you stayed up.');
   if (q.air >= 3) add(5, 'air', `${q.air.toFixed(1)} seconds in the air`, 'That was your longest flight.');
-  add(5, 'home', 'You made it to the end', slips > 2 ? 'It was a rough road, and you kept going.' : '');
+  add(5, 'home', 'You made it to the end', slips > 2 ? 'That road argued the whole way. You won.' : '');
   return out.map((o, i) => [o, i]).sort((a, b) => a[0].rank - b[0].rank || a[1] - b[1]).map(o => o[0]);
 }
 // The one line that leads. used: the keys that led the last two rides, newest last. Something that led lately gives way, but a feat never gives way to something ordinary, and what the ride was for always leads.

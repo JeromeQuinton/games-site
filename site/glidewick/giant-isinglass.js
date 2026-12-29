@@ -2,7 +2,7 @@
 (function (root) {
 const { clamp } = root.Core, soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 // lift: the one high branch of this stretch runs from 427 to 453, just where her eye would be, so she ducks under it.
-root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, lift: x => -4.2 * soft((x - 419) / 10) * (1 - soft((x - 459) / 14)), call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
+root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, early: 47, v: 13.9, far: 19, back: 15, lift: x => -4.2 * soft((x - 419) / 10) * (1 - soft((x - 459) / 14)), call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
 if (!root.document) return;
 const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, { shine: halo, sight, reach } = root.GiantChase, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
 const DARK = '#12324f', BACK = '#1f6f96', SHINE = '#2fa9b8', BELLY = '#ffe3a6', GLOW = '#8ff5ff', MANE = ['#ff5d8f', '#ffb52e', '#5ff0d8', '#5fd8ff', '#c07bff'], LONG = 70;

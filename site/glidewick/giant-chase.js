@@ -2,9 +2,10 @@
 // Only Rush runs have them, so ordinary courses, recorded runs and ride codes never change. No clock and no randomness: the same presses always give the same ride.
 (function (root) {
 const { DT, hurt, addFlow, clamp } = root.Core;
+// early: how far before the stretch it is first seen a long way off. It is heard 3 later. Set so both come about three seconds before the roar: a faster road needs more.
 // from, to: the stretch. v: how fast the giant comes, before the course's own pace. far: the most it can fall behind. back: how far it drops after catching you.
 const CHASES = {
-  fall: { giant: 'mossback', region: 0, from: 326, to: 592, v: 12.8, far: 19, back: 15, call: 'Mossback is awake! Outrun her!', won: 'You outran Mossback! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Off she goes! No bumps next time wins a light' }
+  fall: { giant: 'mossback', region: 0, from: 326, to: 592, early: 41, v: 12.8, far: 19, back: 15, call: 'Mossback is awake! Outrun her!', won: 'You outran Mossback! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Off she goes! No bumps next time wins a light' }
 };
 // A thrown thorn leaves the giant THROW + LAND units before you reach it, and is on the road for the last LAND of them.
 // PACE, PULL, EASE: it hurries when it is far off and tires when it is close, so one good stretch never settles the chase and one slip never ends it.
@@ -62,9 +63,9 @@ function where(S, C) {
 }
 EXIT.mossback = (u, x0, y0, S, C) => { const Q = C.giant, x = mix(x0, Q.to + 122, u); return [x, y0 + Math.sin(clamp(u * 1.9, 0, 1) * Math.PI) * 17 - Math.max(0, u - .42) * 46, u < .5 ? .3 - u * .9 : -.32]; };
 // ---- seen first a long way off, about three seconds before the roar, so you know who is coming. Drawn in hundredths of the screen's width, in the colours of the distance.
-const COME = 34, haze = C => { const t = A.th(C.theme); return A.mix(t.far[2], t.far[1], .3); };
+const haze = C => { const t = A.th(C.theme); return A.mix(t.far[2], t.far[1], .3); };
 function herald(g, S, C, time) {
-  const Q = C.giant, f = FAR[Q.giant], v = (S.x - Q.from + COME) / (COME + (Q.linger || 4)); if (!f || S.big > 1 || v <= 0 || v >= 1) return;
+  const Q = C.giant, f = FAR[Q.giant], v = (S.x - Q.from + Q.early) / (Q.early + (Q.linger || 4)); if (!f || S.big > 1 || v <= 0 || v >= 1) return;
   const [L, R, T, B] = sight(g), k = (R - L) / 100; g.save(); g.translate(L, T); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; f(g, v, time, haze(C), (B - T) / k, C); g.restore(); g.globalAlpha = 1;
 }
 // Mist thrown up where something far away leaves the cloud or goes back into it.

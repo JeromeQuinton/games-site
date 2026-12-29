@@ -2,7 +2,7 @@
 // save.opens lists what has turned up. save.lately is the newest one, until it has been looked at. Nothing is ever taken off the list.
 (function (root) {
 const ALL = {
-  rush: ['Rush', 'Ride a road you know, faster, with rockets to dodge.'],
+  rush: ['Rush', 'Any road, faster, with rockets. It is up to you.'],
   race: ['Race', 'Outrun the Hush, or beat Brisk to the lamp posts.'],
   satchel: ['Your satchel', 'Spend your sparks on gear and scarves.'],
   night: ['Night rides', 'Two marks on a course let you ride it in the dark.'],

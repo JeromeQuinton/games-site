@@ -341,7 +341,7 @@ const items = {
 };
 
 // ---- Cinderwick, the forge town
-const steps = [[3, 'Furnace', 'The great furnace is burning again.'], [7, 'Arc lamps', 'The streets of Cinderwick are lit.'], [11, 'Clock tower', 'Ottoline has set the clock going.'], [16, 'Dumpling cart', 'Dumplings again, after eleven years.'], [21, 'Cable cars', 'The cable cars are running.'], [26, 'Lightning orchard', 'The lightning orchard is in flower.'], [31, 'Brass band', 'The brass band found its tubas.'], [36, 'Old Thrum', 'Old Thrum looks over the wall and waves.']];
+const steps = [[3, 'Furnace', 'It is burning again. Nobody needs a coat now.'], [7, 'Arc lamps', 'Every street is lit, even the ones that go in circles.'], [11, 'Clock tower', 'Ottoline has set the clock going.'], [16, 'Dumpling cart', 'Dumplings again, after eleven years.'], [21, 'Cable cars', 'One every six minutes, or so they say.'], [26, 'Lightning orchard', 'The lightning orchard is in flower.'], [31, 'Brass band', 'The brass band found its tubas.'], [36, 'Old Thrum', 'Old Thrum looks over the wall and waves.']];
 function village(g, W, full, H, time, total, pop) {
   const has = n => total >= steps[n][0], u = total / 36, s = Math.min(W, H * 1.5) / 30, sk = g.createLinearGradient(0, 0, 0, H + 60); sk.addColorStop(0, mix('#2c3050', '#3a1470', u)); sk.addColorStop(.55, mix('#565878', '#ff6a5c', Math.min(1, u * 1.2))); sk.addColorStop(1, mix('#8a86a0', '#ffd98a', Math.min(1, u * 1.4))); g.fillStyle = sk; g.fillRect(0, 0, W, full);
   const c = a => mix('#55587a', a, Math.min(1, .3 + u * .8)); g.save(); g.translate(W / 2, H - s * 5.2); g.scale(s, s); g.lineCap = g.lineJoin = 'round';
