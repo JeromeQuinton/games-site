@@ -41,10 +41,10 @@ const CRITTERS = {
   t: { name: 'Dangler', grip: 32, speed: .55, bite: 8, pay: 10, tether: true, tell: 'Danglers catch themselves on a thread the first time. Knock them off twice' },
   c: { name: 'Pinchpaw', grip: 46, speed: .5, bite: 6, pay: 10, pinch: true, tell: 'Pinchpaws steal coins at every ledge. Knock one off and you get them back, and half as much again' },
   q: { name: 'Nudgeling', grip: 170, speed: .5, bite: 7, pay: 10, nudge: true, tell: 'Nudgelings shove stone out of their way. The arrows show where it will go. Knock one off or tap it, and it lets go' },
-  W: { name: 'Loomlegs', grip: 840, speed: .2, bite: 50, pay: 140, ram: true, boss: true, weave: true, tell: 'Loomlegs hangs a web above itself that catches boulders. Hit it from the side, or tear the web with bigger rocks' },
+  W: { name: 'Loomlegs', grip: 840, speed: .2, bite: 50, pay: 140, ram: true, boss: true, weave: true, tell: 'Loomlegs hangs a web that catches boulders. Hit it from the side, or tear the web with bigger rocks' },
   Z: { name: 'Grumblepot', grip: 860, speed: .2, bite: 52, pay: 130, ram: true, boss: true, boil: true, tell: 'Grumblepot sets off the steam in your busiest column. Plug it with stone' },
   Y: { name: 'Brumble', grip: 900, speed: .2, bite: 50, pay: 140, ram: true, boss: true, frost: true, tell: 'Brumble freezes a whole row. Mates on stone are safe' },
-  B: { name: 'Stonegaze', grip: 820, speed: .2, bite: 55, pay: 120, ram: true, boss: true, tell: 'Stonegaze marks the nearest mate, then turns it to stone. Upgrade that mate to save it, or slam with it first' } };
+  B: { name: 'Stonegaze', grip: 820, speed: .2, bite: 55, pay: 120, ram: true, boss: true, tell: 'Stonegaze marks the nearest mate, then turns it to stone. Upgrade it first, or slam with it' } };
 // Which mates suit which critter, best first, and which are little use. Measured by test/match.js, which also checks them.
 const BADGES = { n: { best: [0, 9, 5] }, s: { best: [5, 9, 0] }, h: { best: [9, 0, 8], poor: [2] }, r: { best: [9, 0, 8] }, m: { best: [5, 2], poor: [0, 8, 9] }, d: { best: [0, 5, 2] }, j: { best: [9, 0, 8] }, p: { best: [9, 0, 5] }, i: { best: [9, 0, 8] }, x: { best: [0, 5, 8] }, f: { best: [0, 9, 5] }, o: { best: [9, 0, 8] }, t: { best: [9, 0, 5] }, c: { best: [0, 9, 8] }, q: { best: [0, 9, 8] }, W: { best: [8, 5] }, Z: { best: [8, 5] }, Y: { best: [5] }, B: { best: [8] } };
 // Ledges are listed from the lowest row up.
