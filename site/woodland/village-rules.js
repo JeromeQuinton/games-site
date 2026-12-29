@@ -121,7 +121,7 @@ function build(save, id) { const u = by(D.UPGRADES, id), v = own(save); if (!u |
 const canUndo = (save, u) => !D.UPGRADES.some(x => x.at === u.at && x.step > u.step && own(save).upgrades[x.id]);
 function unbuild(save, id) { const u = by(D.UPGRADES, id), v = own(save); if (!u || !v.upgrades[id] || !canUndo(save, u)) return false; delete v.upgrades[id]; if (u.need) add(save, u.need); return true; }
 const forgePrice = (save, n) => { const u = own(save).upgrades; return Math.max(1, Math.round(n * (u.anvil && own(save).struck !== (save.outings || 0) ? .5 : u.bellows ? 5 / 6 : 1))); };
-const count = { errands: save => Object.keys(own(save).errands).length, dishes: save => Object.keys(own(save).dishes).length, met: save => Object.keys(own(save).met).length, deep: save => { const b = (save.best || {}).deep; return +(typeof b === 'number' ? b : b && (b.depth || b.n)) || 0; }, wanted: save => Object.values(save.wanted || {}).filter(n => n > 0).length };
+const count = { errands: save => Object.keys(own(save).errands).length, dishes: save => Object.keys(own(save).dishes).length, met: save => Object.keys(own(save).met).length, deep: save => { const b = (save.best || {}).deep; return +(typeof b === 'number' ? b : b && (b.depth || b.n)) || 0; }, wanted: save => Object.values(save.wanted || {}).filter(n => n > 0).length, road: save => root.Road && root.Road.met ? root.Road.met(save).length : 0 };
 // Every ornament with where it stands with the player: mine, or how far along. Ones that need the Wanted board wait until there is one with enough faces on it.
 function ornaments(save) {
   const v = own(save), faces = root.Content && root.Content.wanted, many = faces ? Object.keys(faces).length : 0;

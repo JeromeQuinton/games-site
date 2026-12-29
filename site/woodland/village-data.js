@@ -89,7 +89,8 @@ const ORNAMENTS = [
   { id: 'moon-lamp', name: 'A moon on a stick', by: { deep: 9 }, how: 'Go deeper in the Deep Wood', line: 'For when the real one’s busy.' },
   { id: 'fox-statue', name: 'Sorrel, in stone', by: { wanted: 3 }, how: 'Catch faces from the Wanted board', line: 'Sorrel walks the long way round to avoid it.' },
   { id: 'bun-statue', name: 'The unknown bun', by: { wanted: 6 }, how: 'Catch faces from the Wanted board', line: 'Eaten in the line of duty.' },
-  { id: 'trophy-post', name: 'A post full of posters', by: { wanted: 9 }, how: 'Catch faces from the Wanted board', line: 'All caught. One’s asked for a copy.' }];
+  { id: 'trophy-post', name: 'A post full of posters', by: { wanted: 9 }, how: 'Catch faces from the Wanted board', line: 'All caught. One’s asked for a copy.' },
+  { id: 'merry-go-round', name: 'A small merry-go-round', by: { road: 12 }, how: 'Meet surprises on the road', line: 'Only five would fit. One insists it’s a statue.' }];
 // New coats for the houses on the hill. A tap in arranging gives the next one; the first is how they came.
 const COATS = [null, ['#FFF3D7', '#C9583F'], ['#CFE0F2', '#33506B'], ['#E3C6E0', '#7A3F6B'], ['#CFE0B0', '#3F7A4A'], ['#FFE1A3', '#B8582F'], ['#F7C6B6', '#8A2F4A'], ['#D8F0EA', '#2F6E72']];
 const FURNISH = [

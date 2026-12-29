@@ -6,6 +6,22 @@
 'use strict';
 const Content = root.Content = root.Content || {};
 
+// The page in the field guide: a name and a line for each one met, and where to look for the rest. In the order of Road.KINDS.
+Content.surprises = {
+  cart: { name: 'The runaway pie cart', line: 'There’s a carrot where the brake should be.', hint: 'Listen for wheels, and somebody shouting about pies.' },
+  ducks: { name: 'Three lost ducklings', line: 'They were never lost. You were late.', hint: 'Something small is waiting to be followed home. Look low.' },
+  hat: { name: 'A very fine hat', line: 'Eight fought over it. Nobody asked the hat.', hint: 'Where trouble is too busy fighting itself to notice you.' },
+  knight: { name: 'Prickle, a knight', line: 'Will fight anybody, and then ask if they’re all right.', hint: 'Standing very straight in the road, hoping to be asked.' },
+  star: { name: 'A fallen star', line: 'It made a wish on you. It won’t say what.', hint: 'When it all goes quiet, look up. Then take a step back.' },
+  wash: { name: 'The runaway washing', line: 'The sock led. The long johns say they were only following.', hint: 'Look for birds with sleeves. They aren’t birds.' },
+  toll: { name: 'The toll toad', line: 'The gate has no fence. Nobody likes to mention it.', hint: 'A very large hat, collecting. Carry ten buttons.' },
+  race: { name: 'The fastest snail', line: 'In training for years. Nearly at the end of the lane.', hint: 'Beside the road, stretching. You can’t tell which leg.' },
+  hiccups: { name: 'The house with hiccups', line: 'Very polite about it. It says pardon with the chimney.', hint: 'Listen for a front door that keeps jumping.' },
+  gnome: { name: 'Definitely a statue', line: 'It’s asked to be listed under “stone”.', hint: 'A statue with an itch. Go up quietly.' },
+  cloud: { name: 'A fallen cloud', line: 'Fell out of the sky. Would rather not discuss it.', hint: 'Low down on the road, having a little cry.' },
+  wool: { name: 'The undone sheep', line: 'Never pull a loose thread. Somebody pulled this one.', hint: 'Where there’s room to run all the way round somebody.' }
+};
+
 Content.road = {
   knight: {
     name: 'Prickle',

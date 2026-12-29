@@ -7,13 +7,20 @@ const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math,
 const THRUST = { do: 'swipe', range: 1.5, windup: .5, rest: .75, push: 1 }, LUNGE = { do: 'charge', range: 5, length: 5.5, speed: 13, windup: .6, rest: 1 }, LEAP = { do: 'leap', range: 5.5, radius: 1.5, windup: .7, rest: 1.1 }, THORNS = { do: 'shoot', range: 7, count: 3, spread: .7, speed: 7, windup: .55, rest: 1 }, SPIN = { do: 'slam', range: 2, radius: 2.1, windup: .65, rest: 1.2, push: 1 }, FLOURISH = { do: 'ring', range: 6, count: 12, speed: 5, windup: .8, rest: 1.3 };
 const STYLES = [[THRUST, LUNGE], [THRUST, LUNGE, LEAP], [THRUST, LUNGE, THORNS], [THRUST, LEAP, SPIN], [LUNGE, SPIN, THORNS, THRUST], [LUNGE, LEAP, FLOURISH, THRUST, SPIN]];
 if (!C.foes.knight) C.foes.knight = { id: 'knight', name: 'The Thimble Knight', art: 'knight', hp: 215, dmg: 14, speed: 3, size: .36, xp: 26, sight: .01, attacks: STYLES[0], blurb: 'Would like a word, and then a duel.' };
-const FEE = 10, LOTS = 5, BOOS = 3, BREATH = 2, FLING = 3.3, FLIGHT = .62;
+const MEET = 6, FEE = 10, LOTS = 5, BOOS = 3, BREATH = 2, FLING = 3.3, FLIGHT = .62;
 if (!C.foes.toller) C.foes.toller = { id: 'toller', name: 'The Toll Toad', art: 'toller', hp: 1, dmg: 0, speed: 0, size: .2, xp: 0, attacks: [] };
 const words = (W, kind, key, n) => { const l = ((C.road || {})[kind] || {})[key]; if (!l || !l.length) return []; const here = q => q.every(([who]) => !C.heroes[who] || W.units.some(u => u.id === who)), q = l[n == null ? floor(W.rng() * l.length) : min(n, l.length - 1)] || []; return n == null && !here(q) ? l.find(here) || l[0] : q; }; // lines for a hero who stayed at home are dropped in speak
 
 // ---- choosing one ----
 // Everybody meets all five once, gentlest first. After that it is a surprise, and the knight turns up a little more often until the last duel.
 function choose(save, rng = Math.random) { const r = save.road = save.road || { seen: {}, last: '' }, all = KINDS.filter(k => (C.road || {})[k] && (k !== 'toll' || (save.buttons || 0) >= FEE)).filter(k => k !== 'knight' || ((save.rival || {}).won || 0) < 6), turn = all.indexOf(r.last) + 1, first = [...all.slice(turn), ...all.slice(0, turn)].find(k => !r.seen[k] && k !== r.last); if (first) return first; if (rng() < .15) return null; const l = all.filter(k => k !== r.last); if (l.includes('knight')) l.push('knight'); return l[floor(rng() * l.length)]; }
+
+// ---- who has been met ----
+// save.road.met is kept from the moment somebody comes near. A save from before it was kept shows what it does remember: every one won, and the last one it saw.
+const is = x => !!x && typeof x === 'object' && !Array.isArray(x), plain = x => is(x) ? x : {}, once = n => typeof n === 'number' && n > 0;
+function met(save) { const s = plain(save), r = plain(s.road), m = plain(r.met), old = is(r.met) ? '' : r.last; return KINDS.filter(k => once(m[k]) || once(plain(r.seen)[k]) || k === old || k === 'ducks' && once(plain(s.best).ducks) || k === 'knight' && once(plain(s.rival).won)); }
+// True the first time. What an older save remembers is written down with it, so nothing on the page is ever taken away.
+function meet(save, kind) { const l = met(save), isNew = KINDS.includes(kind) && !l.includes(kind), r = save.road = is(save.road) ? save.road : { seen: {}, last: '' }; if (!is(r.met)) { r.met = {}; for (const k of l) r.met[k] = 1; } if (KINDS.includes(kind)) r.met[kind] = 1; return isNew; }
 
 // ---- finding a place: open ground a little way ahead, away from everything ----
 function spot(W, H, room = 1.6, from = 8, to = 15, apart = 6, also = null) {
@@ -188,6 +195,7 @@ const lampFor = (W, H, R) => { const L = H.lead(W), l = W.things.filter(t => t.k
 function begin(W, H, kind, p) { const R = W.moment = { kind, t: 0, x: p.x, y: p.y, met: W.opts.rival ? W.opts.rival() : 0 }; BEGIN[kind](W, H, R, p); H.say(W, 'road', { kind, x: p.x, y: p.y }); return R; }
 function step(W, H, dt) {
   const R = W.moment; for (const t of W.things) if (t.leave && W.t > t.leave && !t.gone) { t.gone = true; H.say(W, 'poof', t); }
+  if (R && !R.near) { const L = H.lead(W); if ((R.o ? [R.o] : R.l || []).some(t => t && !t.gone && H.dist(t, L) < MEET)) { R.near = true; H.say(W, 'roadmet', { kind: R.kind }); } }
   if (R) { if (R.done && R.fly && R.fly.length) flights(W, H, R, dt); if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); if (CALM.includes(R.kind) && !R.done && !W.done && R.text && !W.task) task(W, H, R.text); /* a new story goal wipes the line at the top: put it back, because it says when to stand still */ W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
   // wait for a quiet stretch once the area has got going
   if (W.over || W.done || W.fight || W.t < (W.opts.roadAfter ?? 22) || W.kills < 3 && W.t < 60) return; W.quiet = W.heat < .06 && W.calmT > 2 ? (W.quiet || 0) + dt : 0; if (W.quiet < 2.5) return; W.quiet = 1.5;
@@ -195,6 +203,6 @@ function step(W, H, dt) {
   if (W.opts.road === 'wool') { const p = [2.7, 2.2, 1.7].reduce((p, r) => p || spot(W, H, r, 8, 15, 6, q => circuit(W, H, q)), null); if (p) return void begin(W, H, 'wool', p); if ((W.tight = (W.tight || 0) + 1) < 6) return; W.opts.road = 'gnome'; }
   const p = spot(W, H, W.opts.road === 'ducks' ? .8 : W.opts.road === 'cart' ? 1.4 : 1.7); if (p) begin(W, H, W.opts.road, p);
 }
-root.Road = { KINDS, FEE, BOOS, FLING, BREATH, TAPS, UPS, TURNS, PUFF, SNIFF, UNDER, STYLES, mark, choose, spot, begin, step, yielded, knock, circuit, watch };
+root.Road = { KINDS, FEE, BOOS, FLING, BREATH, TAPS, UPS, TURNS, PUFF, SNIFF, UNDER, STYLES, mark, met, meet, choose, spot, begin, step, yielded, knock, circuit, watch };
 if (typeof module !== 'undefined') module.exports = root.Road;
 })(typeof window === 'undefined' ? globalThis : window);

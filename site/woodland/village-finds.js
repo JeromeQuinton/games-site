@@ -64,17 +64,22 @@ function guide(save) {
   for (const f of all) { const walked = f.met || all.some(x => x.chapter === f.chapter && (x.met || x.areas.some(a => been.has(a)))), name = (walked && (obj(C().chapters)[f.chapter] || {}).name) || 'Further along the road', g = groups.find(x => x.name === name); if (g) g.list.push(f); else groups.push({ name, list: [f] }); }
   return { all, groups, met: all.filter(f => f.met).length };
 }
-root.VillageFinds = { visited, posters, known, caught, unseen, sawWanted, ornament, ornamentLine, haunts, times, roster, page, lives, guide };
+// ---- the other page of the guide: the surprises on the road. A picture and a line for each one met, a question mark and where to look for the rest.
+const surprises = save => { const R = root.Road, words = obj(C().surprises), l = R && R.met ? R.met(save) : []; return (R && R.met ? R.KINDS : []).filter(k => words[k]).map(k => ({ id: 'road:' + k, met: l.includes(k), ...words[k] })); };
+root.VillageFinds = { surprises, visited, posters, known, caught, unseen, sawWanted, ornament, ornamentLine, haunts, times, roster, page, lives, guide };
 
 // ---- pictures. Each foe is drawn once, trimmed and kept, then stamped wherever it is needed.
 const SIZE = 260, kept = {};
-const figure = id => { const art = root.Art, all = art && art.units ? art.units() : [], f = obj(C().foes)[id] || {}; return [id, f.art].find(x => all.includes(x)) || ''; };
+const prop = (name, o, s = 1, x = .5, y = .8) => (g, S) => root.Art.prop(g, name, S * x, S * y, S * .34 * s, { t: .4, ...o }), actor = (name, o, x = .5, y = .8, s = 1) => (g, S) => root.Art.actor(g, name, S * x, S * y, S * .36 * s, { t: .4, act: 'idle', face: 1, p: 0, ...o }), several = (...l) => (g, S) => l.forEach(f => f(g, S));
+const SCENE = { cart: prop('pie-cart'), ducks: several(actor('duckling', {}, .36, .7), actor('duckling', { t: 1 }, .62, .71), actor('duckling', { t: 2 }, .48, .83)), hat: prop('hat'), knight: actor('knight'), star: prop('star', { k: 1 }), wash: several(prop('washing', { i: 0 }, 1, .34, .62), prop('washing', { i: 2 }, 1, .52, .76), prop('washing', { i: 3 }, 1, .7, .6)), toll: actor('toller'), race: actor('racer'), hiccups: prop('hiccup-house', { calm: true }, .8), gnome: prop('gnome', { look: 1, pose: 1, calm: true }), cloud: prop('fallen-cloud', { calm: true }), wool: prop('undone-sheep', { k: .55, calm: true }) };
+const scene = id => /^road:/.test(id) && SCENE[id.slice(5)];
+const figure = id => { if (scene(id)) return root.Art && root.Art.prop && root.Art.actor ? id : ''; const art = root.Art, all = art && art.units ? art.units() : [], f = obj(C().foes)[id] || {}; return [id, f.art].find(x => all.includes(x)) || ''; };
 function still(id, dark) {
   const type = figure(id), key = type + (dark ? ':dark' : ''); if (kept[key] !== undefined) return kept[key]; if (!type) return kept[key] = null;
   if (dark) { const src = still(id); if (!src) return kept[key] = null; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = src.width; c.height = src.height; g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0B1E20'; g.fillRect(0, 0, c.width, c.height); return kept[key] = c; }
   try {
-    const big = document.createElement('canvas'), g = big.getContext('2d', { willReadFrequently: true }), S = 480; big.width = big.height = S; root.Art.unit(g, type, S / 2, S * .8, S * .42, { t: 0, pose: 'idle', mood: 'calm' });
-    const d = g.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = 0, y1 = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 130) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const big = document.createElement('canvas'), g = big.getContext('2d', { willReadFrequently: true }), S = 480; big.width = big.height = S; if (scene(id)) scene(id)(g, S); else root.Art.unit(g, type, S / 2, S * .8, S * .42, { t: 0, pose: 'idle', mood: 'calm' });
+    const I = g.getImageData(0, 0, S, S), d = I.data; if (scene(id)) { for (let i = 3; i < d.length; i += 4) if (d[i] < 131) d[i] = 0; g.putImageData(I, 0, 0); /* a glow or a shadow would show where it was cut off */ } let x0 = S, y0 = S, x1 = 0, y1 = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 130) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 <= x0 || y1 <= y0) return kept[key] = null; const w = x1 - x0 + 5, h = y1 - y0 + 5, z = Math.min(1, SIZE / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.ceil(w * z); c.height = Math.ceil(h * z); c.getContext('2d').drawImage(big, x0 - 2, y0 - 2, w, h, 0, 0, c.width, c.height); return kept[key] = c;
   } catch (e) { console.error(e); return kept[key] = null; }
 }
@@ -92,7 +97,7 @@ function soon(kit, id, size, dark) {
 function fitted(el) { const fit = () => { for (const k of ['tight', 'tighter', 'tightest']) if (el.isConnected && el.scrollHeight > el.clientHeight + 1) el.classList.add(k); }; requestAnimationFrame(fit); return el; }
 
 // ---- the tabs
-let shown = '', fresh = [], read = '';
+let shown = '', fresh = [], read = '', leaf = '', looked = '';
 const wanted = {
   id: 'wanted', name: 'Wanted', show: k => posters().length > 0 && known(k.S()).length > 0, dot: k => unseen(k.S()).length > 0,
   fill(k) {
@@ -107,10 +112,18 @@ const wanted = {
 const book = {
   id: 'guide', name: 'Guide', show: k => { const g = C().guide; return !!g && typeof g === 'object' && guide(k.S()).met > 0; },
   fill(k) {
-    const { h, btn } = k, s = k.S(), g = guide(s), spots = C().clearings ? C().clearings(s) : [], spot = spots.find(p => p.id === read), now = g.all.find(f => f.id === read) || g.all.find(f => f.met) || g.all[0], z = k.low ? 62 : 92;
+    const { h, btn } = k, s = k.S(), odd = surprises(s), found = odd.filter(x => x.met).length, turn = odd.length && (found || s.outings > 0) ? h('div', { cls: 'vf-leaves' }, [['', 'Creatures'], ['road', 'Surprises ' + found + '/' + odd.length]].map(([id, name]) => btn('', name, () => { leaf = id; k.inn('guide'); }, { 'aria-pressed': String(leaf === id), 'aria-label': id ? 'Surprises, ' + found + ' of ' + odd.length + ' met' : name }))) : null;
+    if (leaf && turn) return this.road(k, odd, found, turn);
+    const g = guide(s), spots = C().clearings ? C().clearings(s) : [], spot = spots.find(p => p.id === read), now = g.all.find(f => f.id === read) || g.all.find(f => f.met) || g.all[0], z = k.low ? 62 : 92;
     const left = spot ? fitted(h('div', { cls: 'vf-page' }, h('div', { cls: 'vf-who' }, h('div', { cls: 'vl-frame' }, k.pic(z, (c, q) => C().clearingPic(c, q, spot.secret))), h('div', {}, h('h3', { cls: 'vl-named' }, spot.name), h('p', { cls: 'vl-told soft' }, spot.area))), ...spot.say.map(([who, text]) => h('p', { cls: 'vl-told' }, who ? h('b', {}, (obj(obj(C().heroes)[who]).name || who) + ' ') : null, text)))) : fitted(h('div', { cls: 'vf-page' }, h('div', { cls: 'vf-who' }, h('div', { cls: 'vl-frame' + (now.met ? '' : ' vf-dim') }, likeness(k, now.id, z, !now.met)), h('div', {}, h('h3', { cls: 'vl-named' }, now.met ? now.name : 'Not met yet'), h('p', { cls: 'vl-told soft' }, now.met ? 'Calmed: ' + now.calmed : lives(s, now)))),
       ...(now.met ? [now.blurb && h('p', { cls: 'vl-told vf-blurb' }, now.blurb), now.habit && h('p', { cls: 'vl-told' }, now.habit), now.trick ? h('p', { cls: 'vf-trick' }, h('b', {}, 'Its trick '), now.trick) : now.wait && h('p', { cls: 'vf-trick wait' }, now.wait)].filter(Boolean) : [])));
-    return k.two([left], [h('p', { cls: 'vf-tally' }, g.met + ' of ' + g.all.length + ' met'), ...g.groups.flatMap(x => [k.label(x.name), h('div', { cls: 'vf-book' }, x.list.map(f => btn('', soon(k, f.id, 46, !f.met), () => { read = f.id; k.inn('guide'); }, { cls: f.met ? '' : 'dark', 'aria-label': f.met ? f.name : 'Not met yet', 'aria-pressed': String(f === now && !spot) })))]), ...(spots.length ? [k.label('Hidden clearings found'), h('div', { cls: 'vf-book' }, spots.map(p => btn('', k.pic(46, (c, q) => C().clearingPic(c, q, p.secret)), () => { read = p.id; k.inn('guide'); }, { 'aria-label': p.name, 'aria-pressed': String(p === spot) })))] : [])]);
+    return k.two([left], [turn, h('p', { cls: 'vf-tally' }, g.met + ' of ' + g.all.length + ' met'), ...g.groups.flatMap(x => [k.label(x.name), h('div', { cls: 'vf-book' }, x.list.map(f => btn('', soon(k, f.id, 46, !f.met), () => { read = f.id; k.inn('guide'); }, { cls: f.met ? '' : 'dark', 'aria-label': f.met ? f.name : 'Not met yet', 'aria-pressed': String(f === now && !spot) })))]), ...(spots.length ? [k.label('Hidden clearings found'), h('div', { cls: 'vf-book' }, spots.map(p => btn('', k.pic(46, (c, q) => C().clearingPic(c, q, p.secret)), () => { read = p.id; k.inn('guide'); }, { 'aria-label': p.name, 'aria-pressed': String(p === spot) })))] : [])].filter(Boolean));
+  },
+  road(k, odd, found, turn) {
+    const { h, btn } = k, now = odd.find(x => x.id === looked) || odd.find(x => x.met) || odd[0], all = found === odd.length, z = k.low ? 62 : 92, V = root.VillageExtras, last = obj(root.VillageData).ORNAMENTS, gift = (Array.isArray(last) ? last : []).find(o => o.by && o.by.road);
+    const left = fitted(h('div', { cls: 'vf-page' }, h('div', { cls: 'vf-who' }, h('div', { cls: 'vl-frame' + (now.met ? '' : ' vf-dim') }, likeness(k, now.met ? now.id : '', z, !now.met)), h('div', {}, h('h3', { cls: 'vl-named' }, now.met ? now.name : 'Not met yet'))), h('p', { cls: 'vl-told' }, now.met ? now.line : now.hint)));
+    return k.two([left], [turn, h('div', { cls: 'vf-book' }, odd.map(x => btn('', x.met ? soon(k, x.id, 46) : likeness(k, '', 46, true), () => { looked = x.id; k.inn('guide'); }, { cls: x.met ? '' : 'dark', 'aria-label': x.met ? x.name : 'Not met yet', 'aria-pressed': String(x === now) }))),
+      gift && h('div', { cls: 'vf-gift' }, all && V && V.ornament ? k.pic(56, (c, q) => V.ornament(c, gift.id, q / 2, q * .92, q / 58, 0)) : null, h('p', {}, all ? gift.name + ' is yours. Look in Decorate, under Put things outside.' : 'One turns up on most outings, once things are quiet. Meet all twelve and something comes for the green.'))].filter(Boolean));
   }
 };
 const more = root.VillageMore = root.VillageMore || {}; (more.board = more.board || []).push(wanted); (more.inn = more.inn || []).push(book);
