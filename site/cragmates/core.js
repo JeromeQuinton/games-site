@@ -468,7 +468,7 @@ function hurt(g, k, d, heavy, chain) {
   const times = Math.min(5, chain.n), pay = k.rush ? RUSH_PAY : Math.round(CRITTERS[k.type].pay * (k.giant === true ? GIANT.pay : k.small ? SMALL.pay : 1) * times * (g.rich ? 2 : 1) * (k.mark > 0 && k.bounty ? 2 : 1) * (1 + .2 * kept(g, 'purse'))); earn(g, pay);
   k.fall = { v: 2.6, dx: (g.rand() - .5) * .5, chain, met: {} }; k.biting = false;
   if (!k.rush) g.charge = Math.min(1, g.charge + (k.boss ? .5 : .045 + .015 * (times - 1)) * (1 + .3 * kept(g, 'spark'))); if (!k.rush) points(g, TRIAL.knock * CRITTERS[k.type].pay * times); g.tally.off++; if (k.mark > 0) g.tally.lit++; if (!k.rush && !k.small) g.tally.by[k.type] = (g.tally.by[k.type] || 0) + 1; if (!k.rush) g.tally.best = Math.max(g.tally.best, chain.n);
-  say(g, 'off', { x: k.x, y: k.y, type: k.type, chain: chain.n, pay, key: chain, rush: !!k.rush });
+  say(g, 'off', { x: k.x, y: k.y, type: k.type, chain: chain.n, pay, key: chain, rush: !!k.rush, big: !!k.giant });
   if (k.sack) { const back = Math.round(k.sack * PINCH.back); earn(g, back); say(g, 'sack', { x: k.x, y: k.y, pay: back }); k.sack = 0; }
   if (k.giant === true) for (let i = 0; i < GIANT.small; i++) { const o = spawn(g, 'n', Math.max(0, Math.min(COLS - 1, Math.round(k.x) + i - 1))); o.y = Math.max(-.5, k.y - .4); o.slip = .5; o.early = k.early; }
   if (K.burst) { const wide = plan(g).blast || 1, d = 20 * wide * toughness(g) ** .75; say(g, 'fizz', { x: k.x, y: k.y }); for (const o of g.critters.slice()) if (o !== k && !o.fall && !o.rush && Math.hypot(o.x - k.x, o.y - k.y) < 1.25 * wide) hurt(g, o, d, true, chain); for (const q of g.cells.flat()) if (q && q.mate && !q.stone && Math.hypot(q.c - k.x, q.r + .3 - k.y) < 1.1) hitCell(g, q, 14);

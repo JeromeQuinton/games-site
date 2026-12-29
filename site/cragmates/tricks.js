@@ -28,22 +28,22 @@ function make(o) {
     g.tally.flat = (g.tally.flat || 0) + near.length;
   }
   const busy = g => g.critters.filter(k => k.shove && !k.fall);
-  function drop(g, k, why) { if (!k.shove) return; k.shove = null; k.rest = TRICK.rest; say(g, 'foiled', { x: k.x, y: k.y, why }); }
+  function drop(g, k, why) { if (!k.shove) return; k.shove = null; k.rest = TRICK.rest; say(g, 'foiled', { x: k.x, y: k.y, why, big: !!k.giant }); }
   // Called for every Nudgeling before it climbs. True while it stands still.
   function act(g, k) {
     if (k.shove && (k.slip > 0 || k.held > 0 || k.push || k.leap > 0 || Math.abs(k.y - k.shove.y) > .15)) drop(g, k, 'moved'); if (k.slip > 0 || k.held > 0 || k.push || k.leap > 0 || k.to !== null || k.rush) return false;
     if (k.scared > 0) k.scared -= DT; if (k.laugh > 0) { k.laugh -= DT; return true; } if (k.rest > 0) k.rest -= DT;
     if (k.shove) {
       const s = k.shove, r = row(k); const kept = []; for (const m of s.list) if (loose(g, m[0], r, m[1], kept.map(o => o[0]))) kept.push(m); s.list = kept; if (!s.list.length) { drop(g, k, 'held'); return false; }
-      if ((s.t -= DT) > 0) return true; k.shove = null; k.laugh = TRICK.laugh; k.rest = TRICK.rest; g.tally.nudged = (g.tally.nudged || 0) + 1; for (const [c, d] of s.list) shift(g, k, r, c, d); say(g, 'nudged', { x: k.x, y: k.y, n: s.list.length }); return true;
+      if ((s.t -= DT) > 0) return true; k.shove = null; k.laugh = TRICK.laugh; k.rest = TRICK.rest; g.tally.nudged = (g.tally.nudged || 0) + 1; for (const [c, d] of s.list) shift(g, k, r, c, d); say(g, 'nudged', { x: k.x, y: k.y, n: s.list.length, big: !!k.giant }); return true;
     }
     if (!o.plan(g).loose || k.rest > 0 || !(k.tries > 0) || k.y < -.1 || busy(g).length >= TRICK.most) return false; const list = targets(g, k); if (!list.length) return false;
-    k.tries--; k.biting = false; k.shove = { t: TRICK.warn, y: k.y, list }; say(g, 'nudging', { x: k.x, y: k.y, n: list.length }); return true;
+    k.tries--; k.biting = false; k.shove = { t: TRICK.warn, y: k.y, list }; say(g, 'nudging', { x: k.x, y: k.y, n: list.length, id: k.id, big: !!k.giant }); return true;
   }
   // A tap gives a busy one such a fright that it lets go and loses most of its grip, or a quarter for a big one. Each falls for it once.
   function startle(g, x, y, reach = TRICK.reach) {
     if (g.over || g.hold) return false; const k = busy(g).filter(k => !k.wise && Math.hypot(k.x - x, k.y - y) < reach).sort((a, b) => a.shove.t - b.shove.t)[0]; if (!k) return false;
-    k.wise = true; k.shove = null; k.rest = TRICK.rest; k.slip = TRICK.jump; k.slow = 1; k.scared = TRICK.laugh; g.tally.startled = (g.tally.startled || 0) + 1; say(g, 'startled', { x: k.x, y: k.y }); hurt(g, k, k.max * TRICK.fright[k.giant ? 1 : 0], true, { n: 0 }); return true;
+    k.wise = true; k.shove = null; k.rest = TRICK.rest; k.slip = TRICK.jump; k.slow = 1; k.scared = TRICK.laugh; g.tally.startled = (g.tally.startled || 0) + 1; say(g, 'startled', { x: k.x, y: k.y, big: !!k.giant }); hurt(g, k, k.max * TRICK.fright[k.giant ? 1 : 0], true, { n: 0 }); return true;
   }
   // Who a stone would hit if it went now, for the marks: critters beside it, or below the gap it falls down.
   function under(g, r, [c, d], by) { const to = c + d, falls = !cell(g, to, r); return g.critters.filter(k => !k.fall && !k.rush && k.type !== 'm' && k !== by && (Math.min(Math.abs(k.x - c), Math.abs(k.x - to)) < .6 && k.y > r - .5 && k.y < r + .8 || falls && Math.abs(k.x - to) < .55 && k.y < r + .3)); }
