@@ -26,11 +26,8 @@ root.Chain = {
     if (!count) return; const { n, t } = count, done = !links.some(o => o.t < o.T), text = n < 2 ? '' : done ? `${n} stones!` : `${n}`; if (!text) return; const pop = calm ? 1 : t < .12 ? 1.35 - t * 2.9 : 1, z = (26 + Math.min(8, n) * 2.4) * pop;
     x.save(); x.textAlign = 'center'; x.lineJoin = 'round'; x.globalAlpha = Math.min(1, (1.1 - t) * 4); x.font = `800 ${z}px Grandstander, "Trebuchet MS", sans-serif`; const half = x.measureText(text).width / 2 + 8, X = Math.max(half, Math.min(400 - half, count.X)), free = count.Y - 30 - (calm ? 0 : t * 14), Y = other && Math.abs(free - other.y - 14) < 62 ? Math.max(-500, other.y - 48) : free; x.strokeStyle = INK; x.lineWidth = 8; x.strokeText(text, X, Y); x.fillStyle = tier(n); x.fillText(text, X, Y); x.restore();
   },
-  // A stone that has just slammed is dark and cracked, and brightens as it recovers. "left" runs from 1 to 0.
-  tired(x, X, Y, left) {
-    x.save(); x.lineCap = x.lineJoin = 'round'; x.globalAlpha = .28 + .3 * left; x.fillStyle = '#120c20'; x.beginPath(); x.roundRect(X - 29, Y - 20, 58, 40, 7); x.fill();
-    const f = .35 + .65 * left; for (const [c, w, d] of [['#d9c7a0', 1.5, 1.4], ['#0d0816', 3, 0]]) { x.globalAlpha = Math.min(1, .35 + left); x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (const [a, b, p, q, m, n] of [[-14, -8, -21, -12, -28, -19], [14, -7, 20, -4, 28, -11], [-13, 9, -20, 7, -28, 15], [13, 10, 18, 16, 27, 18], [3, -15, 7, -20, 5, -25]]) { x.moveTo(X + a + d, Y + b + d); x.lineTo(X + a + (p - a) * f + d, Y + b + (q - b) * f + d); x.lineTo(X + a + (m - a) * f + d, Y + b + (n - b) * f + d); } x.stroke(); } x.restore();
-  },
+  // A stone that has just slammed goes dark, and its colour climbs back from the foot as it recovers. Cracks are kept for damage: see weight.js. "left" runs from 1 to 0.
+  tired(x, X, Y, left) { const h = 6 + 34 * left; x.globalAlpha = .62; x.fillStyle = '#120c20'; x.beginPath(); x.roundRect(X - 26, Y - 20, 52, h, 5); x.fill(); x.globalAlpha = .9; x.fillStyle = '#ffb03b'; x.fillRect(X - 23, Y - 21 + h, 46, 2); x.globalAlpha = 1; },
   // Which stones would answer. "sure" is the panel with the button; otherwise a mate is only being held over a ledge.
   preview(x, list, at, sure, now) {
     x.save(); x.lineCap = x.lineJoin = 'round'; for (const o of list) { const pts = path({ a: at(...o.from), b: at(o.c, o.r) }, 1); x.setLineDash(sure ? [] : [3, 8]); for (const [c, w] of [[INK, sure ? 8 : 6], ['#ffb03b', sure ? 4 : 3]]) { x.strokeStyle = c; x.lineWidth = w; trace(x, pts); x.stroke(); } }
