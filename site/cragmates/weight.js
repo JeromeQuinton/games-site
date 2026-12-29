@@ -45,6 +45,7 @@ const rubble = (X, Y, n, v, up, r = 1) => { for (let i = 0; i < n && room(chips,
 // Dust rolling out both ways along a ledge.
 const roll = (X, Y, n, v, r) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) dust(X + s * (8 + i * 9), Y - rnd(2, 6), s * v * (1 - i / n * .6) * rnd(.8, 1.1), -rnd(4, 26), r * rnd(.75, 1.1), rnd(.4, .62), i * .025); };
 
+const say = (name, a) => { if (root.Sound) root.Sound.play(name, a); }; let rocked = -1;
 const stones = new WeakMap(), rocks = new WeakMap(), folk = new WeakMap(), mates = new WeakMap(), aims = new Map(), REST = { turn: 0, w: 1, h: 1, up: 0, shut: false };
 root.Weight = {
   set calm(v) { calm = v; }, get heat() { return heat; }, get count() { return { puffs: puffs.length, chips: chips.length, shards: shards.length, rings: rings.length }; }, stageOf, AT, GOING, MOST, CROWDED, REST,
@@ -55,8 +56,8 @@ root.Weight = {
     heat = Math.max(0, heat - dt * 1.1); bank = Math.min(.17, bank + dt * .12); for (const l of [puffs, chips, shards, rings, thumps]) for (const o of l) o.t += dt;
     for (const o of puffs) if (o.t > 0) { o.X += o.vx * dt; o.Y += o.vy * dt; const k = Math.max(0, 1 - dt * 4.5); o.vx *= k; o.vy *= k; } for (const o of chips) { o.X += o.vx * dt; o.Y += o.vy * dt; o.vy += 1150 * dt; o.a += o.w * dt; }
     for (const o of shards) if (o.t > 0) { const y = o.Y; o.X += o.vx * dt; o.Y += o.vy * dt; o.vy += 1300 * dt; o.a += o.w * dt; if (o.X < 14 || o.X > 386) { o.X = clamp(o.X, 14, 386); o.vx *= -.6; }
-      if (o.vy > 0 && o.hops < 2) for (const f of o.floors) if (y <= f - 7 && o.Y > f - 7) { o.Y = f - 7; o.vy *= -.3; o.vx = o.vx * .7 + rnd(-50, 50); o.w = -o.w * .7 + rnd(-3, 3); o.hops++; dust(o.X, f - 3, rnd(-30, 30), -12, .5, .38); if (o.hops === 1) rubble(o.X, f - 6, 1, 70, 120, .7); break; } }
-    puffs = puffs.filter(o => o.t < o.T); chips = chips.filter(o => o.t < 1.1 && o.Y < 14); shards = shards.filter(o => { if (o.Y < 16 && o.t < 2.6) return true; if (o.Y >= 16) dust(o.X, 8, rnd(-40, 40), -14, .6, .4); return false; }); rings = rings.filter(o => o.t < o.T); thumps = thumps.filter(o => o.t < .5);
+      if (o.vy > 0 && o.hops < 2) for (const f of o.floors) if (y <= f - 7 && o.Y > f - 7) { o.Y = f - 7; o.vy *= -.3; o.vx = o.vx * .7 + rnd(-50, 50); o.w = -o.w * .7 + rnd(-3, 3); o.hops++; say('chunk', o.hops); dust(o.X, f - 3, rnd(-30, 30), -12, .5, .38); if (o.hops === 1) rubble(o.X, f - 6, 1, 70, 120, .7); break; } }
+    puffs = puffs.filter(o => o.t < o.T); chips = chips.filter(o => o.t < 1.1 && o.Y < 14); shards = shards.filter(o => { if (o.Y < 16 && o.t < 2.6) return true; if (o.Y >= 16) say('chunk', 3), dust(o.X, 8, rnd(-40, 40), -14, .6, .4); return false; }); rings = rings.filter(o => o.t < o.T); thumps = thumps.filter(o => o.t < .5);
   },
   // Called once a picture. "marks" are spots that must stay clear: the red marks and who is coming. Works out who is about to be hit.
   look(g, R, t, ledge, marks) {
@@ -75,7 +76,7 @@ root.Weight = {
   // ---------- stones ----------
   sway(s) { if (calm || s.hp / s.max >= GOING) return 0; const beat = now % 1100 / 1000; return Math.sin(s.hurt * 30) * Math.exp(-s.hurt * 3.4) * .1 + (beat < .4 ? Math.sin(beat * 47) * .035 * (1 - beat / .4) : 0); },
   // Draws a stone at 0,0 as worn as it is. "s" is the stone from the rules.
-  stone(x, s, X, Y) { const n = stageOf(s), was = stones.get(s); if (was !== n) { stones.set(s, n); if (was !== undefined && n > was) { rubble(X + (n === 2 ? 20 : -16), Y - 34, some(2 + n), 90, 120, .8 + n * .1); dust(X + (n === 2 ? 22 : -18), Y - 30, 0, -10, .6, .45); } } if (!n) return A.statue(x, { x: 0, y: 0, look: s.look, shape: 'step' }, 'me'); C.scale(x); lay(x, wornPic(s.look, n)); },
+  stone(x, s, X, Y) { const n = stageOf(s), was = stones.get(s); if (was !== n) { stones.set(s, n); if (was !== undefined && n > was) { say('crack', n); rubble(X + (n === 2 ? 20 : -16), Y - 34, some(2 + n), 90, 120, .8 + n * .1); dust(X + (n === 2 ? 22 : -18), Y - 30, 0, -10, .6, .45); } } if (s.hp / s.max < GOING && s.hurt < 4) { const turn = Math.floor(now / 1100); if (turn !== rocked) { rocked = turn; say('grind'); } } if (!n) return A.statue(x, { x: 0, y: 0, look: s.look, shape: 'step' }, 'me'); C.scale(x); lay(x, wornPic(s.look, n)); },
   bite(s, X, Y) { if (s && stageOf(s) > 1) rubble(X + rnd(-22, 22), Y - rnd(4, 30), 1, 60, 80, .7); },
   // The stone comes apart. "floors" are the ledges below it, which the pieces knock on their way down.
   smash(x, look, X, Y, floors) { C.scale(x); const n = calm ? 3 : busy() ? 4 : 5; for (let i = 0; i < n && room(shards, 'shards'); i++) { const [a, b] = MID[i]; shards.push({ p: piece(look, i), X: X + a * Z, Y: Y + b * Z, vx: a * rnd(3.5, 6.5) + rnd(-16, 16), vy: -rnd(90, 190) + b * 3, a: 0, w: (a < 0 ? -1 : 1) * rnd(1.5, 6), t: -.02 * i, hops: 0, floors }); } roll(X, Y, some(4), 110, .95); for (let i = 0; i < some(3); i++) dust(X + rnd(-20, 20), Y - rnd(12, 34), rnd(-26, 26), -rnd(10, 40), rnd(.8, 1.15), rnd(.45, .7)); rubble(X, Y - 20, some(7), 170, 240); },

@@ -182,8 +182,63 @@ function chosen() {
   const last = k => heardAt[k] ?? -99, look = looks.filter(k => t - last(k) >= (OFTEN.has(k) ? 2.6 : 1.2) + n * .3).sort((a, b) => last(a) - last(b))[0]; if (!look) return;
   heardAt[look] = choiceAt = t; Sound.play(best.has(look) ? 'feat' : 'skill', LOOKS.indexOf(look), (breath ? .25 : many > 14 ? .6 : many > 7 ? .75 : .9) * (FAINT.has(look) ? 1.4 : 1));
 }
+// ---------- the Festival of Thunder ----------
+// One tune of about three minutes that speeds up and fills out. Its beats and strikes come from thunder.js, so the game can keep time with it.
+const FEAST = {
+  A: song('Dm F Gm A Dm Bb C Dm', ['d5:3 d5:1 f5:2 a5:2 g5:3 f5:1 g5:4', 'f5:3 f5:1 a5:2 c6:2 bb5:4 a5:4', 'bb5:3 a5:1 g5:2 f5:2 d5:4 g5:4', 'a5:6 e5:2 c#5:4 e5:4', 'd5:3 d5:1 f5:2 a5:2 d6:3 c6:1 a5:4', 'bb5:3 a5:1 bb5:2 d6:2 c6:4 bb5:4', 'a5:2 g5:2 f5:2 e5:2 g5:4 e5:4', 'd5:10 r:6']),
+  B: song('Dm Gm C F Bb Gm A A', ['d6:2 c6:2 a5:2 f5:2 d6:2 c6:2 a5:2 c6:2', 'bb5:2 a5:2 g5:2 d5:2 bb5:2 a5:2 g5:2 a5:2', 'c6:2 bb5:2 g5:2 e5:2 c6:2 bb5:2 g5:2 bb5:2', 'a5:3 f5:3 c5:2 f5:4 a5:4', 'bb5:3 d6:3 bb5:2 a5:3 f5:3 d5:2', 'g5:3 bb5:3 g5:2 f5:3 d5:3 bb4:2', 'e5:2 a5:2 c#6:2 e6:2 d6:2 c#6:2 a5:2 g5:2', 'a5:4 g5:4 e5:4 c#5:4']) };
+// For each part: which bars it plays, who carries the tune, who doubles it, the running notes, the drums, how loud, and any change of key. "|" starts the second half's band.
+const FEASTS = {
+  gathering: { bars: 'A0 A1 A2 A3 A4 A5 A6 A7', lead: ['flute'], pad: 'hum', arp: ['kalimba', '0...1...2...1...'], beat: { skin: 'X.......X.......', stomp: 'x.......x.......' }, v: .75 },
+  drums: { bars: 'A0 A1 A2 A3 A4 A5 A6 A7 A4 A5 A6 A7', lead: ['marimba'], bass: 'x.....x.x.......', arp: ['pluck', '0.2.1.2.0.2.1.2.'], beat: { skin: 'X..x..x.X..x..x.', stomp: 'X.......X.......', log: '....x.......x...' }, v: .85 },
+  procession: { bars: 'B4 B5 B2 B3 A0 A1 A2 A3 A4 A5 A6 A7', lead: ['horn'], twin: ['marimba', 0], pad: 'hum', bass: 'x...x...x...x...', arp: ['pluck', '0.2.1.2.0.2.1.2.'], beat: { stomp: 'X.......X.......', skin: 'x.xxX.x.x.xxX.x.', log: '....X.......X..x', shake: '..x...x...x...x.' }, v: .9 },
+  clouds: { bars: 'B0 B1 B2 B3 B4 B5 B6 B7 A4 A5 A6 A7', lead: ['bow'], twin: ['pluck', 0], bass: 'x.x.x.x.x.x.x.x.', arp: ['marimba', '0212021202120212'], beat: { stomp: 'X.....X.X.....X.', skin: 'xxXxxxXxxxXxxxXx', log: '....X.......X...', snap: '............x.x.' }, v: 1 },
+  hush: { bars: 'A0 A2 A5 A3', lead: ['bell'], beat: { stomp: 'X..x....X..x....' }, v: .7, thin: true },
+  storm: { bars: 'A0 A1 A2 A3 A4 A5 A6 A7 B0 B1 B2 B3 B4 B5 B6 B7', lead: ['horn'], twin: ['xylo', 0], pad: 'squeeze', bass: 'x.xxx.x.x.xxx.x.', arp: ['marimba', '0212021202120212'], beat: { stomp: 'X..x..X.X..x..X.', skin: 'X.xxX.xxX.xxX.xx', log: '....X..x....X.xx', snap: '....X.......X...', shake: 'x.x.x.x.x.x.x.x.' }, v: 1.05 },
+  wild: { bars: 'B0 B1 B2 B3 B4 B5 B6 B7 A0 A1 A2 A3 A4 A5 A6 B7', lead: ['bow'], twin: ['xylo', 12], pad: 'squeeze', bass: 'x.x.xxx.x.x.xxx.', arp: ['marimba', '0212021202120212'], beat: { stomp: 'X.x.x.x.X.x.x.x.', skin: 'XxxXxxXxXxxXxxXx', log: '....X.x.....X.xx', snap: '....X.......X..x', lid: '..x...x...x...x.', shake: 'xxxxxxxxxxxxxxxx' }, v: 1.1 },
+  finish: { bars: 'A0 A1 A2 A3 A4 A5 A6 B7 A4 A5 A6 B7', key: 2, lead: ['horn'], twin: ['bell', 0], third: ['xylo', 12], pad: 'squeeze', bass: 'xxx.xxx.xxx.xxx.', arp: ['marimba', '0212021202120212'], beat: { stomp: 'X.x.x.x.X.x.x.xx', skin: 'XxxXxxXxXxxXXxXx', log: '..x.X.x...x.X.xx', snap: '....X..x....X.xx', lid: 'x...x...x...x...', shake: 'xxxxxxxxxxxxxxxx' }, v: 1.18 },
+  end: { bars: 'A7 A7', key: 2, lead: [], v: 1.2 }
+};
+for (const P of Object.values(FEASTS)) P.bars = P.bars.split(' ').map(w => [w[0], +w[1]]);
+// "base" is the moment on the running clock at which the tune began, "still" where it stands while the game waits, "i" the next sixteenth to play.
+let feast = null; const Drum = () => root.Thunder, own = () => performance.now() / 1000, running = () => !!ac && ac.state === 'running' && !asleep;
+function feastAt() {
+  const F = feast, live = running(), now = live ? ac.currentTime : own(), stop = asleep || F.g && F.g.hold;
+  if (F.still === null && (stop || live !== F.live)) F.still = F.live ? ac.currentTime - F.base : own() - F.base;
+  if (F.still !== null && !stop) { F.base = now - F.still; F.still = null; F.live = live; F.i = Math.max(F.i, Math.ceil(Drum().beatAt(Math.max(0, live ? ac.currentTime - F.base : 0) + .03) * 4 - .01)); }
+  return F.still !== null ? F.still : now - F.base;
+}
+function feastEnd() { if (!feast) return; feast = null; next = 0; n = 0; tune = place[0]; key = place[1]; chord = SONGS[tune].chords[0]; if (ac) { const t = ac.currentTime, p = hush.gain; p.cancelScheduledValues(t); p.setTargetAtTime(0, t, .04); p.setTargetAtTime(1, t + .3, .05); } }
+function strike(h, t) {
+  const p = h.power; if (h.kind === 'boulder') { note('stomp', 58 - p * 3, t, .5 + p * .4); note('log', 48 - p * 4, t, .6 + p * .3); hiss(out, t, .22, .1 + p * .1, 700, 'lowpass'); splinter(t + .03, 3, .25 + p * .15, .03); return; }
+  const end = h.kind === 'final'; hiss(out, t, .07, .25 + p * .2, 1800); hiss(out, t, end ? 2.6 : .7 + p * .5, .3 + p * .3, 900, 'lowpass', 160); tone(out, 'sine', 130, t, end ? 1.6 : .7, .4 + p * .35, 30); note('stomp', 54, t, .6 + p * .4); note('log', 42, t + .02, .5 + p * .3); note('lid', 48, t, .2 + p * .2);
+  if (end) { [50, 57, 62, 66, 69, 74].forEach((m, i) => { note('horn', m + key, t, .42, 1.8); note('marimba', m + 12 + key, t + i * .02, .4); }); [62, 69, 74].forEach(m => note('bell', m + key, t, .5)); splinter(t + .1, 12, .4, .07); }
+}
+function roll(h, i, t) { const w = Drum().WARN[h.kind] * 4, x = 1 - (h.beat * 4 - i) / w; if (h.kind === 'boulder') { if (i % 2 === 0) note('log', 44 + x * 8, t, .2 + x * .3); return; } note('stomp', 62 + x * 3, t, (.12 + x * .4) * (h.kind === 'final' ? 1.2 : 1)); if (i % 4 === 0) hiss(out, t, .3, .05 + x * .1, 420, 'lowpass'); note('tock', 58 + x * 10, t, .08 + x * .2); }
+function feast16(i, t) {
+  const T = Drum(), b = i / 4, S = T.sectionAt(b), P = FEASTS[S.name], s = i % 16, inBar = Math.floor((b - S.from) / 4), [w, k] = P.bars[Math.min(inBar, P.bars.length - 1)], X = FEAST[w], len = 15 / S.speed, half = inBar >= P.bars.length / 2;
+  key = P.key || 0; chord = X.chords[k]; tune = 'festival'; const front = (k, m, v, l, bus = musicBus) => note(k, m, t, v * FRONT, l, bus);
+  for (const h of T.HITS) { const d = h.beat * 4 - i; if (d === 0) strike(h, t); else if (d > 0 && d <= T.WARN[h.kind] * 4 && !T.HITS.some(o => o !== h && o.beat * 4 > i && o.beat < h.beat)) roll(h, i, t); }
+  // A drum says where critters will come from, one bar ahead: low on the left, high on the right.
+  for (const c of feast.calls[i] || []) { duck(t, .5, .16); const v = Math.max(.5, FEASTS[S.name].v || 1); note('skin', 54 + c * 5, t, .8 * v); note('block', 54 + c * 4, t, .7 * v); note('marimba', chordNote(c, 1), t, .75 * v); note('xylo', chordNote(c, 1), t, .8 * v); }
+  if (S.name === 'end') return; const grow = P.v * (half ? 1.08 : 1);
+  if (P.pad && s % 8 === 0) chord.forEach((m, j) => note(P.pad, m + key + 12, t, (P.pad === 'squeeze' ? .13 : .2) * grow, len * 7.4, j ? j > 1 ? right : left : musicBus));
+  if (P.bass) { const x = P.bass[s]; if (x === 'x') { let m = chord[s % 8 === 6 ? 2 : 0] + key; while (m > 50) m -= 12; while (m < 36) m += 12; front('bass', m, .42 * grow, len * 1.8); } }
+  if (P.arp && P.arp[1][s] !== '.') note(P.arp[0], chordNote(+P.arp[1][s], 1), t, (s % 4 ? .16 : .24) * grow, 9, s % 4 === 2 ? left : right);
+  drums(P.beat || {}, s, t, .34 * grow); if (half && P.beat && !P.thin && s === 14) note('snap', 66, t, .3 * grow, 9, right);
+  // The last bar of a part runs up to the next one.
+  if (inBar === P.bars.length - 1 && s >= (P.thin ? 0 : 8)) { const x = P.thin ? s / 16 : (s - 8) / 8; note('skin', 58 + x * 9, t, (.2 + x * .5) * grow, 9, musicBus); note('snap', 56 + x * 12, t, (.08 + x * .35) * grow, 9, musicBus); }
+  const L = X.lead.at[k * 16 + s]; if (!L) return; const [m, l] = L, long = Math.max(len * .9, len * l * .95), v = .34 * grow; if (P.thin && s % 8) return;
+  for (const q of P.lead) front(q, m + key, v, long); if (P.lead[0]) note(P.lead[0], m + key, t, v * .3, long, echo); if (P.twin) front(P.twin[0], m + key + P.twin[1], v * .5, long, left); if (P.third) front(P.third[0], m + key + P.third[1], v * .3, long, right);
+  if (half && !P.thin && l > 1 && S.name !== 'gathering') { const under = [...chord, ...chord.map(c => c + 12), ...chord.map(c => c + 24)].map(c => c + key).filter(c => c < m + key - 2).sort((a, b) => b - a)[0]; if (under) front(P.lead[0], under, v * .45, long, right); }
+}
+function feastPlay() {
+  const T = Drum(), g = feast.g; if (g && (g.over || g !== run)) return feastEnd(); feastAt(); if (feast.still !== null || !feast.live) return;
+  while (feast.i < T.BEATS * 4) { const t = feast.base + T.secondsAt(feast.i / 4); if (t > ac.currentTime + .2) break; if (t >= ac.currentTime - .02) { volume = .95; try { feast16(feast.i, Math.max(t, ac.currentTime)); } catch (e) { oops(e); } volume = 1; } feast.i++; }
+}
 function schedule() {
-  if (!ac || ac.state !== 'running') return; if (warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { look(); breathe(); chosen(); } catch (e) { oops(e); } if (!on) return;
+  if (!ac || ac.state !== 'running') return; if (on && warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { look(); breathe(); chosen(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; }
+  if (feast) { feastPlay(); if (feast) return; }
   if (next < ac.currentTime) next = ac.currentTime + .06; while (next < ac.currentTime + .2) { if (level) { volume = bandNow().mix || 1; try { play16(next); } catch (e) { oops(e); } volume = 1; n++; } next += S16; }
 }
 // Carve what this land needs a piece at a time, so the first bar never stutters.
@@ -191,7 +246,7 @@ let warm = [];
 function ready(list) {
   warm = []; const add = (i, a, b) => { if (i) for (let m = a; m <= b; m += 4) warm.push([i, m]); };
   list.forEach((k, first) => { const B = BAND[k]; if (B.answer) add(B.answer[0], 72, 88); add(B.pad, 48, 64); add('bass', 36, 52); add(B.arp[0], B.low ? 44 : 56, B.low ? 64 : 76); add(B.calm || B.lead[0], 64, 84); if (!first) for (const i of ['stomp', 'tock', 'log', 'block', 'snap', 'skin']) add(i, 60, 60); for (const d of [B.beat, B.more, B.full]) for (const i in d) add(i, 60, 60); for (const i of B.lead) add(i, 64, 88); add(B.second, 56, 80); if (MOTIF[k]) add(MOTIF[k].k, MOTIF[k].mid - 8, MOTIF[k].mid + 8); });
-  add('horn', 48, 64); add('squeeze', 64, 80); add('hum', 48, 64); add('marimba', 52, 96); add('box', 72, 96); add('pluck', 60, 80); add('bell', 60, 80); add('xylo', 76, 96); add('lid', 60, 60); const seen = {}; warm = warm.filter(([k, m]) => { const id = k + base(k, m); return !made[id] && !seen[id] && (seen[id] = 1); });
+  add('horn', 40, 64); add('squeeze', 64, 80); add('hum', 48, 64); add('marimba', 52, 96); add('box', 72, 96); add('pluck', 60, 80); add('bell', 60, 80); add('xylo', 76, 96); add('lid', 60, 60); const seen = {}; warm = warm.filter(([k, m]) => { const id = k + base(k, m); return !made[id] && !seen[id] && (seen[id] = 1); });
 }
 
 // ---------- sounds ----------
@@ -200,6 +255,7 @@ let dip = { from: 0, end: 0, to: 1 }; const duck = (t, to, len) => { const now =
 // Weight: a low drop, a crunch of splinters, and the music stepping out of the way.
 const boom = (t, v = .6, len = .5) => { tone(out, 'sine', 150, t, len, v, 28); note('stomp', 56, t, v); note('log', 50, t, v * .6); hiss(out, t, len * .7, v * .5, 650, 'lowpass'); hiss(out, t, .05, v * .3, 2600); duck(t, .22, len); };
 const knock = (t, v = .5, m = 60) => { note('log', m, t, v); note('tock', m, t, v * .5); };
+const snapped = (t, f, v) => { hiss(out, t, .022, v, f, 'bandpass'); hiss(out, t, .009, v * .7, f * 1.7); };   // one dry snap
 const splinter = (t, k = 5, v = .3, gap = .04) => { for (let i = 0; i < k; i++) note(i % 2 ? 'block' : 'tock', 52 + Math.random() * 16, t + i * gap * (.7 + Math.random() * .6), v * (1 - i / k * .6)); };
 const run3 = (k, list, t, gap, v, up = 1, len = 9, bus = out) => list.forEach((i, j) => note(k, chordNote(i, up), t + j * gap, v, len, bus));
 // Every mate is a carved instrument: what it plays when picked up, set down, made stronger and turned to stone.
@@ -244,7 +300,11 @@ const FX = {
   master: (t, i, p) => { FX.upgrade(t, i, 3); skill(t + .62, i, p, 1); }, skill: (t, k, v = .5) => skill(t, k >> 1, k & 1, v),
   stone: (t, i) => { note('stomp', 54, t, .7); note('log', 47, t + .02, .7); hiss(out, t, .34, .22, 800, 'lowpass'); splinter(t + .03, 4, .35, .06); if (i !== undefined) sign(i, t + .05, .36, 0, -7, 1.7); },
   carve: t => { [0, .11, .22].forEach((d, i) => { note('snap', 60 + i * 3, t + d, .55); note('tock', 60 + i * 4, t + d, .5); note('marimba', chordNote(i, 1), t + d, .4); }); },
-  smash: t => { note('stomp', 58, t, .8); hiss(out, t, .3, .3, 1200, 'lowpass'); splinter(t, 7, .55, .035); },
+  smash: t => { snapped(t, 1500, .5); note('stomp', 55, t, .85); note('log', 43, t + .01, .6); hiss(out, t, .34, .3, 1100, 'lowpass', 300); splinter(t + .02, 7, .55, .035); },
+  // Stone wearing out: a dry crack at each of three steps, a grind each time it rocks, and its pieces knocking on the ledges below. "n" is the step, or how often the piece has landed.
+  crack: (t, n = 1) => { snapped(t, 3300 - n * 620, .24 + n * .09); note('block', 74 - n * 6, t, .2 + n * .09); if (n > 1) { snapped(t + .055, 2700 - n * 500, .2 + n * .05); note('tock', 62 - n * 4, t + .055, .16 + n * .06); } if (n > 2) { snapped(t + .1, 1100, .3); note('log', 52, t + .1, .4); } },
+  grind: t => { for (let i = 0; i < 9; i++) { const u = i / 8; hiss(out, t + i * .043 + Math.random() * .014, .05, .24 + Math.sin(u * Math.PI) * .34, 520 + (i % 2) * 260 + Math.random() * 160, 'bandpass'); } note('log', 40, t, .3, 9, out, 2); note('log', 42, t + .21, .25, 9, out, -2); },
+  chunk: (t, n = 1) => { const v = [.5, .5, .3, .38][n] || .3; note('block', 50 + Math.random() * 9, t, v); note('log', 50 + Math.random() * 6 - (n === 3 ? 5 : 0), t, v * .8); hiss(out, t, .04, v * .2, 1300, 'bandpass'); },
   // What mates do. Quick ones stay short and quiet, because there may be dozens.
   thud: t => { note('stomp', 63 + Math.random() * 3, t, .5); note('log', 53 + Math.random() * 4, t, .5); hiss(out, t, .06, .12, 700, 'lowpass'); }, rumble: t => { for (let i = 0; i < 3; i++) { note('stomp', 57 - i * 2, t + i * .065, .5); note('log', 48 - i, t + i * .065, .4); hiss(out, t + i * .06, .14, .15, 420, 'lowpass'); } },
   prick: t => { note('xylo', chordNote(4, 2), t, .3); note('brush', 72, t, .25); }, tick2: t => note('block', 60 + Math.random() * 6, t, .24), clank: t => { note('block', 48, t, .3); note('lid', 72, t, .12); },
@@ -267,9 +327,14 @@ const FX = {
   champion: (t, i = 0) => { duck(t, .3, .9); boom(t, .5, .5); [[62, 0, .1], [69, .13, .1], [74, .26, .5]].forEach(([m, d, l]) => { note('horn', m + key, t + d, .55, l); note('squeeze', m + key, t + d, .3, l); note('marimba', m + key, t + d, .5); note('skin', 60 + d * 20, t + d, .5); }); note('horn', 69 + key, t + .26, .35, .5); note('bell', 74 + key, t + .26, .35); sign(i, t + .3, .5, 1); },
   // The champion's attack: the same figure as skill, a little louder, with weight under it.
   feat: (t, k, v = .5) => { skill(t, k >> 1, k & 1, v * 1.3); note('stomp', 55, t, v * .8); note('log', 45, t, v * .7); note('horn', chordNote(0, 1), t, v * .34, .16); note('marimba', chordNote(2, 1), t + .02, v * .36); },
+  // A slam or the power lands on a big beat of the festival. It climbs with every one in a row.
+  onbeat: (t, streak = 1) => { const c = 3 + Math.min(6, Math.max(0, (streak | 0) - 1)); note('bell', chordNote(c, 1), t, .35); note('xylo', chordNote(c, 1), t, .5); note('box', chordNote(c + 2, 1), t + .05, .35); note('snap', 66, t, .3); },
+  // The festival's thunder marks a column, then lands. The tune plays the roll and the great drum itself, so these only add the spark.
+  marked: t => { note('box', chordNote(5, 1), t, .3); note('box', chordNote(4, 1), t + .08, .25); hiss(out, t, .25, .05, 2600, 'bandpass', 1400); },
+  bolt: t => { hiss(out, t, .05, .3, 2400); note('snap', 54, t, .7); hiss(out, t + .04, .22, .12, 1600, 'bandpass', 600); splinter(t + .05, 4, .3, .03); },
   // The power is full: a short lift of a fifth.
   ready: t => { note('skin', 62, t, .4); note('skin', 66, t + .09, .5); note('marimba', 69 + key, t, .45); note('marimba', 74 + key, t + .09, .5); note('horn', 74 + key, t + .09, .3, .3); note('bell', 81 + key, t + .09, .25); },
-  slam: (t, why) => { if (why) { note('stomp', 60, t, .6); splinter(t, 4, .4, .03); run3(why === 'echo' ? 'bell' : 'horn', [3, 2], t, .1, .4, 0, .2); return; } boom(t, .85, .6); splinter(t, 6, .55, .03); [0, 2, 3, 5].forEach(i => note('marimba', chordNote(i, 0), t, .5)); note('horn', chordNote(0, 0), t, .5, .45); },
+  slam: (t, why, hit) => { if (why) { note('stomp', 60, t, .6); splinter(t, 4, .4, .03); run3(why === 'echo' ? 'bell' : 'horn', [3, 2], t, .1, .4, 0, .2); return; } const k = Math.min(1, Math.max(0, (hit || 0) - 1) / 7); boom(t, .8 + k * .15, .5 + k * .5); note('log', 45 - k * 7, t + .015, .5 + k * .4); note('stomp', 52 - k * 5, t + .03, .3 + k * .5); splinter(t, 5 + Math.round(k * 6), .5, .03); [0, 2, 3, 5].slice(0, 2 + Math.round(k * 2)).forEach(i => note('marimba', chordNote(i, 0), t, .5)); note('horn', chordNote(0, 0), t, .4 + k * .2, .35 + k * .4); },
   // A slam running along touching stone: one step up the chord for each stone further away, harder each time. With five or more, the last one lands low and wide.
   answer: (t, far = 1) => { const i = Math.min(8, far), v = Math.min(1, .55 + i * .08); note('stomp', 64 - i, t, v * .8); note('log', 50 + i * 2, t, v * .7); note('marimba', chordNote(i, 1), t, v * .6); note('marimba', chordNote(i, 0), t, v * .5); note('tock', 56 + i * 2, t + .02, v * .5); if (i > 2) note('horn', chordNote(i - 1, 0), t, v * .3, .16); },
   deep: (t, n = 5) => { const v = Math.min(1, .7 + n * .04); duck(t, .3, 1); boom(t + .1, v * .7, .8); [0, 1, 2, 3].forEach(i => { note('horn', chordNote(i, 0), t + .1 + i * .015, v * .4, .75); note('marimba', chordNote(i, 0), t + .1 + i * .02, v * .5); }); note('bell', chordNote(0, 1), t + .1, v * .4); splinter(t + .16, Math.min(8, n), .4, .05); },
@@ -302,8 +367,10 @@ const FX = {
 const VOLUME = { aim: 1.5, fill: .55, ready: .8, answer: .75, deep: 1.7, coin: .3, prick: .5, chime: .6, beam: .4, freeze: .45, thaw: .45, breath: .8, flare: .6, bug: .6, clear: .65, meet: .7, gift: .8, sack: .7, pinch: .5, call: 1.3, slide: 1.6, burst: 1.7, cook: .7, leak: 1.4, no: 1.7, gust: 1.8, rumble: 1.5, smash: 1.5, slam: 1.35, rockfall: 1.4, shove: 1.4, thud: .8, tale: .8, rush: 1.3, steamwarn: 1.1, wave: 1.8, boss: 1.7, spring: .8 };
 // Sound must never stop play, so a fault is noted once and the game goes on.
 let noted = false; const oops = e => { if (!noted) { noted = true; console.warn('Sound:', e && e.message); } };
-const recent = {}, busy = {}, SMALL = new Set(['tick2', 'clank', 'bite', 'burn', 'thud', 'thrum', 'coin', 'prick', 'roll', 'scald']); let runOf = 0, small = 0, smallAt = 0, trend = 0, last = 0;
+const recent = {}, busy = {}, SMALL = new Set(['tick2', 'clank', 'bite', 'burn', 'thud', 'thrum', 'coin', 'prick', 'roll', 'scald', 'chunk', 'grind']); let runOf = 0, small = 0, smallAt = 0, trend = 0, last = 0;
 // Repeats get quieter and the smallest sounds drop out in a crowd, so the important ones stay clear.
+// Breaking stone: at most three of these are heard at once, and they step back while a warning has the music down.
+const STONE = { crack: .22, grind: .42, chunk: .16 }; let grit = []; function buried(name, t) { const len = STONE[name]; if (!len) return false; grit = grit.filter(o => o.end > t); if (asleep || run && run.over || grit.length > 2 || grit.some(o => o.name === name && t - o.at < (name === 'chunk' ? .06 : .09))) return true; grit.push({ name, at: t, end: t + len }); return false; }
 // A small sound that keeps coming back fast gets softer, down to about half, and recovers in a few seconds of rest.
 const patter = {}; function tired(name, t) { if (!SMALL.has(name)) return 1; const h = patter[name] || (patter[name] = { n: 0, t }); h.n = h.n * Math.exp(-Math.max(0, t - h.t) / 2) + 1; h.t = t; return Math.max(.55, 1 - Math.max(0, h.n - 3) * .03); }
 function crowded(name, t) { if (!SMALL.has(name)) return false; small = Math.max(0, small - (t - smallAt) * 11); smallAt = t; if (small > 4.5) return true; small++; return false; }
@@ -320,15 +387,33 @@ const Sound = root.Sound = {
   sync() { n = 0; }, sleep() { asleep = true; if (ac) ac.suspend().catch(() => {}); },
   music(v) { level = v; }, tune(v, k = 0) { if (!run) { place = PLACES[[v === 3 ? 3 : 0, 6, 9][k]] || PLACES[0]; } }, get level() { return level; },
   // Give it the run and the music follows it from then on. "last" is the final wave. home() goes back to the map's tune.
+  // Starts the Festival of Thunder for this run, or takes it up again from "seconds" in. It stops by itself when the run is over.
+  festival(g = run, seconds = 0) {
+    if (!root.Thunder) return false; const list = [], calls = {}; for (const a of root.Festival && root.Festival.ARRIVALS || []) { const i = Math.round((a.beat - 4) * 4), c = Math.max(0, Math.min(4, a.c | 0)); if (i >= 0 && !(calls[i] ||= []).includes(c)) calls[i].push(c); } for (const P of Object.values(FEASTS)) { for (const [k] of [P.lead, P.twin, P.third].filter(x => x && x[0]).map(x => [x[0]])) for (let m = 72; m <= 88; m += 4) list.push([k, m]); if (P.arp) for (let m = 56; m <= 76; m += 4) list.push([P.arp[0], m]); if (P.pad) for (let m = 56; m <= 72; m += 4) list.push([P.pad, m]); for (const d in P.beat) list.push([d, 60]); }
+    for (let m = 36; m <= 52; m += 4) list.push(['bass', m]); const seen = {}; warm = [...list.filter(([k, m]) => { const id = k + base(k, m); return !made[id] && !seen[id] && (seen[id] = 1); })];
+    feast = { g, base: (running() ? ac.currentTime : own()) + .1 - seconds, live: running(), still: null, calls, i: Math.max(0, Math.ceil((root.Thunder.beatAt(Math.max(0, seconds)) - .001) * 4)) }; return true;
+  },
+  // Takes the tune up from another place, with a short dip so the join isn't a click.
+  seek(seconds) {
+    if (!feast || !root.Thunder || !(seconds >= 0)) return false; feastAt(); if (feast.still !== null) feast.still = seconds; else { const now = feast.live ? ac.currentTime : own(); feast.base = now - seconds; if (feast.live) { const p = hush.gain; p.cancelScheduledValues(now); p.setValueAtTime(0, now + .001); p.setTargetAtTime(1, now + .06, .04); } }
+    feast.i = Math.max(0, Math.ceil((root.Thunder.beatAt(seconds + .05) - .001) * 4)); feast.shown = undefined; return true;
+  },
+  // What is being heard at this moment. "phase" runs from 0 to 1 within the beat, and "live" is false when there is no sound to follow. Null when no festival is on.
+  beat() {
+    if (!feast) return null; const T = Drum(), at = feastAt(), late = feast.live ? Math.min(.4, ac.outputLatency || ac.baseLatency || 0) : 0; let s = at - late;
+    if (feast.still === null && feast.live) { const p = own(), guess = feast.shown === undefined ? s : feast.shown + (p - feast.seen); s = Math.abs(guess - s) > .08 ? s : guess + (s - guess) * .1; feast.shown = s; feast.seen = p; } else feast.shown = undefined;
+    const beat = Math.max(0, T.beatAt(Math.max(0, s))); return { seconds: s, beat, phase: beat % 1, bar: Math.floor(beat / 4), section: T.sectionAt(beat).name, live: feast.live && on, done: beat >= T.BEATS };
+  },
   follow(g, last = 10) {
+    if (feast && feast.g !== g) feastEnd();
     run = g; ends = last; place = PLACES[g.stage] || PLACES[0]; tune = place[0]; key = place[1]; chord = SONGS[tune].chords[0]; heat = 0; boss = known = paid = null; fresh = {}; FX.lamps = 0; heardAt = {}; choiceAt = 0;
     const special = g.special && (root.Rules ? root.Rules.plan(g) : root.Battles && root.Battles.SPECIALS[g.stage]), S = special || root.Rules && root.Rules.STAGES[g.stage]; twist = special ? TWIST[special.id.replace(/2$/, '')] || null : null;
     const waves = !S ? '' : g.endless ? 'BY' + BOSS[S.map] : S.waves.join('').replace(/b/g, 'B'); land = Math.max(0, ['temple', 'summit', 'kettle', 'wood'].indexOf(place[0])); page = 'run'; second = false; ready([tune, ...[...BOSS].filter(b => waves.includes(b)).map(b => formed(g) ? b + 2 : b)]);
   },
 // The map. "stage" is the tower picked there, whose instruments are carved while the player looks around.
-  home(stage, tab = 'map') { const p = PLACES[stage], was = land; if (run || tab !== page) idle = 0; run = twist = null; level = 1; page = tab; if (p) land = ['temple', 'summit', 'kettle', 'wood'].indexOf(p[0]); if (land !== was) idle = 0; const h = land ? 'home' + land : 'home'; ready(p ? [h, p[0]] : [h]); if (asleep && ac) this.wake(); },
+  home(stage, tab = 'map') { if (feast) feastEnd(); const p = PLACES[stage], was = land; if (run || tab !== page) idle = 0; run = twist = null; level = 1; page = tab; if (p) land = ['temple', 'summit', 'kettle', 'wood'].indexOf(p[0]); if (land !== was) idle = 0; const h = land ? 'home' + land : 'home'; ready(p ? [h, p[0]] : [h]); if (asleep && ac) this.wake(); },
   toggle(v) { on = v; if (master) master.gain.value = on ? 1 : 0; },
-  play(name, a, b, late) { if (!ac || !on) return; if (ac.state !== 'running') { if (!late) ac.resume().then(() => this.play(name, a, b, true)).catch(() => {}); return; } if (name === 'tick' && level > 1 && run && !run.over) name = 'tick2'; const t = ac.currentTime, f = FX[name]; if (!f || t - (recent[name] ?? -1) < (name === 'thud' ? .15 : name === 'coin' && breath ? 2.2 : .045) || crowded(name, t)) return; recent[name] = t; volume = (VOLUME[name] || 1) * tired(name, t) * (breath && name === 'coin' ? .3 : 1); try { f(t + .003, a, b); } catch (e) { oops(e); } volume = 1; },
+  play(name, a, b, late) { if (!ac || !on || asleep && STONE[name]) return; if (ac.state !== 'running') { if (!late) ac.resume().then(() => this.play(name, a, b, true)).catch(() => {}); return; } if (name === 'tick' && level > 1 && run && !run.over) name = 'tick2'; const t = ac.currentTime, f = FX[name]; if (!f || t - (recent[name] ?? -1) < (name === 'thud' ? .15 : name === 'coin' && breath ? 2.2 : .045) || buried(name, t) || crowded(name, t)) return; recent[name] = t; volume = (VOLUME[name] || 1) * tired(name, t) * (STONE[name] && t < dip.end ? .5 : 1) * (breath && name === 'coin' ? .3 : 1); try { f(t + .003, a, b); } catch (e) { oops(e); } volume = 1; },
   // A slam sets off "total" touching stones, then each answers: "far" is how many steps away it is, "n" how many have answered so far. Stones that answer together make one sound.
   run(total) { runOf = total; }, answer(far, n) { this.play('answer', far); if (n === runOf && n > 4) this.play('deep', n); },
   // A level 3 choice has just been drawn. The more level 3 mates there are, the longer each one waits before it is heard again, and a full wall makes them softer.
@@ -342,7 +427,7 @@ const Sound = root.Sound = {
     if (chain > 1) { const c = Math.min(6, chain); note('stomp', 64 - c, t, .35 + c * .07); note('log', 58 - c, t, .25 + c * .06); note('marimba', m + 12, t, .1 + .04 * c, 9, echo); if (c > 2) splinter(t, c - 1, .25, .03); }   // each step of a tumble hits harder
     if (chain > 3) duck(t, .45, .3); if (chain > 2) { const r = Math.min(4, chain - 3); [0, 1, 2].forEach(i => note('horn', chordNote(i + r, 0) + (chord[0] < 50 ? 12 : 0), t + i * .012, .22, .3)); }
   },
-  _: { PAGES, SKILL, LOOKS, SONGS, BAND, FX, PLACES, MAKE, buffer, note, MOTIF, ahead, get cue() { return cue; }, get now() { return { tune, key, energy, heat, boss, bar: n >> 4, page, land, idle, second }; } }
+  _: { get ac() { return ac; }, PAGES, FEAST, FEASTS, get feast() { return feast; }, SKILL, LOOKS, SONGS, BAND, FX, PLACES, MAKE, buffer, note, MOTIF, ahead, get cue() { return cue; }, get now() { return { tune, key, energy, heat, boss, bar: n >> 4, page, land, idle, second }; } }
 };
 // Browsers start sound only from a touch, so the first touch anywhere does it. A paused run stays quiet.
 if (root.document) for (const e of ['pointerdown', 'pointerup', 'click']) root.document.addEventListener(e, () => { if (!(asleep && run && !run.over)) Sound.wake(); }, true);
