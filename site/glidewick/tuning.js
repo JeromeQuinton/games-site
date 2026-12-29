@@ -51,7 +51,7 @@ root.Tuning.room = function room(o, at) {
   const rank = q => q.id === prize && has(q) ? 0 : has(q) ? 1 : q.cost ? 2 : 3, list = all.map((q, i) => [rank(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]), wide = trail ? 6 : 5;
   let pick = list[0].id === prize ? prize : save[key];
   const need = q => { const n = q.cards || q.marks, h = q.cards ? root.Album ? root.Album.count(save) : 0 : held[q.region]; return `Needs ${n} ${q.cards ? 'postcards' : 'marks in ' + regions[q.region]}. You have ${h}.`; };
-  o.card(`<div class="head"><h2 class="said">Trails and lanterns</h2><div class="lk"><button data-kind="trail" aria-pressed="${trail}">Trails</button><button data-kind="lamp" aria-pressed="${!trail}">Lanterns</button></div><p class="purse"></p><button class="go" id="a">Done</button></div><div class="dress"><aside aria-live="polite"><canvas width="440" height="200"></canvas><b></b><span></span><small></small><button id="lk"></button></aside><div class="looks" style="--c:${wide};--r:${Math.ceil(list.length / wide)};--rn:${Math.ceil(list.length / 4)}">${list.map(q => `<button data-k="${kind}" data-id="${q.id}"><canvas></canvas><i></i></button>`).join('')}</div></div>`, true);
+  o.card(`<div class="head"><h2 class="said">Trails and lanterns</h2><div class="lk"><button data-kind="trail" aria-pressed="${trail}">Trails</button><button data-kind="lamp" aria-pressed="${!trail}">Lanterns</button></div><p class="purse"></p><button class="go" id="a">Done</button></div><div class="dress"><aside aria-live="polite"><canvas width="330" height="150"></canvas><b></b><span></span><small></small><button id="lk"></button></aside><div class="looks" style="--c:${wide};--r:${Math.ceil(list.length / wide)};--rn:${Math.ceil(list.length / 4)}">${list.map(q => `<button data-k="${kind}" data-id="${q.id}"><canvas></canvas><i></i></button>`).join('')}</div></div>`, true);
   const side = $('card').querySelector('aside'), big = side.querySelector('canvas'), tiles = [...$('card').querySelectorAll('[data-k]')];
   const tell = () => {
     $('card').querySelector('.purse').textContent = `✦ ${save.sparks}`;
@@ -65,8 +65,8 @@ root.Tuning.room = function room(o, at) {
   $('lk').onclick = () => { const q = all.find(q => q.id === pick); if (!has(q)) { if (!q.cost || save.sparks < q.cost) return; save.sparks -= q.cost; own.push(q.id); o.Sound.play('buy'); } else o.Sound.play('tap'); wear(q); tell(); };
   $('card').querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { o.Sound.play('tap'); room(o, b.dataset.kind); });
   $('a').onclick = o.back; o.store(); tell();
-  // Everything moves, but only a few pictures are painted each time, and none when the player has asked for calm.
+  // Only the large picture moves, about fifteen times a second: a grid of moving ones was too much for a slow phone. With calm on nothing does.
   const me = ++going, draw = (c, id, t) => T().show(c, kind, id, t), dpr = Math.min(2, root.devicePixelRatio || 1); tiles.forEach((b, i) => { const c = b.firstChild; c.width = Math.max(40, b.clientWidth * dpr); c.height = Math.max(40, b.clientHeight * dpr); draw(c, list[i].id, 1.3); }); draw(big, pick, 1.3);
-  let n = 0, k = 0; const step = now => { if (me !== going || !big.isConnected || $('over').hidden) return; const t = 1.3 + now / 1000; if (n++ % 2) draw(big, pick, t); else for (let j = 0; j < 4; j++, k++) draw(tiles[k % tiles.length].firstChild, list[k % tiles.length].id, t); requestAnimationFrame(step); }; if (!save.calm) requestAnimationFrame(step);
+  let n = 0; const step = now => { if (me !== going || !big.isConnected || $('over').hidden) return; const t = 1.3 + now / 1000; if (n++ % 4 === 0) draw(big, pick, t); requestAnimationFrame(step); }; if (!save.calm) requestAnimationFrame(step);
 };
 })(typeof window === 'undefined' ? globalThis : window);

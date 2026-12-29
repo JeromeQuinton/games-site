@@ -184,7 +184,7 @@ function on(e, S, C, q) {
     case 'slingsoft': q.puff(S.x, S.y - 1, 14, '#ffffff', 6, 2); q.buzz(14); q.say(b > 0 ? 'Too soon. Let go as the ring touches you' : 'Too late. Let go as the ring touches you', 2.6); break;
     case 'coming': q.say('Something huge is coming', 2.6); q.shake(.25); q.buzz([30, 60, 30]); break;
     case 'skycrack': q.say('The sky is breaking. Run!', 3); bang(.7, [60, 40, 90]); break;
-    case 'blinks': q.say('This bridge comes and goes. Jump if it is gone', 3); break;
+    case 'blinks': q.say('This bridge comes and goes. Jump if it is gone', 3, true); break;
     case 'blinks2': q.say('Six more. Watch the lamps', 2.4); break;
     case 'bridgefall': bang(.25, 20); break;
     case 'tilt': bang(.4, [25, 30, 25]); break;
