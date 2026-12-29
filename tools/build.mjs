@@ -1,12 +1,12 @@
 // Turns one game's finished folder into its web page. node build.mjs <game> <folder with the files just put live> <site folder>
-// Takes only what index.html loads, stories (tale-*.js, tale*.css) and named recordings, so tests, notes and archives can't slip in. The game's own files are copied unchanged, except that a Google font link in a script is swapped for this site's own copy; index.html gets additions.
+// Takes only what index.html loads, stories (tale-*.js, tale*.css, book-*.js, book.css) and named recordings, so tests, notes and archives can't slip in. The game's own files are copied unchanged, except that a Google font link in a script is swapped for this site's own copy; index.html gets additions.
 import fs from 'node:fs'; import path from 'node:path'; import { taleFont } from './tale-font.mjs';
 const [, , game, from, site] = process.argv, here = new URL('.', import.meta.url).pathname, all = JSON.parse(fs.readFileSync(here + 'games.json')), g = all[game];
 const stop = m => { console.error('STOPPED: ' + m); process.exit(1); }; if (!g || !from || !site) stop('node build.mjs <' + Object.keys(all).join('|') + '> <folder> <site folder>');
 let html = fs.readFileSync(path.join(from, 'index.html'), 'utf8'); const out = path.join(site, g.slug), fonts = `${here}fonts/${game}`;
 const files = [...html.matchAll(/(?:src|href)="([^":?#]+\.(?:js|css))"/g)].map(m => m[1]); if (!files.length) stop('index.html loads nothing');
 // Stories aren't loaded with the game, so index.html doesn't name them.
-for (const f of fs.readdirSync(from)) if (/^tale(-[\w-]+)?\.(js|css)$/.test(f) && !files.includes(f)) files.push(f);
+for (const f of fs.readdirSync(from)) if (/^(tale|book)(-[\w-]+)?\.(js|css)$/.test(f) && !files.includes(f)) files.push(f);
 const link = html.match(/<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" rel="stylesheet">/); if (link && !fs.readFileSync(fonts + '/fonts.css', 'utf8').startsWith(`/* from ${link[1]} */`)) stop('the fonts changed: run node get-fonts.mjs ' + game + ' ' + from + '/index.html');
 const bad = /jerome|quinton|ruzlo|@gmail|claude\.ai/i, esc = s => s.replace(/&/g, '&amp;'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/fonts', { recursive: true });
 // Long runs of base64 are recordings or pictures: they are decoded before the check, because their letters can spell anything by chance.
@@ -14,7 +14,7 @@ const secret = t => { const kept = []; return (t.replace(/[A-Za-z0-9+/]{200,}={0
 const google = /https:\/\/fonts\.googleapis\.com\/css2[^"'`\s)]+/g, tales = new Set();
 for (const f of files) {
   if (f.includes('/') || f.includes('..')) stop('unexpected path ' + f); if (!fs.existsSync(path.join(from, f))) stop(f + ' is missing'); let t = fs.readFileSync(path.join(from, f), 'utf8'); const hit = secret(t); if (hit) stop(`${f} contains "${hit[0]}", which must stay private`);
-  if (f.endsWith('.js')) { for (const [, , n] of t.matchAll(/(["'`])(tale(?:-[\w-]+)?\.(?:js|css))\1/g)) if (n !== 'tale-fonts.css' && !files.includes(n)) stop(`${f} names ${n}, which isn't in the folder`); t = t.replace(google, u => { tales.add(u.replaceAll('&amp;', '&')); return 'tale-fonts.css'; }); }
+  if (f.endsWith('.js')) { for (const [, , n] of t.matchAll(/(["'`])((?:tale|book)(?:-[\w-]+)?\.(?:js|css))\1/g)) if (n !== 'tale-fonts.css' && !files.includes(n)) stop(`${f} names ${n}, which isn't in the folder`); t = t.replace(google, u => { tales.add(u.replaceAll('&amp;', '&')); return 'tale-fonts.css'; }); }
   fs.writeFileSync(path.join(out, f), t);
 }
 if (bad.test(html)) stop('index.html contains something private');
