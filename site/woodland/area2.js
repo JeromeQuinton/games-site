@@ -107,7 +107,7 @@ Content.area({ ...{id:"ferry-queue",name:"The Ferry Queue",theme:"reedwater",lev
     "D":{lantern:"quay-lamp",name:"Quay lamp"},
     "E":{friend:"ferrywoman",name:"Ferrywoman",if:{"quest-ferry-queue":false},say:[["ferrywoman","Back of the queue, please. Behind the cottage.","calm"],["kit","The cottage is queuing?","surprised"]]},
     "F":{prop:"cart",name:"Mended cart",use:"Say hello",if:{"quest-ferry-queue":false},then:[{do:"join",hero:"brass",at:"F"},{do:"say",lines:[["brass","Nobody asked me to mend it. Pass the small hammer. No, that’s a chair.","calm"]]}]},
-    "G":{prop:"crumb",name:"Floating jar",use:"Rescue",if:{"quest-ferry-queue":false},then:[{do:"say",lines:[["kit","Pickled walnuts.","happy"]]}]},
+    "G":{prop:"crumb",name:"Floating jar",use:"Rescue",if:{"quest-ferry-queue":false},then:[{do:"say",lines:[["kit","Pickled walnuts.","happy"]],turns:[[["kit","Also pickled walnuts.","calm"]],[["kit","You’ll never guess.","happy"]]]}]},
     "H":{chest:"small"},
     "I":{chest:"small"},
     "J":{chest:"big"},

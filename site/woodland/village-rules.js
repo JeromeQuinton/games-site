@@ -227,9 +227,11 @@ function news(save, p) {
 const seenNews = (save, p) => { const v = own(save); v.shown = settle(save, p, snapshot(save, p)); v.found = null; };
 
 // The one thing most worth doing next, always with somewhere to tap.
+const bare = save => { const L = root.Loot; return L && L.ready(save) && [...new Set([...L.party(save), ...(save.heroes || [])])].find(x => !Object.values((save.worn || {})[x] || {}).some(Boolean) && L.plan(save, x).gain > 0) || ''; };
 function aims(save, p) {
   const v = own(save), out = [], b = save.buttons || 0, push = (go, text, have, need, ready) => out.push({ go, text, have, need, ready });
   if (open(save, p, 'garden')) { for (let i = 0; i < beds(save, p); i++) { if (ripe(save, i)) { push('garden', 'The garden is ready to pick', 1, 1, true); break; } if (!v.beds[i]) { push('garden', 'Sow something before you go', 0, 1, true); break; } } }
+  { const who = bare(save); if (who) out.unshift({ go: 'bag', who, text: who[0].toUpperCase() + who.slice(1) + ' needs something to wear', have: 1, need: 1, ready: true }); }
   if (talkNow(save)) push('camp', 'Someone wants a word by the fire', 1, 1, true);
   if (better(save)) push('bag', 'Something better in the bag', 1, 1, true);
   if (open(save, p, 'market') && caravanBack(save)) push('market', 'The caravan is back', 1, 1, true);
@@ -251,7 +253,7 @@ function nextTale(save, all) {
   return null;
 }
 // The lines of a told tale, with the names put in.
-function taleLines(t, all, nameOf, areaOf) { const w = wordsFor(t, all); if (!w) return []; const fill = x => typeof x === 'string' ? x.replace(/\{by\}/g, nameOf(t.by)).replace(/\{who\}/g, nameOf(t.who)).replace(/\{area\}/g, areaOf(t.area)) : x; return (w.from[t.say] || w.from[w.ok[0]]).map(([who, text, mood]) => [who === '{by}' ? t.by : who === '{who}' ? t.who : who, fill(text), mood]); }
+function taleLines(t, all, nameOf, areaOf) { const w = wordsFor(t, all); if (!w) return []; const fill = x => typeof x === 'string' ? x.replace(/\{by\}/g, nameOf(t.by)).replace(/([a-z,] )\{who\}/gi, (m, a) => a + nameOf(t.who).replace(/^The /, 'the ')).replace(/\{who\}/g, nameOf(t.who)).replace(/\{area\}/g, areaOf(t.area)) : x; return (w.from[t.say] || w.from[w.ok[0]]).map(([who, text, mood]) => [who === '{by}' ? t.by : who === '{who}' ? t.who : who, fill(text), mood]); }
 
 // ---- what neighbours are talking about. done: finished quests, oldest first. Whatever is new since last time is the talk of the village until the next one.
 function lately(save, done) { const v = own(save), l = v.life || (v.life = { done: null, last: '', at: -1, heard: [] }), fresh = done.filter(id => !(l.done || []).includes(id)); if (fresh.length) { l.recent = [...(l.recent || [l.last]), ...fresh].filter(Boolean).slice(-2); l.last = fresh[fresh.length - 1]; } l.done = done.slice(); if (l.at !== (save.outings || 0)) { l.at = save.outings || 0; l.heard = []; } return l; }

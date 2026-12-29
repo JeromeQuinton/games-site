@@ -62,6 +62,7 @@
 .bg-next{flex:1;margin:0;font-size:16px}.bg-next i{display:block;height:10px;margin-top:6px;border-radius:5px;background:#ffffff26;overflow:hidden}.bg-next i b{display:block;height:100%;background:var(--ember,#FFBC62)}
 .bg-bar{display:flex;gap:8px;align-items:center}
 .bg-tab{height:48px;padding:0 16px!important;border-radius:15px;background:#ffffff1c;font-weight:700!important}.bg-tab.on{background:var(--linen,#FFF3D7);color:#142E30}.bg-tab.back{background:var(--ember,#FFBC62);color:#142E30}
+.bg-key{margin:0;text-align:center;font-size:16px;color:var(--moss,#A8D29D)}
 .bg-purse .bg-coin{margin:0 6px 0 0}.bg-purse{flex:1;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bg-bag button:focus-visible,.bg-level button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bg-chip,.bg-level *{animation:none!important}.bg-time{animation:bg-time var(--stay) linear forwards!important}}

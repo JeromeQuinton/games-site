@@ -107,7 +107,7 @@ Content.area({ ...{id:"seed-path",name:"The Seed Path",theme:"canopy",level:1,mu
     "B":{lantern:"gate-lamp",name:"Gate lamp"},
     "C":{chest:"small"},
     "D":{pack:["mite","mite","mite"]},
-    "E":{friend:"moss",name:"Moss",if:{"quest-seed-path":false},say:[["moss","Mind that puddle. That’s Gerald.","calm"],["moss","Take some mint. It’s his.","happy"]],then:[{do:"give",gift:{seed:"mint"}}]},
+    "E":{friend:"moss",name:"Moss",if:{"quest-seed-path":false},say:[["moss","Mind that puddle. That’s Gerald.","calm"],["moss","Take some mint to plant. It’s his.","happy"]],then:[{do:"give",gift:{seed:"mint"}}]},
     "F":{pack:["husk","husk","husk","husk","husk"]},
     "G":{pack:["mite","mite","mite","mite"]},
     "H":{pack:["spitter","spitter","husk","husk","husk"]},
@@ -312,7 +312,7 @@ Content.area({ ...{id:"flour-road",name:"The Flour Road",theme:"butterbank",leve
     "Á":{crate:"barrel"},
     "Â":{crate:"pot"} } });
 
-Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river to the mill lamp"},{do:"reach",at:"N",text:"Turn the river or ring the bell, then into the mill yard"},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","The bakery goes over the weir in about four minutes.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
+Content.area({ ...{id:"millrace",name:"The Millrace",theme:"butterbank",level:7,music:"butterbank",hint:"The river carries off anything you shove into it.",goals:[{do:"light",count:1,text:"Get to the mill steps"},{do:"light",count:2,text:"Cross the river to the mill lamp"},{do:"reach",at:"N",text:"Turn the river or ring the bell, then into the mill yard",then:{if:{mill:["divert","evacuate"]},text:"Into the mill yard"}},{do:"beat",foe:"starter",count:1,text:"Calm the Sourdough Starter"}],events:[{on:"start",then:[{do:"say",lines:[["sorrel","The bakery goes over the weir unless somebody stops it.","worried"]]}]},{on:"start",then:[{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:"~",if:{mill:"divert"}},{do:"terrain",at:[[19,34],[20,34],[21,34],[22,34],[23,34],[14,35],[19,35],[20,35],[21,35],[22,35],[23,35]],to:".",if:{mill:"evacuate"}}]},{on:"gone:starter",then:[{do:"give",gift:{project:"bathhouse"},if:{mill:"divert"}},{do:"give",gift:{project:"rescue-school"},if:{mill:"evacuate"}}]}]},
   map:[
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -597,7 +597,7 @@ Content.area({ ...{id:"nettlecombe",name:"Nettlecombe",theme:"canopy",level:9,mu
     "&":{crate:"pot"},
     "*":{crate:"barrel"} } });
 
-Content.scene({ id:'nettlecombe-stone', place:'canopy', lines:[
+Content.scene({ id:'nettlecombe-stone', place:'stone', music:'canopy', lines:[
   ['','There’s a stone here with a village’s name on it: Nettlecombe. The old stag folds his knees and lies down beside it.'],
   ['purl','Does he know where he is?','worried'],
   ['sorrel','Not yet. He can come home with us until he does.','calm'] ] });

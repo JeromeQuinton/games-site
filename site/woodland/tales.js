@@ -62,7 +62,7 @@ last: {
   kit: [ [['kit','Who got the last one in? On {who}? Anybody remember?','happy'],['sorrel','You did, Kit.','calm'],['kit','I DID.','proud']] ],
   moss: [ [['moss','I bonked {who} on the nose with a ladle, and that was that.','calm'],['moss','I did say sorry. I think it helped.','happy']] ],
   purl: [ [['purl','I hit {who} and it STOPPED. I thought I’d missed.','surprised'],['sorrel','You don’t miss, Purl. You just never look.','happy']] ],
-  nim: [ [['nim','The final blow to {who} was a pebble. I have kept the pebble.','proud'],['kit','That’s a different pebble.','calm'],['nim','It is the pebble in spirit.','cross']] ],
+  nim: [ [['nim','The last thing to land on {who} was a pebble. I have kept the pebble.','proud'],['kit','That’s a different pebble.','calm'],['nim','It is the pebble in spirit.','cross']] ],
   brass: [ [['brass','{who} had something loose. I tapped it back in.','happy'],['purl','They heard that tap three rivers away.','surprised']] ],
   any: [ [['{by}','{who} is all right now, I think.','calm'],['','Somewhere out in the wood, something very large is having a nap.','happy']] ]
 },

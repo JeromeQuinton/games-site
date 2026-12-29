@@ -48,7 +48,7 @@ kit: {
   crowd: ['And I’ve still got my hat on!', 'Did somebody count? I got nine.', 'Six at once! That’s a personal best!', 'Bye! Bye! Bye! And you, bye!', 'They were stood so close together. Thank you.'],
   elite: ['Ooh. Bet that’s got nice things in it.', 'Big one! Dibs on the pockets!', 'It’s wearing jewellery. I’m interested.', 'That one’s got a name. I don’t like named ones.'],
   stagger: ['Its shoelaces! It hasn’t even got shoelaces!', 'Going over! Mind your heads!', 'Ha! Sit!', 'Pockets are open, everybody!'],
-  reaction: ['Do it again! Do it AGAIN!', 'I was standing nearly in that!', 'Who did that? Was that me?', 'I’m calling that one the Kit Special.'],
+  reaction: ['Do it again! Do it AGAIN!', 'I was nearly standing in that!', 'Who did that? Was that me?', 'I’m calling that one the Kit Special.'],
   'reaction:freeze': ['It’s gone all statue! Can we keep it?'], 'reaction:steam': ['Nobody can see my paws. Excellent.'], 'reaction:spread': ['It’s catching! Don’t catch it!'], 'reaction:encore': ['They’re fighting each other! I love it here.'],
   loot: ['Shiny! Shiny shiny shiny!', 'That was in MY half of the woods.', 'I’m only holding it. For ever.', 'Oh, that’s going in the good bag.'],
   quiet: ['I spy something beginning with trees.', 'I’m bored. Can I pick a lock?', 'Has anybody got a biscuit? Not to share.', 'I haven’t touched anything. Yet.', 'What’s the time? I’ve got somebody’s watch.'],

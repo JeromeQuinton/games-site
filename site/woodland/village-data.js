@@ -129,7 +129,7 @@ const MARKS = [
   { flag: 'ferry', is: 'share', id: 'stall', name: 'A travelling stall', line: 'It was next to the inn yesterday.', x: 0.95, y: 0.68 },
   { flag: 'ferry', is: 'harvest', id: 'sacks', name: 'The seed exchange', line: 'Take one, leave one. Kit has been spoken to.', x: 0.95, y: 0.68 },
   { flag: 'kiln', is: 'workshop', id: 'pots', name: 'Pots on the kiln hall step', line: 'The wobbly one is Brass’s favourite.', x: 0.61, y: 0.43 },
-  { flag: 'kiln', is: 'shelter', id: 'blankets', name: 'Blankets at the kiln hall', line: 'Somebody small is asleep in the third one.', x: 0.61, y: 0.43 },
+  { flag: 'kiln', is: 'shelter', id: 'blankets', name: 'Blankets at the kiln hall', line: 'Somebody small is asleep under the third one.', x: 0.61, y: 0.43 },
   { flag: 'marsh', is: 'ferry', id: 'boat', name: 'Doreen, by the water', line: 'Doreen is a marsh. She has a boat now.', x: 0.96, y: 0.95 },
   { flag: 'marsh', is: 'inn', id: 'reeds', name: 'Doreen, behind the inn', line: 'Doreen is a marsh. She hums at night.', x: 0.183, y: 0.56 },
   { flag: 'guild', is: 'with', id: 'banner', name: 'The guild’s banner', line: 'They argued about the colour for a week.', x: 0.015, y: 0.56 },
@@ -139,7 +139,7 @@ const MARKS = [
   { flag: 'home', is: 'travel', id: 'cart', name: 'Packed, and ready to walk', line: 'The houses are stretching. Mind your toes.', x: 0.75, y: 0.95 },
   { flag: 'home', is: 'anchor', id: 'knot', name: 'A knot in the road', line: 'Every house tied its own. Nobody was asked twice.', x: 0.75, y: 0.95 },
   { flag: 'home', is: 'seasons', id: 'post', name: 'A signpost with two arms', line: 'Both arms say home.', x: 0.75, y: 0.95 },
-  { flag: 'rounds', is: 'turns', id: 'rota', name: 'A rota on the inn door', line: 'Doors: Sorrel, Kit, Moss, Purl. Somebody has added “the cat”.', x: 0.435, y: 0.622 },
+  { flag: 'rounds', is: 'turns', id: 'rota', name: 'A rota on the inn door', line: 'Doors: Sorrel, Kit, Moss, Purl, Brass, Nim. Somebody has added “the cat”.', x: 0.435, y: 0.622 },
   { flag: 'rounds', is: 'together', id: 'flask', name: 'A flask by the door', line: 'Still warm. It’s for company, not for thirst.', x: 0.435, y: 0.622 },
   { flag: 'jar', is: 'shelf', id: 'jar', name: 'A small pond on the bar', line: 'The lid’s off. Please don’t drink the pond.', x: 0.52, y: 0.622 },
   { flag: 'chair', is: 'done', id: 'gran', name: 'Gran’s chair', line: 'Four legs, and room to grow. The cat got there first.', x: 0.352, y: 0.6 },
@@ -159,7 +159,7 @@ const LINES = {
   owl: ['My wing’s mended. My schedule isn’t.', 'Who? No, genuinely, who?'], baker: ['Fifty-eight buns. We don’t discuss the two.', 'She’s a good bakery. Just restless.'], miller: ['The wheel turns. I supervise.', 'I can hear you thinking about pumpkins.'], worker: ['We left in an orderly line. Twice.', 'The cat was last out. By choice.'] , stag: ['He breathes out. The windows mist.'] };
 // Camp conversations. "need" is how many outings the two have shared.
 const talk = (pair, id, need, lines, kind, rival) => {
-  if (C.scene) C.scene({ id: 'camp-' + id, place: 'camp', lines, ...(kind ? { choice: { ask: 'How do they settle it?', options: [
+  if (C.scene) C.scene({ id: 'camp-' + id, place: 'camp', lines, ...(kind ? { choice: { ask: ['How do they settle it?', 'What happens next?', 'How does it end?', 'And then?'][[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 4], options: [
     { label: kind[0], sub: 'Side by side, both are harder to hurt.', set: { ['bond-' + pair]: 'kind' }, lines: [kind[1]] }, { label: rival[0], sub: 'Side by side, both hit faster.', set: { ['bond-' + pair]: 'rival' }, lines: [rival[1]] }] } } : {}) });
   return { id: 'camp-' + id, pair, need };
 };
@@ -227,13 +227,13 @@ const EVENINGS = {
   starter: { name: 'The bakery is home', lines: [['baker', 'Bread’s on the house. The house is over there.'], ['kit', 'It’s waving.'], ['sorrel', 'Wave back. It’s only polite.']] },
   bell: { name: 'The bell keeps quiet', lines: [['purl', 'I’ve brought it a cushion.'], ['kit', 'Can it hear us?'], ['moss', 'It’s humming. That’s a yes.']] },
   engine: { name: 'Hot-water bottles for everybody', lines: [['brass', 'It’s warmed all the plates.'], ['kit', 'And my hat. And my chair.'], ['sorrel', 'Leave it. It’s having a lovely time.']] },
-  root: { name: 'One more chair', lines: [['nim', 'Present: everybody.'], ['kit', 'There’s a chair spare.'], ['sorrel', 'Good. Somebody might be late.']] } };
+  root: { name: 'One more chair', lines: [['nim', 'Present: everybody.'], ['kit', 'Even the Wilder-Root?'], ['sorrel', 'Especially the Wilder-Root.']] } };
 // Guardians who were calmed doze on the grass by the sanctuary.
 const CALMED = [
   { id: 'stag', x: .1, y: .475, s: 31, say: ['He breathes out. The windows mist.', 'There are flowers in his antlers. He grew them.'] }, { id: 'starter', x: .036, y: .6, s: 22, say: ['It’s asleep in its crock. Don’t say “sourdough”.', 'It burped. That means it likes you.'] }, { id: 'bell', x: .083, y: .6, s: 21, say: ['It hums one low note. It means hello.', 'It rings for dinner. Nobody asked it to.'] },
   { id: 'engine', x: .13, y: .605, s: 21, say: ['Tick. Tick. It’s keeping the nest warm.', 'Somebody has hung socks on it.'] }, { id: 'root', x: .178, y: .612, s: 21, say: ['A new leaf since yesterday. It’s very proud.', 'It’s holding somebody’s letter. Carefully.'] }];
 // Where people can walk, in the same measure as the lots, and which spots join up.
-const SPOTS = { a: [.05, .53], b: [.185, .54], c: [.345, .56], p: [.4, .69], q: [.54, .69], d: [.62, .545], e: [.77, .545], f: [.89, .6], h: [.585, .82], i: [.665, .94], j: [.735, .87], k: [.195, .95], l: [.185, .69], m: [.345, .965], n: [.565, .965] };
+const SPOTS = { a: [.05, .53], b: [.185, .54], c: [.345, .56], p: [.4, .77], q: [.54, .77], d: [.62, .545], e: [.77, .545], f: [.89, .6], h: [.585, .82], i: [.665, .94], j: [.735, .87], k: [.195, .95], l: [.185, .69], m: [.345, .965], n: [.565, .965] };
 // Prickle, a polite knight from the road, takes a chair by the inn after six fair duels.
 const KNIGHT = { after: 6, x: .632, y: .606, s: 36, name: 'Prickle has sat down', line: 'The chair was for sitting on after all.', say: ['I’ve never sat down before. It’s marvellous.', 'I’m off duty. I keep checking.', 'Is this biscuit anybody’s? It is now.', 'If the hedge asks, I’m resting.'] };
 // The practice yard stands here from the first visit, clear of every path.

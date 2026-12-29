@@ -8,7 +8,7 @@ const Content = root.Content = root.Content || {};
 Content.dares = [
   { id: 'sendback', hero: 'sorrel', name: 'Return to sender', text: 'Send 5 blows back with Sorrel’s shield.', say: 'That’s all their post dealt with.' },
   { id: 'foxfire3', hero: 'sorrel', name: 'Three’s a bonfire', text: 'Catch 3 foes in one Foxfire.', say: 'Toasty. Nobody asked for toasty.' },
-  { id: 'pockets', hero: 'kit', name: 'Just looking after it', text: 'Pick 8 pockets with Kit.', say: 'Finders keepers. Kit found it in a pocket.' },
+  { id: 'pockets', hero: 'kit', name: 'Just looking after it', text: 'Pick 8 pockets with Kit. Dodge through foes to do it.', say: 'Finders keepers. Kit found it in a pocket.' },
   { id: 'junk', hero: 'kit', name: 'Kit’s best rubbish', text: 'Hit foes 6 times with thrown junk.', say: 'Kit would like the junk back, please.' },
   { id: 'bloom4', hero: 'moss', name: 'Flower arranging', text: 'Catch 4 foes in one of Moss’s blooms.', say: 'A lovely bunch. Some of it’s cross.' },
   { id: 'soaked', hero: 'moss', name: 'Bath night', text: 'Get 10 foes wet.', say: 'Behind the ears as well.' },
