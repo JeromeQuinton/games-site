@@ -18,13 +18,14 @@ const bare = n => L[n].name.replace(/^The /, '');
 const want = n => !n || won(n - 1) ? `Opens after ${L[n].need} deliveries. You have ${x.delivered()}` : x.delivered() < L[n].need ? `Opens after ${L[n].need} deliveries and ${L[n - 1].name}` : `Finish ${L[n - 1].name} first`;
 function menu() {
   draw(); L.forEach((q, n) => { if (n && open(n)) x.save().taught['shade' + n] = 1; }); x.store();
-  x.card(`<div class="head"><h2>Shadows</h2><button id="v">Back</button></div><p>They have been eating the light. Find a weapon on the road and set it free.</p><div class="shades">${L.map((q, n) => { const m = marks(n), can = open(n); return `<button data-n="${n}" ${can ? '' : 'disabled'} style="background-image:linear-gradient(#0b0a2c00 34%,#0b0a2ce6 62%),url(${pics[n]})"><b>${bare(n)}</b><span>${can ? q.line : want(n)}</span>${can ? `<em>${[`5 lights`, boss(n) ? '3 saved' : `${q.free} freed`, 'Clean'].map((s, i) => `<i class="${m[i] ? 'on' : ''}">${s}</i>`).join('')}</em>` : ''}</button>`; }).join('')}</div>`, true);
+  x.card(`<div class="head"><h2>Shadows</h2>${count() ? `<button id="w" class="${A.Grow.any(x.save()) ? 'buy' : ''}">Weapons</button>` : ''}<button id="v">Back</button></div><p>They have been eating the light. Find a weapon on the road and set it free.</p><div class="shades">${L.map((q, n) => { const m = marks(n), can = open(n); return `<button data-n="${n}" ${can ? '' : 'disabled'} style="background-image:linear-gradient(#0b0a2c00 34%,#0b0a2ce6 62%),url(${pics[n]})"><b>${bare(n)}</b><span>${can ? q.line : want(n)}</span>${can ? `<em>${[`5 lights`, boss(n) ? '3 saved' : `${q.free} freed`, 'Clean'].map((s, i) => `<i class="${m[i] ? 'on' : ''}">${s}</i>`).join('')}</em>` : ''}</button>`; }).join('')}</div>`, true);
+  if ($('w')) $('w').onclick = () => { x.Sound.play('tap'); A.Grow.page(x, menu); };
   $('v').onclick = () => { x.Sound.play('tap'); x.back(); }; document.querySelectorAll('#card [data-n]').forEach(b => b.onclick = () => x.ride(+b.dataset.n));
 }
 // A ride is over. Touches only its own entry, and sparks.
 function keep(S, C) {
   const s = x.save(), n = C.n, old = best(n), was = marks(n), t = A.tally(S, C), got = boss(n) ? t.lamps : t.freed, clean = !S.falls && !S.hits, better = !old.time || S.t < old.time;
-  s.best[C.id] = Object.assign({}, old, { time: better ? +S.t.toFixed(2) : old.time, lights: Math.max(old.lights || 0, S.lights), beats: Math.max(old.beats || 0, got), clean: !!old.clean || clean });
+  A.Grow.count(s, S); s.best[C.id] = Object.assign({}, old, { time: better ? +S.t.toFixed(2) : old.time, lights: Math.max(old.lights || 0, S.lights), beats: Math.max(old.beats || 0, got), clean: !!old.clean || clean });
   const newly = marks(n).filter((v, i) => v && !was[i]).length, sparks = Math.round(S.motes * .5 + S.lights * 5) + newly * 25 + (old.time ? 0 : 60); s.sweet += S.sweet; s.sparks += sparks; const gifts = x.trophies(); s.scarves.push(...gifts); x.store();
   return { shade: true, n, got, all: boss(n) ? 3 : t.all, run: S.best || 0, sparks, first: !old.time, best: !!old.time && better, gifts, goals: [], newW: 0 };
 }

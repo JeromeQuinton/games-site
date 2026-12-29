@@ -2,11 +2,11 @@
 // Used only by roads that go through Arms.finish(C). Weapons are found on the road, change what the one press does, run out, and take one knock for you.
 (function (root) {
 const { THINGS, DT, addFlow, clamp, surf, near, mainY } = root.Core;
-// The one table of numbers. `full` is a whole charge: arrows, seconds of fire, slams. Growth, if it comes, changes this table and nothing else.
+// The one table of numbers. `full` is a whole charge: arrows, seconds of fire, slams. `more` is a whole charge after the first step bought (arms-grow.js); the second step gives each its own trick, marked `grown(S, k) > 1` below.
 const KIND = [null,
-  { id: 'bow', name: 'Moonbow', say: 'Jump, then let go to shoot', col: '#9fd8ff', full: 7, speed: 32, reach: 30 },
-  { id: 'star', name: 'Starfire', say: 'Hold to fly. Burn what is below', col: '#ffb13c', full: 6, top: 8, back: 2.8, front: 1.5, deep: 14 },
-  { id: 'bell', name: 'Thunderbell', say: 'Tap again in the air to slam', col: '#d9a6ff', full: 7, speed: 30, reach: 13, wide: 3.2 }];
+  { id: 'bow', name: 'Moonbow', say: 'Jump, then let go to shoot', col: '#9fd8ff', full: 7, more: 10, speed: 32, reach: 30 },
+  { id: 'star', name: 'Starfire', say: 'Hold to fly. Burn what is below', col: '#ffb13c', full: 6, more: 8, top: 8, back: 2.8, front: 1.5, deep: 14 },
+  { id: 'bell', name: 'Thunderbell', say: 'Tap again in the air to slam', col: '#d9a6ff', full: 7, more: 10, speed: 30, reach: 13, wide: 3.2 }];
 // r: size. hp: hits it takes. hard: arrows glance off it. ahead: it keeps this far in front of you while it lasts.
 const FOE = { snuff: { r: 1.05, hp: 1 }, shell: { r: 1.1, hp: 1, hard: 1 }, caster: { r: 1.35, hp: 3, ahead: 13 }, eater: { r: 2.5, hp: 4, ahead: 13 } };
 // The Lampeater: three goes of LEG units each, one for each weapon. hp for each go. Every go you win frees one of the lights it swallowed.
@@ -42,11 +42,12 @@ function balls(S, C, o, i, far = 0) {
   else if (o.k === 'eater') { const q = leg(S, o); if (q.n !== 1 && !beaten(S, i, q.n)) for (let n = 0, X = q.n ? 34 : 30; X < LEG - 12; n++, X += q.n ? 21 : 19) add(o.x + q.n * LEG + X, 'b' + i + q.n + n); }
   for (const b of out) { const x = S.x + b.d * (1 + BALL.pace), p = at(S, C, o, i), k = clamp(b.d / BALL.from, 0, 1); b.x = x; const g = ground(C, x) - .9; b.y = p ? g + (p.y - g) * k * k * k : g; } return out;
 }
+const grown = (S, k) => S.grow ? S.grow[k] || 0 : 0, full = (S, k) => grown(S, k) ? KIND[k].more : KIND[k].full, ROLL = { speed: 24, reach: 20 };
 function drop(S) { S.arm = 0; S.amt = 0; S.slam = 0; }
-function grant(S, k) { S.arm = k; S.amt = KIND[k].full; S.slam = 0; S.armT = S.t; }
+function grant(S, k) { S.arm = k; S.amt = full(S, k); S.slam = 0; S.hot = 0; S.armT = S.t; S.used = Object.assign({}, S.used, { [k]: 1 }); }
 function spend(S, n) { S.amt -= n; if (S.amt <= .001) { const k = S.arm; drop(S); S.ev.push(['armout', k]); } }
 // Before a knock counts: a weapon is lost instead of a light.
-function spared(S, what) { if (!S.arm) return false; const k = S.arm; drop(S); S.inv = 1.3; S.ev.push(['armlost', k, what]); return true; }
+function spared(S, what) { if (!S.arm) return false; const k = S.arm; drop(S); S.hot = 0; S.inv = 1.3; S.ev.push(['armlost', k, what]); return true; }
 
 function free(S, C, i, how) { const o = C.items[i], p = at(S, C, o, i) || o; S.got[i] = 1; S.run = S.t - (S.runT == null ? -9 : S.runT) < 1.3 ? (S.run || 0) + 1 : 1; S.runT = S.t; S.best = Math.max(S.best || 0, S.run); S.motes += 2; addFlow(S, 1); S.ev.push(['freed', i, { x: p.x, y: p.y, how, run: S.run }]); }
 function strike(S, C, i, how, n = 1) {
@@ -65,18 +66,20 @@ function burn(S, C, a, b) { for (const j of [a, b]) for (const i of near(C, j).i
 // Once a step, before the courier moves.
 function tick(S, C) {
   const down = S.down, press = down && !S.adown, let_go = !down && S.adown; S.adown = down;
-  if (S.mode !== 'run') { if (S.arm) drop(S); S.shots = null; return; }
+  if (S.mode !== 'run') { if (S.arm) drop(S); S.shots = null; S.hot = 0; return; }
   const air = S.on < 0 && !S.ride && !S.carry && !S.swing && S.rope < 0;
   if (S.arm === 1 && let_go && !S.ride && S.amt >= 1 && S.t - (S.shotT || -9) > .3 /* a moment to draw again, so drumming the screen is no use */) { S.shots = (S.shots || []).concat({ t: 'arrow', x: S.x + 1, y: S.y - 1.3, x0: S.x, h: ground(C, S.x) - S.y + 1.3 }); S.ev.push(['shoot']); S.amt--; S.shotT = S.t; }
   S.fire = 0;
   if (S.arm === 2 && down && air && S.airT > .1) {
-    const h = ground(C, S.x) - S.y, want = clamp((KIND[2].top - h) * 5, -4, 9.5); S.vy += clamp(-want - S.vy, -62 * DT, 62 * DT) - 21 * DT; S.launched = true; S.jumped = false; S.vx += clamp(S.G.base + 2 - S.vx, -4 * DT, 9 * DT); S.fire = 1;
+    const h = ground(C, S.x) - S.y, want = clamp((KIND[2].top - h) * 5, -4, 9.5); S.vy += clamp(-want - S.vy, -62 * DT, 62 * DT) - 21 * DT; S.launched = true; S.jumped = false; S.vx += clamp(S.G.base + 2 - S.vx, -4 * DT, 9 * DT); S.fire = 1; S.hot = (S.hot || 0) + DT;
     if (Math.round(S.t * 60) % 6 === 0) { for (const i of C.foes) { if (S.got[i]) continue; const p = at(S, C, C.items[i], i), r = p && FOE[C.items[i].k].r; if (p && p.x > S.x - KIND[2].back - r + 1 && p.x < S.x + KIND[2].front + r - 1 && p.y > S.y && p.y < S.y + KIND[2].deep) strike(S, C, i, 'star'); } burn(S, C, S.x - KIND[2].back, S.x + KIND[2].front); }
     spend(S, DT);
   }
+  // Grown Starfire: let go after a proper burn and an ember drops and rolls on along the road.
+  if (!S.fire && S.hot) { if (S.hot > .35 && grown(S, 2) > 1 && solid(S, C, S.x)) { S.shots = (S.shots || []).concat({ t: 'ember', x: S.x, y: ground(C, S.x), x0: S.x }); S.ev.push(['ember']); } S.hot = 0; }
   // The bell: a press in the air drops you like a stone. Never over a gap.
   if (S.slam) {
-    if (S.on >= 0 || S.jumped && S.airT < .03) { const h = S.t - S.slam; S.s = Math.max(S.s, S.G.base); S.x = S.x; if (h >= 0) thunder(S, C); }
+    if (S.on >= 0 || S.jumped && S.airT < .03) { const h = S.t - S.slam; S.s = Math.max(S.s, S.G.base); S.x = S.x; if (h >= 0) thunder(S, C); /* grown: still holding, so up again */ if (down && S.on >= 0 && grown(S, 3) > 1) { S.on = -1; S.vy = -15; S.vx = Math.max(S.vx, S.G.base); S.airT = .01; S.coy = S.buf = 0; S.launched = true; S.jumped = false; S.ev.push(['spring']); } }
     else if (!air) S.slam = 0; else { S.vy = 26; S.buf = 0; }
   } else if (S.arm === 3 && press && air && S.airT > .12 && S.coy <= 0 && solid(S, C, S.x + 1) && solid(S, C, S.x + S.vx * .3)) { S.slam = S.t; S.vy = 26; S.launched = true; S.jumped = false; S.ev.push(['slam']); }
   if (S.shots && S.shots.length) fly(S, C);
@@ -86,10 +89,14 @@ function tick(S, C) {
 // Arrows skim at the height they were loosed; the bell's wave runs along the road.
 function fly(S, C) {
   const keep = []; for (const s0 of S.shots) {
-    const s = Object.assign({}, s0), a = s.x, arrow = s.t === 'arrow', K = KIND[arrow ? 1 : 3]; s.x += (K.speed + (arrow ? 8 : 6)) * DT; const g = ground(C, s.x); if (arrow) s.y += clamp(g - s.h - s.y, -9 * DT, 9 * DT); else s.y = g; let spent = s.x - s.x0 > K.reach;
-    for (const i of C.foes) { if (S.got[i] || s.hit && s.hit.includes(i)) continue; const o = C.items[i], p = at(S, C, o, i); if (!p) continue; const r = FOE[o.k].r;
-      if (p.x + r > a && p.x - r < s.x && (arrow ? Math.abs(p.y - s.y) < r + .55 : p.y > s.y - r - 2.2)) { if (strike(S, C, i, arrow ? 'arrow' : 'bell')) { /* an arrow that finds its mark comes back to you */ if (arrow && !s.hit && S.arm === 1 && !FOE[o.k].hard) S.amt = Math.min(KIND[1].full, S.amt + 1); s.hit = (s.hit || []).concat(i); if (arrow && (FOE[o.k].hard || FOE[o.k].hp > 1)) spent = true; } }
-      if ((o.k === 'caster' || o.k === 'eater') && !p.out) for (const b of balls(S, C, o, i)) if (b.live && b.x > a - .8 && b.x < s.x + .8 && (arrow ? Math.abs(b.y - s.y) < 1.3 : 1)) { put(S, b.key, 1); addFlow(S, 1); S.ev.push(['ballpop', null, { x: b.x, y: b.y }]); } }
+    const s = Object.assign({}, s0), arrow = s.t === 'arrow', ember = s.t === 'ember', K = ember ? ROLL : KIND[arrow ? 1 : 3], was = s.x; s.x += s.back ? -14 * DT : (K.speed + (arrow ? 8 : ember ? 0 : 6)) * DT; const a = Math.min(was, s.x), z = Math.max(was, s.x); const g = ground(C, s.x); if (arrow) s.y += clamp(g - s.h - s.y, -9 * DT, 9 * DT); else s.y = g; let spent = s.back ? s.x < S.x - 2 : s.x - s.x0 > K.reach;
+    // Grown Moonbow: an arrow on its way home, caught, is an arrow kept.
+    if (s.back && S.arm === 1 && Math.abs(s.x - S.x) < 1.2 && Math.abs(s.y - (S.y - 1.3)) < 2) { S.amt = Math.min(full(S, 1), S.amt + 1); S.ev.push(['caught']); continue; }
+    if (ember) burn(S, C, a - .5, z + .5);
+    for (const i of C.foes) { if (S.got[i] || s.hit && s.hit.includes(i)) continue; const o = C.items[i], p = at(S, C, o, i); if (!p) continue; const r = FOE[o.k].r; if (ember && FOE[o.k].hp > 1) continue;
+      if (p.x + r > a && p.x - r < z && (arrow ? Math.abs(p.y - s.y) < r + .55 : p.y > s.y - r - 2.2)) { if (strike(S, C, i, arrow ? 'arrow' : ember ? 'star' : 'bell')) { /* an arrow that finds its mark comes back to you */ if (arrow && !s.hit && S.arm === 1 && !FOE[o.k].hard) S.amt = Math.min(full(S, 1), S.amt + 1); s.hit = (s.hit || []).concat(i); if (arrow && (FOE[o.k].hard || FOE[o.k].hp > 1)) spent = true; } }
+      if ((o.k === 'caster' || o.k === 'eater') && !p.out) for (const b of balls(S, C, o, i)) if (b.live && b.x > a - .8 && b.x < z + .8 && (arrow ? Math.abs(b.y - s.y) < 1.3 : 1)) { put(S, b.key, 1); addFlow(S, 1); S.ev.push(['ballpop', null, { x: b.x, y: b.y }]); } }
+    if (spent && arrow && !s.back && !s.hit && grown(S, 1) > 1) { s.back = 1; spent = false; }
     if (!spent) keep.push(s);
   } S.shots = keep;
 }
@@ -107,5 +114,5 @@ function meet(S, C) {
 // Makes a finished course into one with weapons and shadows.
 function finish(C) { C.foes = C.items.map((o, i) => o.t === 'foe' ? i : -1).filter(i => i >= 0); C.rockets = C.rockets || []; C.arms = 1; C.tick = tick; return C; }
 const tally = (S, C) => { const n = C.foes.filter(i => C.items[i].k !== 'eater'); return { freed: n.filter(i => S.got[i] === 1).length, all: n.length, eater: C.foes.some(i => C.items[i].k === 'eater'), lamps: S.eaten || 0 }; };
-root.Arms = { KIND, FOE, LEG, EATER, BALL, at, balls, ground, leg, beaten, val, spared, tick, finish, tally, clamp };
+root.Arms = { KIND, FOE, LEG, EATER, BALL, at, balls, ground, leg, beaten, val, spared, tick, finish, tally, clamp, full, grown };
 })(globalThis);
