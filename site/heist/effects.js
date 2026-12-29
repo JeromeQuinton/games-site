@@ -150,7 +150,7 @@ const foot = (ground, i) => () => made(.13, .85, SOLE[ground](i)), sole = (S, gr
 const GAIT = { magpie: [1.12, 1], velvet: [.9, .65], pocket: [1.22, .9], dapper: [1.05, 1.05], biscuit: [1.35, .75], nan: [.94, .9], flourish: [1.1, .95] };
 // What each thief sounds like when they are pleased with themselves.
 const BAND = { magpie: 'glock', velvet: 'vibes', pocket: 'toy', dapper: 'mute', biscuit: 'xylo', nan: 'celesta', flourish: 'accordion' }, LOWER = { mute: -12 }, EVEN = { mute: .68, celesta: .74, accordion: .78, vibes: .88, toy: 1.25, xylo: 1.4 }; // EVEN: each thief's instrument as loud as the next on a phone
-const AWAY = { magpie: 'wings', velvet: 'zip', pocket: 'wheels', dapper: 'brolly', biscuit: 'wheels', nan: 'engine', flourish: 'cards', bicycle: 'wheels', bath: 'splash', train: 'chugs', swan: 'brolly' };
+const AWAY = { magpie: 'wings', velvet: 'zip', pocket: 'wheels', dapper: 'brolly', biscuit: 'wheels', nan: 'engine', flourish: 'cards', bicycle: 'wheels', bath: 'splash', train: 'chugs', swan: 'brolly', sedan: 'yip', cake: 'plates' };
 
 const alarm = (S, o) => { const p = S.place; if (OWN[p] && OWN[p].alarm) OWN[p].alarm(S, o); else if (p === 'museum') buf(S, 'whistle', o, .34, { wet: .4 }); else if (p === 'factory') buf(S, 'rattle', o, .78); else if (p === 'ship') buf(S, 'bosun', o, .34, { wet: .3 }); else if (p === 'theatre') buf(S, 'shh', o, .5); else buf(S, 'deskbell', o, .46, { wet: .3 }); };
 const hurt = (S, o) => { S.duck(.5, .5); buf(S, 'thump', o, .6); S.hit('snare', 0, .25); };

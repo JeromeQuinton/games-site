@@ -37,7 +37,7 @@
   // Lying flat (see surprise.js): half way through he tries to get up, and thinks better of it.
   const heave = (all, left) => { const e = all - left, a = all * 0.42; return all > 1.5 && e > a && e < a + 0.6 ? sin((e - a) / 0.6 * PI) : 0; };
   // Where a hat ends and a face begins, the hair under it, and the trousers.
-  const KIT = { hotel: [-51, '#5a2c1a', '#223240'], museum: [-49.4, '#4a2c1c', '#222c4a'], factory: [-51, '#6a3a1c', '#f6efe0'], ship: [-50.6, '#2a1a14', '#23407a'], theatre: [-51, '#1f1310', '#252040'], palace: [-49, '#4a2c22', '#1c2036'], wedding: [-51, '#3a2420', '#3a4048'], library: [-47.8, '#f0bd94', '#64492f'], hand: [-49.6, '#23151e', '#1c1c28'] };
+  const KIT = { hotel: [-51, '#5a2c1a', '#223240'], museum: [-49.4, '#4a2c1c', '#222c4a'], factory: [-51, '#6a3a1c', '#f6efe0'], ship: [-50.6, '#2a1a14', '#23407a'], theatre: [-51, '#1f1310', '#252040'], palace: [-49, '#4a2c22', '#1c2036'], wedding: [-51, '#3a2420', '#3a4048'], library: [-47.8, '#f0bd94', '#64492f'], studio: [-51, '#6b3418', '#46261a'], hand: [-49.6, '#23151e', '#1c1c28'] };
   const cut = (g, x, y, w, h, f) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
   function put(g, d, draw, still) {
     const s = see.get(d), o = s && s.view === d && s.pose; if (!o) { draw(g); return; }

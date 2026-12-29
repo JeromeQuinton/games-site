@@ -1,12 +1,12 @@
 // Getaway vehicles: looks only. Each is earned once by any thief, then every thief may leave in it. No rule may read what a thief leaves in.
 ((root) => {
-  // The table. Another vehicle is one more entry: { id, name, full, goal, won(run), note, way, route, draw }, and a sound for its id in effects.js (AWAY).
+  // The table. Another vehicle is one more entry: { id, name, full, goal, won(run), note, way, route, draw }, with at: the building it belongs to, if any, and a sound for its id in effects.js (AWAY).
   // won: asked once, when a run that isn't a daily one is banked. way(x, t, e): how high it is on the 400-wide roof picture. route(g, x, t): what it travels on, painted there.
   // draw(g, who, t, w): the vehicle with its thief and w of loot aboard, at 0,5 = the bottom of the wheels, facing right.
   const C = root.Core || (typeof require === 'function' ? require('./core.js') : null), INK = '#1c1019', TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, ROOF = 294;
   const D = root.Deco, S = root.Sprites, { grad, gold, oval, box } = D || {}, P = (g, d, c, m = [], w = 1.6) => D.part(g, d, c, m, w), L = (g, d, c, w) => D.stroke(g, d, c, w), rod = (g, d, c, w) => { L(g, d, INK, w + 2); L(g, d, c, w); };
   const at = (g, x, y, a, f) => { g.save(); g.translate(x, y); if (a) g.rotate(a); f(); g.restore(); };
-  const things = r => r.load.filter(i => i.kind !== 'coins').length, floors = r => r.took ? r.took.length : C.robbed(r);
+  const goods = r => r.load.filter(i => i.kind !== 'coins');
 
   // Where each thief's middle is, up from the feet: what is below it goes inside. hand: where they hold on, with a bag on the other arm.
   const BODY = { magpie: { sit: 20, hand: 32 }, velvet: { sit: 27, hand: 38 }, pocket: { sit: 9, hand: 15 }, dapper: { sit: 20, hand: 31 }, biscuit: { sit: 13, hand: 22 }, nan: { sit: 17, hand: 24 }, flourish: { sit: 20, hand: 31 } }, body = who => BODY[who] || BODY.magpie;
@@ -99,16 +99,74 @@
     rod(g, 'M-52 -8 L-58 -7', '#4f9a94', 3.4);
   }
 
+  // ---- the sedan chair: two corgis, two poles and a carpet that unrolls as they go
+  const strut = () => 287;
+  function carpet(g, x, t) {
+    const end = x + 142; for (const [y, h, c] of [[292.4, 6.6, INK], [293.6, 4.2, '#c22f47'], [293.6, 1.2, '#f0c766'], [296.6, 1.2, '#f0c766']]) box(g, -400, y, end + 400, h, 0, c);
+    at(g, end, 286.6, x * 0.09, () => { oval(g, 0, 0, 12, 12, INK); oval(g, 0, 0, 10.6, 10.6, '#8d1c33'); L(g, 'M0 0 C3 -4 7 0 4 4 C0 8 -7 5 -7 -1 C-7 -8 4 -9 8 -5', '#f0a08c', 1.7); });
+  }
+  // One corgi, at the middle of its paws. k: which step it is on.
+  function corgi(g, x, t, k) {
+    const s = t * 11 + k, hop = Math.abs(sin(s)) * 1.3, leg = (q, a, c) => at(g, q, -9, a, () => { L(g, 'M0 0 V7', INK, 6.6); L(g, 'M0 0 V7', c, 4.6); oval(g, 1.2, 8.2, 3.7, 2.7, INK); oval(g, 1.2, 8.2, 2.7, 1.8, '#fffaf0'); });
+    g.save(); g.translate(x, 5); g.scale(0.8, 0.8); leg(-8, -sin(s) * 0.55, '#b8702e'); leg(9, sin(s) * 0.55, '#b8702e'); g.translate(0, -hop); at(g, -17, -16, sin(s * 2) * 0.35, () => { oval(g, -2, -1, 5, 4, INK); oval(g, -2, -1, 3.9, 2.9, '#fffaf0'); });
+    P(g, 'M-18 -12 C-20 -21 -10 -22 -3 -21 C5 -21 13 -24 16 -15 C16 -7 8 -5 -2 -5 C-12 -4 -17 -6 -18 -12Z', grad(g, 0, -22, 0, -5, '#f2b26c', '#e39a52', '#b8702e'), [['M10 -21 C6 -14 8 -8 13 -4 L19 -6 L18 -21Z', '#fffaf0'], ['M-13 -6.4 C-4 -3.4 6 -4 12 -5', '#fffaf0', 2.8]], 1.8);
+    P(g, 'M8 -28 L2 -42 L17 -35Z', '#b8702e', [['M9.6 -31 L6 -37.4', '#f6b8b0', 2.6]], 1.7); P(g, 'M17 -34 L23 -45 L26 -30Z', '#e39a52', [['M20 -34 L22.4 -39.6', '#f6b8b0', 2.6]], 1.7); P(g, 'M5 -26 C5 -33 10 -36 17 -36 C24 -36 27 -32 27.4 -28 C32 -27 33 -22 31 -19 C28 -14 20 -14 14 -15 C8 -16 5 -20 5 -26Z', grad(g, 8, -36, 24, -16, '#f2b26c', '#e39a52', '#b8702e'), [['M17.6 -37 C19 -30 19 -28 22 -26.4 L34 -28 V-13 L15 -13 C10 -19 15 -24 16.4 -28Z', '#fffaf0'], ['M23 -18.6 Q26.6 -17 30 -20', '#7a4420', 1.4]], 1.8);
+    oval(g, 30.4, -24.6, 2.9, 2.4, INK); oval(g, 14, -27, 2, 2.6, INK); oval(g, 22.6, -28, 1.8, 2.5, INK); oval(g, 14.7, -28, 0.8, 0.8, '#fff'); oval(g, 23.2, -29, 0.7, 0.7, '#fff'); g.translate(0, hop); leg(-5, sin(s) * 0.55, '#e39a52'); leg(12, -sin(s) * 0.55, '#e39a52'); g.restore();
+  }
+  function sedan(g, who, t, w) {
+    const sway = sin(t * 5.5) * 0.02, rim = -34, dip = Math.abs(sin(t * 11)) * 0.9;
+    g.save(); g.translate(0, -dip); g.rotate(sway);
+    P(g, 'M-27 -20 L-31 -66 C-31 -74 -23 -77 -19 -72 C-15 -68 -17 -60 -16 -54 L-13 -20Z', gold(g, -31, -76, -13, -20), [['M-26.6 -66 C-26 -70 -21 -70 -20.6 -64 L-18 -34 L-24 -34Z', '#a3213a']], 2); oval(g, -25, -78, 3.6, 3.6, INK); oval(g, -25, -78, 2.4, 2.4, '#fbe7b2');
+    P(g, 'M-24 -38 H24 V-26 H-24Z', '#6d1426', [], 1.8); sit(g, who, 1, rim, t, w, 5, 0.02, 6); g.restore();
+    g.save(); g.translate(0, -dip); g.rotate(sway);
+    P(g, 'M-28 -34 C-14 -30 14 -30 28 -36 C30 -24 27 -12 21 -5 C8 -1 -8 -1 -20 -5 C-27 -13 -30 -24 -28 -34Z', gold(g, 0, -36, 0, -2), [['M-21.6 -27 C-10 -24.6 10 -24.6 21.6 -28.4 C22 -20 20 -13 16.4 -9 C6 -6.6 -6 -6.6 -15.6 -9 C-20 -14 -22 -20 -21.6 -27Z', '#a3213a'], ['M-21.6 -27 C-10 -24.6 10 -24.6 21.6 -28.4 C22 -20 20 -13 16.4 -9 C6 -6.6 -6 -6.6 -15.6 -9 C-20 -14 -22 -20 -21.6 -27Z', '#8d5f2a', 1.2]], 2.2);
+    L(g, 'M-29 -35 C-14 -30.6 14 -30.6 29 -37', INK, 6); L(g, 'M-29 -35 C-14 -30.6 14 -30.6 29 -37', '#fbe7b2', 3.6);
+    P(g, 'M-8.6 -11 L-10 -21 L-4.8 -17 L0 -23.6 L4.8 -17 L10 -21 L8.6 -11Z', '#ffd968', [['M-8 -13 H8', '#a8701c', 1.4]], 1.4);
+    rod(g, 'M-65 -25 H62', '#e3b768', 3.4); for (const x of [-65, 62]) { oval(g, x, -25, 4, 4, INK); oval(g, x, -25, 2.8, 2.8, '#fbe7b2'); } g.restore();
+    for (const [x, k] of [[-49, 0], [43, 1.6]]) { corgi(g, x, t, k); L(g, `M${x - 6} -25 V-3`, INK, 7.4); L(g, `M${x - 6} -24 V-4`, '#3d5a94', 5); }
+  }
+
+  // ---- the wedding cake: loose on its trolley, down the middle of the top table
+  const table = () => 262;
+  function feast(g, x, t) {
+    for (const k of [34, 134, 266, 366]) rod(g, `M${k} 280 V297`, '#8a5a34', 4.4);
+    P(g, 'M-10 270 H410 V284 Q387 296 363 284 Q340 296 316 284 Q293 296 269 284 Q246 296 222 284 Q199 296 175 284 Q152 296 128 284 Q105 296 81 284 Q58 296 34 284 Q12 296 -10 284Z', grad(g, 0, 270, 0, 292, '#fffdf4', '#f3e3d6', '#c9a7a4'), [['M-10 281 Q12 292 34 281 Q58 292 81 281 Q105 292 128 281 Q152 292 175 281 Q199 292 222 281 Q246 292 269 281 Q293 292 316 281 Q340 292 363 281 Q387 292 410 281', '#e58aa0', 1.8]], 2.2);
+    for (const k of [20, 372]) { rod(g, `M${k} 269 V248 M${k - 8} 248 H${k + 8} M${k - 8} 249 V243 M${k + 8} 249 V243 M${k} 249 V240`, '#e3b768', 2); for (const [q, y] of [[-8, 238], [0, 235], [8, 238]]) { oval(g, k + q, y, 2.4, 3.8, '#e8751a'); oval(g, k + q, y + 0.8, 1.3, 2.4, '#fff0a8'); } }
+    for (const k of [56, 338]) { P(g, `M${k - 5} 252 C${k - 5} 262 ${k + 5} 262 ${k + 5} 252Z`, '#bfe6e2', [], 1.4); L(g, `M${k} 260 V268 M${k - 4} 269 H${k + 4}`, INK, 2); }
+  }
+  function gateau(g, who, t, w) {
+    const wob = sin(t * 6.4), rim = -40; g.rotate(sin(t * 3.2) * 0.02);
+    for (let i = 0; i < 5; i++) { const u = (t * 0.8 + i / 5) % 1; at(g, -56 - u * 34, -26 + u * 24 + sin(i * 4 + t * 3) * 3, i * 2 + t * 3, () => { oval(g, 0, 0, 3.6, 2.5, '#a83a56'); oval(g, 0, 0, 2.7, 1.7, '#ffc2cf'); }); }
+    rod(g, 'M-46 -4 L-57 -34 M-61 -35 H-53', '#d9a856', 2.6); for (const x of [-32, 32]) wheel(g, x, -1.6, 6, t * 10, '#e9ddc2', '#e3b768', 5, 2.2);
+    P(g, 'M-53 -10.4 H53 C51 -4 46 -4 44 -4 H-44 C-46 -4 -51 -4 -53 -10.4Z', grad(g, 0, -11, 0, -4, '#ffffff', '#c3ced6', '#7d8b98'), [], 2);
+    // bottom tier, then the middle one with somebody in it
+    P(g, 'M-46 -27 V-12 C-30 -7.6 30 -7.6 46 -12 V-27 C30 -32 -30 -32 -46 -27Z', grad(g, -46, 0, 46, 0, '#fffdf4', '#fbeedb', '#d3b0a4'), [['M-46 -26 Q-36 -14 -27.6 -23.4 Q-18 -11 -9.2 -22.4 Q0 -10 9.2 -22.4 Q18 -11 27.6 -23.4 Q36 -14 46 -26', '#ee7f98', 2.8]], 2.2);
+    for (let i = 0; i < 9; i++) { const x = -44 + i * 11; oval(g, x, -10.6 + (1 - (x / 44) ** 2) * 1.6, 3.2, 2.6, '#fffdf6'); }
+    P(g, 'M-39 -41 C-28 -45.6 8 -45.6 19 -41 V-34 H-39Z', '#9c4a34', [], 2); sit(g, who, -9, rim, t, w, body(who).sit * 0.24 + 6, wob * 0.015, 5);
+    P(g, 'M-39 -41 C-28 -36.4 8 -36.4 19 -41 V-26.6 C8 -22 -28 -22 -39 -26.6Z', grad(g, -39, 0, 19, 0, '#ffd3da', '#f7a3b4', '#c96a86'), [['M-39 -36 Q-32 -25 -24.6 -33 Q-17.6 -23 -10 -32 Q-2.6 -23 4.6 -33 Q12 -25 19 -36', '#fffaf0', 2.6]], 2.2);
+    for (const [x, y, r] of [[-38, -41, 4.2], [-31, -39, 4], [-23, -37.8, 4.4], [-14, -37.2, 4], [-5, -37.4, 4.4], [4, -38, 4], [12, -39.4, 4.2], [18.6, -41, 3.8]]) { oval(g, x, y, r + 1, r * 0.8 + 1, '#b98a8a'); oval(g, x, y, r, r * 0.8, '#fffdf6'); }
+    // the top tier has slid to the front, and the couple on it are holding on
+    at(g, 34, -27.6, 0.1 + wob * 0.07, () => {
+      P(g, 'M-11 -13 V-1 C-6 1.6 6 1.6 11 -1 V-13Z', grad(g, -11, 0, 11, 0, '#fffdf4', '#fbeedb', '#d3b0a4'), [['M-11 -11 Q-6.6 -3 -3.6 -9 Q0 -2 3.6 -9 Q6.6 -3 11 -11', '#ee7f98', 2.2]], 1.9); oval(g, 0, -13, 11.6, 3.4, INK); oval(g, 0, -13, 10.4, 2.4, '#fffdf6');
+      P(g, 'M-10 -13 L-7.4 -25 H-3.8 L-1 -13Z', '#ffffff', [], 1.5); oval(g, -5.4, -28, 4, 4, INK); oval(g, -5.4, -28, 2.9, 2.9, '#f0c49a'); L(g, 'M-8.6 -29 Q-10.8 -22 -10.4 -17', '#fff', 2); P(g, 'M2.6 -13 V-24.6 H8.6 V-13Z', '#3a4470', [['M5.6 -24 V-19', '#fff', 1.8]], 1.5); oval(g, 5.6, -28, 4, 4, INK); oval(g, 5.6, -28, 2.9, 2.9, '#c98a62'); box(g, 2.2, -37, 7, 6.4, 0.8, INK); box(g, 0.2, -32, 11, 2.4, 1, INK);
+    });
+    for (const [x, y] of [[-42, -28], [22, -27.4]]) { oval(g, x, y, 4.6, 4.2, '#6e1526'); oval(g, x, y, 3.6, 3.2, '#d8324c'); oval(g, x - 1, y - 1, 1.6, 1.3, '#ff9db0'); }
+  }
+
   const RIDES = [
-    { id: 'bicycle', name: 'Bicycle', full: 'Delivery Bicycle', goal: 'Bring home eight things in one run', won: r => things(r) >= 8, note: 'Usually it’s the parcels that go missing.', way: line, route: washing, draw: bicycle },
-    { id: 'bath', name: 'Bath', full: 'Bath on Wheels', goal: 'Get out with a Very heavy bag', won: r => Math.max(C.weight(r.load), C.feel(r).w) > 20, note: 'A clean getaway. The first one.', way: x => chute(x) - 14, route: slide, draw: bath },
-    { id: 'train', name: 'Train', full: 'Steam Train', goal: 'Rob six floors in one run', won: r => floors(r) >= 6, note: 'Stops at every floor. So did you.', way: x => rail(x) - 10.4, route: trestle, draw: train },
-    { id: 'swan', name: 'Swan', full: 'Inflatable Swan', goal: 'Steal from three owners in one run', won: r => r.load.filter(i => i.treasure).length >= 3, note: 'Runs on a slow leak. So does everyone’s luck.', way: float, route: leak, draw: swan }
+    { id: 'bicycle', name: 'Bicycle', full: 'Delivery Bicycle', goal: 'Bring home seven things in one run', won: r => goods(r).length >= 7, note: 'Usually it’s the parcels that go missing.', way: line, route: washing, draw: bicycle },
+    { id: 'bath', name: 'Bath', full: 'Bath on Wheels', goal: 'Bring home two lost bags in one run', won: r => r.load.filter(i => i.bag).length >= 2, note: 'A clean getaway. The first one.', way: x => chute(x) - 14, route: slide, draw: bath },
+    { id: 'train', name: 'Train', full: 'Steam Train', goal: 'Bring home eight different things in one run', won: r => new Set(goods(r).map(i => i.kind)).size >= 8, note: 'A goods train. The goods were somebody else’s.', way: x => rail(x) - 10.4, route: trestle, draw: train },
+    { id: 'swan', name: 'Swan', full: 'Inflatable Swan', goal: 'Steal from three owners in one run', won: r => r.load.filter(i => i.treasure).length >= 3, note: 'Runs on a slow leak. So does everyone’s luck.', way: float, route: leak, draw: swan },
+    { id: 'sedan', at: 'palace', name: 'Chair', full: 'Royal Sedan Chair', goal: 'Get saluted three times in one run at the Royal Palace', won: r => r.loc === 'palace' && r.stats.saluted >= 3, note: 'Two corgis, one direction. More or less.', way: strut, route: carpet, draw: sedan },
+    { id: 'cake', at: 'wedding', name: 'Cake', full: 'Runaway Wedding Cake', goal: 'Dance three times in one run at the Grand Wedding', won: r => r.loc === 'wedding' && r.stats.danced >= 3, note: 'The happy couple have been told it’s on its way.', way: table, route: feast, draw: gateau }
   ], byId = id => RIDES.find(o => o.id === id), plain = v => !!v && typeof v === 'object';
   // A run was banked: adds what it earned to rides and returns it.
   const earn = (rides, run) => { const got = RIDES.filter(o => !rides.includes(o.id) && o.won(run)); rides.push(...got.map(o => o.id)); rides.sort((a, b) => RIDES.findIndex(o => o.id === a) - RIDES.findIndex(o => o.id === b)); return got; };
   // The cards for the end of that run. Those earned in the first three runs are kept quiet, and announced at the end of the fourth.
   function news(save, run, who, out = true) { const got = out ? earn(save.rides, run) : []; return save.runs < 4 ? [] : save.runs === 4 ? save.rides.map(byId).filter(o => save.ride[who] !== o.id) : got; }
+  // Those the wardrobe may show. One that belongs to a building waits until somebody has been inside.
+  const shown = save => RIDES.filter(o => !o.at || [save.rides, save.keys, save.tried].some((a, i) => Array.isArray(a) && a.includes(i ? o.at : o.id)));
   // Saved progress: rides [earned], ride { thief: vehicle }. Anything missing, unknown or not earned is dropped, and that thief leaves in their own way.
   function load(old) { const had = plain(old) && Array.isArray(old.rides) ? old.rides : [], rides = RIDES.map(o => o.id).filter(id => had.includes(id)), R = plain(old) && plain(old.ride) ? old.ride : {}, ride = {}; for (const { id } of C.THIEVES) if (Object.hasOwn(R, id) && rides.includes(R[id])) ride[id] = R[id]; return { rides, ride }; }
   const using = {}, put = ride => { for (const k in using) delete using[k]; Object.assign(using, ride); }, taken = who => Object.hasOwn(using, who) ? byId(using[who]) || null : null;
@@ -127,15 +185,16 @@
     function row(t) {
       const box = $('rides'); box.hidden = !t || !(save.runs > 3) || !S.AWAY[t.id] || !K.unlocked(t); if (box.hidden) return box.replaceChildren();
       const todo = el('ul'), rail = el('div', 'rail'), on = () => save.ride[t.id] || '';
-      rail.append(...[{ id: '', name: 'Usual' }, ...RIDES].map(o => {
+      const show = shown(save); rail.append(...[{ id: '', name: 'Usual' }, ...show].map(o => {
         const mine = !o.id || save.rides.includes(o.id), b = el('button', mine ? '' : 'locked'); b.append(model(72, 86, t.id, o.id), el('span', '', o.name));
         if (mine) { b.dataset.ride = o.id; b.setAttribute('aria-label', o.id ? o.full : `${t.name}’s usual getaway`); b.setAttribute('aria-pressed', on() === o.id); b.addEventListener('click', () => { go(b.firstChild); pick(t.id, o.id); for (const x of rail.children) if ('ride' in x.dataset) x.setAttribute('aria-pressed', x.dataset.ride === on()); }); return b; }
         const li = el('li'); li.append(el('b', '', o.name + ':'), ' ' + o.goal); todo.append(li); b.setAttribute('aria-label', `${o.full}, not earned yet. ${o.goal}`); b.addEventListener('click', () => { go(b.firstChild); for (const x of todo.children) x.classList.toggle('lit', x === li); }); return b;
-      })); box.replaceChildren(el('h3', '', 'Getaways'), el('p', 'small', todo.children.length ? 'Just for looks. Earn one and every thief can use it.' : 'Just for looks. You have them all.'), rail, ...(todo.children.length ? [todo] : []));
+      })); box.replaceChildren(el('h3', '', 'Getaways'), el('p', 'small', todo.children.length ? 'Just for looks. Earn one and every thief can use it.' : show.length < RIDES.length ? 'Just for looks. More turn up in other buildings.' : 'Just for looks. You have them all.'), rail, ...(todo.children.length ? [todo] : []));
+      requestAnimationFrame(() => { const b = rail.querySelector('[aria-pressed=true]'); if (b && b.getBoundingClientRect().right > rail.getBoundingClientRect().right) rail.scrollLeft = b.offsetLeft - rail.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2; }); // the row slides: the one in use is always in sight when it opens
     }
     const label = b => { const on = save.ride[b.dataset.who] === b.dataset.hop; b.textContent = on ? 'Using it' : 'Use it'; b.classList.toggle('on', on); };
     function card(o, who) { const d = el('div', 'card hop job done'), b = el('button'); b.dataset.hop = o.id; b.dataset.who = who; label(b); b.addEventListener('click', () => { pick(who, o.id); document.querySelectorAll('[data-hop]').forEach(label); }); d.append(model(76, 90, who, o.id), el('strong', '', `New getaway: ${o.full}`), el('small', '', o.note), b); return d; }
     return { row, card };
   }
-  const api = { RIDES, byId, earn, news, load, put, taken, page }; if (typeof module !== 'undefined') module.exports = api; root.Rides = api;
+  const api = { RIDES, byId, earn, news, shown, load, put, taken, page }; if (typeof module !== 'undefined') module.exports = api; root.Rides = api;
 })(globalThis);
