@@ -6,6 +6,15 @@ const SW = 600, SH = 450, LEAD = .47, TAIL = .9, WAIT = 1500, JOIN = 2.5; // sec
 // A second call with the same id adds its pages to the end, so a long book can come in several files.
 function Book(s) { const was = stories.get(s.id), n = was ? was.pages.length : 0, noises = (s.noises || []).map(([p, at, name]) => [p + n, at, name]), songs = s.pages.map((_, i) => (s.songs || [])[i] || ''); if (!was) return void stories.set(s.id, { ...s, pages: [...s.pages], songs, noises }); was.pages.push(...s.pages); was.songs.push(...songs); was.noises.push(...noises); }
 Book.ease = (t, from, len) => soft(clamp((t - from) / len)); Book.clamp = clamp; Book.kit = {}; root.Book = Book;
+// The parts of a kept picture with something in them, as [left, top, width, height]. Cut only along empty rows and columns, so no seam can show. Skipping the empty parts is most of what keeps a page smooth.
+function bits(c) { const S = 8, w = Math.ceil(c.width / S), h = Math.ceil(c.height / S), q = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'medium'; q.drawImage(c, 0, 0, w * S, h * S, 0, 0, w, h); const D = q.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h), out = []; for (let i = 0; i < w * h; i++) if (D[i * 4 + 3]) { const x = i % w, y = i / w | 0; for (let b = Math.max(0, y - 1); b <= Math.min(h - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(w - 1, x + 1); a++) on[b * w + a] = 1; }
+  const runs = (n, full) => { const l = []; let s = -1, e = -1; for (let i = 0; i < n; i++) if (full(i)) { if (s >= 0 && i - e > 6) { l.push([s, e]); s = -1; } if (s < 0) s = i; e = i; } if (s >= 0) l.push([s, e]); return l; };
+  const cut = (x0, y0, x1, y1, deep) => { const R = runs(y1 - y0 + 1, j => { for (let x = x0; x <= x1; x++) if (on[(y0 + j) * w + x]) return true; return false; }); for (const [a, b] of R) { const C = runs(x1 - x0 + 1, j => { for (let y = y0 + a; y <= y0 + b; y++) if (on[y * w + x0 + j]) return true; return false; }); for (const [l, r] of C) if (deep && (C.length > 1 || R.length > 1)) cut(x0 + l, y0 + a, x0 + r, y0 + b, deep - 1); else { const X = (x0 + l) * S, Y = (y0 + a) * S; out.push([X, Y, Math.min(c.width, (x0 + r + 1) * S) - X, Math.min(c.height, (y0 + b + 1) * S) - Y]); } } };
+  cut(0, 0, w - 1, h - 1, 3); return out; }
+// Lays a kept picture down, only where it has something in it. One that isn't sliding or zoomed goes straight onto the screen's own dots, which is far cheaper than fitting it between them.
+function lay(g, c, x, y, w, h, slides) { const m = g.getTransform(), W = c.width, H = c.height, at = [m.e + m.a * x, m.f + m.d * y].join(); c.bits = c.bits || bits(c); if (slides && c.at === at) slides = 0; c.at = at; if (!slides && !m.b && !m.c && Math.abs(m.a * w - W) < 1 && Math.abs(m.d * h - H) < 1) { const X = Math.round(m.e + m.a * x), Y = Math.round(m.f + m.d * y); g.setTransform(1, 0, 0, 1, X, Y); for (const [l, t, p, q] of c.bits) g.drawImage(c, l, t, p, q, l, t, p, q); g.setTransform(m); return; } const a = w / W, b = h / H; for (const [l, t, p, q] of c.bits) g.drawImage(c, l, t, p, q, x + l * a, y + t * b, p * a, q * b); }
+Object.assign(Book, { bits, lay });
+let steady = 1; // how soft the picture had to be for this phone: the next story starts there
 
 // ---- voices: one recording a page, kept only while its page is near
 const voices = new Map(), set = () => Game.save.settings, file = (book, i) => (Books.VOICE[book.id] || [])[i];
@@ -22,7 +31,7 @@ function play(book, from, last, o = {}) { return new Promise(resolve => {
   const story = stories.get(book.id), box = D.getElementById('book'); if (playing || !story || !box) return resolve(false); playing = true;
   const first = from - 1, end = Math.min(last, story.pages.length), calm = () => !!set().calm;
   const cv = make('canvas'), g = cv.getContext('2d'), buf = D.createElement('canvas'), text = make('div', 'bk-text'), say = make('p'), bar = make('div', 'bk-bar'), dots = make('div', 'bk-dots'), shut = make('button', 'bk-skip', o.shut || 'Skip the story');
-  let page = -1, t = 0, prev = -1, paused = false, loud = true, over = false, heard = null, tried = false, until = 0, next = -1, asked = 0, stamp = 0, fine = 1, scale = 1, view = { x: 0, y: 0, w: SW, h: SH }, noise = 0, seq = 0, turned = 0, slow = 0, count = 0, raf = 0;
+  let page = -1, t = 0, prev = -1, paused = false, loud = true, over = false, heard = null, tried = false, until = 0, next = -1, asked = 0, stamp = 0, fine = 1, scale = 1, view = { x: 0, y: 0, w: SW, h: SH }, noise = 0, seq = 0, turned = 0, slow = 0, count = 0, raf = 0; fine = steady;
   const btn = (n, label, f) => { const b = make('button'); b.type = 'button'; b.set = (n, l) => { b.innerHTML = icon(n); b.setAttribute('aria-label', l); }; b.set(n, label); b.onclick = e => { e.stopPropagation(); f(); }; return b; };
   const bPause = btn('pause', 'Pause', () => hold(!paused)), bBack = btn('back', 'Page before', () => go(page - 1, true)), bNext = btn('next', 'Next page', () => go(page + 1, true)), bSound = btn('loud', 'Turn sound off', () => { loud = !loud; bSound.set(loud ? 'loud' : 'quiet', loud ? 'Turn sound off' : 'Turn sound on'); if (!loud) silence(); Sound.mute(!loud); });
   bSound.hidden = !set().sound && !set().music; text.setAttribute('aria-live', 'polite'); cv.setAttribute('role', 'img'); shut.type = 'button'; shut.onclick = e => { e.stopPropagation(); finish(false); };
@@ -51,7 +60,7 @@ function play(book, from, last, o = {}) { return new Promise(resolve => {
     try { if (k >= 1) { prev = -1; paint(p); } else if (story.turn) lens(() => story.turn(g, view, soft(k), old, () => p.draw(g, view, t, { calm: false, scale }), page > prev ? 1 : -1)); else { paint(p); lens(() => { g.globalAlpha = 1 - soft(k); old(); }); } } catch (e) { if (!story.said) { story.said = 1; console.error('Storybook page ' + (page + 1), e); } } finally { ArtKit.rich--; }
   }
   // A slow phone gets a slightly softer picture instead of a jerky one, twice at most.
-  function pace(ms) { if (ms > 400) return; slow += ms; if (++count < 45) return; if (slow / count > 25 && fine > .65 && prev < 0) { fine *= .8; fit(); } slow = count = 0; }
+  function pace(ms) { if (ms > 400) return; slow += ms; if (++count < 45 && (count < 12 || slow < 1500)) return; if (slow / count > 25 && fine > .65 && prev < 0) { steady = fine *= .8; fit(); } slow = count = 0; }
   function tick(now) {
     if (over) return; raf = requestAnimationFrame(tick); const gap = now - stamp; stamp = now; if (D.hidden) return;
     if (page < 0) { if (next >= 0 && (ready(next) || now - asked > WAIT)) turn(next); return; }

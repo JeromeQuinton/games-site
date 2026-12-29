@@ -528,7 +528,8 @@ function tick() {
   for (const P of players) if (P.next < now - .02) { P.next = now + .05; late++; }
   fill(now + .22);
 }
-const keyShift = () => { if (extra && extra.name === 'rest') return extra.key; const S = SONGS[track] || SONGS.village, k = S.key + (S.sc === MIN || S.sc === DOR ? 3 : 0), d = ((k - 65) % 12 + 12) % 12; const P = lift && players.find(p => !p.done && !p.own && p.c.name === track); return track === 'opening' || track === 'title' || track === 'butterbank' ? 0 : (d > 6 ? d - 12 : d) + (P ? P.up : 0); };
+let taped = null; // the key of a recorded tune that is playing, in semitones from F
+const keyShift = () => { if (taped !== null && !track) return taped; if (extra && extra.name === 'rest') return extra.key; const S = SONGS[track] || SONGS.village, k = S.key + (S.sc === MIN || S.sc === DOR ? 3 : 0), d = ((k - 65) % 12 + 12) % 12; const P = lift && players.find(p => !p.done && !p.own && p.c.name === track); return track === 'opening' || track === 'title' || track === 'butterbank' ? 0 : (d > 6 ? d - 12 : d) + (P ? P.up : 0); };
 function fire(x, v, to, o = {}) { const s = ac.createBufferSource(), a = ac.createGain(), p = pan(o.pan); s.buffer = x; s.playbackRate.value = o.rate || 1; a.gain.value = v; s.connect(a); if (p) { a.connect(p); p.connect(to); } else a.connect(to); s.start(o.at || 0); }
 // The keepsake and the win are each scored four ways and take turns. Track number: [who plays it instead, how loud].
 const JINGLES = { memory: [{}, { 0: ['harp', 1.4], 1: ['glock', .55] }, { 1: ['thumb', 1] }, { 0: ['harp', 1.4], 1: ['harp', 1.2] }], win: [{}, { 0: ['reed', 1.25] }, { 0: ['thumb', 1.7], 1: ['harp', .8] }, { 0: ['harp', 1.7], 1: ['thumb', .8] }] }, heardAt = {}, times = {};
@@ -643,6 +644,9 @@ Object.assign(Sound, {
   demo(name, who = 'sorrel') { if (name === undefined) return Object.keys(PAIRS).map(k => ({ id: k, title: PAIRS[k][0], a: { name: k + '-a', label: PAIRS[k][1] }, b: { name: k + '-b', label: PAIRS[k][2] }, ask: PAIRS[k][3] })); if (!ac || ac.state !== 'running' || hushed) return 0; const m = /^([a-z]+)-([ab])$/.exec(name), now = ac.currentTime; if (!m || !PAIRS[m[1]]) { clear2(now); return 0; } return demo(m[1], m[2] === 'b', ARMS[who] ? who : 'sorrel', now); },
   // A recorded reader. read(bytes) gets a recording ready; recite(it, done) plays it with all the music held back and gives { len, stop }, or nothing if the phone isn't playing sound just now.
   read(bytes) { return ac ? new Promise((ok, no) => { const p = ac.decodeAudioData(bytes, ok, no); if (p && p.catch) p.catch(no); }) : Promise.reject(Error('no sound yet')); },
+  // A recorded tune, on the music's own level, so the Music switch and the narrator treat it like any other. See recorded.js.
+  awake: () => !!ac && ac.state === 'running' && !hushed,
+  tape(b, gain, key, done) { if (!ac) return null; taped = key; const s = ac.createBufferSource(), g = ac.createGain(); let over = false; s.buffer = b; g.gain.value = gain; s.connect(g); g.connect(bus.music); s.onended = () => { try { g.disconnect(); } catch (e) { } if (!over && done) done(); }; s.start(ac.currentTime + .05); return { stop(fade = .9) { if (over) return; over = true; taped = null; const t = ac.currentTime; g.gain.setTargetAtTime(0, t, fade / 3); try { s.stop(t + fade * 2); } catch (e) { } } }; },
   recite(b, done) {
     if (!ac || ac.state !== 'running' || hushed || muted || !on.sound) return null; const x = b.getChannelData(0), n = Math.max(1, Math.floor(b.sampleRate / 100)); let peak = 0, sum = 0, loud = 0, first = -1;
     for (let i = 0; i + n <= x.length; i += n) { let q = 0; for (let j = i; j < i + n; j++) { q += x[j] * x[j]; peak = Math.max(peak, Math.abs(x[j])); } if (q / n > 1e-4) { sum += q / n; loud++; if (first < 0) first = i; } } if (!loud) return null; // every recording comes out equally loud, and starts with its first word
