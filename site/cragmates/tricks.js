@@ -5,7 +5,7 @@
 (function (root) {
 const { ENCORES } = root.Encores || require('./encores.js'), MORNING = 3;
 const TRICK = { warn: 2.6, tries: 3, rest: 1, laugh: .9, most: 3, dizzy: 8, weak: 1, reach: .55, sure: .35, jump: .8, fright: [.75, .25], big: { grip: 5, speed: .8 } };
-const BATTLE = { id: 'tricks', name: 'The Trickster Tower', lead: 'Every mate stands on a loose stone, and Nudgelings love to shove them along. You always see it coming.', hint: 'Arrows show where a stone is going. Tap the Nudgeling and it lets go.',
+const BATTLE = { id: 'tricks', name: 'The Trickster Tower', lead: 'Nudgelings shove your mates about.', hint: 'Arrows show where a stone is going. Tap the Nudgeling and it lets go.',
   loose: true, crush: 3, stones: [[1, 2, 1], [3, 2, 1]], tough: 4, grow: .95, waves: ['nn q', 'qq nn', 'q ss qq nn', 'hh qqq nnn', 'qq nnn qqq ss', 'Q nnnn qqq hh', 'qqq rr nnnn Q hh qqq ssss qq'] };
 if (!ENCORES[MORNING]) ENCORES[MORNING] = BATTLE;
 // "o" is what this needs from core.js.
