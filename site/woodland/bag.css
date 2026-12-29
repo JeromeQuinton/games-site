@@ -38,6 +38,7 @@
 .bg-hole{width:36px;height:36px;margin:4px;border-radius:50%;border:2px dashed #ffffff55}
 .bg-fig{flex:none;width:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .bg-nums{display:flex;gap:12px}.bg-nums span{display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.1}.bg-nums b{font:700 22px/1 Fraunces,serif;font-variant-numeric:tabular-nums}
+.bg-nums span{position:relative}.bg-shift{position:absolute;bottom:100%;font:700 16px/1.2 inherit;font-style:normal;font-weight:700;font-size:16px;padding:0 7px;border-radius:9px;background:#0d2224;color:var(--moss,#A8D29D)}.bg-shift.down{color:var(--danger,#FF9183)}
 .bg-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 3px;-webkit-overflow-scrolling:touch}.bg-list.tall{display:flex;flex-direction:column;gap:9px}
 .bg-list .bg-card{flex:none;min-height:80px}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px}
