@@ -213,5 +213,10 @@ const dark = {}; function night(i) {
 }
 // Wicks: three special flames a course, then a trickier three. Places are found and proved by test/wicks.js. set 0 or 1, n 0 to 2.
 function wicks(table) { for (const C of list) { const t = table[C.id]; if (!t || C.items.some(o => o.t === 'wick')) continue; t.forEach((q, i) => C.items.push({ t: 'wick', set: i / 3 | 0, n: i % 3, x: q[0], y: q[1], id: C.items.length })); index(C); } }
-root.Courses = { index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
+// A road in a storm (storm.js): made from the road as nights are, with its own thorns. q: one strength from Storm.ROADS.
+const wet = {}; function storm(i, k, q) {
+  const key = i + ':' + k; if (wet[key]) return wet[key]; const [m, f, after] = sources[i], C = Course(Object.assign({}, m, { id: m.id + '-storm' + k, day: m.id, storm: true, rush: m.rush - m.pace / 2 + q.rush, show: null, spice: q.spice, hush: q.hush ? { from: 24, to: m.hush ? m.hush.to : list[i].end - 30, v: 10.9 + m.rush - m.pace * .95 + (m.dark || 0) + q.hush } : m.hush }), f); if (after) after(C);
+  let n = 0; C.items = C.items.filter(o => !(o.t === 'light' && ++n % q.light) && !['card', 'tap', 'hold', 'wick'].includes(o.t)); C.items.forEach((o, n) => o.id = n); index(C); C.says = []; return wet[key] = C;
+}
+root.Courses = { storm, index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
 })(globalThis);

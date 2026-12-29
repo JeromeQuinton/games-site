@@ -48,7 +48,7 @@ function atEdge(S, C) {
   return S.coy > S.G.coyote - SWEET.late && !S.launched;
 }
 function hurt(S, what) {
-  if (S.inv > 0 || S.pow && root.Core.spared(S, what)) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5); S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); S.ev.push(['hit', what, had]);
+  if (S.inv > 0) return; if (S.ward > 0) return root.Storm.bubble(S); if (S.pow && root.Core.spared(S, what)) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5); S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); S.ev.push(['hit', what, had]);
 }
 function fling(S, tx, ty, ex, ey, T) { S.ride = { t: 0, T, x0: S.x, y0: S.y, vx: S.vx, vy: S.vy, tx, ty, ex, ey }; S.on = S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.jumped = false; S.launched = true; S.hop = false; }
 // The third fall in a row is caught by the wind, and the next try starts where it sets you down, so nobody is sent back over a gap they have been carried across.
@@ -57,6 +57,7 @@ function fall(S, C, why) {
   const here = S.past.filter(x => Math.abs(x - S.x) < 8).length;
   const next = C.pieces.find(p => p.main && p.x0 > S.x - 3);
   if (next && (S.gentle || why !== 'hush' && (S.tries >= 2 || here >= 2) && !C.strict)) { S.tries = 0; if (!S.gentle) S.bx = Math.max(S.bx, next.x0 + 1); S.ev.push(['saved']); fling(S, next.x0 + 3, surf(next, next.x0 + 3, next.x0 + 3) - 1.5, 9, 1, .8); return; }
+  if (next && S.draft > 0 && why !== 'hush') { S.draft--; S.ev.push(['saved']); fling(S, next.x0 + 3, surf(next, next.x0 + 3, next.x0 + 3) - 1.5, 9, 1, .8); return; }
   if (S.gentle) S.lights++; else S.falls++; S.tries++; S.past = S.past.concat(S.x); if (why === 'hush' && !C.strict && (S.tries > 2 || here >= 2)) S.held = 1; S.why = why; S.ev.push(['fall', why, S.lights > 0]); if (S.lights > 0) S.lights--; S.flow = 0; S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.mode = 'back'; S.timer = .75; S.fx = S.x; S.fy = S.y;
 }
 function mainY(C, x) { const m = C.main; let i = clamp((x - C.x0) / 2 | 0, 0, m.length - 1); return m[i]; }
