@@ -42,7 +42,7 @@ function Course(meta, write) {
   if (C.spice) season(C);
   C.beat = 60 / (BPM[C.song] || 120) / (C.night ? 1.05 : 1);
   C.main = []; for (let q = 0; q <= x + 60; q += 2) { let v = null, last = null, next = null; for (const p of pieces) if (p.main) { if (q >= p.x0 && q <= p.x1) v = surf(p, q, q); else if (p.x1 < q) last = p; else if (!next) next = p; } if (v == null) { const a = last ? last.ys[last.ys.length - 1] : 0, b = next ? next.ys[0] : a; v = Math.max(a, b); } C.main.push(v); }
-  index(C); inTime(C); signs(C);
+  index(C); inTime(C); signs(C); lowRoads(C);
   // Motes trace the line a good jump takes, found by running the real rules.
   const found = [];
   for (const m of drop) {
@@ -93,6 +93,9 @@ function season(C) {
 }
 // Three kinds of road. Fast ones throw you forward and give little back; wild ones are full of thorns and lights; the low road is safe and steady.
 // A ring's last word says which it leads to, and a painted sign stands before the leap.
+// Each way has something of its own: Fast saves time, Wild brings lights, Easy brings sparks. LOW is what Easy pays at each sign, in the order you meet them. HIGH: on Hollow the wild ledge is the harder one and its lights are little use to a rider who arrives with a full lantern, so there it pays instead. low, high: the pay. to: where the roads are one again. ways: the rings that lead up. None of it touches the road or how anything moves.
+const LOW = { fork: [25, 10], moth: [5], bough: [15], glass: [20], serpent: [10], tower: [15], belt: [10], boom: [15], plate: [20], thrum: [15], shore: [20], chime: [20], pale: [15], deep: [20] }, HIGH = { hollow: [10] };
+function lowRoads(C) { const id = String(C.id).split('-')[0], pay = LOW[id] || [], top = HIGH[id] || []; C.signs.forEach((s, n) => { const up = C.items.filter(o => o.t === 'ring' && o.road === s.road && o.x > s.x && o.x < s.x + 60), last = up[up.length - 1]; if (!last || !pay[n] && !top[n]) return; let to = last.tx + 10; for (const p of C.pieces.filter(p => !p.main).sort((a, b) => a.x0 - b.x0)) if (p.x0 > up[0].x && p.x0 < to + 24) to = Math.max(to, p.x1); s.low = pay[n] || 0; s.high = top[n] || 0; s.ways = up.map(o => o.x); s.to = Math.min(to + 10, C.end - 4); }); }
 function signs(C) { C.signs = []; for (const o of C.items) if (o.road && o.t === 'ring') { const p = C.pieces.filter(q => q.main && q.x1 < o.x + 1).pop(); if (!p || C.signs.some(q => o.x - q.x < 60 && q.road === o.road)) continue; let x = Math.max(p.x0 + 1.5, p.x1 - 8.5); const by = C.items.find(q => q.t === 'beacon' && Math.abs(q.x - x) < 3.5); if (by) x = Math.max(p.x0 + 1.5, by.x - 5.5); const T = Math.max(o.tx - o.x, 20), n = C.items.filter(q => q.t === 'light' && q.x > o.x + 6 && q.x < o.x + T + 40 && q.y < surf(p, p.x1, 0) - 5).length; C.signs.push({ x, y: surf(p, x, x), road: o.road, back: n, cost: C.items.filter(q => q.t === 'ring' && q.x >= o.x && q.x < o.x + 45).length }); } }
 const list = [], sources = [], regions = [];
 // Adds a region of six courses. Themes and songs are numbered 0 to 5 inside the region.
