@@ -10,7 +10,7 @@ const LIST = [
     { pages: [7, 9], after: 'flour-road', files: ['book-walk-2.js'] },
     { pages: [10, 12], before: 'millrace' },
     { pages: [13, 14], after: 'millrace' },
-    { pages: [15, 18], after: 'nettlecombe' }
+    { pages: [15, 18], after: 'nettlecombe', retells: 'guest-book' }
   ] }
 ];
 // Filled in by add-book-voice.js, never by hand: the recording for each page, or nothing where there is none yet.
@@ -29,6 +29,8 @@ const Books = root.Books = {
   LIST, VOICE, mark, all,
   // The part that opens by itself here, or nothing. The first part of all: only in a brand-new game. Any other: only if the part before it did, so an old save is never interrupted.
   due(save, when, quest, fresh) { const l = all(), i = l.findIndex(x => x.part[when] === quest); if (i < 0 || seen(save, l[i].mark)) return null; return (i ? seen(save, l[i - 1].mark) : fresh) ? l[i] : null; },
+  // A scene played just before a story that tells its opening line again leaves that line to the story.
+  scene(save, quest, id) { const x = Books.due(save, 'after', quest), s = root.Content.scenes[id]; return s && x && x.part.retells === id ? { ...s, lines: s.lines.slice(1) } : id; },
   // Has a story just led into this quest? Then the narrator's one-line opening for the chapter is left out: the story has said it, or is about to.
   told: (save, quest) => all().some(x => x.part.before === quest && seen(save, x.mark)),
   // What can be read from the title and the village: [{ book, last }], where last is the furthest page so far.

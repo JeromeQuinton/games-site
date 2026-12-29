@@ -54,7 +54,7 @@ function play(book, from, last, o = {}) { return new Promise(resolve => {
     const foot = Math.max(0, parseFloat(getComputedStyle(bar).bottom) - 4 || 0) * d, U = story.under || 0; scale = Math.min(w / SW, (h - foot) / (SH + U)); view = { w: w / scale, h: h / scale }; view.x = (SW - view.w) / 2; view.y = (SH + U + foot / scale - view.h) / 2; // the picture sits above whatever the phone keeps at the bottom
     words(); }
   const lens = f => { g.save(); g.setTransform(scale, 0, 0, scale, -view.x * scale, -view.y * scale); f(); g.restore(); };
-  const paint = p => lens(() => { g.beginPath(); g.rect(view.x, view.y, view.w, view.h); g.clip(); p.draw(g, view, calm() ? p.still ?? reading(p) * .7 : t, { calm: calm(), scale }); });
+  const paint = p => lens(() => { g.beginPath(); g.rect(view.x, view.y, view.w, view.h); g.clip(); const pen = ArtKit.thrift || {}, on = pen.on; if (calm()) pen.on = false; try { p.draw(g, view, calm() ? p.still ?? reading(p) * .7 : t, { calm: calm(), scale }); } finally { pen.on = on; } }); // a still picture keeps one pen, so not a dot changes
   function frame() {
     const p = story.pages[page], len = story.turnSecs || .9, k = prev < 0 || calm() ? 1 : clamp(t / len), old = () => g.drawImage(buf, view.x, view.y, view.w, view.h); Art.still = 1; Art.grain = Art.spent = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; ArtKit.rich++;
     try { if (k >= 1) { prev = -1; paint(p); } else if (story.turn) lens(() => story.turn(g, view, soft(k), old, () => p.draw(g, view, t, { calm: false, scale }), page > prev ? 1 : -1)); else { paint(p); lens(() => { g.globalAlpha = 1 - soft(k); old(); }); } } catch (e) { if (!story.said) { story.said = 1; console.error('Storybook page ' + (page + 1), e); } } finally { ArtKit.rich--; }
