@@ -28,5 +28,15 @@ if (globalThis.Sound && Sound.tunes) Sound.tunes({
   23: { file: 'tune-firefly-drift-4a4644cb.mp3', gain: 0.97, bpm: 111.32, key: 6, sc: 'DOR', beats: 3, from: 16, to: 48, ch: '000303603306000063000440063000601111111110300030' },
   24: { file: 'tune-pale-orchard-63e0c0ee.mp3', gain: 1.33, bpm: 120.01, key: 9, sc: 'MIN', from: 0, to: 40, ch: '00625600056256005600560056005544056256000562560055660024556655444405625600056206' },
   25: { file: 'tune-deep-quiet-ade9d1b6.mp3', gain: 0.99, bpm: 145.01, key: 11, sc: 'MIN', from: 2, to: 38, ch: '0000004400000000000000025566400000000000000000556600000066000000556600000000' },
-  26: { file: 'tune-hollow-7fa694ab.mp3', gain: 1.0, bpm: 134.32, key: 1, sc: 'MAJ', from: 6, to: 30, ch: '000000330000000000000000001133333300000000000000000033333300' }
+  26: { file: 'tune-hollow-7fa694ab.mp3', gain: 1.0, bpm: 134.32, key: 1, sc: 'MAJ', from: 6, to: 30, ch: '000000330000000000000000001133333300000000000000000033333300' },
+  'trip-dough': { file: 'tune-bread-run-a806fae5.mp3', gain: 0.77, bpm: 115.88, key: 0, sc: 'MAJ', from: 18, to: 42, ch: '000030014400555500330044003302134444000000440033040000000000003344440000004400334444' },
+  'trip-kite': { file: 'tune-stray-kite-df12d3f0.mp3', gain: 0.8, bpm: 127.93, key: 5, sc: 'DOR', from: 8, to: 32, ch: '2244440606020600066506000266000000660000060006000665060000660000' },
+  'trip-clock': { file: 'tune-backwards-clock-3deee4b2.mp3', gain: 1.19, bpm: 120.02, key: 10, sc: 'HAR', from: 0, to: 24, ch: '000002540000553440000000000000335533000054004400' },
+  'trip-jar': { file: 'tune-lullaby-jar-daa1179b.mp3', gain: 0.72, bpm: 108.31, key: 0, sc: 'MAJ', beats: 3, from: 6, to: 46, ch: '0454321404550100332514005425554402305234024535' },
+  'trip-letter': { file: 'tune-first-letter-3bcbad83.mp3', gain: 0.78, bpm: 107.4, key: 11, sc: 'MIN', from: 6, to: 38, ch: '2222560055226606203622225600060056605566660522065505623366660055226600552266' },
+  'giant-0': { file: 'tune-giant-sunleaf-f0ab82f1.mp3', gain: 0.97, bpm: 122.42, key: 1, sc: 'MIN', from: 12, to: 40, ch: '00000044000000005500000023000000235533000055330000550000000000000000000066660000' },
+  'giant-1': { file: 'tune-giant-glasswind-eae5b3d8.mp3', gain: 0.85, bpm: 139.21, key: 7, sc: 'MIX', from: 0, to: 44, ch: '0000000000000000000000000000000000444400000000003300440000000000000000000000040000066600' },
+  'giant-2': { file: 'tune-giant-thunderworks-eae8035c.mp3', gain: 0.83, bpm: 128.02, key: 10, sc: 'HAR', from: 14, to: 38, ch: '0000000000000000000044440000444400005555000022224444444444444444430000000000' },
+  'giant-3': { file: 'tune-giant-silent-reach-7e042457.mp3', gain: 1.4, bpm: 112.58, key: 2, sc: 'DOR', from: 12, to: 40, ch: '00000000000000000000333300060000226633333333000000000000226600000066000000000066' },
+  'story': { file: 'tune-story-39ddd7bb.mp3', gain: 0.74, bpm: 105.01, key: 2, sc: 'MIX', from: 0, to: 32, ch: '0030000066663333000006660000000004330063004300663333330000334666' }
 });

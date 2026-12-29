@@ -337,10 +337,10 @@ function shake() { if (!before) return; [song, base, mate] = before; n = before[
 // A whole tune is 30 to 50 MB once unpacked, so it is unpacked eight seconds at a time, a little ahead of being heard. An MP3 is made of small frames: each piece starts WARM frames early, because a frame leans on those before it, and runs TAIL frames long. EARLY is the silence every decoder adds, in samples.
 const TUNES = {}, SCALES = { MAJ, MIN, DOR, MIX, LYD, HAR }, WAIT = 2.5, PIECE = 8, JOIN = .02, WARM = 10, TAIL = 3, EARLY = 1105, LEADIN = .12;
 const RATE = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], HERTZ = [44100, 48000, 32000];
-const files = {}, place = {}; let reel = null, gliding = false;
+const files = {}, place = {}; let reel = null, gliding = false, soon = null;
 const rests = i => typeof i === 'number' && i % 7 === 6; // a village
 function enlist(id, T) {
-  const o = SONGS[id], key = 57 + ((T.key - 57) % 12 + 12) % 12; if (!o || !SCALES[T.sc]) return;
+  const o = id === 'story' ? {} : SONGS[id], key = 57 + ((T.key - 57) % 12 + 12) % 12; if (!o || !SCALES[T.sc]) return;
   const L = T.beats === 3 ? 12 : 16; TUNES[id] = { T, g: { take: 1, bpm: T.bpm, key, sc: SCALES[T.sc], ch: [...T.ch].map(Number), voice: o.voice, kit: 5, giant: o.giant, trip: o.trip, order: o.order, ans: o.ans, mate: o.mate, lead: '', arp: o.arp, bar: L, half: T.beats === 3 ? 12 : 8, end: T.to * L, span: (T.to - T.from) * L } };
 }
 function frames(buf) {
@@ -353,9 +353,9 @@ function load(id) {
   const p = files[id] = fetch(TUNES[id].T.file).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(frames); p.catch(() => { if (files[id] === p) delete files[id]; }); return p;
 }
 // Unpacks len seconds from x on. What comes back starts early by .skip.
-function unpack(f, x, len) {
+function unpack(f, x, len, ctx = ac) {
   const one = 1152, X = Math.round(x * f.hertz) + EARLY, last = f.l.length - 1, a = Math.max(0, Math.floor(X / one) - WARM), z = Math.min(last - 1, Math.ceil((X + len * f.hertz) / one) + TAIL); // frame 0 only describes the file
-  return new Promise((ok, no) => { const p = ac.decodeAudioData(f.buf.slice(f.l[1 + a], f.l[1 + z]), ok, no); if (p && p.catch) p.catch(no); }).then(b => { const skip = (X - a * one) / f.hertz; if (b.duration < skip + len - .02) throw Error('short'); return { b, skip }; });
+  return new Promise((ok, no) => { const p = ctx.decodeAudioData(f.buf.slice(f.l[1 + a], f.l[1 + z]), ok, no); if (p && p.catch) p.catch(no); }).then(b => { const skip = (X - a * one) / f.hertz; if (b.duration < skip + len - .02) throw Error('short'); return { b, skip }; });
 }
 function open(id) {
   const G = ac.createGain(), F = ac.createBiquadFilter(), { T, g } = TUNES[id], d = 15 / T.bpm, r = { id, T, g, d, G, F, born: now(), on: false, fell: false, bad: false, f: null, piece: null, asked: false, nodes: new Set(), n: 0, next: 0, due: 0, at: Math.min(place[id] || 0, T.to - 1) * g.bar * d };
@@ -374,11 +374,11 @@ function put(r, t) {
 function roll(t) {
   if (endAt && reel) { if (t > endAt + .25 && !reel.over) { reel.over = true; for (const s of reel.nodes) s.stop(t); } return; } /* it still says which key we are in */ const id = !endAt && on && volumes[0] && TUNES[song] && own(TUNES, song) ? song : null; if (reel && (reel.over || reel.id !== id)) drop(); if (id == null) return; const r = reel || (reel = open(id)); if (r.bad) { if (r.on) { const m = r.n; r.G.gain.setTargetAtTime(0, t, .2); r.on = false; n = m; bars = []; } r.fell = true; return; }
   if (r.on && (n !== r.n || next !== r.next)) { n = r.n; next = r.next; } // a retry leaves the tune where it is
-  if (!r.on && !r.fell && t - r.born > WAIT) r.fell = true;
+  if (!r.on && !r.fell && t - r.born > (r.g.giant ? .4 : WAIT)) r.fell = true; // a chase can't wait
   if (r.f && !r.asked && !r.piece && (!r.on || r.due - t < 3.5)) { const left = r.g.end * r.d - r.at; r.len = left < PIECE * 1.5 ? left : PIECE; r.asked = true; unpack(r.f, LEADIN + r.at, r.len + JOIN).then(p => { r.piece = p; }, () => { r.bad = true; }); }
   if (r.piece && !r.on) { r.due = r.fell && next ? barLine(t + .06) : t + .06; if (r.due > t + .3) return; const from = Math.round(r.at / r.d); put(r, t); r.on = true; r.n = n = from; r.next = next = r.due - r.len; bars = []; bendN = 0; } else if (r.piece) put(r, t);
   if (!r.on) return; const g = r.g, calmer = want < 2 && !rests(r.id), far = g.giant ? near2 : 1;
-  set(r.F.frequency, calmer ? 1500 : g.giant ? 3500 + 14500 * far : moon ? 5200 : gliding ? 6000 : quietNow || want > 2 || rests(r.id) ? 18000 : 11000, gliding ? .12 : .2, t); set(r.G.gain, (r.T.gain || 1) * (want <= 0 ? 0 : calmer ? .5 : g.giant ? .65 + .35 * far : gliding ? .8 : want > 2 || rests(r.id) ? 1 : .9), r.near ? .15 : .01, t); r.near = true;
+  set(r.F.frequency, calmer ? g.trip ? 3200 : 1500 : g.giant ? 3500 + 14500 * far : moon ? 5200 : gliding ? 6000 : quietNow || want > 2 || rests(r.id) ? 18000 : 11000, gliding ? .12 : .2, t); set(r.G.gain, (r.T.gain || 1) * (want <= 0 ? 0 : calmer ? .5 : g.giant ? .65 + .35 * far : gliding ? .8 : want > 2 || rests(r.id) ? 1 : .9), r.near ? .15 : .01, t); r.near = true;
 }
 // What the ride adds to a recording: a cymbal as the flow climbs and as the last stretch begins, quick hats behind a comet or a thief, a giant's feet, and the weather.
 function along(g, s, t, d, bar) {
@@ -714,7 +714,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   // A giant behind you. near: 0 far off, 1 right behind. zone: the region, 0 to 3. Once a step. Its song breaks in, and a third of a second after the last call the road's own song comes back.
   giant(near, zone) {
     if (!ready() || endAt || !SONGS['giant-' + zone]) return; const s = 'giant-' + zone, t = now(); near2 = lim(+near || 0, 0, 1); giantT = t;
-    if (song !== s) { if (!get(song).giant) before = [song, base, mate, n]; song = s; n = 0; bars = []; bendN = 0; next = Math.max(next, t + .05); base = lifted = 0; heat = 0; arc = ''; mate = SONGS[s].mate; hit('crash', t, .1, .8, songOut); }
+    if (song !== s) { if (!get(song).giant) before = [song, base, mate, n]; delete place[s]; song = s; n = 0; bars = []; bendN = 0; next = Math.max(next, t + .05); base = lifted = 0; heat = 0; arc = ''; mate = SONGS[s].mate; hit('crash', t, .1, .8, songOut); }
     want = near2 > .5 ? 4 : near2 > .25 ? 3 : 2;
   },
   // level: 0 to 1, once a step while a comet or a thief chase is on. Fades out by itself a third of a second after the last call.
@@ -794,6 +794,15 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   // mood: true or 'night' for a night run, 'secret' for a secret course.
   // The recordings, from tunes.js: { song: { file, gain, bpm, key, sc, from, to, ch } }. from and to are bars; ch is one chord for each half bar. beats: 3 makes it a waltz, with one chord for each bar.
   tunes(list) { if (typeof fetch === 'function') for (const id in list) enlist(id, list[id]); },
+  // The quiet tune under the storyteller, for a player with a sound context of its own (scenes.js). old: the tune made in code, played if the recording is missing or late. It answers to start, page, hold and stop, as the old one does. Nothing if there is no recording.
+  bed(ctx, to, old) {
+    if (!own(TUNES, 'story')) return null; const { T, g } = TUNES.story, d = 15 / T.bpm, out = ctx.createGain(), nodes = new Set(); out.gain.value = T.gain || 1; out.connect(to); let f = null, at = 0, due = 0, busy = false, timer = 0, born = 0, use = null, turned = null, held = false, over = false;
+    const give = () => { if (over || use) return; use = old || {}; clearInterval(timer); if (use.start) { use.start(); if (turned) use.page(...turned); if (held) use.hold(true); } };
+    const feed = () => { const t = ctx.currentTime; if (over || use || held) return; if (!f) { if (t - born > WAIT) give(); return; } if (busy || due && due - t > 3.5) return; busy = true; const left = g.end * d - at, len = left < PIECE * 1.5 ? left : PIECE;
+      unpack(f, LEADIN + at, len + JOIN, ctx).then(({ b, skip }) => { if (over || use) return; const t = ctx.currentTime, first = !due, w0 = first ? t + .06 : due, w = Math.max(w0, t + .02), late = w - w0, s = ctx.createBufferSource(), a = ctx.createGain(); due = w0 + len; busy = false; at += len; if (at > g.end * d - .01) at = (g.end - g.span) * d; if (late >= len) return;
+        s.buffer = b; s.connect(a); a.connect(out); a.gain.value = 0; a.gain.setValueAtTime(0, w); a.gain.linearRampToValueAtTime(1, w + (first ? .4 : JOIN)); a.gain.setValueAtTime(1, Math.max(w + .4, due)); a.gain.linearRampToValueAtTime(0, Math.max(w + .4, due) + JOIN); s.start(w, skip + late, len - late + JOIN); nodes.add(s); s.onended = () => { nodes.delete(s); s.disconnect(); a.disconnect(); }; }, () => { if (due) { due = 0; } give(); }); };
+    return { start() { born = ctx.currentTime; load('story').then(q => { f = q; feed(); }, give); timer = setInterval(feed, 250); }, page(...a) { turned = a; if (use && use.page) use.page(...a); }, hold(v) { held = v; if (use && use.hold) use.hold(v); else v ? ctx.suspend() : ctx.resume(); }, stop() { if (over) return; over = true; clearInterval(timer); if (use && use.stop) use.stop(); const t = ctx.currentTime; out.gain.setTargetAtTime(0, t, .12); for (const s of nodes) try { s.stop(t + .8); } catch (e) { } setTimeout(() => out.disconnect(), 1500); }, get recorded() { return !use && !!due; } };
+  },
   get reel() { return reel ? { id: reel.id, on: reel.on, fell: reel.fell, n: reel.n, next: reel.next, due: reel.due, nodes: reel.nodes.size, files: Object.keys(files) } : null; },
   song(i, v, mood) { if ((i !== song || endAt) && !rests(i)) delete place[i]; const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; moon = !!night; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
   wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.min(.16, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1)), .1); },
@@ -824,7 +833,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
     set(room.gain, before ? .8 + near2 * .8 : racing && !quietNow ? push < .1 ? CALM : LIFT : 1, before ? .15 : push > .1 ? .04 : .45);
     set(veil.frequency, lost ? 160 : back ? 500 : (moon ? 9000 : 18000) * (520 / 18000) ** Math.max(near, dim, pull * .75), back ? .05 : .09); set(hushG.gain, lost ? .5 : Math.max(near, pull * .7) * .45, .1);
     // The courier passes the place where a giant first shows, 31 before its stretch begins.
-    beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - (C.giant.early || 34) + 3; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); } }
+    if (C.giant && soon !== C) { soon = C; const g = 'giant-' + C.giant.region; if (volumes[0] && own(TUNES, g)) load(g).catch(() => {}); } beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - (C.giant.early || 34) + 3; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); } }
     const giant = !C.daily && root.Giants && root.Giants.find && root.Giants.find(C); if (giant && S.mode === 'run' && S.x - px < 3) { const x = giant[1] - 5.4; if (px <= x && S.x > x) root.Sound.play(giant[0]); }
     if (S.ev) for (const e of S.ev) if (e[0] === 'strike' && C.items[e[1]] && C.items[e[1]].heart) root.Sound.play('thrum');
     let close = false; if (S.mode === 'run' && !S.ride && S.x > px && S.x - px < 3) for (const i of root.Core.near(C, S.x).items) {
