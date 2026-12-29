@@ -282,9 +282,10 @@ function parties(save) {
   const was = Array.isArray(save.parties) ? save.parties : [], ok = p => p && Array.isArray(p.party) && p.party.some(h => HEROES.includes(h));
   return save.parties = Array.from({ length: PARTIES }, (_, i) => { const p = was[i]; if (!ok(p)) return null; p.party = [...new Set(p.party)].filter(h => HEROES.includes(h)).slice(0, 3); p.name = PARTY_NAMES.includes(p.name) ? p.name : PARTY_NAMES[i]; if (!p.party.includes(p.lead)) p.lead = p.party[0]; for (const k of ['worn', 'skills']) if (!p[k] || typeof p[k] !== 'object') p[k] = {}; return p; });
 }
+const wayOf = (save, h) => { const S = root.Styles && root.Styles.chosen(save, h); return S ? S.id : ''; }, wayIn = (p, h) => p.styles && typeof p.styles === 'object' && typeof p.styles[h] === 'string' ? p.styles[h] : null; // how each of them fights; a party saved before there was a choice says nothing about it
 function saveParty(save, i) {
   ready(save); const all = parties(save), who = party(save).slice(0, 3); if (!(i in all)) return null; const used = all.map((p, k) => k !== i && p && p.name);
-  return all[i] = { name: all[i] ? all[i].name : [PARTY_NAMES[i], ...PARTY_NAMES].find(n => !used.includes(n)), party: who.slice(), lead: who.includes(save.lead) ? save.lead : who[0], worn: Object.fromEntries(who.map(h => [h, Object.fromEntries(Object.entries(worn(save, h)).filter(([, it]) => it).map(([s, it]) => [s, { uid: it.uid, name: it.name }]))])), skills: Object.fromEntries(who.map(h => [h, carried(save, h)])) };
+  return all[i] = { name: all[i] ? all[i].name : [PARTY_NAMES[i], ...PARTY_NAMES].find(n => !used.includes(n)), party: who.slice(), lead: who.includes(save.lead) ? save.lead : who[0], worn: Object.fromEntries(who.map(h => [h, Object.fromEntries(Object.entries(worn(save, h)).filter(([, it]) => it).map(([s, it]) => [s, { uid: it.uid, name: it.name }]))])), skills: Object.fromEntries(who.map(h => [h, carried(save, h)])), ...(root.Styles && root.Styles.open(save) ? { styles: Object.fromEntries(who.map(h => [h, wayOf(save, h)])) } : {}) };
 }
 function nameParty(save, i, name) { const p = parties(save)[i]; if (!p || !PARTY_NAMES.includes(name)) return false; p.name = name; return true; }
 const dropParty = (save, i, old) => { parties(save)[i] = old || null; };
@@ -297,12 +298,13 @@ function useParty(save, i) {
     const by = Object.keys(save.worn).find(x => (save.worn[x][slot] || {}).uid === w.uid); if (!by) { r.gone.push(w.name || 'something'); continue; } if (!who.includes(by)) { r.taken.push({ name: w.name, by }); continue; }
     const theirs = save.worn[by], got = theirs[slot], old = mine[slot]; if (!fits(got, h)) continue; delete theirs[slot]; mine[slot] = got; if (old) { if (fits(old, by)) theirs[slot] = old; else save.bag.push(old); } } }
   for (const h of who) if (Array.isArray(p.skills[h]) && p.skills[h].length) (save.slots || (save.slots = {}))[h] = p.skills[h].filter(id => learnt(save, h).includes(id));
+  for (const h of who) if (root.Styles && wayIn(p, h) !== null) root.Styles.choose(save, h, wayIn(p, h));
   save.party = who; save.lead = who.includes(p.lead) ? p.lead : who[0]; return r;
 }
 // Part of a saved party, so never sold as a spare or to make room.
 const packed = (save, it) => (Array.isArray(save.parties) ? save.parties : []).some(p => p && Object.values(p.worn || {}).some(w => Object.values(w || {}).some(x => x && x.uid === it.uid)));
 // Is this the party as it stands? A slot that was empty when saved can hold anything.
-function onParty(save, i) { const p = parties(save)[i], who = party(save); return !!p && p.party.length === who.length && p.party.every(h => who.includes(h)) && p.lead === (who.includes(save.lead) ? save.lead : who[0]) && p.party.every(h => SLOTS.every(s => !(p.worn[h] || {})[s] || p.worn[h][s].uid === (worn(save, h)[s] || {}).uid) && carried(save, h).join() === (p.skills[h] || []).join()); }
+function onParty(save, i) { const p = parties(save)[i], who = party(save); return !!p && p.party.length === who.length && p.party.every(h => who.includes(h)) && p.lead === (who.includes(save.lead) ? save.lead : who[0]) && p.party.every(h => SLOTS.every(s => !(p.worn[h] || {})[s] || p.worn[h][s].uid === (worn(save, h)[s] || {}).uid) && carried(save, h).join() === (p.skills[h] || []).join() && (wayIn(p, h) === null || wayIn(p, h) === wayOf(save, h))); }
 // What could not be put on, in one line.
 function partyNote(r, name = x => x) {
   const out = [], some = (a, one, many) => a.length === 1 ? one(a[0]) : a.length ? many(a.length) : ''; if (!r) return ''; const lost = r.gone.length + r.taken.length;

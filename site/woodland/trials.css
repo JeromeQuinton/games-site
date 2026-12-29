@@ -1,0 +1,17 @@
+/* Guardian Trials: the ladder, and the card at the end. Colours, letters and edge sizes come from index.html. */
+#card>div:has(.tr){width:min(100%,800px);padding:12px 16px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 16px}.tr h2{margin-bottom:8px}.tr h3{margin:0;font:800 23px/1.1 Fraunces,serif;color:var(--ember)}
+.tr-rungs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#card .tr-rungs button{width:auto;min-height:74px;padding:4px 2px 5px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:14px;background:#24484a;border:3px solid #ffffff1f}
+#card .tr-rungs button[aria-pressed=true]{border-color:var(--ember)}.tr-rungs .shut canvas{opacity:.45}.tr-rungs small{font:700 15px/1 'Atkinson Hyperlegible',sans-serif;color:var(--linen)}.tr-rungs .won small{color:var(--ember)}
+.tr-r{display:flex;flex-direction:column;gap:6px;background:#24484a;border-radius:18px;padding:11px 14px;min-height:0}.tr-r p{font-size:16px;line-height:1.2}#card .tr-r .tr-rule{font-weight:700;font-size:17px;color:var(--linen)}.tr-r b{color:var(--ember)}.tr-fine{color:#e6dcc4;margin-top:auto!important}
+.tr-foes{display:flex;gap:4px}.tr-foes canvas{flex:0 1 auto;min-width:0}
+.tr-foot{grid-column:1/-1;display:flex;gap:8px;align-items:center}.tr-who{display:flex;gap:2px;margin-right:auto}
+#card .tr-foot button{width:auto;min-height:50px;padding:6px 16px;font-size:17px}#card .tr-foot .go{min-width:132px;font-size:20px}.tr-foot .go:disabled{opacity:.4}
+.left .tr-foot{flex-direction:row-reverse}.left .tr-who{margin:0 0 0 auto}
+.tr-end{display:flex;gap:18px;align-items:center}.tr-end>canvas,.tr-won{flex:none;display:flex}.tr-end>div:last-child{display:grid;gap:7px}.tr-end p{font-size:17px;line-height:1.25}.tr-end b{color:var(--ember)}
+.big .tr-r p,.big .tr-end p{font-size:19px;line-height:1.18}#card .tr-r .tr-rule{font-size:17px}.big #card .tr-r .tr-rule{font-size:20px}.big .tr-rungs small{font-size:17px}
+.low #card>div:has(.tr){padding:7px 13px}.low .tr{gap:7px 12px}.low .tr h2{font-size:24px;margin-bottom:5px}.low #card .tr-rungs button{min-height:62px}.low .tr-r{padding:8px 12px;gap:4px}.low .tr h3{font-size:21px}.low .tr-r p{line-height:1.15}
+#card:has(.tr){padding-top:6px;padding-bottom:calc(6px + var(--foot))}
+.low.big .tr-r p{font-size:17px}.low.big #card .tr-r .tr-rule{font-size:18px}
+.low .tr-foes canvas{width:42px!important;height:42px!important}

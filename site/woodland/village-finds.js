@@ -4,7 +4,7 @@
 'use strict';
 const C = () => root.Content || {}, obj = x => x && typeof x === 'object' ? x : {}, count = x => { const n = Math.floor(+x); return n > 0 && isFinite(n) ? n : 0; };
 const flag = (save, id) => !!obj(save.flags)['quest-' + id], has = (save, cond) => !cond || !C().has || C().has(obj(save.flags), cond);
-const PASSING = ['deep', 'remembered', 'fair', 'epilogue', 'yard']; // areas made up as they are needed, which are nobody's home
+const PASSING = ['deep', 'remembered', 'fair', 'epilogue', 'yard', 'trial']; // areas made up as they are needed, which are nobody's home
 const quests = () => Object.values(obj(C().quests)).sort((a, b) => a.chapter - b.chapter || a.order - b.order);
 
 // ---- where the player has been: anywhere the game has kept something about, and every place a finished (or half-finished) quest went through.

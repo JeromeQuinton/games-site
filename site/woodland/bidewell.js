@@ -228,7 +228,7 @@ Content.area({ ...{theme:"butterbank",road:false,id:"bidewell-spring",name:"Bide
     "L":{friend:"alder",name:"Alder, not knocking",say:[["alder","Bidewell asked me. Nobody asked the houses. I don’t think I ought to be the one to knock.","sad"]]},
     "M":{prop:"bell-rope",name:"The gate of Bidewell",use:"Knock",solid:true,then:[{do:"flag",set:{knocked:true}},{do:"scene",id:"only-knocked"}]},
     "N":{if:{letter:"home"},note:"letter",say:[["","The old letter is pinned up by the gate. Somebody has written “Did we?” underneath.","calm"]]},
-    "O":{friend:"constance",name:"Constance, holding a rope",say:[["constance","Don’t touch the rope, please. It’s working.","worried"]]},
+    "O":{friend:"constance",name:"Constance",then:[{do:"say",lines:[["constance","Don’t touch the rope, please. It’s working.","worried"]],when:{unused:"P"}},{do:"say",lines:[["constance","I’ve let go. My hands haven’t noticed yet.","surprised"]],when:{used:"P"}}]},
     "P":{after:{knocked:true},prop:"house-rope",name:"Constance’s rope",use:"Ask her to let go",solid:true,then:[{do:"scene",id:"let-go"}]},
     "Q":{guardian:"last-knot",name:"The Last Knot",arena:7,scale:1.5,music:"root",then:[{do:"house",at:"R",walk:0},{do:"house",at:"S",walk:0},{do:"house",at:"U",walk:0},{do:"house",at:"V",walk:1.3}]},
     "R":{house:"cottage",walk:0.0001},

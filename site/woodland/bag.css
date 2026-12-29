@@ -110,3 +110,7 @@
 /* Bigger words, where there is room for them. */
 .big .bg-bag:not(.low) :is(.bg-about,.bg-card small,.bg-hint,.bg-next){font-size:19px;line-height:1.2}.big .bg-level .bg-card :is(small,em){font-size:18px;line-height:1.15}.big .bg-level .bg-card b{font-size:21px}.big .bg-bag.low :is(.bg-about,.bg-about .bg-vs,.bg-about .bg-set,.bg-card small){font-size:16.5px}.big .bg-chip :is(.bg-why,small){font-size:16.5px}
 .big .bg-bag.low:has(.bg-trade) :is(.bg-tile,.bg-empty){height:62px}.big .bg-bag.low:has(.bg-trade) .bg-tile .bg-pic{zoom:.5}.big .bg-bag.low:has(.bg-trade) .bg-tile .bg-pips{position:absolute;right:4px;top:2px;letter-spacing:-1px;writing-mode:vertical-rl}.big .bg-bag.low:has(.bg-trade) .bg-trade{font-size:15px;line-height:1.08}
+/* Two ways to fight. */
+.bg-ways{display:flex;gap:8px;padding-bottom:6px;flex:none}.bg-ways>.bg-card{flex:1 1 0;min-width:0;align-items:flex-start;padding:9px 10px 11px;background:#d6d2bd!important}.bg-ways>.bg-card.on{background:var(--linen,#FFF3D7)!important;box-shadow:0 0 0 3px var(--moss,#A8D29D)}.bg-ways>.usual{flex:.62 1 0}.bg-catch{font-style:normal}.bg-ways .bg-card b{font-size:18px;line-height:1.08}.bg-ways .usual{flex-direction:column;gap:5px}
+.bg-bag.low .bg-ways>.bg-card{padding:6px 7px 8px;gap:7px}.bg-bag.low .bg-ways .bg-pic{zoom:.6}.bg-bag.low .bg-catch{display:none}.bg-bag.low .bg-ways>.usual{flex:.6 1 0}.bg-bag.low .bg-ways>.usual .bg-pic,.bg-bag.low .bg-ways>.usual small{display:none}.bg-bag.low .bg-ways .bg-card b{font-size:16px}.bg-bag.low .bg-ways small{font-size:15px;line-height:1.12}
+

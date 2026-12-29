@@ -2,7 +2,7 @@
 // Notes.tick(ms, playing, area id), Notes.see(event, W), Notes.pages(save) -> [{ name, rows: [[what, value]] }], Notes.text(save) for copying.
 (function (root) {
 'use strict';
-const HOLD = new Set(['yard', 'fair', 'remembered']); let host = null, last = 0, n = 0, from = 0, long = 0, playing = false;
+const HOLD = new Set(['yard', 'fair', 'remembered', 'trial']); let host = null, last = 0, n = 0, from = 0, long = 0, playing = false;
 const blank = () => ({ secs: 0, pics: 0, low: 0, slow: 0, long: 0, areas: {} });
 const book = s => { const b = s.notes; return s.notes = b && typeof b === 'object' && b.areas && typeof b.areas === 'object' ? b : blank(); };
 const area = (s, id) => { const a = book(s).areas; return a[id] = Object.assign({ secs: 0, falls: 0, downs: 0, hurt: 0, dodges: 0, parries: 0, done: 0 }, a[id]); };

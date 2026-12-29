@@ -62,6 +62,7 @@ const MOVE = {
 const HERO_SWING = { swing1: [-2.35, -.95, -.6, 2.05], swing2: [.5, -2.3, 3.2, .1], swing3: [-3.25, -.6, -1.75, 2.25] };
 // Each hero's own touches, run after the shared pose: OWN.kit = { swing1(r, p, t, n) { ... } }. Any act may have one; n is which blow of three this is. Change r only.
 const OWN = { sorrel: {}, kit: {}, moss: {}, purl: {}, brass: {}, nim: {} };
+const STYLED = {}; // art-styles.js: look -> { pose(act, r, p, t, weapon), shoes, far, over }. Empty for the usual weapons.
 const STRIKE = {
   swing1(r, p, M, S) {
     const w = ease(span(p, 0, .22)), h = 1 - (1 - span(p, .23, .43)) ** 2, b = inout(span(p, .62, 1)), on = h * (1 - b), wound = w * (1 - h);
@@ -97,6 +98,7 @@ function rigNow(act, p, t, o = {}) {
     case 'cheer': case 'shiver': case 'hug': case 'sit': if (FEEL[act][o.who]) { FEEL.base[act](r, p, t); FEEL[act][o.who](r, p, t); break; } if (act !== 'cheer') { FEEL.base[act](r, p, t); break; } r.y = -Math.abs(wave(t * 7)) * 18; r.la = -2.4 + wave(t * 14) * .25; r.ra = -2.3; r.arm = -2.8; r.wep = wave(t * 14) * .2; r.tail = wave(t * 14) * .35; r.mood = 'laugh'; r.cape = .3; break;
   }
   const own = OWN[o.who], way = act !== 'dodge' || !own ? act : root.ArtGear.newDodges && own.newDodge ? 'newDodge' : own.tryDodge && root.ArtGear.tryDodges[o.who] ? 'tryDodge' : act; if (own && own[way]) own[way](r, p, t, o.n || 1);
+  const X = way !== 'newDodge' && o.weapon && STYLED[o.weapon.look]; if (X) X.pose(act, r, p, t, o.weapon); // a second way to fight: art-styles.js
   return r;
 }
 
@@ -181,7 +183,7 @@ function bent(d, x, y, len, a) {
 function curl(d, len, a) { const n = Math.round((a || 0) * 32); if (!n) return d; let m = curled.get(d); if (!m) curled.set(d, m = {}); return m[n] || (m[n] = bent(d, 0, 0, len, n / 32)); } // a few dozen steps, each worked out once
 function hero(k, r, id, o) {
   const round = r.turn === undefined ? 1 : Math.abs(r.turn) < .14 ? r.turn < 0 ? -.14 : .14 : r.turn; // a turn on the spot: 1 is facing us, -1 has their back to us
-  const w = WHO[id], G = o.gear || {}, W = norm(G.weapon), S = G.off === null ? null : norm(G.off), Hd = norm(G.head), B = norm(G.body), back = !!o.back !== round < 0, bd = B && (BODY[B.look] || BODY.cloth), br = B ? B.rarity : 'common', bq = B && B.tint || RARE[br], bh = B ? HILT[br] : w.coat;
+  const w = WHO[id], G = o.gear || {}, W = norm(G.weapon), S = G.off === null ? null : norm(G.off), Hd = norm(G.head), B = norm(G.body), back = (r.spun === undefined ? !!o.back : r.spun) !== round < 0, bd = B && (BODY[B.look] || BODY.cloth), br = B ? B.rarity : 'common', bq = B && B.tint || RARE[br], bh = B ? HILT[br] : w.coat, X = W && STYLED[W.look] || {};
   if (r.stow && !r.reading) r.noOff = 1; const wr = W ? W.rarity : 'common', wq = W && W.tint || (W ? RARE[wr] : id === 'purl' ? '#c77bff' : RARE.fine), wl = W && WEAPON[W.look] ? W.look : w.own, coat = !B ? w.coat : bd.plate ? STEEL[br] : bd.c(bh, bq), sleeve = !B ? w.skin : bd.plate ? STEEL[br][1] : coat[0];
   r.t = o.t; r.cast = r.cast || 0; const wide = w.wide || 1;
   const cape = () => { if (!B || !bd.cape) return; k.at(-6, -46, r.cape * .75 + .1, 1, () => k.f(curl('M-13 -2C-22 14 -26 34 -28 46C-16 42 -8 48 0 44C6 42 12 44 17 40C16 22 14 8 12 -2Z', 46, r.capeTip), [bq, mix(bq, INK, .55), -2, 46])); };
@@ -191,23 +193,23 @@ function hero(k, r, id, o) {
     if (!B) { if (!back) { if (id === 'nim') { k.d('M-12 -44C-18 -32 -16 -14 -8 -8L12 -8C20 -14 22 -32 16 -44Z', '#ffeede'); k.l('M-8 -34q4 5 7 0M2 -34q4 5 7 0M-6 -24q4 5 7 0M4 -24q4 5 7 0', '#c98ad0', 2); } else if (id === 'moss') { k.d('M-10 -42C-15 -34 -13 -28 -10 -26H15C18 -30 20 -36 16 -42Z', '#eefbb8'); if (k.pass) k.f('M2 -20H16V-10H3Z', '#a984e0', 1.500); } else if (id === 'brass') { if (k.pass) k.f('M-8 -30L12 -30L11 -13L-7 -13Z', '#a868a2', 1.600); stitch(k, 'M-6 -16L10 -16'); } else k.d('M-5 -44C-2 -34 8 -34 13 -44Z', '#fff3d7'); } if (id === 'purl') k.d('M-26 -10C-14 -5 14 -5 27 -10L27 -5C14 0 -14 0 -26 -5Z', '#ffd45e'); else if (id !== 'nim') k.d('M-21 -20H21V-14.500H-21Z', id === 'kit' ? '#4a2340' : '#5a2f1c'); if (id === 'sorrel' && !back && k.pass) k.f('M0 -21.500H9V-12.500H0Z', EMBER, 1.500); }
     else { if (bd.rings) for (let y = -36; y < -20; y += 6) k.l(`M-17 ${y}q4 4 8 0t8 0t8 0t8 0`, '#f0f8fa', 1.500); if (bd.plate) { if (!back) { k.d('M-16 -42C-12 -28 -4 -24 1 -23V-43ZM16 -42C14 -28 8 -24 3 -23V-43Z', '#ffffff', .35); k.l('M1 -42V-22', STEEL[br][1], 2); k.d(ell(1, -33, 4.500), bq); } } if (bd.bark) k.l('M-14 -40C-10 -30 -16 -22 -12 -12M0 -42C4 -32 -3 -22 2 -10M12 -40C15 -30 9 -22 13 -12', '#d9a870', 2); if (bd.straps) k.l('M-14 -43L15 -20', '#4a2818', 4.500); if (bd.long) k.d('M-25 -9C-14 -4 14 -4 26 -9L27 -5C14 0 -14 0 -26 -5Z', bq); k.d('M-21 -21H21V-15H-21Z', mix(coat[1], INK, .35)); if (k.pass) k.f('M-4 -22.500H7V-13.500H-4Z', br === 'common' ? '#d9c08a' : bq, 1.500); }
   }); };
-  const pads = () => { if (!B || !bd.pads) return; const c = bd.plate ? STEEL[br] : bd.bark ? ['#b9e07a', '#4f8a3f'] : [mix(coat[0], '#ffffff', .15), coat[1]], q = bd.pads === 2 ? 1.200 : .95; for (const s of [-1, 1]) k.at(s * 18 * wide, -43, s * .25, q, () => { k.f('M-10 6C-13 -6 -5 -11 1 -11C8 -11 13 -5 11 6C4 9 -4 9 -10 6Z', [c[0], c[1], -11, 8]); if (br !== 'common') k.d(ell(0, -2, 3), bq); }); };
+  const pads = () => { if (back && X.shoes) X.shoes(k, r, wide, 1); if (!B || !bd.pads) return; const c = bd.plate ? STEEL[br] : bd.bark ? ['#b9e07a', '#4f8a3f'] : [mix(coat[0], '#ffffff', .15), coat[1]], q = bd.pads === 2 ? 1.200 : .95; for (const s of [-1, 1]) k.at(s * 18 * wide, -43, s * .25, q, () => { k.f('M-10 6C-13 -6 -5 -11 1 -11C8 -11 13 -5 11 6C4 9 -4 9 -10 6Z', [c[0], c[1], -11, 8]); if (br !== 'common') k.d(ell(0, -2, 3), bq); }); };
   const head = () => k.at(2, w.hy + r.hy + r.bob, r.head, 1, () => { if (back) headBack(k, id, r); else if (id === 'moss') H.frogHead(k, r); else HEADS[id](k, r); if (Hd && HAT[Hd.look]) k.at(w.hat[0], w.hat[1], -.03, w.hat[2], () => HAT[Hd.look](k, STEEL[Hd.rarity], HILT[Hd.rarity], Hd.tint || RARE[Hd.rarity], r)); else if (id === 'moss') H.lilyHat(k, r); if (r.sweat > 0 && !back) k.at(-30, -20 + r.sweat * 22, .25, 1, () => k.f('M0 -9C6 -1 6 6 0 6C-6 6 -6 -1 0 -9Z', ['#e9fdff', '#5fc4ee', -8, 6], 2)); });
   const scarf = () => { if (G.scarf && root.ArtGear.SCARF[G.scarf]) return neck(k, G.scarf, id, r, back); if (id === 'nim' && B && B.look !== 'scarf') return; if (B && B.look === 'scarf') { const q = [mix(bq, '#ffffff', .15), mix(bq, INK, .35)]; k.at(-18, -44, .35 + r.cape * .7, 1, () => { k.f('M4 -5C-12 -8 -26 2 -40 0C-54 -2 -62 6 -72 4L-68 18C-58 20 -50 12 -38 14C-24 16 -10 6 6 7Z', [...q, -8, 18]); k.l('M-60 5L-57 17M-48 2L-45 14M-34 2L-32 14', '#fff6e0', 3); }); k.f('M-24 -54C-10 -42 14 -42 28 -54C33 -46 31 -36 24 -34C10 -28 -10 -28 -22 -34C-29 -40 -28 -48 -24 -54Z', [...q, -54, -30]); return; } k.f('M-20 -50C-10 -42 14 -42 24 -50C27 -46 26 -40 22 -38C10 -33 -10 -33 -20 -39C-24 -43 -23 -47 -20 -50Z', [w.scarf[0], w.scarf[1], -50, -34]); if (id === 'sorrel' || id === 'kit') k.at(-18, -42, .3 + r.cape * .6, 1, () => k.f('M2 -4C-8 -2 -20 0 -29 7L-20 13C-12 9 -2 6 5 6Z', [w.scarf[0], w.scarf[1], -4, 13])); };
   const slung = () => { if (r.stow) k.at(back ? 10 : -6, -28, back ? .7 : -.7, .92, () => { r.world = (back ? .7 : -.7) + r.lean; WEAPON[wl](k, STEEL[wr], HILT[wr], wq, r); }); };
   // Sitting: both legs straight out in front, soles showing.
-  const lap = () => { if (!(r.sitting > .5)) return; for (const [x, y, a] of [[4, -15, r.ll], [2, -9, r.rl]]) k.at(x * wide, y, a * .5 + (id === 'kit' && y < -10 ? -.3 : 0), wide > 1 ? 1.15 : 1, () => { k.l('M0 0L22 1', w.boot[0], 11, 1); k.f('M20 7V-9C20 -15 29 -15 30 -9L31 5C31 9 20 10 20 7Z', [...w.boot, -14, 9], 2.200); k.d('M27 -12C30 -11 31 5 30 7L27 8Z', w.boot[1]); }); };
-  const shoes = () => { if (!(r.sitting > .5)) feet(k, r, ...w.boot, wide, 11 * wide); };
+  const lap = () => { if (X.shoes) return back || X.shoes(k, r, wide); if (!(r.sitting > .5)) return; for (const [x, y, a] of [[4, -15, r.ll], [2, -9, r.rl]]) k.at(x * wide, y, a * .5 + (id === 'kit' && y < -10 ? -.3 : 0), wide > 1 ? 1.15 : 1, () => { k.l('M0 0L22 1', w.boot[0], 11, 1); k.f('M20 7V-9C20 -15 29 -15 30 -9L31 5C31 9 20 10 20 7Z', [...w.boot, -14, 9], 2.200); k.d('M27 -12C30 -11 31 5 30 7L27 8Z', w.boot[1]); }); };
+  const shoes = () => { if (!X.shoes && !(r.sitting > .5)) feet(k, r, ...w.boot, wide, 11 * wide); };
   const reach = () => arm(k, 17 * wide, -39, r.arm, sleeve, w.paw, 15, 11);
-  const far = () => id === 'nim' ? H.wing(k, -15, .3 + r.la, .8) : arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10), ball = r.roll;
-  k.at(r.x, r.y, r.rot, w.z, () => k.at(0, ball ? 34 : 0, r.lean, (r.wide || 1) * round, () => {
+  const far = () => X.far ? X.far(k, r, w, sleeve, STEEL[wr]) : id === 'nim' ? H.wing(k, -15, .3 + r.la, .8) : arm(k, -16 * wide, -39, .3 + r.la, sleeve, w.paw, 14, 10), ball = r.roll;
+  k.at(r.x, r.y, r.rot, w.z * (r.flip || 1), () => k.at(0, ball ? 34 : 0, r.lean, (r.wide || 1) * round, () => {
     if (back) { off(true); r.stow ? reach() : weapon(); off(); lap(); shoes(); torso(); pads(); scarf(); head(); cape(); w.tail(k, r); far(); slung(); }
-    else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); }
+    else { slung(); cape(); w.tail(k, r); shoes(); far(); torso(); lap(); head(); scarf(); pads(); off(); r.stow ? reach() : weapon(); off(true); if (X.over) X.over(k, r, w, sleeve, STEEL[wr]); }
   }, r.sq));
 }
 // newDodges: Purl, Nim and Brass dodge in their own way in place of the roll.
 // tryDodges: Sorrel, Kit and Moss the same, each on a switch of its own.
-root.ArtGear = { newDodges: true, tryDodges: { sorrel: true, kit: true, moss: true }, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL };
+root.ArtGear = { newDodges: true, tryDodges: { sorrel: true, kit: true, moss: true }, RANK, MOVE, OWN, HERO_SWING, SWING, RARE, STEEL, HILT, WEAPON, OFF, HAT, BODY, WHO, norm, rigNow, hero, SCARF, FEEL, STYLED };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // ---- how each hero moves, one block each
