@@ -114,7 +114,11 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #cards .bold{background:#2b1a4d;color:#fff6d8;box-shadow:0 5px 0 #0005,inset 0 0 0 3px #c79bff}#cards .bold i{background:#c79bff!important}#cards b small{margin-left:8px;padding:2px 8px 0;border-radius:8px;background:#c79bff;color:#2b1a4d;font-size:13px;vertical-align:2px}#coming{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;text-align:left}#coming[hidden]{display:none}#coming li{background:#ffffff1c;border-radius:12px;padding:8px 12px 6px}#coming b{color:var(--gold)}#coming span{display:flex;flex-wrap:wrap;gap:2px 10px}#coming i{display:flex;align-items:center;font-style:normal;font-weight:700;font-size:15px}#coming canvas{width:42px;height:42px}
 #cards i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--gold);display:grid;place-items:center}#cards svg{width:32px;height:32px;fill:none;stroke:#3a1c00;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#cards button:nth-child(2) i{background:var(--mint)}#cards button:nth-child(3) i{background:#ff9fdf}
 #styles{grid-template-columns:repeat(4,minmax(0,1fr))}#styles canvas{display:block;width:60px;height:38px;margin:0 auto 4px}#styles button{font-size:14px;letter-spacing:-.03em}@media(max-width:374px){#styles{grid-template-columns:1fr 1fr}#beasts .grid button{padding-inline:0;letter-spacing:-.03em}}
-#dares .hero{grid-column:1/-1;background:linear-gradient(90deg,#c2264a90,#ff7a2e90)}#dares .hero[aria-pressed=true]{background:linear-gradient(90deg,#c2264a,#d1551c)}
+#dares .hero{grid-column:1/-1;background:linear-gradient(90deg,#c2264a90,#ff7a2e90)}#stages i.st{font-size:13px;letter-spacing:0;color:#b9d2ff;margin-left:5px;vertical-align:0}#stages [aria-pressed=true] i.st{color:#3a3f8f}#stages i.st::before{content:"";display:inline-block;width:8px;height:11px;margin-right:2px;vertical-align:-1px;background:currentColor;clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%,85% 0)}
+#dares .storm{grid-column:auto;background:linear-gradient(90deg,#3a3f8f90,#7a3fa090)}#dares .storm[aria-pressed=true]{background:linear-gradient(90deg,#3a3f8f,#7a3fa0)!important}
+.tag{display:inline-grid;place-items:center;flex:none;width:30px;height:27px;padding-top:2px;box-sizing:border-box;background:#dfe8ec;color:#17242b;font:800 17px Grandstander,"Trebuchet MS",sans-serif;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}.tag.copper{background:#ffb98a}.tag.gold{background:#ffe58a}
+#ranks{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#ffffff1c;text-align:left;line-height:1.25}#ranks[hidden]{display:none}#ranks span{flex:1}#ranks b,.grow{display:block;height:7px;margin-top:6px;border-radius:4px;background:#0004;overflow:hidden}#ranks b i,.grow i{display:block;height:100%;border-radius:4px;background:#9fd8ff}#ranks.up{background:#9fd8ff33}#ranks.up b i{background:var(--gold)}.faces button{position:relative}.faces .tag{position:absolute;top:3px;right:3px;width:26px;height:24px;font-size:15px}
+#dares .hero[aria-pressed=true]{background:linear-gradient(90deg,#c2264a,#d1551c)}
 #pairs ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;text-align:left}#pairs li{background:var(--paper,#fff3d0);color:#1b3330;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px}#pairs li b{display:block;font-weight:800;font-size:17px}#pairs .hid{background:#ffffff24;color:var(--ink)}
 .calm #quake.ready,.calm #quake.rush,.calm #quake.cue,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready:not(.cue),.calm #quake.rush{box-shadow:0 0 0 3px #fff}
 #petrify{white-space:pre-line;line-height:1.1}#mate #petrify.cue{box-shadow:0 0 0 3px #ffb52e,0 0 0 5px #5a3300}#send{white-space:pre-line;line-height:1.05}#hud #send{font-size:14px;white-space:pre;height:44px;padding:0 6px;min-width:0}#hud #purse{flex:none}#kit #tell{position:sticky;top:0;z-index:2;margin:0 0 10px;padding:8px 12px 6px;border-radius:10px;background:#10292ff2;font-size:16px;line-height:1.25}#hud #send.skip{flex:0 1 auto;margin:0 auto;background:#10292fd9;color:var(--ink);font-size:13px;font-weight:600;opacity:.8}
@@ -165,6 +169,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <h1 id="title">Cragmates Defence</h1>
 <p id="lead">Knock the critters off your tower. Turn mates to stone to steer the climb, then build on top of them.</p>
 <p id="why" hidden></p>
+<div id="ranks" role="status" hidden></div>
 <button id="spend" hidden></button><button id="harder" hidden></button><button id="daring" hidden></button>
 <ul id="meet" hidden></ul>
 <ul id="done" hidden></ul>
@@ -202,7 +207,9 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="encores.js"></script>
 <script src="tricks.js"></script>
 <script src="wreck.js"></script>
+<script src="ranks.js"></script>
 <script src="core.js"></script>
+<script src="tags.js"></script>
 <script src="press.js"></script>
 <script src="steps.js"></script>
 <script src="notes.js"></script>

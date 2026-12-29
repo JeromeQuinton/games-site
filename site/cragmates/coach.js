@@ -16,7 +16,7 @@ const TRY = {
 // There are two paces. "ease" is 1 in saves that started before version 55, and 2 in those that start now, which meet things further apart: PACE[2] is theirs.
 const wins = save => Object.values(save.best || {}).filter(n => n === 10).length, fights = save => save.runs - (save.gift ? 1 : 0), slow = save => save.ease === 2;
 const PACE = { 1: { open: { carve: 1, crown: 2, special: 2, endless: 3, teams: 3, more: 4 }, from: { drive: 2, low: 4, thin: 4, chain: 4, dodge: 4 }, taught: { tumble: 4, stone2: 4, cs: 99, cn: 99 } },   // "from" and "taught" give the first fight each may be said in. The lesson has already shown Nibs and Skitters, and the Book still explains them
-  2: { open: { carve: 2, crown: 3, special: 3, endless: 4, teams: 5, more: 5, robes: 2, loom: 5 }, from: { drive: 3, early: 4, chain: 5, dodge: 5, low: 6, thin: 6, cx: 99, dangle: 99 }, taught: { stone2: 4, tumble: 99, slam: 99, cs: 99, cn: 99 } } };
+  2: { open: { carve: 2, crown: 3, special: 3, endless: 4, teams: 5, more: 5, robes: 2, ranks: 2, loom: 5 }, from: { drive: 3, early: 4, chain: 5, dodge: 5, low: 6, thin: 6, cx: 99, dangle: 99 }, taught: { stone2: 4, tumble: 99, slam: 99, cs: 99, cn: 99 } } };
 const pace = save => PACE[slow(save) ? 2 : 1];
 const may = (save, id) => { const n = pace(save).open[id]; return !save.ease || n === undefined || wins(save) >= n || fights(save) > n * 3; }, held = (save, id) => !!save.ease && fights(save) < (pace(save).from[id] || save.gift && pace(save).taught[id] || 0);
 // Lines that can wait: at the newer pace, each is left for later unless nothing has been said for GAP seconds.
