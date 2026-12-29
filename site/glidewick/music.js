@@ -149,8 +149,8 @@ const KITS = {
 };
 
 // --- Machinery ---
-let ac, master, out, send, band, songOut, songEcho, fxOut, fxEcho, warnOut, soft, softEcho, firm, firmEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, run = 0, last = 0, rush = 1;
-let tellG = null, tellEnd = 0, tellO = [], tellQ = [], duckEnd = 0; let secret = false, dim = 0, dimWas = 0; let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
+let ac, master, out, send, band, songOut, songEcho, fxOut, fxEcho, warnOut, soft, softEcho, firm, firmEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, thin, thinG, run = 0, last = 0, rush = 1;
+let tellG = null, tellEnd = 0, tellO = [], tellQ = [], duckEnd = 0; let secret = false, dim = 0, dimWas = 0; let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, links = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
 // Two volumes, music and effects, each off, low, middle or full. A warning never drops as far as the other effects, and the click that sets the sound timing ignores both.
 const STEPS = [0, .28, .58, 1], WARN = [0, .75, .9, 1], volumes = [3, 3], WARNS = new Set(['rocketwarn', 'giantthrow', 'bridgewarn']);
 const now = () => ac.currentTime, ready = () => ac && ac.state === 'running' && on;
@@ -381,10 +381,22 @@ function roll(t) {
   set(r.F.frequency, calmer ? g.trip ? 3200 : 1500 : g.giant ? 3500 + 14500 * far : moon ? 5200 : gliding ? 6000 : quietNow || want > 2 || rests(r.id) ? 18000 : 11000, gliding ? .12 : .2, t); set(r.G.gain, (r.T.gain || 1) * (want <= 0 ? 0 : calmer ? .5 : g.giant ? .65 + .35 * far : gliding ? .8 : want > 2 || rests(r.id) ? 1 : .9), r.near ? .15 : .01, t); r.near = true;
 }
 // What the ride adds to a recording: a cymbal as the flow climbs and as the last stretch begins, quick hats behind a comet or a thief, a giant's feet, and the weather.
+// Halfway along a long road, where the light changes, and again where the last stretch begins, the music lifts: the air is drawn in for up to a bar and a half, and on the bar line the whole chord opens.
+// After the first, bells run through the tune for eight bars. After the second, drums push all the way home. It is music, so it keeps to the Music volume.
+let lifter = null, lifts = 0, glow = 0, home2 = 0;
+function lift(t, T, last) {
+  const q = six(), L = get(song).bar || 16, near = barLine(t + Math.max(.6, T) - L * q / 2), B = near < t + .5 ? near + L * q : near, len = B - t, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain();
+  s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(7500, B); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(.16, B - .03); a.gain.linearRampToValueAtTime(0, B); s.connect(f); f.connect(a); a.connect(out); s.start(t); s.stop(B + .02); s.onended = () => { s.disconnect(); f.disconnect(); a.disconnect(); };
+  for (let i = 1; i < 5; i++) if (B - i * q > t) hit('snare', B - i * q, .17 - i * .03, 1, out); hit('kick', B, .5, 1, out); hit('crash', B, .22, 1, out);
+  [0, 1, 2, 3, 4].forEach((c, i) => { const w = tone(out, i ? 'sawtooth' : 'triangle', cn(c, B) / (i ? 1 : 2), B + i * .01, L * q * 1.1, i ? .05 : .13, 0, i ? 3600 : 0, .02); w.connect(echo); }); for (let i = 0; i < 8; i++) { const w = B + i * q; let h = cn(i, w); while (h > 3000) h /= 2; tone(out, 'triangle', h, w, .34, .12, 0, 0, .003).connect(echo); }
+  if (last) home2 = B; else glow = B + 8 * L * q;
+}
 function along(g, s, t, d, bar) {
   const v = g.ch[Math.floor(n / g.half) % g.ch.length] || 0; if (s === 0) { bars.push([t, v]); if (bars.length > 4) bars.shift(); } if (s % 4 === 0) { beats.push(t); if (beats.length > 4) beats.shift(); beatLen = d * 4; } level = want;
   if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(fxOut, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(fxOut, t, .07, .06 * heart * q, 420, 'lowpass'); }
   if (g.giant && level > 1) feet(s, t); if (level < 2 || endAt) return; if (sky && skyV > 0) SKY[sky].fall(g, s, t, d, skyV, bar); if (push > .1 && !quietNow) { hat(t, s % 2 ? .05 * push : .025); if (s % 4 === 2) hit('open', t, .07 * push); }
+  if (!g.giant && t < glow && s % 2 === 0) { let f = cn([0, 2, 4, 5, 7, 5, 4, 2][s / 2 % 8], t); while (f < 900) f *= 2; while (f > 2800) f /= 2; tone(out, 'sine', f, t, .3, .05 * Math.min(1, (glow - t) / (16 * d)), 0, 0, .003).connect(echo); }
+  if (!g.giant && home2 && t >= home2 - .01) { if (s % 4 === 0) hit('kick', t, .24); if (s % 4 === 2) hit('open', t, .06); if (s % 8 === 4) hit('clap', t, .09); }
   if (s === 0 && !g.giant) { const was = heat, home = prog >= .8 && !quietNow; heat = quietNow ? 0 : HEAT.filter(f => flowNow >= f).length; if (heat > was || home && arc !== 'home') hit('crash', t, moon ? .06 : .12, 1.1); arc = home ? 'home' : ''; }
 }
 function schedule() { if (ac && ac.state === 'running') via(songOut, songEcho, count); }
@@ -414,7 +426,8 @@ const k = d => hz(deg(get(song), d) + top(get(song)));
 const grid = (t, cut = 1) => { const q = six() / cut; if (!next) return t; const u = next - Math.floor((next - t - .004) / q) * q; return u - t > q ? t : u; };
 const six = () => { const g = get(song); return 15 / (g.bpm * (g.take ? 1 : rush)); };
 // Good moves in a row climb the chord; a slip starts again at the bottom.
-const combo = t => { chain = t - chainT < 3 ? Math.min(chain + 1, 6) : 0; chainT = t; return chain; };
+// links is the same count without a ceiling: foley.js lets a long chain bloom. A time before the song began breaks the chain.
+const combo = t => { if (t < 0) { chain = links = 0; chainT = -9; return 0; } links = t - chainT < 3 ? links + 1 : 0; chain = Math.min(links, 6); chainT = t; return chain; };
 // A short dip never cuts a long one short, and nothing brings the song back over a tune that has the stage.
 const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (reel && reel.on) v = 1 - (1 - v) * .55; /* a recording ducks drums and all, so by less */ if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
 const ping = (f, t, len, vol, type = 'triangle') => { const a = tone(out, type, f, t, len, vol); const v = get(song).voice; if (v === 'glass') tone(out, 'sine', f * 3.01, t, len * .4, vol * .3, 0, 0, .002); else if (v === 'thunder') tone(out, 'sawtooth', f, t, len * .6, vol * .25, 0, 2600); return a; };
@@ -637,7 +650,7 @@ const latch = (G, D, d, t, v) => { hit('wood', t, v, 1.05, G); tone(G, 'triangle
 const ground = (G, D, t, len, v = .1) => { tone(G, 'triangle', D(-7), t, len, v * 1.5, 0, 0, .3); tone(G, 'sine', D(0), t, len, v, 0, 0, .35); };
 // In a Rush the everyday sounds step back, so the big ones and the band can be heard. They still play, more quietly, and dip the music less.
 // The three that say you did something special step back less.
-const SPECIAL = new Set(['skim', 'perfect', 'move']), SMALL = new Set('jump land clean bounce stomp hop hoop vault launch draft gust crack hook off tail beacon close old whale'.split(' '));
+const SPECIAL = new Set(['skim', 'perfect', 'move']), SMALL = new Set('step touch jump land clean bounce stomp hop hoop vault launch draft gust crack hook off tail beacon close old whale'.split(' '));
 const via = (a, e, f) => { const full = out, ring = echo; out = a; echo = e; try { return f(); } finally { out = full; echo = ring; } }, quieter = f => { small = true; try { via(soft, softEcho, f); } finally { small = false; } }, special = f => via(firm, firmEcho, f);
 // What happens on the doorstep has a volume of its own, so a card opened early can fade it.
 let porch = null; const atEnd = (f, music) => { if (!porch) { porch = [fxOut, fxEcho, songOut, songEcho].map(to => { const g = ac.createGain(); g.connect(to); return g; }); } via(porch[music ? 2 : 0], porch[music ? 3 : 1], f); };
@@ -672,10 +685,10 @@ function build(ctx) {
   drumG = G(1); padG = G(1); musG = G(1); drumG.connect(band); padG.connect(musG); musG.connect(band);
   send = G(.35); echo = fxEcho = G(STEPS[f]); songEcho = G(STEPS[m]); fxEcho.connect(send); songEcho.connect(send); softEcho.connect(echo); firmEcho.connect(echo); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
   bake();
-  const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
+  const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out); thin = ac.createBiquadFilter(); thin.type = 'bandpass'; thin.Q.value = 7; thinG = G(0); w.connect(thin); thin.connect(thinG); thinG.connect(out);
   const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bed();
 }
-root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () => veil, kit: { tone, hiss, k, cn, grid, ping, hit, duck, out: () => out, mus: () => musG },
+root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () => veil, kit: { tone, hiss, k, cn, grid, ping, hit, duck, combo, six, barLine, links: () => links, out: () => out, echo: () => echo, ctx: () => ac, noise: () => noise, fx: () => fxOut, landing: () => endAt, mus: () => musG },
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
   sleep() { if (ac) ac.suspend().catch(() => {}); },
   // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.
@@ -808,7 +821,11 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () 
   },
   get reel() { return reel ? { id: reel.id, on: reel.on, fell: reel.fell, n: reel.n, next: reel.next, due: reel.due, nodes: reel.nodes.size, files: Object.keys(files) } : null; },
   song(i, v, mood) { if (i !== (before ? before[0] : song)) opening = null; if ((i !== song || endAt) && !rests(i)) delete place[i]; const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; moon = !!night; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
-  wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.min(.16, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1)), .1); },
+  // Close to the road the air is only a breath. It opens as you leave the ground, brightens with speed, and high up a thin whistle joins it. A line you hang from sings instead.
+  wind(speed, air) {
+    if (!ready()) return; const hi = air ? Math.max(0, wide) : 0, v = Math.max(0, speed - 7), sing = held && speed > 7; set(wind.frequency, 300 + speed * 70 + (air ? 350 + hi * 900 : 0), .1); set(windGain.gain, air ? Math.min(.15, v * (.015 + hi * .008)) : Math.min(.075, v * .0085), air ? .16 : .05);
+    set(thin.frequency, sing ? 620 + speed * 55 : 1500 + hi * 1100 + speed * 45, .12); set(thinG.gain, sing ? .1 : hi > .15 && speed > 7 ? Math.min(.09, hi * .05 + v * .003) : 0, sing ? .05 : .25);
+  },
   toggle(v) { on = v; if (master) master.gain.value = on ? 1.05 : 0; },
   // How loud the music and the effects are: 0 off, 1 low, 2 middle, 3 full. Anything else counts as full. Can be called before the first touch.
   mix(music, effects) {
@@ -822,8 +839,9 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () 
   get lag() { return lag(); }, set lag(v) { set1 = v == null ? null : lim(v, 0, .5); }, get clock() { return ac ? ac.currentTime : 0; },
   quiet(v) { if (ac) bus.gain.setTargetAtTime(v ? 0 : .6, now(), .05); },
   click(at, high) { if (!ready()) return; tone(master, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(master, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
-  play(name) { if (!ready() || typeof FX[name] !== 'function' || name === 'done' && carry && carry < 4) return; // a relay's stretch ends with the runner's own line
-    const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t)); else if (racing && SPECIAL.has(name)) special(() => FX[name](t)); else if (WARNS.has(name)) via(warnOut, echo, () => FX[name](t)); else FX[name](t); if (racing && name === 'rocketwarn') { for (const [g, v] of [[soft, SOFT], [firm, FIRM]]) { g.gain.setTargetAtTime(v * .2, t, .008); g.gain.setTargetAtTime(v, t + .36, .08); } } },
+  // more: anything after the name goes to the sound itself, such as how grand a finish is.
+  play(name, ...more) { if (!ready() || typeof FX[name] !== 'function' || name === 'done' && carry && carry < 4) return; // a relay's stretch ends with the runner's own line
+    const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t, ...more)); else if (racing && SPECIAL.has(name)) special(() => FX[name](t, ...more)); else if (WARNS.has(name)) via(warnOut, echo, () => FX[name](t, ...more)); else FX[name](t, ...more); if (racing && name === 'rocketwarn') { for (const [g, v] of [[soft, SOFT], [firm, FIRM]]) { g.gain.setTargetAtTime(v * .2, t, .008); g.gain.setTargetAtTime(v, t + .36, .08); } } },
   mote() { if (!ready()) return; const t = now(); run = t - last > .9 ? 0 : run + 1; last = t; const p = [0, 1, 2, 4, 5][run % 5] + 7 * Math.min(2, Math.floor(run / 5) % 3); const ring = () => { ping(k(p), t, .16, .12); tone(out, 'sine', k(p) * 2, t, .1, .05); }; if (racing) quieter(ring); else ring(); },
   // Called once a frame during a run. Reads the courier and never changes anything. True when something was only just missed.
   follow(S, C, view) {
@@ -837,6 +855,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () 
     set(veil.frequency, lost ? 160 : back ? 500 : (moon ? 9000 : 18000) * (520 / 18000) ** Math.max(near, dim, pull * .75), back ? .05 : .09); set(hushG.gain, lost ? .5 : Math.max(near, pull * .7) * .45, .1);
     // The courier passes the place where a giant first shows, 31 before its stretch begins.
     if (C.giant && soon !== C) { soon = C; const g = 'giant-' + C.giant.region; if (volumes[0] && own(TUNES, g)) load(g).catch(() => {}); } beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - (C.giant.early || 34) + 3; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); const id = 'giant-' + C.giant.region; if (volumes[0] && own(TUNES, id) && !(opening && opening.id === id)) { const o = opening = { id, p: load(id).then(f => unpack(f, LEADIN, PIECE + JOIN)) }; o.p.catch(() => { if (opening === o) opening = null; }); } } }
+    if (lifter !== S) { lifter = S; lifts = glow = home2 = 0; } if (C.long && S.mode === 'run' && !quietNow && next && !endAt && !before && near < .2 && !(tellG && now() < tellEnd)) [C.gate, C.home].forEach((x, i) => { const T = x > S.x ? (x - S.x) / Math.max(8, S.vx) : 9; if (T < 2.4 && !(lifts >> i & 1)) { lifts |= 1 << i; via(songOut, songEcho, () => lift(now(), T, i)); } });
     const giant = !C.daily && root.Giants && root.Giants.find && root.Giants.find(C); if (giant && S.mode === 'run' && S.x - px < 3) { const x = giant[1] - 5.4; if (px <= x && S.x > x) root.Sound.play(giant[0]); }
     if (S.ev) for (const e of S.ev) if (e[0] === 'strike' && C.items[e[1]] && C.items[e[1]].heart) root.Sound.play('thrum');
     let close = false; if (S.mode === 'run' && !S.ride && S.x > px && S.x - px < 3) for (const i of root.Core.near(C, S.x).items) {
