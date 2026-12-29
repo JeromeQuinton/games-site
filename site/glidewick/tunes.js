@@ -1,0 +1,32 @@
+// The recorded tunes, by song: the game's own recordings, cut to loop. Made by tools in music-recordings/glidewick/tools; measured, not typed.
+// from, to: the bars that go round (the tune starts at bar 0). key: 0 is C. ch: the chord of each half bar, as steps of the scale. Every name is written in full, because the builds look for them here.
+if (globalThis.Sound && Sound.tunes) Sound.tunes({
+  6: { file: 'tune-village-sunleaf-3f1b58de.mp3', gain: 0.55, bpm: 84.63, key: 2, sc: 'MAJ', from: 0, to: 28, ch: '00440000003000400400413344404504400500005005005303334440' },
+  13: { file: 'tune-village-highglass-5d3c71a3.mp3', gain: 0.73, bpm: 88.51, key: 0, sc: 'MAJ', from: 0, to: 40, ch: '44445222222222666664520122224522244523322203301103333333333300000000000000000000' },
+  20: { file: 'tune-village-cinderwick-c9f80406.mp3', gain: 0.67, bpm: 91.63, key: 0, sc: 'MAJ', from: 4, to: 40, ch: '00004444553300440000222233440000553300445533004444000055553322114400025544332211' },
+  27: { file: 'tune-village-candlemere-df249162.mp3', gain: 0.73, bpm: 80.01, key: 0, sc: 'MIN', from: 6, to: 38, ch: '0443000000005600560000560056223403560056003622366556000055660000556600005600' },
+  0: { file: 'tune-first-light-45aeef1c.mp3', gain: 0.68, bpm: 118.77, key: 2, sc: 'MAJ', from: 4, to: 36, ch: '000000043300530433000000000000045000000414330000005533000044440004000000' },
+  1: { file: 'tune-dewdrop-descent-810f3852.mp3', gain: 0.86, bpm: 128.77, key: 7, sc: 'MAJ', from: 0, to: 28, ch: '00000000000000000000000050400014444004400000004000000000' },
+  2: { file: 'tune-canopy-fork-ad443a45.mp3', gain: 0.91, bpm: 112.5, key: 2, sc: 'MIX', from: 0, to: 40, ch: '44444444444444444444333333333330000000000000000000000000000000000000000000000000' },
+  3: { file: 'tune-moth-garden-2eeb6b49.mp3', gain: 0.68, bpm: 108.49, key: 1, sc: 'MIN', from: 2, to: 30, ch: '044400330000000055560000556600003456444455660004556600005556' },
+  4: { file: 'tune-high-bough-7687cf08.mp3', gain: 0.87, bpm: 134.2, key: 4, sc: 'MIN', from: 8, to: 60, ch: '000000440000000000000000555544440000000002330263006355550000002300002266556655550000002000000000026602660666333300000000' },
+  5: { file: 'tune-falling-canopy-c3f5ca37.mp3', gain: 0.78, bpm: 141.0, key: 0, sc: 'MIX', from: 0, to: 40, ch: '00000000006600000000000000000000000000000000000033333300660000000000000000555500' },
+  7: { file: 'tune-lantern-lines-c9260ed3.mp3', gain: 0.84, bpm: 116.2, key: 4, sc: 'MIN', from: 4, to: 32, ch: '0004445500000600040004005544002233445544000000000000000000000444' },
+  8: { file: 'tune-crosswind-444de52e.mp3', gain: 0.93, bpm: 128.44, key: 2, sc: 'MAJ', from: 4, to: 28, ch: '44442222334433000000555500004444000000000000444444220000' },
+  9: { file: 'tune-long-glass-e4d1c1f5.mp3', gain: 1.07, bpm: 135.01, key: 4, sc: 'MIN', from: 2, to: 34, ch: '00000000556600005566000000000000000000553344004422000044220000000000' },
+  10: { file: 'tune-star-posts-8b078e20.mp3', gain: 0.85, bpm: 147.11, key: 5, sc: 'MAJ', from: 0, to: 40, ch: '00000100000000444444045432140652324001000100030300334444440454321402523400010101' },
+  11: { file: 'tune-isinglass-2417ed2f.mp3', gain: 0.77, bpm: 98.53, key: 4, sc: 'MIN', from: 18, to: 34, ch: '44440600445556000000660044556600223344000055660000556644445566000055' },
+  12: { file: 'tune-last-light-tower-99b82368.mp3', gain: 0.88, bpm: 148.04, key: 9, sc: 'MIN', from: 30, to: 62, ch: '0606666600605344006234000066002400663400034406003344556666056253440564340055554400334455664444006655660066534444440566035405' },
+  14: { file: 'tune-loading-yard-097b2290.mp3', gain: 0.76, bpm: 130.0, key: 1, sc: 'MIN', from: 2, to: 46, ch: '00000000000000000000002200000000000000000000333333003333330000000000000000000000000000330233' },
+  15: { file: 'tune-cannon-row-a53066c2.mp3', gain: 0.69, bpm: 117.45, key: 1, sc: 'MIN', from: 24, to: 48, ch: '000002540000334400000555000000550000000005240524445555444400000000000000444400000000066606666665' },
+  16: { file: 'tune-clock-stairs-4eedb8df.mp3', gain: 0.93, bpm: 140.0, key: 5, sc: 'MIX', from: 0, to: 24, ch: '000600000000000000000000444100600034003400440000' },
+  17: { file: 'tune-lodestone-hall-f8e2a15d.mp3', gain: 0.74, bpm: 105.19, key: 10, sc: 'MIN', from: 14, to: 34, ch: '00000000006600005566333344450000550000000066660000556600005566000000' },
+  18: { file: 'tune-thunderhead-c6a668b5.mp3', gain: 0.8, bpm: 149.98, key: 5, sc: 'MIX', from: 0, to: 36, ch: '000000000000000006300444063006000000660000006644444403330030033300660000' },
+  19: { file: 'tune-old-thrum-20aae40d.mp3', gain: 0.77, bpm: 150.0, key: 1, sc: 'MIN', from: 2, to: 42, ch: '000000001122335566000055660604334455660000000000002222333344444400013344006633440000' },
+  21: { file: 'tune-quiet-shore-fc169826.mp3', gain: 1.05, bpm: 112.51, key: 3, sc: 'DOR', from: 2, to: 26, ch: '0000003322334444434423002345630000223344442233000004' },
+  22: { file: 'tune-chime-bridge-831a8de0.mp3', gain: 0.83, bpm: 126.31, key: 4, sc: 'MAJ', from: 0, to: 44, ch: '0044000000223300000000543300334400005522334533340000000000000022345550330044000000000000' },
+  23: { file: 'tune-firefly-drift-4a4644cb.mp3', gain: 0.97, bpm: 111.32, key: 6, sc: 'DOR', beats: 3, from: 16, to: 48, ch: '000303603306000063000440063000601111111110300030' },
+  24: { file: 'tune-pale-orchard-63e0c0ee.mp3', gain: 1.33, bpm: 120.01, key: 9, sc: 'MIN', from: 0, to: 40, ch: '00625600056256005600560056005544056256000562560055660024556655444405625600056206' },
+  25: { file: 'tune-deep-quiet-ade9d1b6.mp3', gain: 0.99, bpm: 145.01, key: 11, sc: 'MIN', from: 2, to: 38, ch: '0000004400000000000000025566400000000000000000556600000066000000556600000000' },
+  26: { file: 'tune-hollow-7fa694ab.mp3', gain: 1.0, bpm: 134.32, key: 1, sc: 'MAJ', from: 6, to: 30, ch: '000000330000000000000000001133333300000000000000000033333300' }
+});

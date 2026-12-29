@@ -118,11 +118,11 @@ Object.assign(SONGS, {
 let road = 0, base = 0; // which road of a journey, and how far its key has climbed
 // The part of the song playing in bar b: its chords and its tune.
 const part = (g, b) => { const p = b >> 3; if (g.order) { const o = g.order[Math.min(road, g.order.length - 1)], q = o[p % o.length]; return q === 2 ? [g.chC, g.leadC] : q ? [g.chB, g.leadB] : [g.ch, g.lead]; } return p % 2 ? [g.chB || g.ch, g.leadB || g.lead] : [g.ch, g.lead]; };
-const borrowed = {}, get = i => SONGS[i] || borrowed[i] || (borrowed[i] = Object.assign({}, SONGS[i % 7], { key: SONGS[i % 7].key + (i / 7 | 0) % 3 * 2 - 1, voice: 'glass' }));
+const borrowed = {}, get = i => reel && reel.on && reel.id === i ? reel.g : SONGS[i] || borrowed[i] || (borrowed[i] = Object.assign({}, SONGS[i % 7], { key: SONGS[i % 7].key + (i / 7 | 0) % 3 * 2 - 1, voice: 'glass' }));
 let dark = 0; // night runs sound three semitones lower
 let moon = false; // a night run, with its own quiet arrangement of the same tune
 let lifted = 0; // a played song can climb to a new key part way through
-const deg = (s, d) => s.key - dark + lifted + s.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7), top = s => s.up != null ? s.up : s.key > 63 ? 0 : 12, at = c => c === '.' || !c ? -1 : parseInt(c, 36);
+const deg = (s, d) => (s.take ? s.key : s.key - dark + lifted) + s.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7), top = s => s.up != null ? s.up : s.key > 63 ? 0 : 12, at = c => c === '.' || !c ? -1 : parseInt(c, 36);
 
 // Drum patterns, one character a sixteenth, 0-9 for strength. k kick, s snare, c clap, h hat, o open hat, x wood (glass) or anvil (thunder).
 const KITS = {
@@ -278,6 +278,7 @@ function second(B, g, s, c, d, t) {
 }
 function step(g, s, bar, half, t, d, L, abs) {
   if (gone && t > gone) return; // the old road, once a relay's lantern has changed hands
+  if (g.take) return along(g, s, t, d, bar);
   if (s === 0 && !g.plan) shape(abs, g, d, L, t);
   const Q = g.plan && g.plan[Math.min(abs, g.plan.length - 1)]; if (Q) { lifted = Q.up || 0; level = want > 1 ? Q.lv : Math.min(Q.lv, want); if (Q.call && s === 0) call(t); } else if (s === 0) lifted = (arc === 'home' ? 2 : 0) + base; if (push > .1 && want > 1 && !Q && !quietNow) level = 4; else if (racing && !Q && !g.giant && !quietNow) level = Math.min(level, flowNow >= HEAT[1] ? 3 : 2);
   const rest = arc === 'rest' && push < .1, busy = !Q && level > 2, B = g.giant ? (level > 1 ? g.band : null) : (!moon && half && level > 1 && !secret && !quietNow ? SECOND[song] : null), M = moon && !Q && !g.giant, down = M && high(g) ? .5 : 1, far = g.giant && near2 < .25;
@@ -285,6 +286,7 @@ function step(g, s, bar, half, t, d, L, abs) {
   if (s === 0) { bars.push([t, c]); if (bars.length > 4) bars.shift(); }
   if (s % 4 === 0) { beats.push(t); if (beats.length > 4) beats.shift(); beatLen = d * 4; }
   if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(fxOut, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(fxOut, t, .07, .06 * heart * q, 420, 'lowpass'); }
+  if (reel && !reel.on && !reel.fell) return; // a recording is on its way
   // With the music off the beat is still counted, for the lights and the effects that follow it, but no notes are made.
   if (!volumes[0]) { if (g.giant && level > 1) feet(s, t); return; }
   if (level <= 0) return; if (sky && skyV > 0 && want > 1) SKY[sky].fall(g, s, t, d, skyV, bar);
@@ -329,35 +331,92 @@ function tie(beat) { const g = get(song); if (!g.plan || !next) return; const T 
 const s4 = v => v % 4 === 0;
 // The giant is gone: back to the road's song, at the start of the part it was in.
 function shake() { if (!before) return; [song, base, mate] = before; n = before[3] - before[3] % ((get(song).bar || 16) * 8); before = null; near2 = 0; bars = []; bendN = 0; heat = 0; lifted = base; }
+// --- Recorded tunes ---
+// tunes.js lists them, by song. Each has been made perfectly steady and starts on a bar line, so the beat is still known to the millisecond, and its key and chords were measured, so the effects still fit.
+// While one plays, the song made in code is silent and only lends the recording its voice for effects. If the file is missing or late, the song made in code plays, and a late recording takes over on a bar line.
+// A whole tune is 30 to 50 MB once unpacked, so it is unpacked eight seconds at a time, a little ahead of being heard. An MP3 is made of small frames: each piece starts WARM frames early, because a frame leans on those before it, and runs TAIL frames long. EARLY is the silence every decoder adds, in samples.
+const TUNES = {}, SCALES = { MAJ, MIN, DOR, MIX, LYD, HAR }, WAIT = 2.5, PIECE = 8, JOIN = .02, WARM = 10, TAIL = 3, EARLY = 1105, LEADIN = .12;
+const RATE = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], HERTZ = [44100, 48000, 32000];
+const files = {}, place = {}; let reel = null, gliding = false;
+const rests = i => typeof i === 'number' && i % 7 === 6; // a village
+function enlist(id, T) {
+  const o = SONGS[id], key = 57 + ((T.key - 57) % 12 + 12) % 12; if (!o || !SCALES[T.sc]) return;
+  const L = T.beats === 3 ? 12 : 16; TUNES[id] = { T, g: { take: 1, bpm: T.bpm, key, sc: SCALES[T.sc], ch: [...T.ch].map(Number), voice: o.voice, kit: 5, giant: o.giant, trip: o.trip, order: o.order, ans: o.ans, mate: o.mate, lead: '', arp: o.arp, bar: L, half: T.beats === 3 ? 12 : 8, end: T.to * L, span: (T.to - T.from) * L } };
+}
+function frames(buf) {
+  const b = new Uint8Array(buf), l = []; let i = b[0] === 73 && b[1] === 68 && b[2] === 51 ? 10 + (b[6] << 21 | b[7] << 14 | b[8] << 7 | b[9]) : 0, hertz = 0;
+  while (i + 4 < b.length && b[i] === 255 && (b[i + 1] & 254) === 250) { const r = RATE[b[i + 2] >> 4], h = HERTZ[b[i + 2] >> 2 & 3]; if (!r || !h || hertz && h !== hertz) break; hertz = h; l.push(i); i += Math.floor(144000 * r / h) + (b[i + 2] >> 1 & 1); }
+  if (l.length < 100) throw Error('not a tune'); l.push(Math.min(i, b.length)); return { buf, l, hertz };
+}
+function load(id) {
+  if (files[id]) return files[id]; const keep = Object.keys(files).filter(q => q !== String(song) && !(reel && q === String(reel.id))); while (keep.length > 2) delete files[keep.shift()];
+  const p = files[id] = fetch(TUNES[id].T.file).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(frames); p.catch(() => { if (files[id] === p) delete files[id]; }); return p;
+}
+// Unpacks len seconds from x on. What comes back starts early by .skip.
+function unpack(f, x, len) {
+  const one = 1152, X = Math.round(x * f.hertz) + EARLY, last = f.l.length - 1, a = Math.max(0, Math.floor(X / one) - WARM), z = Math.min(last - 1, Math.ceil((X + len * f.hertz) / one) + TAIL); // frame 0 only describes the file
+  return new Promise((ok, no) => { const p = ac.decodeAudioData(f.buf.slice(f.l[1 + a], f.l[1 + z]), ok, no); if (p && p.catch) p.catch(no); }).then(b => { const skip = (X - a * one) / f.hertz; if (b.duration < skip + len - .02) throw Error('short'); return { b, skip }; });
+}
+function open(id) {
+  const G = ac.createGain(), F = ac.createBiquadFilter(), { T, g } = TUNES[id], d = 15 / T.bpm, r = { id, T, g, d, G, F, born: now(), on: false, fell: false, bad: false, f: null, piece: null, asked: false, nodes: new Set(), n: 0, next: 0, due: 0, at: Math.min(place[id] || 0, T.to - 1) * g.bar * d };
+  G.gain.value = 0; F.type = 'lowpass'; F.Q.value = .3; F.frequency.value = 18000; F.connect(G); G.connect(musG); load(id).then(f => { r.f = f; }, () => { r.bad = true; }); return r;
+}
+function drop(tau = .08) {
+  const r = reel, t = now(); reel = null; if (!r) return; sets.delete(r.G.gain); sets.delete(r.F.frequency); if (r.on || r.over) { if (!r.over) place[r.id] = Math.floor(r.n / r.g.bar); if (!endAt) { n = 0; next = 0; bars = []; } }
+  r.G.gain.cancelScheduledValues(t); r.G.gain.setTargetAtTime(0, t, tau); for (const s of r.nodes) try { s.stop(t + tau * 6); } catch (e) { } setTimeout(() => r.G.disconnect(), 3000);
+}
+function put(r, t) {
+  const { b, skip } = r.piece, len = r.len, late = Math.max(0, t + .02 - r.due), first = !r.on, s = ac.createBufferSource(), a = ac.createGain(), w = r.due + late, end = r.due + len; r.piece = null; r.asked = false;
+  if (late < len) { s.buffer = b; s.connect(a); a.connect(r.F); a.gain.value = 0; a.gain.setValueAtTime(0, w); a.gain.linearRampToValueAtTime(1, w + (first && r.at ? .3 : JOIN)); a.gain.setValueAtTime(1, Math.max(w + .3, end)); a.gain.linearRampToValueAtTime(0, Math.max(w + .3, end) + JOIN); s.start(w, skip + late, len - late + JOIN); r.nodes.add(s); s.onended = () => { r.nodes.delete(s); s.disconnect(); a.disconnect(); }; }
+  r.due = end; r.at += len; if (r.at > r.g.end * r.d - .01) r.at = (r.g.end - r.g.span) * r.d;
+}
+// Looks after the recording, 25 times a second: starts it, keeps it fed, and hands over to the song made in code if it can't be played.
+function roll(t) {
+  if (endAt && reel) { if (t > endAt + .25 && !reel.over) { reel.over = true; for (const s of reel.nodes) s.stop(t); } return; } /* it still says which key we are in */ const id = !endAt && on && volumes[0] && TUNES[song] && own(TUNES, song) ? song : null; if (reel && (reel.over || reel.id !== id)) drop(); if (id == null) return; const r = reel || (reel = open(id)); if (r.bad) { if (r.on) { const m = r.n; r.G.gain.setTargetAtTime(0, t, .2); r.on = false; n = m; bars = []; } r.fell = true; return; }
+  if (r.on && (n !== r.n || next !== r.next)) { n = r.n; next = r.next; } // a retry leaves the tune where it is
+  if (!r.on && !r.fell && t - r.born > WAIT) r.fell = true;
+  if (r.f && !r.asked && !r.piece && (!r.on || r.due - t < 3.5)) { const left = r.g.end * r.d - r.at; r.len = left < PIECE * 1.5 ? left : PIECE; r.asked = true; unpack(r.f, LEADIN + r.at, r.len + JOIN).then(p => { r.piece = p; }, () => { r.bad = true; }); }
+  if (r.piece && !r.on) { r.due = r.fell && next ? barLine(t + .06) : t + .06; if (r.due > t + .3) return; const from = Math.round(r.at / r.d); put(r, t); r.on = true; r.n = n = from; r.next = next = r.due - r.len; bars = []; bendN = 0; } else if (r.piece) put(r, t);
+  if (!r.on) return; const g = r.g, calmer = want < 2 && !rests(r.id), far = g.giant ? near2 : 1;
+  set(r.F.frequency, calmer ? 1500 : g.giant ? 3500 + 14500 * far : moon ? 5200 : gliding ? 6000 : quietNow || want > 2 || rests(r.id) ? 18000 : 11000, gliding ? .12 : .2, t); set(r.G.gain, (r.T.gain || 1) * (want <= 0 ? 0 : calmer ? .5 : g.giant ? .65 + .35 * far : gliding ? .8 : want > 2 || rests(r.id) ? 1 : .9), r.near ? .15 : .01, t); r.near = true;
+}
+// What the ride adds to a recording: a cymbal as the flow climbs and as the last stretch begins, quick hats behind a comet or a thief, a giant's feet, and the weather.
+function along(g, s, t, d, bar) {
+  const v = g.ch[Math.floor(n / g.half) % g.ch.length] || 0; if (s === 0) { bars.push([t, v]); if (bars.length > 4) bars.shift(); } if (s % 4 === 0) { beats.push(t); if (beats.length > 4) beats.shift(); beatLen = d * 4; } level = want;
+  if (heart > .2 && (s === 0 || s === 3 || s === 8 || s === 11)) { const q = s % 8 ? .6 : 1; tone(fxOut, 'triangle', 190, t, .16, .3 * heart * q, 70); hiss(fxOut, t, .07, .06 * heart * q, 420, 'lowpass'); }
+  if (g.giant && level > 1) feet(s, t); if (level < 2 || endAt) return; if (sky && skyV > 0) SKY[sky].fall(g, s, t, d, skyV, bar); if (push > .1 && !quietNow) { hat(t, s % 2 ? .05 * push : .025); if (s % 4 === 2) hit('open', t, .07 * push); }
+  if (s === 0 && !g.giant) { const was = heat, home = prog >= .8 && !quietNow; heat = quietNow ? 0 : HEAT.filter(f => flowNow >= f).length; if (heat > was || home && arc !== 'home') hit('crash', t, moon ? .06 : .12, 1.1); arc = home ? 'home' : ''; }
+}
 function schedule() { if (ac && ac.state === 'running') via(songOut, songEcho, count); }
 function count() {
-  const T = now(), g = get(song), L = g.bar || 16, d = 60 / (g.bpm * rush) / 4; while (tellQ.length && tellQ[0][0] < T + 1) tellQ.shift()[1]();
+  const T = now(); roll(T); const g = get(song), L = g.bar || 16, d = 60 / (g.bpm * (g.take ? 1 : rush)) / 4; while (tellQ.length && tellQ[0][0] < T + 1) tellQ.shift()[1]();
   // If the phone stalled, skip the missed steps so the beat never drifts, and look further ahead from then on.
-  if (next < T) { const k = Math.ceil((T + .03 - next) / d); if (!next || k > 64) next = T + .06; else { n += k; next += k * d; if (++late > 2) ahead = .34; } }
+  if (next < T) { const k = Math.ceil((T + .03 - next) / d); if (!next || k > 64 && !g.take) next = T + .06; else { n += k; next += k * d; if (g.take) while (n >= g.end) n -= g.span; if (++late > 2) ahead = .34; } }
   while (next < T + ahead) {
     if (endAt && next > endAt - .01) { if (s4(n)) { beats.push(next); if (beats.length > 4) beats.shift(); } n++; next += d; continue; }
     const s = n % L, b = Math.floor(n / L); if (s === 0) level = want; else if (want > level && s % 4 === 0) level = want;
-    const q = bendN > 0 ? d * bend : d; if (bendN > 0) bendN--; step(g, s, b % 8, (b >> 3) % 2, next + (s % 4 === 2 ? (g.swing || 0) * q : 0), q, L, b); n++; next += q;
+    const q = bendN > 0 ? d * bend : d; if (bendN > 0) bendN--; step(g, s, b % 8, (b >> 3) % 2, next + (s % 4 === 2 ? (g.swing || 0) * q : 0), q, L, b); n++; next += q; if (g.take && n >= g.end) n -= g.span;
   }
+  if (g.take && reel) { reel.n = n; reel.next = next; }
 }
 // Moves a volume or filter smoothly, and only when it really changes, because phones choke on sixty changes a second.
 function set(p, v, tau, t = now()) { if (!isFinite(v)) return; const o = sets.get(p); if (o != null && Math.abs(v - o) <= Math.max(Math.abs(o), Math.abs(v)) * .05) return; sets.set(p, v); p.setTargetAtTime(v, t, tau); }
 
 // --- Effects that know the music ---
 // The chord at any moment, including bars that have not been played yet, so a long effect can move with the song.
-const chord = t => { const g = get(song); let c = 0; for (const b of bars) if (b[0] <= t + .03) c = b[1]; if (next && !endAt && t >= next - .001) { const b = Math.floor((n + Math.floor((t - next) / six() + .05)) / (g.bar || 16)); c = g.plan ? g.plan[Math.min(b, g.plan.length - 1)].ch : part(g, b)[0][b % 8]; } return c > 3 ? c - 7 : c; };
+const chord = t => { const g = get(song); let c = 0; if (g.take) { if (endAt && t >= endAt - .03) return 0; let m = n + Math.floor((t - next) / six() + .05); if (m >= g.end) m -= g.span; else if (m < 0) m = 0; c = g.ch[Math.floor(m / g.half)] || 0; return c > 3 ? c - 7 : c; } for (const b of bars) if (b[0] <= t + .03) c = b[1]; if (next && !endAt && t >= next - .001) { const b = Math.floor((n + Math.floor((t - next) / six() + .05)) / (g.bar || 16)); c = g.plan ? g.plan[Math.min(b, g.plan.length - 1)].ch : part(g, b)[0][b % 8]; } return c > 3 ? c - 7 : c; };
 // The first bar line at or after t.
 const barLine = t => { if (!next) return t; const L = get(song).bar || 16, q = six(), u = next + ((L - n % L) % L) * q; return u + Math.ceil((t - u) / (L * q) - .01) * L * q; };
 // The i-th note of the chord sounding now, in the tune's register.
 const cn = (i, t) => { const g = get(song); return hz(deg(g, chord(t) + [0, 2, 4][((i % 3) + 3) % 3] + 7 * Math.floor(i / 3)) + top(g)); };
 const k = d => hz(deg(get(song), d) + top(get(song)));
 // The next slot on the beat grid: sixteenths split by `cut`.
-const grid = (t, cut = 1) => { const q = 15 / (get(song).bpm * rush) / cut; if (!next) return t; const u = next - Math.floor((next - t - .004) / q) * q; return u - t > q ? t : u; };
-const six = () => 15 / (get(song).bpm * rush);
+const grid = (t, cut = 1) => { const q = six() / cut; if (!next) return t; const u = next - Math.floor((next - t - .004) / q) * q; return u - t > q ? t : u; };
+const six = () => { const g = get(song); return 15 / (g.bpm * (g.take ? 1 : rush)); };
 // Good moves in a row climb the chord; a slip starts again at the bottom.
 const combo = t => { chain = t - chainT < 3 ? Math.min(chain + 1, 6) : 0; chainT = t; return chain; };
 // A short dip never cuts a long one short, and nothing brings the song back over a tune that has the stage.
-const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
+const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (reel && reel.on) v = 1 - (1 - v) * .55; /* a recording ducks drums and all, so by less */ if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
 const ping = (f, t, len, vol, type = 'triangle') => { const a = tone(out, type, f, t, len, vol); const v = get(song).voice; if (v === 'glass') tone(out, 'sine', f * 3.01, t, len * .4, vol * .3, 0, 0, .002); else if (v === 'thunder') tone(out, 'sawtooth', f, t, len * .6, vol * .25, 0, 2600); return a; };
 const run4 = (t, from, count, cut, vol, len) => { const u = grid(t, cut), q = six() / cut; for (let i = 0; i < count; i++) { const w = i ? u + i * q : Math.min(u, t + .06); ping(cn(from + i, w), w, len, vol); } };
 // Each named move has its own short tune, always in the chord of the moment: steps up the chord, and lengths in half-sixteenths. It is shaped like the move.
@@ -563,7 +622,7 @@ const TALES = {
     lines: [[[4, 1], [5, 1], [7, 2], [9, 2], [8, 6]], [[10, 1], [9, 1], [8, 2], [6, 2], [7, 6]], [[4, 1], [5, 1], [7, 2], [9, 2], [8, 3], [10, 3]], [[4, 1], [5, 1], [7, 2], [9, 2], [8, 2], [6, 2], [7, 4]]], ch: [[0, 4], [4, 0], [0, 4], [0, 4, 0]], part: [[6, 6], [6, 6], [6, 6], [6, 4, 4]] }
 };
 // The major scale nearest to the song that is playing, for a tune told over it.
-const homely = () => { const sc = get(song).sc, up = [0, 5, 10, 3, 7, 2, 8].find(u => MAJ.every(d => sc.includes((d + u) % 12))) || 0, home = 57 + ((get(song).key + up - 57 + lifted - dark) % 12 + 12) % 12; return d => hz(home + MAJ[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)); };
+const homely = () => { const sc = get(song).sc, up = [0, 5, 10, 3, 7, 2, 8].find(u => MAJ.every(d => sc.includes((d + u) % 12))) || 0, home = 57 + ((get(song).key + up - 57 + (get(song).take ? 0 : lifted - dark)) % 12 + 12) % 12; return d => hz(home + MAJ[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)); };
 // The lullaby of the village the sky forgot: what it sings to whoever is still out after dark. Four bars of three. Each part of the village is one voice of it, and each voice is whole by itself.
 // air: scale step, beat, length in beats. It only comes home when all four are there; until then it ends looking up.
 const LULL = { air: [[4, 0, 1], [7, 1, 1.5], [8, 2.5, .5], [9, 3, 1], [7, 4, 1], [4, 5, 1], [8, 6, 1], [4, 7, 1], [6, 8, 1]], ch: [[0, 2, 4], [-2, 0, 2], [-3, -1, 1], [0, 2, 4]] };
@@ -603,7 +662,7 @@ const FAROFF = { mossback: .22, isinglass: .15, hand: .27, hollow: .19 }, GOODBY
 const speak = (id, what, t, q) => { const v = what === 'far' ? FAROFF[id] : GOODBYE, g = [out, echo].map(to => { const a = ac.createGain(); a.gain.value = v; a.connect(to); return a; }); via(g[0], g[1], () => CALLS[id][what](t, q)); setTimeout(() => g.forEach(a => a.disconnect()), 12000); };
 let beast = '', called = null;
 const recent = {};
-function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(send.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
+function calm() { held = gliding = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(send.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
 function build(ctx) {
   ac = ctx; const guard = ac.createDynamicsCompressor(), G = v => { const a = ac.createGain(); a.gain.value = v; return a; }, [m, f] = volumes;
   master = G(on ? 1.05 : 0); master.connect(guard); guard.connect(ac.destination); out = fxOut = G(STEPS[f]); songOut = G(STEPS[m]); warnOut = G(WARN[f]); for (const q of [fxOut, songOut, warnOut]) q.connect(master); bus = G(.6); band = G(STEPS[m]); band.connect(bus); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; soft = G(SOFT); soft.connect(out); softEcho = G(SOFT); firm = G(FIRM); firm.connect(out); firmEcho = G(FIRM); room = G(1); bus.connect(room); room.connect(veil); veil.connect(master);
@@ -617,7 +676,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
   sleep() { if (ac) ac.suspend().catch(() => {}); },
   // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.
-  lead(T) { if (!ready() || !next || endAt || !(T > .3 && T < 3)) return 0; const d = six(), at = now() + T; let m = Math.round((at - next) / d), best = 0, gap = 9; for (let j = m - 3; j <= m + 3; j++) if (j > 1 && (n + j) % 2 === 0) { const e = Math.abs(next + j * d - at) + ((n + j) % 4 ? .05 : 0); if (e < gap) { gap = e; best = j; } } if (!best) return 0; bend = lim((at - next) / (best * d), .875, 1.125); bendN = best; return next + best * d * bend - now(); },
+  lead(T) { if (!ready() || !next || endAt || get(song).take || !(T > .3 && T < 3)) return 0; const d = six(), at = now() + T; let m = Math.round((at - next) / d), best = 0, gap = 9; for (let j = m - 3; j <= m + 3; j++) if (j > 1 && (n + j) % 2 === 0) { const e = Math.abs(next + j * d - at) + ((n + j) % 4 ? .05 : 0); if (e < gap) { gap = e; best = j; } } if (!best) return 0; bend = lim((at - next) / (best * d), .875, 1.125); bendN = best; return next + best * d * bend - now(); },
   move(id) { tune = id; this.play('move'); },
   // A race with Brisk, Mallow or Wren. what: 'go' as it starts, then 'won', 'ahead', 'lost' or 'behind' as the race says.
   rival(id, what) {
@@ -638,7 +697,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
     if (what === 'go') { if (!leg) this.rival('brisk', 'go'); return 0; }
     if (what === 'near') { if (leg > 2) return 0; const V = RIVALS[RUN[leg + 1]], q = six() / 2, u = grid(t, 2); let at = 0; duck(t, .7, .3); for (const [c, len] of V.up) { V.sing(cn(c, u + at * q), u + at * q, len * q + .08, leg > 1 ? 1.2 : .8); at += len; } return at * q; }
     if (what === 'hand') {
-      if (leg > 2) return 0; const n = get(own(SONGS, to) ? to : song), up = n.key - dark + top(n), next = d => hz(up + n.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)), G = tell(8, .3); given = 0; gone = t + 1.1; ahead2 = next; via(songOut, songEcho, () => line(leg, f, t + .04, 1, G));
+      if (leg > 2) return 0; const s0 = own(SONGS, to) ? to : song, rec = volumes[0] && own(TUNES, s0), n = rec ? TUNES[s0].g : get(s0), up = n.key - (n.take ? 0 : dark) + top(n), next = d => hz(up + n.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)), G = tell(8, .3); given = 0; gone = t + 1.1; ahead2 = next; if (rec) load(s0).catch(() => {}); via(songOut, songEcho, () => line(leg, f, t + .04, 1, G));
       // The old road is gone before the new key is heard, so the two never rub.
       musG.gain.setTargetAtTime(0, t + 1.1, .07); for (const d of [4, 6, 8]) tone(G, 'triangle', next(d - 7), t + 1.45, 1.05, .06, 0, 1800, .05); via(songOut, songEcho, () => line(leg + 1, next, t + 1.45, 1, G)); return 2.4;
     }
@@ -662,7 +721,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   rush(level) { if (!ready() || endAt) return; push = lim(+level || 0, 0, 1); pushT = now(); },
   // Something in a village is put right. i: which of its eight changes, 0 to 7. Each brings back one bar of that village's own tune; the last plays the end of it and comes home.
   grow(i, zone) {
-    if (!ready()) return 0; const at0 = lim(i | 0, 0, 7), s = zone == null ? song : zone * 7 + 6, g = get(s); if (at0 !== i || g.plan || !volumes[0]) { this.play('grow'); return 0; }
+    if (!ready()) return 0; const at0 = lim(i | 0, 0, 7), s = zone == null ? song : zone * 7 + 6, r = get(s), g = r.take ? Object.assign({}, SONGS[s], { key: r.key, up: r.up, sc: r.sc }) : r; if (at0 !== i || g.plan || !volumes[0]) { this.play('grow'); return 0; }
     const from = i === 7 ? 6 : i, L = (g.bar || 16) / 2, q = 30 / g.bpm, bars = i - from + 1, was = dark; dark = 0; const f = d => hz(deg(g, d) + top(g)), G = tell(bars * L * q + (i === 7 ? 1.4 : .5)), t = now() + .16;
     for (let b = 0; b < bars; b++) { const c = g.ch[from + b]; for (const e of [0, 2, 4]) tone(G, 'triangle', hz(deg(g, c + e)), t + b * L * q, L * q * 1.1, .07, 0, 1800, .05);
       for (let j = 0; j < L; j++) { const d = at(g.lead[(from + b) * L + j]); if (d < 0) continue; const w = t + (b * L + j) * q; tone(G, 'triangle', f(d), w, q * 3, .2); tone(G, 'sine', f(d) * 2, w, q * 2, .07, 0, 0, .002); } }
@@ -733,7 +792,10 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
     tone(out, 'sine', k(0) / 4, u, 2.6, .22, k(0) / 8 * 1.98); hit('kick', u, .55, 1, out); hit('crash', u, .18, 1, out); [7, 9, 11, 14].forEach((d, i) => ping(k(d), u + (i + 1) * q, 1.1, .13)); return u - t;
   },
   // mood: true or 'night' for a night run, 'secret' for a secret course.
-  song(i, v, mood) { const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; moon = !!night; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
+  // The recordings, from tunes.js: { song: { file, gain, bpm, key, sc, from, to, ch } }. from and to are bars; ch is one chord for each half bar. beats: 3 makes it a waltz, with one chord for each bar.
+  tunes(list) { if (typeof fetch === 'function') for (const id in list) enlist(id, list[id]); },
+  get reel() { return reel ? { id: reel.id, on: reel.on, fell: reel.fell, n: reel.n, next: reel.next, due: reel.due, nodes: reel.nodes.size, files: Object.keys(files) } : null; },
+  song(i, v, mood) { if ((i !== song || endAt) && !rests(i)) delete place[i]; const night = mood && mood !== 'secret', hid = mood === 'secret'; if (gone || i !== song || endAt || hid !== secret || !!night !== !!dark) hush(); if (i !== song || endAt) this.weather(''); before = null; near2 = 0; base = 0; carry = gone = 0; leave(); if (!get(i).order) road = 0; flowNow = prog = heat = pull = push = pushTempo = 0; chasing = racing = false; if (i !== song || endAt) lifted = 0; quietNow = true; arc = ''; restDone = false; if (v > 1 && typeof i === 'number') { takes[i] = (takes[i] || 0) + 1; mate = (i % 7 + takes[i] - 1) % MATES.length; } dim = dimWas = 0; if (hid !== secret) { secret = hid; n = 0; bars = []; } if (endAt) { endAt = 0; next = 0; musG.gain.cancelScheduledValues(0); musG.gain.setTargetAtTime(1, now(), .02); i === song && (n = 0); } if (i !== song || !!night !== !!dark) { song = i; n = 0; bars = []; } dark = night ? 3 : 0; moon = !!night; want = v; duckEnd = 0; if (sky) bed(); rush = night ? 1.05 : 1; chain = 0; bend = 1; bendN = 0; shine = 0; sweetT = -9; calm(); }, level(v) { const was = want; want = before && v > 1 ? want < 2 ? 2 : want : v; if (v < 2) calm(); if (sky && was > 1 !== v > 1) bed(); }, get shape() { return { song, road, near: near2, push, pull, heat, arc, mate, level, half: (Math.floor(n / (get(song).bar || 16)) >> 3) % 2 }; }, get state() { return ac ? ac.state : 'none'; },
   wind(speed, air) { if (!ready()) return; set(wind.frequency, 300 + speed * 70 + (air ? 500 : 0), .1); set(windGain.gain, Math.min(.16, Math.max(0, speed - 7) * .012 * (air ? 1.5 : 1)), .1); },
   toggle(v) { on = v; if (master) master.gain.value = on ? 1.05 : 0; },
   // How loud the music and the effects are: 0 off, 1 low, 2 middle, 3 full. Anything else counts as full. Can be called before the first touch.
@@ -754,7 +816,7 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { t
   // Called once a frame during a run. Reads the courier and never changes anything. True when something was only just missed.
   follow(S, C, view) {
     if (!ready()) return false; if (before && now() - giantT > (S.mode === 'back' ? 1.2 : .33)) shake(); const px = seen === S ? seenX : S.x; seen = S; seenX = S.x; flowNow = S.flow || 0; quietNow = !!(S.gentle || C.played); racing = !!C.rockets; moon = !!C.night && !racing && !C.secret; prog = lim((S.x - (C.x0 || 0)) / ((C.end || 1e9) - (C.x0 || 0)), 0, 1); if (push && now() - pushT > .3) push = 0; const dusk = C.night || C.quick && C.theme % 6e3 > 99; rush = (dusk ? 1.05 : 1) * (1 + (quietNow ? 0 : pushTempo)); dark = dusk ? 3 : 0; secret = !!C.secret;
-    const back = S.mode === 'back', hang = S.rope >= 0 || !!S.swing || !!S.carry, free = S.on < 0 && !hang && !S.ride, glide = free && S.down && S.vy > 0 && S.vy < 8 && S.airT > .25;
+    const back = S.mode === 'back', hang = S.rope >= 0 || !!S.swing || !!S.carry, free = S.on < 0 && !hang && !S.ride, glide = free && S.down && S.vy > 0 && S.vy < 8 && S.airT > .25; gliding = glide;
     const near = C.hush && S.x > C.hush.from && S.x < C.hush.to && S.mode === 'run' ? lim((8 - (S.x - S.hx)) / 7, 0, 1) : 0, lost = back && S.why === 'hush';
     // view: how far the camera is pulled out (up to 1) or in (down to -1). Without it, height above the road stands in.
     held = hang && !back; heart = Math.max(near, pull * .8); wide = back ? 0 : lim(view != null ? view : (root.Core.mainY(C, S.x) - S.y - 5) / 10, -1, 1); if (!isFinite(wide) || (view == null && wide < 0)) wide = 0;
