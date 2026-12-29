@@ -68,7 +68,15 @@
     const pals = {}, oops = {}, P = old && typeof old.pals === 'object' && old.pals || {}, O = old && typeof old.oops === 'object' && old.oops || {};
     for (const p of PALS) if (num(P[p.id])) pals[p.id] = Math.floor(P[p.id]) || 1; if (byId(P.last)) pals.last = P.last;
     for (const o of OOPS) { const e = O[o.id]; if (e && num(e.n) && num(e.f) && typeof e.loc === 'string' && /^[a-z]{2,16}$/.test(e.loc) && C.THIEVES.some(t => t.id === e.who) && (o.low ? e.n <= o.from : e.n >= o.from)) oops[o.id] = { n: e.n, who: e.who, loc: e.loc, f: e.f }; }
-    return { pals, oops };
+    const W = old && old.wait && typeof old.wait === 'object' ? old.wait : {}, H = old && old.hung && typeof old.hung === 'object' ? old.hung : {}; // hung: frames nobody has been told about, 1 for one that was empty. rail: outfits and vehicles earned in the first three runs, not yet announced
+    return { pals, oops, rail: (old && Array.isArray(old.rail) ? old.rail : []).filter(k => typeof k === 'string' && /^[a-z][a-z0-9-]{1,31}$/i.test(k)).slice(0, 40), wait: Object.fromEntries(QUEUE.filter(k => num(W[k]) >= 1).map(k => [k, Math.min(99, Math.floor(W[k]))])), hung: Object.fromEntries(OOPS.filter(o => oops[o.id] && [0, 1].includes(H[o.id])).map(o => [o.id, H[o.id]])) };
   }
-  const api = { join, shelf, others, FULL, PALS, OOPS, byName, byId, ownerOf, next, thank, gifts, hang, load }; if (typeof module !== 'undefined') module.exports = api; root.Home = api;
+  // ---- one thing at a time at the end of a run. ready: who has something to say, most important first. busy: the run already brought something of its own. Gives back the one whose turn it is, or ''.
+  // The rest keep their news and wait, and anybody who has waited PATIENCE runs goes first, busy or not: so nothing is lost, and nothing waits for ever. wait { name: runs waited so far } is saved.
+  const PATIENCE = 3, QUEUE = ['rail', 'wish', 'oops', 'jot', 'vane', 'post', 'tale'];
+  function turn(wait, ready, busy) {
+    const late = ready.filter(k => wait[k] >= PATIENCE).sort((a, b) => wait[b] - wait[a])[0], now = late || !busy && ready[0] || '';
+    for (const k of ready) if (k === now) delete wait[k]; else wait[k] = Math.min(99, (wait[k] || 0) + 1); return now;
+  }
+  const api = { PATIENCE, QUEUE, turn, join, shelf, others, FULL, PALS, OOPS, byName, byId, ownerOf, next, thank, gifts, hang, load }; if (typeof module !== 'undefined') module.exports = api; root.Home = api;
 })(globalThis);

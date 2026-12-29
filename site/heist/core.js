@@ -968,7 +968,9 @@
     if (o.talk) { const was = run.say || 0; run.say = was + dt; if (was < o.talk - 1.2 && run.say >= o.talk - 1.2) ev.push({ type: 'ahem' }); if (run.say >= o.talk) { run.say = 0; ev.push({ type: 'opinion' }); noise2(run, run, 165, ev, 'squawk'); } }
     if (o.melt) { const was = Math.ceil(l.left * 6); l.left -= dt / o.melt; const now = Math.ceil(l.left * 6); if (now < was) l.w = Math.max(0, l.w - 1); if (l.left <= 0) { run.load.splice(k, 1); ev.push({ type: 'melted' }); } else if (now < was) ev.push({ type: 'drip', left: now }); }
   }
-  const peek = (run, f, show) => show === 'lift' ? pledge(twist(liftFloor(run, f), run)) : twist(asked(plan(run, f, show), run), run);
+  // extra: a building's ordinary loot is worth that much more, but never in the daily heist, which has to pay what it always has. Floor 1 is left alone: it is made before a run knows it is the daily one.
+  const paid = (F, run) => { const k = run.daily || F.f < 2 || F.show ? 1 : LOCATIONS[run.loc].extra || 1; if (k !== 1) for (const l of F.loot) if (l.kind !== 'bag') l.v = money(l.v * k); return F; };
+  const peek = (run, f, show) => show === 'lift' ? pledge(twist(liftFloor(run, f), run)) : twist(asked(paid(plan(run, f, show), run), run), run);
   const plan = (run, f, show) => sideOn(run, f) ? wayUp(run, f) : ease(uncaked(makeFloor(run.loc, run.seed, f, free(run), show, run.alert, run.green), run), run.fresh, run.seed);
   // Two ways up. After floor 4 three buildings have a second staircase, which covers floors 5 to 7 and meets the usual way again below floor 8.
   // The usual way is untouched. The other way has floors of its own, made from another seed, so everyone with the same seed gets the same two.

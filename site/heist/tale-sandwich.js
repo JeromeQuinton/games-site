@@ -1538,7 +1538,7 @@ function fly(g, t, flip) { // small, round and devoted
   S(g, 'M-5 6 l-3 5 M0 7 v6 M5 6 l3 5', INK, 1.8); O(g, 0, 0, 10, 8.4, INK); O(g, -flip * 2, -1.6, 6, 4.4, '#3d3a66'); O(g, -flip * 3, -3, 2.6, 1.6, '#8f8ac0'); for (const k of [-1, 1]) { O(g, flip * 6 + k * 3.8, -4, 4.6, 5, INK); O(g, flip * 6 + k * 3.8, -4, 3.4, 3.8, '#fff'); O(g, flip * 6 + k * 3.8 - flip * 1.4, -3.4, 1.7, 2, INK); }
 }
 function cover(g, v, t, o) {
-  const s = o.scale, css = s / min(devicePixelRatio || 1, 2), wide = v.w > 700, words = v.y + v.h - (v.w * css < 560 ? 236 : 168) / css, room = words - v.y, k = min(1.1, room / (wide ? 408 : 520)), py = wide ? words - 4 * k : words - 122 * k, u = ((o.calm ? 7.1 : t) % L + L) % L;
+  const s = o.scale, css = s / min(devicePixelRatio || 1, 2), wide = v.w > 700, words = v.y + v.h - (v.w * css < 560 ? 236 : 168) / css, room = words - v.y, k = max(.02, min(1.1, room / (wide ? 408 : 520))), py = wide ? words - 4 * k : words - 122 * k, u = ((o.calm ? 7.1 : t) % L + L) % L;
   layer(g, 'c0-hall', v.x, v.y, v.w, v.h, s, c => hall(c, v, k, py));
   // where the fly is, and who has noticed
   const a = u * 1.5, fx = sin(a) * 172, fz = cos(a), fy = -266 - fz * 40 + sin(u * 3) * 9, F = [C(fx / 150, -1, 1) * .9, C((fy + 235) / 60, -.8, .5)];
@@ -2410,7 +2410,7 @@ Paper.page(8, { words: '‘How odd,’ said Lord Vane, who did not think it was 
   const { PAPER, page, pages, turn } = Paper;
   for (let i = 0; i < 9; i++) if (!pages[i]) page(i, { words: 'Page ' + (i + 1), cues: { secs: 5 }, still: 2, seen: '', draw(g, v) { g.fillStyle = PAPER; g.fillRect(v.x, v.y, v.w, v.h); } });
   Book({
-    title: 'Something Under the Sandwich', sub: 'The Morning Swag, chapter one of five', open: 'Open the paper', shape: 'tall', turnSecs: .85, turn, cover: Paper.cover || pages[0].draw, music: globalThis.Tune || null, pages,
+    title: 'Something Under the Sandwich', sub: 'The Morning Swag, chapter one of five', open: 'Open the paper', shape: 'tall', turnSecs: .85, turn, cover: Paper.cover || pages[0].draw, music: typeof Tune === 'undefined' ? null : Tune, pages,
     theme: { paper: PAPER, ink: '#2a161c', accent: '#d9a856', onaccent: '#2a0b14', scrim: '#1c0a12', onpic: '#fff6e2', coverink: '#fff3d6', font: 'Alegreya,Georgia,serif', display: '400 34px Limelight,Alegreya,serif' }
   });
 })();

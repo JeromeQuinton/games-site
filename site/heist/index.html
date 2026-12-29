@@ -444,13 +444,13 @@ button.jnew{text-align:left}
 <script src="society.js"></script>
 <script src="society-art.js"></script>
 <script src="society-board.js"></script>
-<script>if (!window.Society || !window.SocietyBoard) { Society = { load: o => ({ club: o && o.club && typeof o.club === 'object' ? o.club : {} }), after: () => null, says: () => null, news: () => false, seen() {}, looked() {} }; SocietyBoard = { show() {} }; } // the story sits out when a file of it is missing, and nothing else minds
+<script>if (!window.Society || !window.SocietyBoard) { Society = { load: o => ({ club: o && o.club && typeof o.club === 'object' ? o.club : {} }), ready: () => false, after: () => null, says: () => null, news: () => false, seen() {}, looked() {} }; SocietyBoard = { show() {} }; } // the story sits out when a file of it is missing, and nothing else minds
 </script>
 <script src="tales.js"></script>
 <script src="aloud.js"></script>
 <script>
   // Without the picture stories or the newsreader the game plays on, and keeps what it knew about them.
-  if (!window.Tales) window.Tales = { load: o => ({ tales: o && o.tales && typeof o.tales === 'object' ? o.tales : {} }), after: () => null, news: () => false, looked() {}, shelf() {}, start() {}, open: false };
+  if (!window.Tales) window.Tales = { load: o => ({ tales: o && o.tales && typeof o.tales === 'object' ? o.tales : {} }), ready: () => null, after: () => null, news: () => false, looked() {}, shelf() {}, start() {}, open: false };
   if (!window.Aloud) window.Aloud = { load: o => ({ aloud: o && o.aloud && typeof o.aloud === 'object' ? o.aloud : { voice: true } }), say: () => false, place: () => false, hush() {}, ready() {}, soon() {}, card() {}, check() {}, start() {} };
 </script>
 <script src="carry.js"></script>

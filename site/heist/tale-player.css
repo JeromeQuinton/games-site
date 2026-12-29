@@ -35,6 +35,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tall.on .text{flex:0 1 420px;min-height:0}
 .tall .bar{--all:min(100vw,75vh + 420px);left:calc(50vw - var(--all)/2 + 75vh);right:auto;width:calc(var(--all) - 75vh)}
 }
+/* Nearly square, as beside another app: the picture gives way, so the words and the buttons fit. */
+@media(orientation:landscape) and (max-aspect-ratio:3/2){.tall.on .pic{width:40vw;aspect-ratio:auto}.tall.on .text{flex:1;min-width:0;padding:8px 10px 56px}.tall .say,.tall .say.long{font-size:clamp(14px,min(4.4vw,6.4vh),24px);line-height:1.25}.tall .bar{left:40vw;width:60vw;padding-inline:0;gap:0}.tall .dots{gap:1px;padding:0 1px}}
 @media(prefers-reduced-motion:reduce){.say span{animation-duration:.01s}}
 .cast{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}.on .cast{display:none}
 .cast button{min-height:44px;padding:0 16px;border:2px solid var(--coverink,#fff);border-radius:99px;background:none;color:var(--coverink,#fff);font:700 16px var(--font)}.cast [aria-pressed=true]{background:var(--coverink,#fff);color:#1b1b24}

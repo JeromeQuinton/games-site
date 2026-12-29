@@ -11,7 +11,8 @@
   const known = id => LIST.some(s => s.id === id), ids = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && /^[a-z][a-z0-9]{0,31}$/.test(k)))].slice(0, 60); // one from a newer version is kept
   // ---- saved progress: tales { told: offered so far, read: opened at least once, fresh: not yet seen on the shelf }
   const load = old => { const o = old && old.tales && typeof old.tales === 'object' ? old.tales : {}, told = ids(o.told); return { tales: { told, read: ids(o.read).filter(k => told.includes(k)), fresh: ids(o.fresh).filter(k => told.includes(k)) } }; };
-  const after = save => { const s = LIST.find(s => !save.tales.told.includes(s.id) && s.when(save)); if (!s) return null; save.tales.told.push(s.id); save.tales.fresh.push(s.id); return s; };
+  const ready = save => LIST.find(s => !save.tales.told.includes(s.id) && s.when(save));
+  const after = save => { const s = ready(save); if (!s) return null; save.tales.told.push(s.id); save.tales.fresh.push(s.id); return s; };
   const news = save => save.tales.fresh.some(known), looked = save => { save.tales.fresh = save.tales.fresh.filter(k => !known(k)); };
 
   let game = null, up = null; // game: { save, keep, quiet(on, loud), told(talk) }, given once by game.js
@@ -30,19 +31,19 @@
   const FONTS = 'tale-fonts.css';
   const page = s => `<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${s.title}</title><link rel="stylesheet" href="${FONTS}"><link rel="stylesheet" href="tale-player.css"><script>
 const get = src => new Promise(done => { const e = document.createElement('script'); e.src = src; e.onload = () => done(true); e.onerror = () => done(false); document.head.append(e); });
-addEventListener('DOMContentLoaded', async () => { if (await get('tale-player.js') && await get('tale-${s.id}.js') && document.querySelector('.cover')) { ${s.voice ? `await get('tale-${s.id}-voice.js');` : ''} } else parent.postMessage({ storybook: 'lost' }, '*'); });
+addEventListener('DOMContentLoaded', async () => { if (getComputedStyle(document.body).overflow === 'hidden' && await get('tale-player.js') && await get('tale-${s.id}.js') && document.querySelector('.cover')) { ${s.voice ? `await get('tale-${s.id}-voice.js');` : ''} } else parent.postMessage({ storybook: 'lost' }, '*'); });
 <\/script></html>`;
-  function shut() { if (!up) return; const u = up; up = null; clearTimeout(u.late); u.box.remove(); game.quiet(false, u.loud); if (u.from && u.from.isConnected) { if (u.from.lastChild && u.from.querySelector('b')) u.from.querySelector('b').textContent = 'Watch again'; u.from.focus({ preventScroll: true }); } }
+  function shut() { if (!up) return; const u = up; up = null; clearTimeout(u.late); u.box.remove(); game.quiet(false, u.loud); if (u.from && u.from.isConnected) { if (game.save.tales.read.includes(u.id) && u.from.querySelector('b')) u.from.querySelector('b').textContent = 'Watch again'; u.from.focus({ preventScroll: true }); } }
   function lost() { if (!up) return; up.frame.remove(); up.box.classList.remove('ready'); up.say.textContent = 'The story didn’t load. Check your connection, then try again.'; }
   function play(id, from) {
-    const s = LIST.find(s => s.id === id); if (!s || up) return; const T = game.save.tales; if (!T.read.includes(id)) T.read.push(id); T.fresh = T.fresh.filter(k => k !== id); game.keep(); game.quiet(true);
-    const box = el('div'), say = el('p', '', s.open === 'Open the paper' ? 'Fetching the paper…' : 'Fetching the story…'), x = el('button', '', 'Close'), f = el('iframe'); box.id = 'tale'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', s.title); say.setAttribute('role', 'status'); x.type = 'button'; x.addEventListener('click', shut);
+    const s = LIST.find(s => s.id === id); if (!s || up) return; game.quiet(true);
+    const box = el('div'), say = el('p', '', s.open === 'Open the paper' ? 'Fetching the paper…' : 'Fetching the story…'), x = el('button', '', 'Close'), f = el('iframe'); box.id = 'tale'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', s.title); say.setAttribute('role', 'status'); x.type = 'button'; const at = performance.now(); x.addEventListener('click', () => { if (performance.now() - at > 350) shut(); });
     f.title = s.title; f.allow = 'autoplay'; f.dataset.ask = JSON.stringify({ start: true, close: true, voice: game.voice(), sound: !!game.save.sound }); f.srcdoc = page(s); box.append(say, x, f); up = { id, box, say, frame: f, from, loud: !!game.save.sound, late: setTimeout(lost, 25000) }; document.body.append(box); x.focus({ preventScroll: true });
   }
   root.addEventListener('message', e => {
     if (!up || e.source !== up.frame.contentWindow) return; const m = e.data; if (!m || typeof m !== 'object') return;
-    if (m.storybook === 'ready') { clearTimeout(up.late); up.box.classList.add('ready'); up.frame.focus(); } else if (m.storybook === 'lost') { clearTimeout(up.late); lost(); } else if (m.storybook === 'close') shut(); else if (m.storybook === 'set') { up.loud = !!m.sound; game.told(!!m.voice); }
+    if (m.storybook === 'ready') { const T = game.save.tales, id = up.id; if (!T.read.includes(id)) T.read.push(id); T.fresh = T.fresh.filter(k => k !== id); game.keep(); clearTimeout(up.late); up.box.classList.add('ready'); up.frame.focus(); } else if (m.storybook === 'lost') { clearTimeout(up.late); lost(); } else if (m.storybook === 'close') shut(); else if (m.storybook === 'set') { up.loud = !!m.sound; game.told(!!m.voice); }
   });
   root.addEventListener('keydown', e => { if (up && e.key === 'Escape') shut(); });
-  root.Tales = { LIST, load, after, news, looked, offer, shelf, play, shut, start(g) { game = g; }, get open() { return !!up; } };
+  root.Tales = { LIST, load, ready, after, news, looked, offer, shelf, play, shut, start(g) { game = g; }, get open() { return !!up; } };
 })(globalThis);

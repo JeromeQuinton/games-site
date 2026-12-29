@@ -2,7 +2,7 @@
 (function (root) {
   const data = {
     place: {
-      name: 'The Royal Palace', rule: 'Never run on a guard’s carpet. Walk.', quiet: 1, tiles: 0, spots: 0, posts: true, rich: 1.27, fewer: -1, from: 5, dim: 0,
+      name: 'The Royal Palace', rule: 'Never run on a guard’s carpet. Walk.', quiet: 1, tiles: 0, spots: 0, posts: true, rich: 1.27, extra: 1.2, fewer: -1, from: 5, dim: 0,
       floors: [['plain', 0.42], ['dog', 0.18], ['vault', 0.2], ['dark', 0.2]],
       names: { plain: 'State rooms', dog: 'Royal corgis', vault: 'The treasury', dark: 'Candles out', show: 'The Changing of the Guard' }, show: 'parade', prize: 'carriage', top: { name: 'Long Live You', prize: 'regalia' }
     },

@@ -60,9 +60,9 @@ function Book(story) {
   const secs = p => { const i = story.pages.indexOf(p); return Math.max(p.secs || 0, Teller.has(i) ? Teller.need(i) : (p.words || '').split(/\s+/).length / 2.3 + 2.4); };
   // Before the page has its shape the picture is only a sliver, and nothing can be drawn on that.
   let room = false;
-  function fit() { const r = pic.getBoundingClientRect(); room = r.width >= 120 && r.height >= 120; const d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; document.dispatchEvent(new Event('repaint')); }
+  function fit() { const r = pic.getBoundingClientRect(); room = r.width >= 120 && r.height >= 120; const d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); const anew = cv.width !== w || cv.height !== h; if (anew) { cv.width = w; cv.height = h; document.dispatchEvent(new Event('repaint')); }
     // `under`: extra ground below a wide picture, for the words to lie on when the phone is sideways.
-    const U = story.under && w > h * 1.1 ? story.under : 0; scale = Math.min(w / SW, h / (SH + U)); view = { w: w / scale, h: h / scale }; view.x = (SW - view.w) / 2; view.y = (SH + U - view.h) / 2; }
+    const U = story.under && w > h * 1.1 ? story.under : 0; scale = Math.min(w / SW, h / (SH + U)); view = { w: w / scale, h: h / scale }; view.x = (SW - view.w) / 2; view.y = (SH + U - view.h) / 2; if (anew) try { frame(); } catch { /* the next frame tries again */ } }
   function paint(p, time) { g.save(); g.setTransform(scale, 0, 0, scale, -view.x * scale, -view.y * scale); g.beginPath(); g.rect(view.x, view.y, view.w, view.h); g.clip(); p.draw(g, view, calm ? (p.still ?? secs(p) * .7) : time, { calm, scale }); g.restore(); }
   function frame() { if (!room) return; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (page < 0) { paint({ draw: story.cover, still: 2 }, t); return; }
     const p = story.pages[page], k = prev < 0 ? 1 : clamp(t / TURN); if (k >= 1) { prev = -1; paint(p, t); return; }
@@ -75,13 +75,13 @@ function Book(story) {
   function tick(now) { requestAnimationFrame(tick); pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!frozen && !document.hidden) { if (!paused) t += dt; frame(); if (page >= 0 && !over && !paused) { Teller.keep(page, t); const s = secs(story.pages[page]); dots.children[page].style.setProperty('--k', clamp(t / s)); if (t >= s && !Teller.busy) go(page + 1); } } }
   cover.onclick = () => { cover.hidden = true; document.body.classList.add('on'); go(0); };
   stage.onclick = e => { if (page < 0) return; if (over) return shut(); e.clientX < innerWidth * .28 ? go(Math.max(0, page - 1)) : go(page + 1); };
-  addEventListener('keydown', e => { if (page < 0) return; if (e.key === 'ArrowRight') go(page + 1); else if (e.key === 'ArrowLeft') go(Math.max(0, page - 1)); else if (e.key === 'Escape') shut(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); hold(!paused); } });
+  addEventListener('keydown', e => { if (page < 0) return void (e.key === 'Escape' && shut()); if (e.key === 'ArrowRight') go(page + 1); else if (e.key === 'ArrowLeft') go(Math.max(0, page - 1)); else if (e.key === 'Escape') shut(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); hold(!paused); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && page >= 0 && !over) hold(true); });
   new ResizeObserver(fit).observe(pic); fit(); requestAnimationFrame(tick);
   if (!ask.voice) bVoice.onclick({ stopPropagation() {} }); if (!ask.sound) bSound.onclick({ stopPropagation() {} });
   // Opened from a tap in the game: begin at once, but only where the phone lets sound start. Otherwise the cover stays, and its tap does it.
   if (ask.start) { const began = () => page < 0 && !cover.hidden && cover.click(), from = performance.now(); let c; try { c = new AudioContext(); c.resume().catch(() => {}); } catch { }
-    const look = () => { if (page >= 0) return c && c.close(); const w = performance.now() - from; if (c && c.state === 'running' && (Teller.tale || w > 4000)) { c.close(); began(); } else if (w < 4500) setTimeout(look, 60); else if (c) c.close(); }; if (!loud) began(); else look(); }
+    const look = () => { if (page >= 0) return c && c.close(); if (document.hidden) return document.addEventListener('visibilitychange', look, { once: true }); const w = performance.now() - from; if (c && c.state === 'running' && (Teller.tale || w > 4000)) { c.close(); began(); } else if (w < 4500) setTimeout(look, 60); else if (c) c.close(); }; if (!loud) began(); else look(); }
   tell('ready');
   // For pictures and tests: hold one page at one moment. show(-1, 2) is the cover.
   root.Reader = { show(i, at) { frozen = true; cover.hidden = i >= 0; document.body.classList.toggle('on', i >= 0); page = i; prev = -1; words(); fit(); t = at; if (i >= 0) document.body.classList.add('held'); frame(); }, go, get page() { return page; }, get t() { return t; }, get over() { return over; }, secs: () => story.pages.map(secs), story };

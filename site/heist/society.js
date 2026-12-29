@@ -73,15 +73,18 @@
     const p = PIECES[k], o = C.ODD[labelled(save)], it = o ? o.name : 'thing you fetched', fill = t => t.replace('{the it}', `the ${it}`); return { ...p, k, title: fill(p.title), text: fill(p.text) };
   }
   const due = save => { const p = PIECES[save.club.read]; return !!p && save.runs >= FROM && save.vane.got.length >= p.got && (save.club.read > 0 || !!labelled(save)); };
+  // Whether after() would have something to show this time. Changes nothing.
+  const ready = (save, run, how) => { const c = save.club; return save.runs >= BOARD && !c.pins.length && Object.values(PINS).some(p => p[0](run, how)) || due(save) && (!c.read || save.runs - c.at >= REST); };
+  // hold: it isn't this one's turn. Pins still go up, except the first, which is announced; nothing is used up.
   // At the end of a run, after save.runs has gone up. busy: this end already has something from Lord Vane to read. Gives back a piece to show, or 'board' the first time a pin goes up, or null.
-  function after(save, run, how, who, busy, r = Math.random) {
+  function after(save, run, how, who, busy, r = Math.random, hold = false) {
     const c = save.club; let first = false;
-    if (save.runs >= BOARD && c.pins.length < FULL && (!c.pins.length || save.runs - c.pinned >= REST) && Object.hasOwn(LOOKS, who)) {
+    if (save.runs >= BOARD && c.pins.length < FULL && (!c.pins.length ? !hold : save.runs - c.pinned >= REST) && Object.hasOwn(LOOKS, who)) {
       const can = Object.keys(PINS).filter(k => !c.pins.some(p => p[0] === k) && PINS[k][0](run, how)), k = can[Math.floor(r() * can.length)];
       if (k) { first = !c.pins.length; c.pins.push([k, who, run.loc, run.f]); c.pinned = save.runs; c.fresh = Math.min(c.pins.length, c.fresh + 1); }
     }
     if (first) return 'board';
-    if (!due(save)) return null; if (!c.read && busy && !c.at) c.at = save.runs; // the first piece starts waiting now
+    if (hold || !due(save)) return null; if (!c.read && busy && !c.at) c.at = save.runs; // the first piece starts waiting now
     const waited = save.runs - c.at; if ((c.read && waited < REST) || (busy && waited < LATE)) return null;
     if (!c.read) c.it = labelled(save); const p = words(c.read++, save); c.at = save.runs; c.mail = 1; return { ...p, where: WHERE[how] || WHERE.banked };
   }
@@ -98,5 +101,5 @@
   ];
   function says(save, recent, r = Math.random) { const L = SAYS.filter(([a, b, t]) => save.club.read >= a && save.club.read <= b && !recent.includes(t)); return L.length && r() < 0.3 ? L[Math.floor(r() * L.length)][2] : null; }
 
-  const api = { PIECES, PINS, LOOKS, SAYS, WHERE, BARE, FROM, BOARD, REST, FULL, load, after, words, next, pins, theory, news, seen, looked, says }; if (typeof module !== 'undefined') module.exports = api; root.Society = api;
+  const api = { PIECES, PINS, LOOKS, SAYS, WHERE, BARE, FROM, BOARD, REST, FULL, load, ready, after, words, next, pins, theory, news, seen, looked, says }; if (typeof module !== 'undefined') module.exports = api; root.Society = api;
 })(globalThis);
