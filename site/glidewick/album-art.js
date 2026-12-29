@@ -72,6 +72,6 @@ const EDGE = {
   }
 };
 // Draws nothing at all for the plain edge, or for a name it does not know.
-function frame(g, id, W, H, B, IH, dark) { if (!Object.hasOwn(EDGE, id)) return; g.save(); EDGE[id](g, W, H, B, IH, !!dark); g.restore(); }
+function frame(g, id, W, H, B, IH, dark) { if (id === 'storm' && root.SpecialArt) { g.save(); root.SpecialArt.border(g, W, H, B, IH, !!dark); g.restore(); return; } if (!Object.hasOwn(EDGE, id)) return; g.save(); EDGE[id](g, W, H, B, IH, !!dark); g.restore(); }
 root.AlbumArt = { frame, FRAMES };
 })(typeof window === 'undefined' ? globalThis : window);
