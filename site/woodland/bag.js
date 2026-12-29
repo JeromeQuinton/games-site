@@ -86,7 +86,7 @@ function level(el, G, done, hero, title) {
   box.append(h('h2', {}, title || 'Level ' + (G.save.level - Math.max(0, L.ready(G.save).owed - 1))), h('p', {}, Object.keys(G.save.perks).length ? 'Pick one' : 'Pick one. It’s yours from now on.'), cards); el.append(box); play('levelup');
   // The thumb is usually still down when a level arrives, so nothing can be picked for the first half second.
   // A thumb that is still tapping Strike must not choose for you: wait until it has rested for a moment.
-  const from = Date.now(); let last = from; const on = () => { last = Date.now(); }, t = setInterval(() => { const now = Date.now(); if (box.isConnected && now - from < 5000 && (now - from < 700 || now - last < 500)) return; clearInterval(t); removeEventListener('pointerdown', on, true); open = true; box.classList.add('open'); }, 60); addEventListener('pointerdown', on, true); return box;
+  const from = Date.now(); let last = from; const on = () => { last = Date.now(); }, t = setInterval(() => { const now = Date.now(); if (box.isConnected && now - from < 5000 && (now - from < 1000 || now - last < 900)) return; clearInterval(t); removeEventListener('pointerdown', on, true); open = true; box.classList.add('open'); }, 60); addEventListener('pointerdown', on, true); return box;
 }
 
 // ---- a pedlar on the road. Three pieces, all seen before paying. One tap buys and wears; another hands it back.

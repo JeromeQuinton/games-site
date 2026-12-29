@@ -71,7 +71,7 @@ function create(o) {
   W.lead = o.party.includes(o.lead) ? o.lead : o.party[0];
   W.goals = (o.goals || A.goals || []).map(g => ({ ...g, n: 0, of: g.count || 1 }));
   W.events = (A.events || []).filter(e => !o.goals || !String(e.on).startsWith('goal:')).map(e => ({ ...e }));
-  fire(W, 'start'); return W;
+  if (root.Leaps) root.Leaps.begin(W); fire(W, 'start'); return W;
 }
 function hero(W, id, x, y) {
   const H = HEROES[id], u = { id, type: id, side: 'hero', x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: .36, dir: 0, face: 1, act: 'idle', actT: 0, cool: 0, swing: 0, cd: [0, 0], cdMax: [1, 1], hp: 1, st: {}, flash: 0, safe: 0, H, dash: 0, dashCd: 0, hits: 0, press: null, charge: 0, beats: 0, landed: false, rushed: false, counter: 0 };
@@ -188,7 +188,7 @@ function beat(W, u, by, o = {}) {
   const L0 = lead(W); if (L0.id === 'nim' && L0.knack.sigCopy && u.notes && u.notesT > W.t) { const g = W.foes.filter(g => dist(g, u) < 6).sort((a, b) => dist(a, u) - dist(b, u))[0]; if (g) { g.notes = min(3, (g.notesT > W.t ? g.notes || 0 : 0) + u.notes); g.notesT = u.notesT; say(W, 'noted', { x: g.x, y: g.y, n: g.notes, from: { x: u.x, y: u.y } }); } }
   if (L0.id === 'brass' && dist(L0, u) < 7) sig(W, L0, u.elite ? 3 : 1);
   goal(W, 'beat', u.foe);
-  if (u.guardian) { for (const f of [...W.foes]) if (f.called) beat(W, f, null, {}); W.fight = null; say(W, 'music', { name: W.area.music }); unsaid(W, u); effects(W, u.guardian.then || [], u); fire(W, 'gone:' + u.foe); }
+  if (u.guardian) { for (const f of [...W.foes]) if (f.called) beat(W, f, null, {}); W.fight = null; W.pools = W.pools.filter(p => !['thorn', 'root'].includes(p.kind) && (p.kind !== 'fire' || p.safe)); say(W, 'music', { name: W.area.music }); unsaid(W, u); effects(W, u.guardian.then || [], u); fire(W, 'gone:' + u.foe); }
 }
 function loot(W, from, x, y, luck = 1) { if (W.area.memory) { if (from === 'crate') drop(W, { kind: 'heart', n: 1 }, x, y); return; } if (W.yard) return;
   const L = root.Loot, got = L && L.drop ? L.drop(...(W.opts.save ? [W.opts.save] : []), { first: from === 'boss', big: W.big, level: W.area.level || 1, hero: W.lead, heroes: W.units.filter(u => u.side === 'hero').map(u => u.id), from, rng: W.rng, luck: luck * W.mods.luck, finds: W.mods.finds, deep: W.area.deep }).filter(d => !W.opts.lent || d.kind !== 'item') : stand(W, from);
@@ -449,7 +449,9 @@ function effects(W, list, at) { for (const e of list || []) { if (e.if && W.opts
   else if (e.do === 'ally') { const p = sp[0] || lead(W), id = HEROES[e.friend] ? e.friend : null; if (id && !heroes(W).some(h => h.id === id)) { const u = hero(W, id, p.x, p.y); u.guest = true; u.safe = 2; say(W, 'ally', { u, x: p.x, y: p.y }); } } else if (e.do === 'house') { if (e.wait) later(W, e.wait, () => settle(W, e)); else settle(W, e); } else if (e.do === 'music') say(W, 'music', { name: e.name }); else say(W, 'effect', { e }); } }
 // A house gets up (walk: .0001 stands where it is, more sets off) or sits down again (walk: 0).
 function settle(W, e, quiet) { for (const t of W.things) if (t.kind === 'house' && t.c === e.at && t.walk !== (e.walk || 0)) { t.walk = e.walk || 0; t.solid = !t.walk && !W.units.some(u => hypot(u.x - t.x, u.y - t.y) < t.r + u.r + .3); if (!quiet) say(W, 'poof', { x: t.x, y: t.y }); } }
-function use(W) { const t = W.near; if (!t || t.used) return false; if (t.kind === 'pedlar') { t.used = true; say(W, 'pedlar', { t }); return true; } t.used = true; t.t = 0; say(W, 'use', { t, x: t.x, y: t.y }); W.used = W.used || {}; W.used[t.c] = (W.used[t.c] || 0) + 1; effects(W, t.m.then, t); goal(W, 'use', t.c); return true; }
+// Walking into the way home with the job half done only offers it. Finished, or with nothing to finish, it still opens by itself.
+const early = W => !W.done && W.goal < W.goals.length && !['yard', 'fair', 'memory', 'peace', 'rest'].some(k => W.area[k]);
+function use(W) { const t = W.near; if (!t || t.used) return false; if (t.kind === 'door') { t.armed = t.asked = false; say(W, 'door', { to: t.to, name: t.name }); return true; } if (t.kind === 'pedlar') { t.used = true; say(W, 'pedlar', { t }); return true; } t.used = true; t.t = 0; say(W, 'use', { t, x: t.x, y: t.y }); W.used = W.used || {}; W.used[t.c] = (W.used[t.c] || 0) + 1; effects(W, t.m.then, t); goal(W, 'use', t.c); return true; }
 function things(W, dt) {
   const L = lead(W); W.near = null;
   for (const t of W.things) {
@@ -465,7 +467,7 @@ function things(W, dt) {
     else if (t.kind === 'friend') { if (!t.said && d < 3) { t.said = true; say(W, 'say', { lines: t.m.say || [], at: t }); effects(W, t.m.then, t); } const g = W.goals[W.goal]; if (t.said && g && g.do === 'escort' && g.at === t.c) { if (d > 1.5) { const a = atan2(L.y - t.y, L.x - t.x); t.x += cos(a) * 3.8 * dt; t.y += sin(a) * 3.8 * dt; t.walk = true; } else t.walk = false; const to = (W.marks[g.to] || [])[0]; if (to && dist(t, to) < 2) goal(W, 'escort'); } }
     else if (t.kind === 'enter' && d < t.r) { t.gone = true; effects(W, t.m.then, t); }
     else if (t.kind === 'find' && d < 1.1) { t.gone = true; W.opened.add(t.key); say(W, 'find', { t, x: t.x, y: t.y }); }
-    else if (t.kind === 'door') { if (d > 2) t.armed = true; else if (d < 1.1 && t.armed && (!t.m.needs || !W.opts.has || W.opts.has(t.m.needs))) { t.armed = false; say(W, 'door', { to: t.to, name: t.name }); } }
+    else if (t.kind === 'door') { if (d > 2) { t.armed = true; t.asked = false; } else if (d < 1.1 && t.armed && (!t.m.needs || !W.opts.has || W.opts.has(t.m.needs))) { if (early(W)) { if (!t.asked) say(W, 'early', { t, x: t.x, y: t.y }); t.asked = true; W.near = W.near || t; } else if (!t.asked) { t.armed = false; say(W, 'door', { to: t.to, name: t.name }); } else W.near = W.near || t; } }
   }
   const g = W.goals[W.goal]; if (g && g.do === 'beat') { if (W.foes.some(f => !g.foe || g.foe === 'any' || f.foe === g.foe)) g.dry = 0; else if ((g.dry = (g.dry || 0) + dt) > 3) { nextGoal(W); return; } } // everyone it wanted was seen to on the way here
   if (g && g.do === 'reach') { const p = (W.marks[g.at] || [])[0]; if (!p || dist(p, L) < 2.2) goal(W, 'reach'); }
@@ -610,6 +612,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   if (W.stop > 0) { W.stop -= dt; return; } W.t += dt; W.ev.length > 400 && W.ev.splice(0, 200);
   for (let i = W.soon.length; i--;) if (W.soon[i] && W.soon[i].t <= W.t) { const s = W.soon.splice(i, 1)[0]; s.fn(); }
   if ((W.fldT = (W.fldT || 0) - dt) <= 0) { W.fldT = .25; field(W); }
+  if (W.leaps) I = root.Leaps.before(W, KIT, I, dt);
   if (I.swap) swap(W, I.swap); let L = lead(W); if (!W.over && !L.down) { if (I.dash && L.dashCd <= 0) dodge(W, L, I.dash); if (I.skill != null) skill(W, L, I.skill, I.sdir); if (I.duo) together(W); if (I.use) use(W); } L = lead(W);
   if (W.kept && W.heat < .12 && !W.fight) { for (const lines of W.kept) say(W, 'say', { lines }); W.kept = null; }
   if (W.rough > 3 && W.heat < .05 && !W.fight) { W.rough = 0; say(W, 'cleared', {}); } if (W.streakT > 0 && (W.streakT -= dt) <= 0) { if (W.streak > 4) say(W, 'streak', { n: W.streak }); W.streak = 0; }
@@ -620,7 +623,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   for (const u of W.units) {
     u.actT += dt; if (u.flash > 0) u.flash = max(0, u.flash - dt * 7); for (const k in u.st) if (u.st[k] > 0) u.st[k] -= dt; if (u.afterT > 0) u.afterT -= dt;
     if (u.dead) { u.gone -= dt; u.x += u.kx * dt * .5; u.y += u.ky * dt * .5; continue; }
-    if (u.side === 'hero') {
+    if (u.side === 'hero') { if (u.fly) continue; // on the way across: leaps.js has hold of them
       u.safe = max(0, u.safe - dt); u.cool -= dt; u.dashCd -= dt; if (u.wind > 0) u.wind -= dt; if (u.brace > 0) u.brace -= dt; for (let i = 0; i < 2; i++) if (u.cd[i] > 0) { u.cd[i] -= dt; if (u.cd[i] <= 0 && u === L) say(W, 'ready', { i }); }
       if (u.down) { const h = standing(W).find(o => dist(o, u) < 1.3); if (h || awake === 0) { u.help += dt / (h ? 1.3 : 2.5); if (u.help >= 1) revive(W, u, .5, h); } else u.help = max(0, u.help - dt); continue; }
       if (W.over) continue;
@@ -647,7 +650,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   for (let i = 0; i < N; i++) { const a = U[i]; if (a.dead || a.down) continue; for (let j = i + 1; j < N; j++) { const q = at[j] - at[i]; if (q > big || q < -big) continue; const b = U[j]; if (b.dead || b.down) continue; const dx = b.x - a.x, dy = b.y - a.y, r = (a.r + b.r) * .92; if (abs(dx) > r || abs(dy) > r) continue; const d = hypot(dx, dy) || .01; if (d >= r || (a.side === 'hero' && b.side === 'hero' && (a === L || b === L)) || (L.id === 'kit' && L.dash > 0 && (a === L || b === L))) continue; const o = (r - d) * .5, A = a.guardian ? 0 : b.guardian ? 2 : a.side === 'hero' && b.side === 'foe' ? .35 : 1, B = b.guardian ? 0 : a.guardian ? 2 : b.side === 'hero' && a.side === 'foe' ? .35 : 1; slide(W, a, -dx / d * o * A, -dy / d * o * A); slide(W, b, dx / d * o * B, dy / d * o * B); at[i] = a.x; at[j] = b.x; } }
   for (const t of W.things) if (t.solid && !t.gone) { const X = t.x, far = t.r + big * .4; for (let i = 0; i < U.length; i++) { if (i < N) { const q = at[i] - X; if (q > far || q < -far) continue; } const u = U[i], dx = u.x - t.x, r = t.r + u.r * .7; if (dx > r || dx < -r) continue; const dy = u.y - t.y; if (dy > r || dy < -r || u.dead || u.down || u.dash > 0) continue; const d = hypot(dx, dy) || .01; if (d < r) { const w = u.want || [0, 0], c = (dx * w[1] - dy * w[0]) >= 0 ? 1 : -1, v = hypot(w[0], w[1]) * dt * .8; slide(W, u, dx / d * (r - d) - dy / d * c * v, dy / d * (r - d) + dx / d * c * v); if (t.kind === 'crate' && (hypot(u.kx, u.ky) > 5 || (u === L && v > 0 && -(dx * w[0] + dy * w[1]) > 0 && (t.lean = (t.lean || 0) + dt) > .16))) { smash(W, t, u.pushed); for (let k = 0; k < N; k++) at[k] = U[k].x; } else if (i < N) at[i] = u.x; } } }
   W.units = U.filter(u => !u.dead || u.gone > 0);
-  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); ways(W, lead(W), 'step', dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt); if (W.opts.wanted && root.Wanted) root.Wanted.step(W, KIT, dt);
+  shots(W, dt); zones(W, dt); pools(W, dt); drops(W, dt, L); things(W, dt); knots(W, dt); ways(W, lead(W), 'step', dt); if (W.leap) root.Leaps.after(W, KIT, dt); if (W.opts.road && root.Road) root.Road.step(W, KIT, dt); if (W.opts.wanted && root.Wanted) root.Wanted.step(W, KIT, dt);
 }
 function dodge(W, u, [x, y]) { const m = hypot(x, y) || 1; u.dash = .2; u.dashCd = .62; u.dashV = [x / m * 13.5, y / m * 13.5]; u.dir = atan2(y, x); u.act = 'dodge'; u.actT = 0; u.actD = .26; u.cool = max(0, u.cool * .3); u.charge = 0; u.dodged = false; u.st.held = 0; if (u.knack.toadDash && W.heat > .06) { const l = W.zones.filter(z => z.kind === 'toad' && z.own); if (l.length > 4) l[0].t = 0; toad(W, u, u.x, u.y, u.kit.power * .7 * u.knack.toadDash, 7, null, true); } if (u.knack.dashShield) u.safe = max(u.safe, .5); say(W, 'dodge', { u, x: u.x, y: u.y, dir: u.dir }); ways(W, u, 'dodged', x / m, y / m); }
 function shots(W, dt) { for (const s of W.shots) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; const c = tile(W, s.x, s.y); if (SOLID.has(c) && c !== 'W') { s.t = 0; if (s.side === 'hero') crack(W, s.x, s.y, 1); say(W, 'spat', { x: s.x, y: s.y, kind: s.kind }); continue; }
