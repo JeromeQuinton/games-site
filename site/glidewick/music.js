@@ -152,7 +152,7 @@ const KITS = {
 let ac, master, out, send, band, songOut, songEcho, fxOut, fxEcho, warnOut, soft, softEcho, firm, firmEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, run = 0, last = 0, rush = 1;
 let tellG = null, tellEnd = 0, tellO = [], tellQ = [], duckEnd = 0; let secret = false, dim = 0, dimWas = 0; let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
 // Two volumes, music and effects, each off, low, middle or full. A warning never drops as far as the other effects, and the click that sets the sound timing ignores both.
-const STEPS = [0, .28, .58, 1], WARN = [0, .75, .9, 1], volumes = [3, 3], WARNS = new Set(['rocketwarn', 'giantthrow']);
+const STEPS = [0, .28, .58, 1], WARN = [0, .75, .9, 1], volumes = [3, 3], WARNS = new Set(['rocketwarn', 'giantthrow', 'bridgewarn']);
 const now = () => ac.currentTime, ready = () => ac && ac.state === 'running' && on;
 function tone(to, type, f, t, len, vol, f2, cut, att = .005) {
   const o = ac.createOscillator(), a = ac.createGain(); const kept = tellG && to === tellG; if (!kept && live > 70 && vol < .06) return a; if (kept) tellO.push(o); else live++; o.onended = () => { if (!kept) live--; o.disconnect(); a.disconnect(); };
@@ -613,7 +613,7 @@ function build(ctx) {
   const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
   const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bed();
 }
-root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
+root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { tone, hiss, k, cn, grid, ping, hit, duck, out: () => out, mus: () => musG },
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
   sleep() { if (ac) ac.suspend().catch(() => {}); },
   // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.

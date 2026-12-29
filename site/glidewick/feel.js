@@ -9,7 +9,7 @@ const LATE = [['#2f7fe0', '#86c8ff', '#ffe6a0'], ['#1a5fc0', '#4fc4b0', '#ffd98a
   ['#1f4f9c', '#4fb8b0', '#ffd0a0'], ['#4a2a9a', '#e07fb8', '#ffe0a8'], ['#0f5a6a', '#8fd06a', '#ffd23f'], ['#6a86e0', '#ffc0dc', '#ffe9b0'], ['#2a0f6a', '#a8309a', '#ff8a6a'], ['#2f6fd0', '#ffb07a', '#fff0b0']];
 const RISE = new Set([0, 5, 6, 9, 11, 17]), DARK = ['#04123c', '#0c4a5c', '#49c79f'];
 let C = null, theme = 0, heat = 0, tier = 0, camv = 0, lastX = 0, wash = null, glowed = [], rings = [], flocks = [], folk = [], rockets = [], paper = [], specks = [], endT = 0, beat = 0, flash = 0, lite = false, lit = new Map();
-const night = () => theme >= 100 && theme < 200, isMain = p => p.main && !p.look && !p.frail && !p.lift;
+const night = () => theme >= 100 && theme < 200, isMain = p => p.main && !p.look && !p.frail && !p.lift && !p.bend;
 
 function start(course, plain) {
   C = course; theme = C.theme; heat = tier = flash = 0; lastX = -99; wash = null; glowed = []; rings = []; rockets = []; paper = []; endT = 0; flocks = []; folk = []; lit = new Map(); fresh(); const r = A.rnd((C.end | 0) * 7 + 3);
@@ -31,14 +31,14 @@ function pass(S, dt, time, calm) {
   if (!C || !dt) return; const lv = Core.flowLevel(S.flow); heat += ((S.mode === 'back' ? 0 : lv / 3) - heat) * Math.min(1, dt * (lv / 3 > heat ? 2.2 : 3.5)); tier = lv; camv = S.s || 0; flash = calm ? 0 : Math.max(0, flash - dt * 1.8); beat = !calm && root.Sound && Sound.pulse ? Sound.pulse() : 0;
   if (S.mode === 'back') { lastX = S.x; return; } const a = lastX, b = S.x; lastX = b; if (b < a || b - a > 4) return;
   const p = C.pieces[S.on]; if (p && p.spots) for (const s of p.spots) if (s.x > a && s.x <= b) { s.hit = time; s.pow = .34 + camv * .018; }
-  if (p && p.path && p.path.top) { if (!glowed[0] || glowed[0].p !== p) { glowed.unshift({ p, x: b, from: b, t: time }); glowed.length = Math.min(glowed.length, 3); } glowed[0].x = b; glowed[0].t = time; }
+  if (p && p.path && p.path.top && !p.bend) { if (!glowed[0] || glowed[0].p !== p) { glowed.unshift({ p, x: b, from: b, t: time }); glowed.length = Math.min(glowed.length, 3); } glowed[0].x = b; glowed[0].t = time; }
   for (const f of flocks) if (!f.t && f.x < b + 7) f.t = f.x < b - 4 ? -1 : time; for (const f of folk) if (!f.t && f.x < b + 1.5) f.t = time;
 }
 // Seen by art.js for every plant: how far it leans and how much it has sprung.
 function bend(s, time) { const u = time - s.hit; if (!s.hit || u < 0 || u > 1.7) return 0; return -s.pow * Math.exp(-2.9 * u) * Math.cos(u * 12.5) * Math.min(1, u * 16); }
 
 // ---- the sky
-function strip() { if (wash) return wash; const c = A.canvas(2, 128), g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128), L = night() ? DARK : theme === 210 ? ['#0b0a3a', '#4a2aa8', '#ff7fae'] : LATE[theme % 100] || LATE[0]; q.addColorStop(0, L[0]); q.addColorStop(.42, L[1]); q.addColorStop(.8, L[2]); g.fillStyle = q; g.fillRect(0, 0, 2, 128); return wash = c; }
+function strip() { if (wash) return wash; const c = A.canvas(2, 128), g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128), L = night() ? DARK : theme === 210 ? ['#0b0a3a', '#4a2aa8', '#ff7fae'] : theme === 211 ? ['#1c1160', '#8a2f9c', '#ff9a6a'] : LATE[theme % 100] || LATE[0]; q.addColorStop(0, L[0]); q.addColorStop(.42, L[1]); q.addColorStop(.8, L[2]); g.fillStyle = q; g.fillRect(0, 0, 2, 128); return wash = c; }
 const TALL = 1.2, slide = prog => RISE.has(theme % 100) ? -.2 * prog : -.2 * (1 - prog);
 // The two farthest sheets of islands take on the late sky too, in small steps, so no frame pays for a full-screen wash.
 // One sheet a picture: they are made ready early in the ride, one after the other, and when both are due for the next small step the second waits a picture.

@@ -98,7 +98,7 @@ function yAt(p, x) { const q = Math.max(0, Math.min(p.ys.length - 1, (x - p.x0) 
 function ground(g, C, S, vx0, vx1, time, only) {
   const t = th(C.theme);
   C.pieces.forEach((p, i) => {
-    if (p.x1 < vx0 - 14 || p.x0 > vx1 + 14) return; g.save(); const br = S.broke[i]; if (p.lift) g.translate(0, p.lift(S.x));
+    if (p.x1 < vx0 - 14 || p.x0 > vx1 + 14) return; g.save(); const br = p.blink ? 0 : S.broke[i]; if (p.lift) g.translate(0, p.lift(S.x)); if (p.tip) { const [k, dy, m] = p.tip(S.x); g.transform(1, k, 0, 1, 0, dy - k * m); } if (p.eat) p.eat(g, S);
     if (br) { const u = S.t - br, fall = Math.max(0, u - p.frail); g.translate(Math.sin(u * 60) * .06 * (fall ? 0 : 1), fall * fall * 16); if (fall > 1.6) { g.restore(); return; } }
     if (PIECE[p.look]) { PIECE[p.look].draw(g, p, t, time, S, vx0, vx1, br); g.restore(); return; }
     if (p.look === 'bough') {
@@ -170,7 +170,7 @@ function one(g, C, S, o, time, seen, t, got, own) {
   if (o.thrown && root.GiantChase.hidden(S, o)) return;
   for (let turn = 0; turn < 1; turn++) {
     // Falling and tumbling thorns arrive as you do, whatever your speed, and always end up in the same place.
-    if (o.t === 'bramble' && o.k) { if (got && S.x < o.x) { continue; } const far = Math.max(0, o.x - S.x); g.save(); if (o.k === 1) { const u = Math.min(1, Math.max(0, (far - 3.5) / 8)); g.translate(0, -u * u * 13); low = Math.min(1, u * u * 13 / (o.h * 1.35)); if (u > 0) landing(g, o.x, o.y + u * u * 13, u * u * 13, far); } else { const X = o.x + far * .6, i = X / 2, m = C.main, a = m[i | 0] || o.y, y = a + ((m[(i | 0) + 1] || a) - a) * (i % 1); g.translate(X, y - .7); g.rotate(-far * .9); g.translate(-o.x, .7 - o.y); } }
+    if (o.t === 'bramble' && o.k) { if (got && S.x < o.x) { continue; } const far = Math.max(0, o.x - S.x); g.save(); if (o.k === 1) { const u = Math.min(1, Math.max(0, (C.slip ? (far - 12) / 13 : (far - 3.5) / 8))); g.translate(0, -u * u * 13); low = Math.min(1, u * u * 13 / (o.h * 1.35)); if (u > 0) landing(g, o.x, o.y + u * u * 13, u * u * 13, far); } else { const X = o.x + far * .6, i = X / 2, m = C.main, a = m[i | 0] || o.y, y = a + ((m[(i | 0) + 1] || a) - a) * (i % 1); g.translate(X, y - .7); g.rotate(-far * .9); g.translate(-o.x, .7 - o.y); } }
     if (own) { own(g, o, S, t, time, got, C, low); if (o.k && o.t === 'bramble') g.restore(); continue; }
     switch (o.t) {
       case 'mote': if (!got) { const y = o.y + Math.sin(time * 3 + o.x) * .1; g.save(); g.translate(o.x, y); g.rotate(.78 + time * .8); g.fillStyle = '#ffffff'; g.fillRect(-.24, -.24, .48, .48); g.fillStyle = '#a84f12'; g.fillRect(-.19, -.19, .38, .38); g.fillStyle = C.theme === 4 || t.pale ? '#ff7a1f' : LIGHT; g.fillRect(-.15, -.15, .3, .3); g.restore(); } break;
