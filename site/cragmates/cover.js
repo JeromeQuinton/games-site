@@ -1,7 +1,7 @@
 // The title screen. The valley and tower are painted once, and only the mates, critters and sparks are drawn every frame.
 // It shows each time the game is opened, but not when the page reloads by itself after an update.
 // "Title" tells game.js how it stands: "painting" while its own picture is being made, which comes before the map's, "shown" once that is up, "ready" once the map is finished, and "leaving" once it has been tapped. "open" uncovers the map. If the map isn't finished, the title stays up until it is.
-const Title = { painting: false, shown: false, ready: false, leaving: false, open() { } };
+const Title = { painting: false, shown: false, ready: false, leaving: false, first: null, open() { } };   // "first": game.js puts the opening scene here for a new player. It answers true if the scene has begun
 {
 const cover = document.getElementById('cover'), [still, live] = cover.querySelectorAll('canvas'), c = live.getContext('2d'), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches, KEY = 'cragmates-title';
 let d = 1, w = 0, h = 0, on = true, turn = 0, asked = '', last = 0, lettering = null, named = false; try { on = !sessionStorage.getItem(KEY); } catch { }
@@ -20,7 +20,7 @@ if (on) {
   addEventListener('resize', () => { if (on && asked && asked !== [innerWidth, innerHeight].join()) paint(); });
   still.addEventListener('contextrestored', () => { if (on && w) paint(); });
   Title.open = () => { if (!Title.leaving || cover.hidden) return; cover.hidden = true; for (const v of [still, live]) v.width = v.height = 1; };
-  cover.onclick = () => { if (Title.leaving) return; on = false; Title.leaving = true; try { sessionStorage.setItem(KEY, '1'); } catch { } if (Title.ready) return Title.open(); cover.querySelector('b').textContent = 'Opening…'; setTimeout(Title.open, 5000); };   // the map opens after five seconds whatever happens
+  cover.onclick = () => { if (Title.leaving) return; on = false; Title.leaving = true; try { sessionStorage.setItem(KEY, '1'); } catch { } if (Title.first && Title.first()) return Title.open(); if (Title.ready) return Title.open(); cover.querySelector('b').textContent = 'Opening…'; setTimeout(Title.open, 5000); };   // the map opens after five seconds whatever happens
   // The name comes last, so the lettering has until then to arrive, or .4 seconds if that is longer. If it comes later still, paint again with it.
   const face = document.fonts ? document.fonts.load('800 66px Grandstander', 'Cragmates').catch(() => []) : Promise.resolve([]);
   lettering = Promise.race([face, new Promise(r => setTimeout(r, 400))]); face.then(f => { if (named && on && f.length) paint(); });

@@ -270,7 +270,7 @@ function unsay() { if (said) { said.bus.gain.setTargetAtTime(0, ac.currentTime, 
 // The call over a boss's recording, for one bar from "t": when it lands, and when another boss is on its way.
 function callOver(a, t) {
   const M = MOTIF[a.who], bus = ac.createGain(), at = fitted(M, { lead: { at: {} } }, 0), v = M.v * (a.who === 'B' ? .75 : .46) * (a.hunt ? 1 + .5 * a.near : 1.15) * FRONT, long = l => S16 * (l + (HELD.has(M.k) ? -.1 : 2)); bus.connect(musicBus); said = { bus, from: t, end: t + BAR };
-  for (let s = 0; s < 16; s++) { const c = at[s], [k, m, lane] = M.drum, x = a.hunt ? loud(lane[s]) : 0, u = t + s * S16; if (c) { note(M.k, c[0], u, v, long(c[1]), bus); if (formed(run)) note(M.k, c[0], u + S16 * 2, v * .6, long(c[1]), bus); } if (x) note(k, m, u, x * (.35 + .35 * a.near), S16 * 1.5, bus); }
+  for (let s = 0; s < 16; s++) { const c = at[s], [k, m, lane] = M.drum, x = a.hunt ? loud(lane[s]) : 0, u = t + s * S16; if (c) { note(M.k, c[0], u, v, long(c[1]), bus); if (formed(run, a.who)) note(M.k, c[0], u + S16 * 2, v * .6, long(c[1]), bus); } if (x) note(k, m, u, x * (.35 + .35 * a.near), S16 * 1.5, bus); }
 }
 function recorded() {
   const g = run, R = root.Reels, still = on && !feast, land1 = place[0], fight = still && level > 1 && !!g && !g.over && !twist, map = still && level === 1 && (!g || !!g.over);
