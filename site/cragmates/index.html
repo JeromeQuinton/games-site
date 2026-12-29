@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes pulse{50%{filter:brightness(1.35)}}
 #mate{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,520px);padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);color:var(--cardink);border-radius:18px 18px 0 0}
 #mate p{margin:4px 2px 8px;font-size:16px;line-height:1.25}
-#mate div{display:flex;gap:7px}#mate button{flex:1;padding:4px 6px;font-size:15px;color:#fff;background:#3d5a59}#mate #up{background:var(--gold);color:var(--cardink)}#mate button:disabled{opacity:.45}#mate #shut{flex:none;padding:4px 10px}#mate #carve{background:#0d6b60}#mate #paths+div{display:grid;grid-template-columns:repeat(4,1fr)}#mate #up,#mate #left{grid-column:1}#mate #petrify,#mate #right{grid-column:2}#mate:not(.raised) #paths+div{grid-template-columns:1fr 1.45fr .75fr .75fr}#mate #carve{grid-column:3}#mate #shut{grid-column:3/5}#mate.raised #shut{grid-column:4}#mate #paths+div button{grid-row:1}
+#mate div{display:flex;gap:7px}#mate button{flex:1;padding:4px 6px;font-size:15px;color:#fff;background:#3d5a59}#mate #up{background:var(--gold);color:var(--cardink)}#mate button:disabled{opacity:.45}#mate #shut{flex:none;padding:4px 10px}#mate #carve{background:#0d6b60}#mate #paths+div{display:grid;grid-template-columns:repeat(4,1fr)}#mate #up,#mate #left{grid-column:1}#mate #petrify,#mate #right{grid-column:2}#mate:has(#petrify:not([hidden])) #paths+div{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.92fr) minmax(0,.58fr)}#mate:has(#petrify:not([hidden])) #paths+div button{min-height:52px;padding-inline:2px}#mate #carve{grid-column:3}#mate #shut{grid-column:3/5}#mate.raised #shut{grid-column:4;padding-inline:2px}#mate #paths+div button{grid-row:1}
 #dock .mate em{font-style:normal;font-weight:600;font-size:min(13px,3.35vw);line-height:1}
 #dock .worth::after{content:'';position:absolute;left:1px;top:1px;width:23px;height:23px;background:var(--worth) center/contain no-repeat}#dock .point,#quake.point{animation:point .7s infinite;box-shadow:0 0 0 4px var(--gold)}
 @keyframes point{50%{transform:translateY(-10px)}}
@@ -236,6 +236,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="town.js"></script>
 <script src="towers.js"></script>
 <script src="props.js"></script>
+<script src="powerlook.js"></script>
 <script src="reel.js"></script>
 <script src="sound.js"></script>
 <script src="voice.js"></script>
@@ -258,6 +259,10 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 <script src="saying.js"></script><script src="weight.js"></script>
 <script src="clear.js"></script>
 <script src="smooth.js"></script>
+<script src="life.js"></script>
+<script src="life-temple.js"></script>
+<script src="life-snow.js"></script>
+<script src="life-wood.js"></script>
 <script src="cover.js"></script>
 <script src="game.js"></script>
 <script src="screen.js"></script>

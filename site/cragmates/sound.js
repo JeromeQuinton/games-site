@@ -292,12 +292,19 @@ function recorded() {
   return true;
 }
 function schedule() {
-  if (!ac || ac.state !== 'running') return; if (on && warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { strained(); look(); breathe(); chosen(); } catch (e) { oops(e); } let reel = false; if (root.Reels) try { reel = recorded(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; } if (reel) return;
+  if (!ac || ac.state !== 'running') return; if (on) prepare(); try { strained(); look(); breathe(); chosen(); } catch (e) { oops(e); } let reel = false; if (root.Reels) try { reel = recorded(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; } if (reel) return;
   if (feast) { feastPlay(); if (feast) return; }
   if (next < ac.currentTime) next = ac.currentTime + .06; while (next < ac.currentTime + .2) { if (level) { volume = bandNow().mix || 1; try { play16(next); } catch (e) { oops(e); } volume = 1; n++; } next += S16; }
 }
 // Carve what this land needs a piece at a time, so the first bar never stutters.
-let warm = [];
+let warm = [], spare = null, turn = 0;
+// Notes the game's sounds use now and then. Made one at a time once the band's are done, so hardly any is made in the middle of a fight.
+const SPARE = { squeeze: [44, 88], hum: [44, 76], bell: [48, 104], kalimba: [52, 100], horn: [68, 84], pluck: [56, 100], box: [68, 104], xylo: [48, 104], marimba: [44, 100], flute: [60, 88], bow: [56, 72], sleigh: [60, 60], stomp: [60, 60], tock: [60, 60], snap: [60, 60], brush: [60, 60], shake: [60, 60] };
+function prepare() {
+  if (warm.length) { const [k, m] = warm.shift(); buffer(k, m); return; } if (++turn % 3) return;
+  if (!spare) { spare = []; for (const k in SPARE) for (let m = SPARE[k][0]; m <= SPARE[k][1]; m += 4) spare.push([k, m]); }
+  while (spare.length) { const [k, m] = spare.shift(); if (!made[k + base(k, m)]) { buffer(k, m); return; } }
+}
 function ready(list) {
   warm = []; const add = (i, a, b) => { if (i) for (let m = a; m <= b; m += 4) warm.push([i, m]); };
   list.forEach((k, first) => { const B = BAND[k]; if (B.answer) add(B.answer[0], 72, 88); add(B.pad, 48, 64); add('bass', 36, 52); add(B.arp[0], B.low ? 44 : 56, B.low ? 64 : 76); add(B.calm || B.lead[0], 64, 84); if (!first) for (const i of ['stomp', 'tock', 'log', 'block', 'snap', 'skin']) add(i, 60, 60); for (const d of [B.beat, B.more, B.full]) for (const i in d) add(i, 60, 60); for (const i of B.lead) add(i, 64, 88); add(B.second, 56, 80); if (MOTIF[k]) add(MOTIF[k].k, MOTIF[k].mid - 8, MOTIF[k].mid + 8); });
