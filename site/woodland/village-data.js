@@ -147,6 +147,9 @@ const MARKS = [
   { flag: 'auction', is: 'story', id: 'guest-story', name: 'Somebody small', line: 'Asleep in the kettle cupboard. They’ve asked for the pudding story twice.', x: 0.735, y: 0.625 },
   { flag: 'auction', is: 'coat', id: 'guest-coat', name: 'Somebody small', line: 'Asleep in the kettle cupboard, under Kit’s only coat.', x: 0.735, y: 0.625 }];
 // One blank line on the inn sign fills in for each finished chapter.
+// Tabs that arrive after chapter one, one a homecoming at each place, and the line each opens with the first time. The Deep Wood's page already says what it is.
+const TABS = { board: ['deep', 'wanted', 'fair'], inn: ['guide', 'paint', 'wall'] };
+const TAB_SAYS = { jobs: 'Small favours. Bring what they ask for and they pay in buttons.', deep: '', wanted: 'Troublemakers on roads you know. Catch one for something rare.', fair: 'Silly games, any day you like. There’s nothing to lose.', guide: 'Everybody you’ve met on the road, and how to calm them.', paint: 'Do up the inn, and stand things outside it.', wall: 'Keepsakes, trophies and memories, all on one wall.' };
 const NAMES = ['Nettlecombe', 'Sallowmere', 'Cobbleash', 'Hartsease'];
 const TROPHY = { stag: 'Old Brambleback', starter: 'The Sourdough Starter', bell: 'The Bell Barge', engine: 'The Orchard Engine', root: 'The Wilder-Root' };
 const LINES = {
@@ -242,5 +245,5 @@ const KNIGHT = { after: 6, x: .632, y: .606, s: 36, name: 'Prickle has sat down'
 // The practice yard stands here from the first visit, clear of every path.
 const YARD = { x: .795, y: .655 };
 const WAYS = ['ab', 'bc', 'cp', 'pq', 'qd', 'de', 'ef', 'qh', 'hi', 'ij', 'in', 'hj', 'bl', 'lk', 'km', 'mn'];
-root.VillageData = { KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, NAMES, TROPHY };
+root.VillageData = { KNIGHT, YARD, HOMES, EVENINGS, CHATS, CALMED, SPOTS, WAYS, BOOST, ITEMS, SEEDS, LOTS, OPENED, DISHES, FISH, ERRANDS, UPGRADES, GREEN, ORNAMENTS, COATS, FURNISH, PAINT, WARMTH, CREATURES, LEGENDS, TRADES, ROUTES, LINES, TALKS, MARKS, NAMES, TROPHY, TABS, TAB_SAYS };
 })(globalThis);

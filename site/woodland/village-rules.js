@@ -194,6 +194,15 @@ function snapshot(save, p) {
 }
 // The first two homecomings are kept short. Whatever is not useful yet waits, undrawn, and is told on the third, or the fourth.
 const young = (save, n = 3) => (save.outings || 0) > 0 && save.outings < n && (save.heroes || []).length < 5;
+// village.tabs: { at: the outing a tab last arrived on, got: tabs that have arrived, seen: tabs opened }. A game that was past the first homecomings before this existed is marked all, and keeps every tab for good.
+function arrive(save, ready) {
+  const v = own(save), n = save.outings || 0, few = young(save, 4); if (!v.tabs) { if (!n) return; v.tabs = few ? { at: n, got: [], seen: [] } : { all: true }; }
+  const t = v.tabs; if (t.all || few || n <= t.at) return; const owed = n - Math.max(t.at, 3); t.at = n; for (const k in D.TABS) t.got.push(...D.TABS[k].filter(x => !t.got.includes(x) && (ready[k] || []).includes(x)).slice(0, owed));
+}
+const hasTab = (save, id) => { const t = own(save).tabs; return !t || !!t.all || t.got.includes(id) || !Object.values(D.TABS).flat().includes(id); };
+const newTab = (save, id) => { const t = own(save).tabs; return !!t && !t.all && !t.seen.includes(id) && id in D.TAB_SAYS; };
+// Opened: it has arrived, whichever way the player came. Gives the line to show, the first time only.
+function openTab(save, id) { if (!newTab(save, id)) return ''; const t = own(save).tabs; t.seen.push(id); if (!t.got.includes(id)) t.got.push(id); return D.TAB_SAYS[id]; }
 const WAITS = { homes: 3, marks: 3, orns: 3, dares: 3, pages: 4, warm: 4 };
 const before = (save, p) => own(save).shown || { ...snapshot(save, p), lots: { inn: 'open', board: 'open' }, homes: [] };
 // What is there already but has not been told yet: ids of buildings and keepsakes, and of houses with home- in front.
@@ -275,5 +284,5 @@ const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.h
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+root.VillageRules = { arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);
