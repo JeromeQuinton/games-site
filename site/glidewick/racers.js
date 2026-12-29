@@ -74,10 +74,10 @@ function watch(q, S) {
   if (q.id === 'hush') return flee(q, S); if (q.over) return ''; const { run } = q; if (q.id !== 'brisk') { const i = Math.min(run.at.length - 1, Math.floor(S.t * 10)), k = q.id === 'mallow' ? 2 : 3, was = q.me - q.them; q.me = S[k === 2 ? 'motes' : 'sweet']; q.them = S.mode === 'done' ? run.at[run.at.length - 1][k] : run.at[i][k]; if (S.mode === 'done') q.over = true; const now = q.me - q.them; return S.t > 6 && was <= 0 && now > 0 ? 'ahead' : S.t > 6 && was > 0 && now < 0 ? 'behind' : ''; }
   let out = ''; while (q.leg < run.posts.length && S.x >= run.posts[q.leg]) { const his = (run.pass[q.leg] - (q.leg ? run.pass[q.leg - 1] : 0)) * q.slow, mine = S.t - q.from; if (mine < his) { q.me++; out = 'won'; } else { q.them++; out = 'lost'; } q.from = S.t; q.leg++; } if (S.mode === 'done' || q.leg >= run.posts.length) q.over = true; return out;
 }
-// Where to draw them now: [x, y, moving up or down, still].
+// Where to draw them now: [x, y, moving up or down, still, how fast along].
 function where(q, t) {
   if (q.id === 'hush') return q.over ? null : [q.hx, q.hy, 0, false];
-  const { run } = q, L = q.leg ? run.pass[q.leg - 1] : 0, end = run.pass[Math.min(q.leg, run.pass.length - 1)], T = q.id === 'brisk' ? Math.min(end, L + (t - q.from) / q.slow) : t, f = T * 10, i = Math.floor(f), a = run.at[i], b = run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], q.id === 'brisk' && T >= end];
+  const { run } = q, L = q.leg ? run.pass[q.leg - 1] : 0, end = run.pass[Math.min(q.leg, run.pass.length - 1)], T = q.id === 'brisk' ? Math.min(end, L + (t - q.from) / q.slow) : t, f = T * 10, i = Math.floor(f), a = run.at[i], b = run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], q.id === 'brisk' && T >= end, (b[0] - a[0]) * 10];
 }
 const ok = q => q.over && q.me > q.them, face = q => q.id === 'hush' ? q.them ? 'Caught' : q.me ? 'Away' : `${q.gap.toFixed(1)}s ahead` : `${q.me} : ${q.them}`, share = q => q.id === 'hush' ? Math.min(1, q.gap / 4) : q.me + q.them ? q.me / (q.me + q.them) : .5;
 // Small things that tell them apart at a glance, in the courier's own space.

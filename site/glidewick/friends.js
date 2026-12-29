@@ -29,7 +29,7 @@ function race(q, C, cols) {
 }
 const secs = t => t.toFixed(1) + 's', at = (q, x) => { if (!q.same) return lim(x / q.end, 0, 1) * q.time; let a = 0, b = q.tx.length - 1; if (x >= q.tx[b]) return q.time; while (b - a > 1) { const m = a + b >> 1; if (q.tx[m] < x) a = m; else b = m; } const w = q.tx[b] - q.tx[a]; return (a + (w > .01 ? lim((x - q.tx[a]) / w, 0, 1) : 0)) / 10; };
 function watch(q, S, C) { if (q.over) return ''; q.end = C.end; if (S.mode === 'done') { q.over = true; q.gap = S.t - q.time; q.me = q.gap < 0 ? 1 : 0; q.them = q.gap < 0 ? 0 : 1; return ''; } if (S.mode !== 'run') return ''; q.gap = S.t - at(q, S.x); if (S.t < 2.5) return ''; const now = q.gap < -.12 ? 1 : q.gap > .12 ? -1 : q.lead, was = q.lead; q.lead = now; return now === was ? '' : now > 0 ? 'ahead' : was ? 'behind' : ''; }
-const where = (q, t) => { if (!q.same) return null; const f = t * 10, i = Math.floor(f), a = q.run.at[i], b = q.run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], false]; };
+const where = (q, t) => { if (!q.same) return null; const f = t * 10, i = Math.floor(f), a = q.run.at[i], b = q.run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], false, (b[0] - a[0]) * 10]; };
 const face = q => `${q.r.name} ${q.gap <= 0 ? 'is ' + Math.abs(q.gap).toFixed(1) + 's behind' : 'leads by ' + q.gap.toFixed(1) + 's'}`, share = q => lim(.5 - q.gap / 8, 0, 1);
 
 // --- Progress, moved from one phone or place to another ---
@@ -44,6 +44,7 @@ function join(a, b, L) {
   for (const k of ['wicks', 'raced', 'trips']) for (const id of ids({}, b[k])) out[k][id] = num(out[k][id]) | num(b[k][id]); for (const k of ['jobs', 'dares', 'moves', 'lamps', 'taught']) for (const id of ids({}, b[k])) out[k][id] = Math.max(num(+out[k][id]), num(+b[k][id]));
   for (const id of ids({}, b.kept)) { const q = b.kept[id], p = out.kept[id] || []; if (Array.isArray(q)) out.kept[id] = [!!(p[0] || q[0]), !!(p[1] || q[1])]; }
   for (const k of ['own', 'cards', 'maren', 'sky', 'trails', 'pods', 'opens']) if (Array.isArray(b[k]) && (out[k] = out[k] || [])) for (const v of b[k]) if (typeof v === 'string' && /^[\w-]{1,24}$/.test(v) && !out[k].includes(v)) out[k].push(v); if (Array.isArray(b.scarves)) for (const v of b.scarves) if (Number.isInteger(v) && !out.scarves.includes(v)) out.scarves.push(v);
+  { const ok = /^[a-z][\w-]{0,24}$/, t = obj(b.album); for (const id in t) if (ok.test(id) && typeof t[id] === 'string' && /^1[\w-]{20,158}$/.test(t[id])) { out.album = obj(out.album); if (!out.album[id]) out.album[id] = t[id]; } }
   if (Array.isArray(b.chase) && num(b.chase[0]) > num(obj(out).chase && out.chase[0])) out.chase = [lim(Math.round(num(b.chase[0])), 0, 4), 0]; for (const k of ['sparks', 'sweet', 'met', 'seen', 'opensN']) out[k] = Math.max(num(out[k]), num(b[k])); return out;
 }
 // Put text where a message can be written, by whichever way this place allows. True if it is known to have worked.

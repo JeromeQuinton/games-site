@@ -18,7 +18,8 @@ const TRAILS = [
   { id: 'cogs', name: 'Loose cogs', text: 'Nobody at Thunderworks has missed them yet', region: 2, marks: 3 },
   { id: 'engine', name: 'Storm engine', text: 'Great wheels, and the lightning that turns them', region: 2, marks: 18 },
   { id: 'fireflies', name: 'Firefly lane', text: 'They come out because it is quiet', region: 3, marks: 3 },
-  { id: 'lastsong', name: 'The last song', text: 'Rings of sound under a sky of light', region: 3, marks: 18 }
+  { id: 'lastsong', name: 'The last song', text: 'Rings of sound under a sky of light', region: 3, marks: 18 },
+  { id: 'stamps', name: 'Loose stamps', text: 'They come unstuck when you hurry', cards: 24 }
 ];
 const LAMPS = [
   { id: 'pod', name: 'Lantern pod', text: 'Picked ripe, and lit', cost: 0 },
@@ -29,7 +30,8 @@ const LAMPS = [
   { id: 'acorn', name: 'Acorn lamp', text: 'Carved in Sunleaf', region: 0, marks: 7 },
   { id: 'prism', name: 'Window lamp', text: 'Leaded glass from the Pass', region: 1, marks: 7 },
   { id: 'bulb', name: 'Thunder bulb', text: 'A little storm, kept warm', region: 2, marks: 7 },
-  { id: 'glowcap', name: 'Glowcap', text: 'Grows only where it is quiet', region: 3, marks: 7 }
+  { id: 'glowcap', name: 'Glowcap', text: 'Grows only where it is quiet', region: 3, marks: 7 },
+  { id: 'postbox', name: 'Letterbox lamp', text: 'Post goes in, light comes out', cards: 10 }
 ];
 // A number from 0 to 1 that is always the same for the same place, so nothing jumps about.
 const rnd = (k, n = 0) => { const v = Math.sin(k * 127.1 + n * 311.7 + 4.1) * 43758.5453; return v - Math.floor(v); };
@@ -84,6 +86,14 @@ pic('steam', 1, g => { g.globalAlpha = .8; for (const [x, y, r] of [[-.35, .12, 
 // Silent Reach. The light is mint, never gold, so nobody mistakes one for a mote.
 const fly = (n, c, d) => pic(n, 1.1, g => { for (const [r, l] of [[-2.35, .5], [-1.7, .56]]) { g.save(); g.translate(.2, -.14); g.rotate(r); cut(g, g => { g.moveTo(0, 0); g.quadraticCurveTo(l * .8, -.26, l, 0); g.quadraticCurveTo(l * .8, .26, 0, 0); }, 'rgba(226,240,255,.92)', .1, d); g.restore(); } cut(g, g => g.ellipse(.4, -.02, .2, .19, 0, 0, TAU), '#3a2f78', .1, '#ffffff'); cut(g, g => g.ellipse(-.18, .1, .54, .36, .16, 0, TAU), c, .16, d); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-.3, .08, .27, .18, .16, 0, TAU); g.fill(); });
 fly('fly0', '#8dffb0', '#12805c'); fly('fly1', '#8ff2ff', '#1c6fae');
+// Postage stamps: a toothed edge, a coloured ground and one tiny picture. The last is the gummed back, seen as they turn over.
+const teeth = g => { const X = .74, Y = .9, side = (x, y, dx, dy, n) => { const L = Math.hypot(X * 2 * dx, Y * 2 * dy), s = L / n, a = Math.atan2(dy, dx); for (let i = 0; i < n; i++) { const m = (i + .5) * s; g.lineTo(x + dx * (m - .085), y + dy * (m - .085)); g.arc(x + dx * m, y + dy * m, .085, a + Math.PI, a, true); } g.lineTo(x + dx * L, y + dy * L); }; g.moveTo(-X, -Y); side(-X, -Y, 1, 0, 5); side(X, -Y, 0, 1, 6); side(X, Y, -1, 0, 5); side(-X, Y, 0, -1, 6); g.closePath(); };
+const stamp = (n, c, d, f) => pic(n, 1.05, g => { cut(g, teeth, CREAM, .1, '#1c183670'); g.fillStyle = c; g.beginPath(); g.rect(-.55, -.71, 1.1, 1.42); g.fill(); g.save(); g.beginPath(); g.rect(-.55, -.71, 1.1, 1.42); g.clip(); g.fillStyle = d; f(g); g.restore(); });
+stamp('stamp0', '#ff5a4f', '#c9333f', g => { g.beginPath(); g.moveTo(-.6, .3); g.quadraticCurveTo(-.1, .05, .6, .42); g.lineTo(.6, .8); g.lineTo(-.6, .8); g.fill(); g.strokeStyle = LIGHT; g.lineWidth = .1; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2; g.moveTo(Math.cos(a) * .36, Math.sin(a) * .36 - .12); g.lineTo(Math.cos(a) * .47, Math.sin(a) * .47 - .12); } g.stroke(); disc(g, 0, -.12, .26, LIGHT); });
+stamp('stamp1', '#bff0cf', '#8ed9b0', g => { g.fillRect(-.6, .38, 1.2, .4); g.save(); g.rotate(-.95); g.scale(.66, .66); g.beginPath(); broad(g); g.fillStyle = '#1d8a4c'; g.fill(); vein(g, '#d8ffc0'); g.restore(); });
+stamp('stamp2', '#5b3fc8', '#40289c', g => { g.fillRect(-.6, .42, 1.2, .4); disc(g, 0, .06, .47, '#7d62e8'); g.strokeStyle = '#8ff0b0'; g.lineWidth = .1; g.beginPath(); g.moveTo(0, -.3); g.quadraticCurveTo(.02, -.5, .22, -.54); g.stroke(); g.fillStyle = LIGHT; g.beginPath(); g.moveTo(0, -.4); g.bezierCurveTo(.5, -.1, .42, .46, 0, .46); g.bezierCurveTo(-.42, .46, -.5, -.1, 0, -.4); g.fill(); g.fillStyle = CREAM; g.beginPath(); g.ellipse(0, .16, .15, .2, 0, 0, TAU); g.fill(); });
+stamp('stamp3', '#2f7be8', '#1d57b8', g => { g.beginPath(); g.moveTo(-.6, .2); g.lineTo(.6, .5); g.lineTo(.6, .8); g.lineTo(-.6, .8); g.fill(); g.fillStyle = CREAM; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? .19 : .44; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); });
+pic('stampback', 1.05, g => { cut(g, teeth, '#f3dfb4', .1, '#1c183670'); g.fillStyle = '#e6c98e'; g.beginPath(); g.roundRect(-.5, -.66, 1, 1.32, .1); g.fill(); });
 
 // ---- where the courier has been. Fixed work space, filled afresh each frame.
 const PX = new Float64Array(96), PY = new Float64Array(96), PD = new Float64Array(96); let PN = 0, LEN = 0;
@@ -188,6 +198,11 @@ const DRAW = {
     if (lv) { posts(3.6, 4 / n); g.lineWidth = .1; g.strokeStyle = '#c9f7ff'; for (let i = 0; i < KN; i++) { const d = KD[i], r = .3 + d * .2; g.globalAlpha = SEEN[lv] * fade(d) * .55 * born(d); g.beginPath(); g.ellipse(Math.min(KX[i], LIM - r * .5), KY[i], r * .5, r, 0, 0, TAU); g.stroke(); } }
     posts([1.9, 1.5, 1.22, 1][lv] * n, 13 / n | 0); for (let i = 0; i < KN; i++) { const k = KK[i], d = KD[i], r = rnd(k), w = o.calm ? 0 : t * (.8 + r * .9), x = Math.min(LIM - .7, KX[i] + Math.sin(w + k * 2.2) * .4), y = KY[i] + (rnd(k, 1) - .5) * (1.9 + lv * .35) + Math.sin(w * 1.7 + k) * .38, lit = o.calm ? .8 : .55 + .45 * Math.sin(t * 2.2 + k * 1.9), s = (.62 + r * .22) * born(d) * (.95 + lv * .08), a = SEEN[lv] * fade(d), c = r < .7; halo(g, x - .1, y, 1 + lit * .6, c ? '#5dff9a' : '#6fe9ff', a * (.35 + lit * .4)); put(g, c ? 'fly0' : 'fly1', x, y, s, s, o.calm ? 0 : Math.cos(w + k * 2.2) * .3, a + .08); }
   },
+  // They leave in a neat row, as if off a sheet, then work loose and turn over and over, face and gummed back.
+  stamps(g, o, lv, t, n) {
+    posts([1.7, 1.35, 1.12, .95][lv] * n, 17 / n | 0); for (let i = KN - 1; i >= 0; i--) { const k = KK[i], d = KD[i], r = rnd(k), loose = cl(d * .3, 0, 1), s = (.6 + r * .2) * born(d) * (.88 + lv * .08), turn = o.calm ? r * .9 : r * 6 + t * (1.5 + rnd(k, 3) * 1.3), flat = 1 - loose + loose * (.3 + .7 * Math.cos(turn)), face = Math.abs(flat), y = KY[i] + (rnd(k, 1) - .5) * loose * (1.7 + d * .11) + d * .04 + (o.calm ? 0 : Math.sin(t * 2.1 + k * 1.9) * .2 * loose);
+      put(g, flat < 0 ? 'stampback' : 'stamp' + ((k % 4 + 4) % 4), KX[i], y, s * (.16 + .84 * face), s, (r - .5) * (.3 + loose * 1.5) + (o.calm ? 0 : Math.sin(t * 1.4 + k) * .5 * loose), SEEN[lv] * fade(d) + .04); }
+  },
   lastsong(g, o, lv, t, n) {
     // A curtain of cold light hung from the road the courier took.
     if (sample(.4, LEN / 23 * n, 25)) { const H = [.9, 1.5, 2.2, 2.9][lv], q = o.calm ? 0 : t; for (let j = 0; j < (n > 1 ? 1 : 2); j++) { const hang = i => H * (j ? .62 : 1) * born(SD[i], 0, 4) * Math.min(1, (LEN - SD[i]) * .28) * (.74 + .26 * Math.sin(SX[i] * (1.5 + j) + q * 1.3 + j * 2)); g.beginPath(); for (let i = 0; i < SN; i++) { const x = SX[i], y = SY[i] + .25 + Math.sin(SX[i] * .8 + q + j) * .2; i ? g.lineTo(x, y) : g.moveTo(x, y); } for (let i = SN - 1; i >= 0; i--) g.lineTo(SX[i] - .3, SY[i] - hang(i)); g.closePath(); g.fillStyle = along(g, j ? [[0, '#8dffd000'], [.12, '#8dffd0'], [.55, '#7fc8ff'], [1, '#a58bff00']] : [[0, '#6fe9ff00'], [.12, '#5fdcff'], [.5, '#8a6bff'], [1, '#ff7fe000']]); g.globalAlpha = SEEN[lv] * (j ? .8 : .72); g.fill(); }
@@ -215,6 +230,7 @@ pic('l-acorn', 1.7, g => { cut(g, g => { g.moveTo(-.92, -.3); g.bezierCurveTo(-.
 pic('l-prism', 1.7, g => { g.strokeStyle = INK; g.lineWidth = .14; g.beginPath(); g.arc(0, -1.28, .2, 0, TAU); g.stroke(); const P = [[0, -1.12], [.98, -.5], [.8, .82], [0, 1.22], [-.8, .82], [-.98, -.5]]; poly(g, P, LIGHT); poly(g, [P[0], P[1], [0, -.3]], '#ff7fb0'); poly(g, [P[0], P[5], [0, -.3]], '#5fdcee'); poly(g, [P[2], P[3], [0, .6]], '#4fd6a0'); poly(g, [P[4], P[3], [0, .6]], '#9a7dff'); poly(g, [[0, -.78], [.6, .1], [0, .92], [-.6, .1]], CREAM); g.strokeStyle = INK; g.lineWidth = .17; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); g.strokeStyle = EDGE; g.lineWidth = .09; g.beginPath(); g.moveTo(0, -.78); g.lineTo(.6, .1); g.lineTo(0, .92); g.lineTo(-.6, .1); g.closePath(); g.stroke(); });
 pic('l-bulb', 1.7, g => { cut(g, g => { g.arc(0, -.38, 1.02, 2.2, .94); g.bezierCurveTo(.46, .62, .42, .7, .42, .82); g.lineTo(-.42, .82); g.bezierCurveTo(-.42, .7, -.46, .62, -.6, .44); }, '#ffe887', .2, INK); disc(g, 0, -.38, .72, CREAM); g.strokeStyle = WARM; g.lineWidth = .26; g.lineJoin = 'round'; g.beginPath(); g.moveTo(.2, -.96); g.lineTo(-.22, -.34); g.lineTo(.22, -.34); g.lineTo(-.14, .3); g.stroke(); g.fillStyle = '#6fb6d8'; g.strokeStyle = INK; g.lineWidth = .12; g.beginPath(); g.roundRect(-.48, .74, .96, .6, .12); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-.46, 1.04); g.lineTo(.46, .98); g.stroke(); });
 pic('l-glowcap', 1.7, g => { cut(g, g => { g.moveTo(-.34, 0); g.quadraticCurveTo(-.24, .7, -.5, 1.22); g.quadraticCurveTo(0, 1.42, .5, 1.22); g.quadraticCurveTo(.24, .7, .34, 0); g.closePath(); }, CREAM, .18, EDGE); cut(g, g => { g.moveTo(-1.28, .1); g.bezierCurveTo(-1.2, -1.55, 1.2, -1.55, 1.28, .1); g.quadraticCurveTo(0, .46, -1.28, .1); }, LIGHT, .22, EDGE); g.fillStyle = CREAM; g.beginPath(); g.ellipse(-.1, .1, .82, .17, 0, 0, TAU); g.fill(); g.fillStyle = WARM; for (const [x, y, r] of [[-.62, -.42, .2], [.05, -.76, .24], [.68, -.38, .19]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } g.strokeStyle = '#fffdf0'; g.lineWidth = .12; g.beginPath(); g.arc(0, .05, 1, 3.7, 4.3); g.stroke(); });
+pic('l-postbox', 1.7, g => { g.strokeStyle = INK; g.lineWidth = .14; g.beginPath(); g.arc(0, -1.34, .22, 0, TAU); g.stroke(); cut(g, g => g.roundRect(-.98, 1, 1.96, .42, .14), '#ff5a4f', .2, EDGE); cut(g, g => g.roundRect(-.82, -.62, 1.64, 1.72, .12), LIGHT, .22, EDGE); g.fillStyle = WARM; g.beginPath(); g.rect(-.71, .92, 1.42, .1); g.fill(); g.fillStyle = WARM; g.beginPath(); g.ellipse(0, .42, .54, .5, 0, 0, TAU); g.fill(); heart(g, 0, .52, .36); cut(g, g => { g.moveTo(-1.06, -.5); g.bezierCurveTo(-1.02, -1.42, 1.02, -1.42, 1.06, -.5); g.closePath(); }, '#ff5a4f', .2, EDGE); g.strokeStyle = '#ffb3a0'; g.lineWidth = .11; g.beginPath(); g.moveTo(-.7, -.74); g.quadraticCurveTo(-.52, -.98, -.2, -1.04); g.stroke(); cut(g, g => g.roundRect(-.52, -.38, 1.04, .26, .1), CREAM, .2, INK); });
 // part: 0 the whole light, 1 only its glow, 2 only the lamp. A trail goes between the two, so that six glows cannot wash it out.
 function lamp(g, id, x, y, r, time, part = 0) {
   if (part === 1) { if (A()) A().halo(g, x, y, r * 4.2, LIGHT, .75); return; }
@@ -223,7 +239,7 @@ function lamp(g, id, x, y, r, time, part = 0) {
 }
 
 // ---- shop pictures. Square buttons get a bold little arrangement; anything wide gets the real thing.
-const ICON = { petals: ['petal2', 'blossom', 'petal0'], leaves: ['leaf1', 'leaf0', 'leaf2'], panes: ['pane1', 'pane0', 'pane3'], cogs: ['cog1', 'cog0', 'cog2'], bubbles: ['bubble', 'bubble', 'bubble'], fireflies: ['fly1', 'fly0', 'fly0'] };
+const ICON = { petals: ['petal2', 'blossom', 'petal0'], leaves: ['leaf1', 'leaf0', 'leaf2'], panes: ['pane1', 'pane0', 'pane3'], cogs: ['cog1', 'cog0', 'cog2'], bubbles: ['bubble', 'bubble', 'bubble'], fireflies: ['fly1', 'fly0', 'fly0'], stamps: ['stamp1', 'stamp2', 'stamp0'] };
 const demo = Array.from({ length: 90 }, () => [0, 0]), SCARF = ['#ff4b4b', '#ffd84f'];
 function show(canvas, kind, id, time = 0, cols) {
   const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height, m = Math.min(W, H), c = cols || SCARF; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.save(); g.translate(W / 2, H / 2);

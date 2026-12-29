@@ -8,7 +8,7 @@ root.GiantChase.add('lode', { giant: 'hand', region: 2, from: 601, to: 856, v: 1
 if (!root.document) return;
 
 // ---- pictures. Inside the drawing the road is at y = 0 and the leading fingertip reaches x = 0.
-const A = root.Art, { disc, CREAM, INK } = A, { shine: halo, sight } = root.GiantChase, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
+const A = root.Art, { disc, CREAM, INK } = A, { shine: halo, sight, reach: closing, few } = root.GiantChase, TAU = Math.PI * 2, clamp = root.Core.clamp, mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
 const COPPER = '#e0703a', LIT = '#ffb27a', SHADE = '#a8431f', FAR = '#7d3230', FARLIT = '#a84d3c', BRASS = '#ffb52e', GOLD = '#ffe08a', TEAL = '#2fa39a', DEEP = '#1d6f78', EMBER = '#ffd23f', LIVE = '#7df9ff';
 const path = (g, P) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); }, line = (g, P, c, w) => { g.strokeStyle = c; g.lineWidth = w; path(g, P); g.stroke(); };
 const rivet = (g, x, y, r = .34) => { disc(g, x, y + .1, r + .12, SHADE); disc(g, x, y, r, GOLD); };
@@ -65,27 +65,42 @@ function thumb(g, time, u) {
   key(g, -3.2, -10.4, 2.7, 9 * u - 5 * u * u, .5 * slow);
 }
 
-let act = null; // the finish: where it was last put, and how far through it is
+const UP = .4, SPOT = 905; let act = null; // the finish: where it was last put, and how far through it is
+// Nearly got you: finger and thumb come together with a snap, always just short of your scarf. Gives each tip's place and how long since the last snap.
+const pinch = (time, close) => { const r = closing(close), q = (time * 1.5) % 1, shut = q < .3 ? ease(q / .3) : 1 - ease(clamp((q - .42) / .58, 0, 1)), x = Math.min(3.4, 1.6 + (1 - close) * 14 - 2.4); return { r, q, x, y: -7, top: [x, -7 - 3.4 * (1 - shut)], low: [x - .4, -6 + 3 * (1 - shut)] }; };
 function draw(g, x, y, tilt, time, front, close) {
   const u = act && act.x === x && act.y === y ? act.u : -1, lite = root.Feel && root.Feel.lite; g.save(); g.translate(x, y); g.lineJoin = g.lineCap = 'round';
-  if (u >= .46) { if (!front) { g.scale(.66, .66); thumb(g, time, (u - .46) / .54); } g.restore(); return; }
+  if (u >= UP) { if (!front) { g.scale(.72, .72); thumb(g, time, (u - UP) / (1 - UP)); } g.restore(); return; }
   g.rotate(tilt); g.translate(0, NOSE); g.scale(.77, .77); const run = u < 0, w = time * BEAT * TAU, body = () => { if (run) { g.translate(-14, -9 + Math.sin(w + .6) * .75); g.rotate(Math.sin(w - .5) * .055); g.translate(14, 9); } };
   // The body rocks, the fingertips stay where they are planted.
   const rock = K => { if (!run) return K; const a = Math.sin(w - .5) * .055, X = K[0] + 14, Y = K[1] + 9; return [X * Math.cos(a) - Y * Math.sin(a) - 14, X * Math.sin(a) + Y * Math.cos(a) - 9 + Math.sin(w + .6) * .75]; };
-  const at = (f, i) => run ? tip(f, time) : reach(f, i, time, u);
+  const nip = pinch(time, close), to = (T, q) => nip.r ? [mix(T[0], q[0], nip.r), mix(T[1], q[1], nip.r), nip.r > .4 ? -1 : T[2]] : T, at = (f, i) => !run ? reach(f, i, time, u) : i === 0 ? to(tip(f, time), nip.low) : i === 3 ? to(tip(f, time), nip.top) : tip(f, time);
   if (!front) { FINGERS.forEach((f, i) => { if (f.far) finger(g, rock(f.k), at(f, i), f.a, f.b, f.w, 1); }); g.save(); body(); g.translate(-2, 0); hand(g, time, close); g.restore(); g.restore(); return; }
   for (const i of [2, 1, 0]) { const f = FINGERS[i], T = at(f, i); finger(g, rock(f.k), T, f.a, f.b, f.w); g.save(); body(); knuckle(g, f); g.restore();
     // Iron on lodestone: a ring of blue light where each finger lands, and sparks off the back of it.
     if (run && T[2] >= 0) { const q = T[2]; g.globalAlpha = 1 - q; g.strokeStyle = LIVE; g.lineWidth = .4; g.beginPath(); g.ellipse(T[0], .1, 1.6 + q * 3.4, .5 + q * .7, 0, 0, TAU); g.stroke(); for (let k = 0; k < (lite ? 3 : 7); k++) { const s = 1.2 + (k * .37 % 1) * 1.6, sx = T[0] - q * 5 * s, sy = -q * (2 + k % 4 * 2.2) + q * q * 5; line(g, [[sx, sy], [sx + 1.1 * (1 - q), sy + .5 * (1 - q)]], k % 2 ? EMBER : CREAM, .34); } g.globalAlpha = 1; } }
+  if (run && !(root.Feel && root.Feel.calm) && nip.r > .3 && nip.q > .28 && nip.q < .55) { const v = (nip.q - .28) / .27; g.globalAlpha = nip.r * (1 - v); for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + .3, d = 1 + v * 2.4; line(g, [[nip.x + Math.cos(a) * d, nip.y + Math.sin(a) * d], [nip.x + Math.cos(a) * (d + 1.2), nip.y + Math.sin(a) * (d + 1.2)]], k % 2 ? CREAM : EMBER, .4); } g.globalAlpha = 1; }
   g.restore();
 }
 // After your last leap it jumps too, fingers out, falls short, and drops into the cloud. Then one great thumb comes up: well played.
 function exit(u, x0, y0, C) {
   let x, y, tilt; const G = root.GiantChase;
-  if (u < .46) { const v = u / .46; x = mix(x0, 875, v); y = y0 - Math.sin(clamp(v * 1.3, 0, 1) * Math.PI) * 5 + Math.pow(Math.max(0, v - .45), 2) * 190; tilt = mix(-.22, .5, ease(v)); if (v < .15) tilt *= v / .15; }
-  else { const v = (u - .46) / .54, up = clamp(v / .28, 0, 1), k = 1 - Math.pow(1 - up, 3) * Math.cos(up * 5); x = 894; y = G.level(C, 896) + 3 + (1 - k) * 26 + Math.max(0, v - .8) * 30; tilt = 0; }
+  if (u < UP) { const v = u / UP; x = mix(x0, 868, v); y = y0 - Math.sin(clamp(v * 1.3, 0, 1) * Math.PI) * 5 + Math.pow(Math.max(0, v - .45), 2) * 190; tilt = mix(-.22, .5, ease(v)); if (v < .15) tilt *= v / .15; }
+  else { const v = (u - UP) / (1 - UP), up = clamp(v / .2, 0, 1), k = 1 - Math.pow(1 - up, 3) * Math.cos(up * 5); x = SPOT; y = G.level(C, SPOT) + 3 + (1 - k) * 26 + Math.max(0, v - .8) * 30; tilt = 0; }
   return [x, y, tilt];
 }
+// The tall plants where the thumb comes up lie down for it, so nothing stands in front. Plants are only for looks.
+const clear = (C, u) => { const k = 1 - soft((u - UP + .1) / .12); for (const p of C.pieces) if (p.spots && p.x1 > SPOT - 14 && p.x0 < SPOT + 10) for (const s of p.spots) if (s.back && s.x > SPOT - 14 && s.x < SPOT + 10) { s.full = s.full || s.s; s.s = s.full * k; } };
+// Got away without a bump: the thumb throws a shower of brass stars.
+function win(g, S, C, u, x, y, time) { const n = few(10, 24); for (let i = 0; i < n; i++) { const v = (u - UP - .06 - i % 3 * .05) / .3; if (v <= 0 || v >= 1) continue; const a = -Math.PI * (.08 + .84 * (i * .618 % 1)), d = (9 + i % 4 * 3) * (1 - Math.pow(1 - v, 2)), px = x + Math.cos(a) * d, py = y - 16 + Math.sin(a) * d + v * v * 9; g.save(); g.globalAlpha = Math.min(1, (1 - v) * 2.5); g.translate(px, py); g.rotate(time * 3 + i); g.fillStyle = [GOLD, EMBER, CREAM, LIVE][i % 4]; g.beginPath(); for (let k = 0; k < 10; k++) { const b = k * TAU / 10, r = k % 2 ? .42 : 1; g.lineTo(Math.cos(b) * r, Math.sin(b) * r); } g.closePath(); g.fill(); g.restore(); } g.globalAlpha = 1; }
+// A long way off: it runs along the skyline on its fingertips, winding key turning, and hops off the end.
+function far(g, v, time, col, H, C) {
+  const x = 106 - v * 126, base = H * .74, hop = Math.pow(Math.max(0, Math.sin(v * 9.4)), 3) * 5, w = v * 60, y = base - hop - 7; g.save(); g.translate(x, y); g.scale(-1, 1); g.rotate(Math.sin(w) * .08);
+  g.strokeStyle = col; g.lineWidth = 1.7; for (let i = 0; i < 4; i++) { const p = w + i * 1.65, kx = 5 - i * 2.6, tx = kx + 3.4 + Math.cos(p) * 3, ty = 7 + hop * .3 - Math.max(0, Math.sin(p)) * 2.6; g.beginPath(); g.moveTo(kx, 0); g.lineTo((kx + tx) / 2 + 1.7, 1.2 - Math.max(0, Math.sin(p)) * 1.3); g.lineTo(tx, ty); g.stroke(); }
+  g.fillStyle = col; g.beginPath(); g.ellipse(-1, -1.6, 7.6, 3.3, -.06, 0, TAU); g.fill(); g.beginPath(); g.roundRect(-13, -3.8, 5.4, 4.4, .8); g.fill(); g.lineWidth = .7; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-14.6 - i * 1.7, -1.6 + Math.sin(w - i) * (.4 + i * .4), .9, .5, 0, 0, TAU); g.stroke(); }
+  halo(g, -2.4, -1.8, 4.2, '#ff8a2a', .8); disc(g, -2.4, -1.8, 1.5, '#ff6a2a'); g.save(); g.translate(-2.4, -1.8); g.rotate(time * 4); line(g, [[-1.9, 0], [1.9, 0]], GOLD, .8); g.restore(); g.restore();
+  g.globalAlpha = .55; for (let i = 0; i < 4; i++) { const q = (v * 14 + i / 4) % 1; disc(g, x + 4 + q * 9, base - q * 2, .5 + q * 1.1, A.th(C.theme).mist); } g.globalAlpha = 1;
+}
 // The drawing needs to know how far through it is.
-root.GiantChase.look('hand', { draw, y: NOSE, exit: (u, x0, y0, S, C) => { const p = exit(u, x0, y0, C); act = { x: p[0], y: p[1], u }; return p; } });
+root.GiantChase.look('hand', { draw, y: NOSE, far, win, exit: (u, x0, y0, S, C) => { const p = exit(u, x0, y0, C); act = { x: p[0], y: p[1], u }; clear(C, u); return p; } });
 })(globalThis);

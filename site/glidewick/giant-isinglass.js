@@ -4,7 +4,7 @@ const { clamp } = root.Core, soft = u => { u = clamp(u, 0, 1); return u * u * (3
 // lift: the one high branch of this stretch runs from 427 to 453, just where her eye would be, so she ducks under it.
 root.GiantChase.add('tower', { giant: 'isinglass', region: 1, from: 284, to: 536, v: 13.9, far: 19, back: 15, lift: x => -4.2 * soft((x - 419) / 10) * (1 - soft((x - 459) / 14)), call: 'Isinglass wants to race! Go!', won: 'You outran Isinglass! +1 light and 40 sparks', hit: 'She caught you. Smooth landings outrun her', lost: 'Isinglass wins this one! No bumps wins a light' });
 if (!root.document) return;
-const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, { shine: halo, sight } = root.GiantChase, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
+const A = root.Art, { leaf, disc, CREAM, INK, LIGHT } = A, { shine: halo, sight, reach } = root.GiantChase, TAU = Math.PI * 2, ease = u => u * u * (3 - 2 * u);
 const DARK = '#12324f', BACK = '#1f6f96', SHINE = '#2fa9b8', BELLY = '#ffe3a6', GLOW = '#8ff5ff', MANE = ['#ff5d8f', '#ffb52e', '#5ff0d8', '#5fd8ff', '#c07bff'], LONG = 70;
 const thick = s => (s < 40 ? 3.5 - s * .02 : 2.7 * Math.max(.12, 1 - (s - 40) / 24)) * (1 - .12 * Math.exp(-s / 5));
 // ---- the finish. Where her nose is, measured from the end of the stretch: how far you have run, then across and down.
@@ -76,8 +76,8 @@ function head(g, x, y, tilt, time, close) {
   ruff(g, time);
   // Eye: amber, wide, delighted.
   const blink = Math.sin(time * 1.7) > .985 ? .12 : 1; g.save(); g.translate(-6.5, -2.3); g.scale(1, blink); disc(g, 0, 0, 2.3, INK); disc(g, 0, 0, 1.98, CREAM); disc(g, .45, .1, 1.45, '#ffb52e'); disc(g, .72, .15, .85 - close * .15, INK); disc(g, 1.05, -.3, .34, '#ffffff'); g.restore();
-  // Whiskers with a lantern on each, blown back over her.
-  for (const [a, b, l] of [[0, -9.4, 6], [1, 7.6, 7.5]]) { const tx = -l * .55 + w * .5, ty = b + Math.sin(time * 4 + a * 2) * .8; g.strokeStyle = GLOW; g.lineWidth = .34; g.beginPath(); g.moveTo(-.4, a ? .9 : -1.9); g.bezierCurveTo(3.4, a ? 1.6 : -3.4, 2.4, ty * .8, tx, ty); g.stroke(); halo(g, tx, ty, 3.6, LIGHT); disc(g, tx, ty, .72, LIGHT); disc(g, tx, ty, .4, CREAM); }
+  // Whiskers with a lantern on each, blown back over her. When she has nearly got you they come forward, one over you and one under, to tickle, and turn blue so nobody takes them for lights to collect.
+  const near = reach(close); for (const [a, b, l] of [[0, -9.4, 6], [1, 7.6, 7.5]]) { const tx = -l * .55 + w * .5 + near * (l * .55 + 5.5 + Math.sin(time * 7 + a * 3) * 1.3), ty = b * (1 - near * .3) + Math.sin(time * 4 + a * 2) * .8; g.strokeStyle = GLOW; g.lineWidth = .34; g.beginPath(); g.moveTo(-.4, a ? .9 : -1.9); g.bezierCurveTo(3.4, a ? 1.6 : -3.4, 2.4, ty * .8, tx, ty); g.stroke(); halo(g, tx, ty, 3.6, LIGHT, 1 - near); if (near) halo(g, tx, ty, 5, GLOW, near); disc(g, tx, ty, .72, near ? A.mix(LIGHT, GLOW, near) : LIGHT); disc(g, tx, ty, .4, CREAM); }
   g.restore();
 }
 // A hanging thorn she has reached is brushed aside, so its long cord never lies across her face. It is behind you by then.
@@ -85,7 +85,16 @@ const hung = A.REG[1].items, bell = hung.bell;
 hung.bell = (g, o, S, ...rest) => { const a = S.big > 0 && S.big < 4 ? clamp(1 - (S.gx - o.x - 1) / 2.5, 0, 1) : 1; if (!a) return; g.save(); g.globalAlpha *= a; bell(g, o, S, ...rest); g.restore(); };
 // Under the branch her eye is as low as the tall plants, so she flattens each one as she comes to it. Plants are only for looks.
 const tread = (C, x) => { for (const p of C.pieces) if (p.spots && p.x1 > 412 && p.x0 < 466) for (const s of p.spots) if (s.back && s.x > 412 && s.x < 466) { s.full = s.full || s.s; s.s = s.full * (1 - .75 * soft((x - s.x) / 3)); } };
-root.GiantChase.look('isinglass', { y: 4.4, exit, draw(g, x, y, tilt, time, front, close, C) {
+// A long way off: she threads in and out of the cloud, hump after hump, with her lanterns lit.
+function far(g, v, time, col, H, C) {
+  const sea = H * .74, hx = 106 - v * 128, P = [], f = x => sea - 3 - Math.sin(x * .2) * H * .2, fog = A.mix(A.th(C.theme).mist, CREAM, .35); for (let s = 0; s <= 58; s += 1.5) P.push([hx + s, f(hx + s), 2.1 * Math.min(1, (60 - s) / 30)]);
+  g.save(); g.beginPath(); g.rect(-20, -5, 140, sea + 5); g.clip(); g.fillStyle = col; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1] - p[2]) : g.moveTo(p[0], p[1] - p[2])); for (let i = P.length - 1; i >= 0; i--) g.lineTo(P[i][0], P[i][1] + P[i][2]); g.fill();
+  for (let i = 3; i < P.length; i += 2) leaf(g, P[i][0], P[i][1] - P[i][2] * .8, 2.4, .6, -.75, col); for (let i = 4; i < P.length - 6; i += 4) { halo(g, P[i][0], P[i][1], 2.2, LIGHT, .8); disc(g, P[i][0], P[i][1], .42, LIGHT); }
+  const a = Math.atan2(f(hx + 2) - f(hx - 2), 4) ; g.translate(hx, f(hx)); g.rotate(a); for (let i = 0; i < 6; i++) leaf(g, 1.6, -1.8 + i * .75, 5.4, 1, -.8 + i * .3, col); g.strokeStyle = col; g.lineWidth = .55; g.beginPath(); g.moveTo(1, -2); g.quadraticCurveTo(1.6, -5, 5, -5.6); g.moveTo(1.8, -3.8); g.lineTo(2.2, -6.2); g.stroke(); g.fillStyle = col; g.beginPath(); g.ellipse(-1.6, 0, 4.4, 2.5, 0, 0, TAU); g.fill(); disc(g, -1.6, -.8, .68, '#ffb52e'); g.restore();
+  // A little mist wherever she goes in or comes out.
+  for (let k = 0; k < 8; k++) { const x = (k * Math.PI + (k % 2 ? .15 : -.15)) / .2; if (x > hx - 1 && x < hx + 56) { g.globalAlpha = .75; for (let i = -1; i < 2; i++) disc(g, x + i * 2, sea + .5 - Math.sin(time * 3 + k + i) * .3, 1.7 - Math.abs(i) * .4, fog); } } g.globalAlpha = 1;
+}
+root.GiantChase.look('isinglass', { y: 4.4, exit, far, draw(g, x, y, tilt, time, front, close, C) {
   if (!front && x < 500) tread(C, x);
   const lite = root.Feel && root.Feel.lite, pts = spine(x, y, tilt, time, C); g.save(); g.lineJoin = g.lineCap = 'round'; body(g, pts, front, time, lite); if (front && !(flight && flight.x === x && flight.y === y)) { g.translate(x, y); g.rotate(tilt + Math.sin(time * 3.6) * .035); ruff(g, time); } g.restore(); if (!front) head(g, x, y, tilt, time, close);
 } });

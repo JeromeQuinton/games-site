@@ -7,7 +7,7 @@ const DARES = {
   wind: { gear: 'magnet', kind: 'motes', n: 340, aim: 'Pick up 340 sparks' },
   belt: { gear: 'boots', kind: 'clean', n: 0, aim: 'Deliver without a fall', hard: true },
   boom: { gear: 'silk', kind: 'air', n: 6, aim: 'Stay in the air for 6 seconds in one go' },
-  lode: { gear: 'thistle', kind: 'thorn', n: 22, aim: 'Bounce off 22 different thorns, studs or bells' },
+  lode: { gear: 'thistle', kind: 'thorn', n: 21, aim: 'Bounce off 21 different thorns, studs or bells' },
   chime: { gear: 'comet', kind: 'time', n: 54, aim: 'Deliver in under 54 seconds' }
 };
 const PAY = 80, FROM = 4;

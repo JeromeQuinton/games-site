@@ -450,7 +450,7 @@ const FX = {
   giantbump: t => { duck(t, .25, .8); hit('kick', t, .55, .65, out); tone(out, 'triangle', 400, t, .32, .28, 120, 0, .004); hiss(out, t, .3, .14, 1000, 'lowpass', 240); tone(out, 'sine', 300, t + .16, .3, .16, 520, 0, .03); [3, 1].forEach((c, i) => { const w = t + .42 + i * .2; ping(cn(c, w), w, i ? .6 : .2, .1); }); },
   giantpast: t => { if (before) shake(); duck(t, .28, 2.2); const u = grid(t), q = six(), f = cn(0, t) / 2; tone(out, 'triangle', f * 3, t, 1.5, .16, f, 0, .2).connect(echo); hiss(out, t, 1.6, .16, 500, 'bandpass', 5000);
     [[0, 1], [1, 2], [2, 3], [4, 4], [5, 5], [6, 6], [8, 7]].forEach(([w, c]) => ping(cn(c, u + w * q), u + w * q, w > 7 ? 1.4 : .24, .17)); for (const [w, len, v] of [[4, .5, .04], [8, 1.8, .055]]) for (const c of [2, 3, 4, 5]) tone(out, 'sawtooth', cn(c, u + w * q), u + w * q, len, v, 0, 3600, .012).connect(echo);
-    for (const [w, v] of [[4, .4], [8, .55]]) { hit('kick', u + w * q, v, 1, out); hit('crash', u + w * q, v * .34, 1, out); } [8, 9, 10, 11].forEach((c, i) => { const w = u + (10 + i) * q, h = cn(c, w); if (h < 3800) tone(out, 'sine', h, w, .7, .08, 0, 0, .002).connect(echo); }); },
+    for (const [w, v] of [[4, .4], [8, .55]]) { hit('kick', u + w * q, v, 1, out); hit('crash', u + w * q, v * .34, 1, out); } [8, 9, 10, 11].forEach((c, i) => { const w = u + (10 + i) * q, h = cn(c, w); if (h < 3800) tone(out, 'sine', h, w, .7, .08, 0, 0, .002).connect(echo); }); if (own(CALLS, beast)) speak(beast, 'won', u + 16 * q, q); },
   giantaway: t => { duck(t, .5, .5); const u = grid(t, 2), q = six(); [[0, 1], [.5, 3], [1, 4], [2, 6], [3, 8]].forEach(([w, c], i) => { const at = i ? u + w * q : t; ping(cn(c, at), at, i > 2 ? .8 : .2, .15); }); hiss(out, t, .7, .08, 700, 'bandpass', 4200); },
   giantcaught: t => { duck(t, .3, .9); hit('kick', t, .5, .7, out); tone(out, 'triangle', 360, t, .3, .24, 90); hiss(out, t, .4, .12, 1100, 'lowpass', 240); [3, 1, 0].forEach((c, i) => { const w = t + .25 + i * .22; ping(cn(c, w), w, i > 1 ? .7 : .22, .1); }); },
   power1: t => { duck(t, .55, .3); [0, 1, 2, 3].forEach(i => { const w = t + i * .085, f = cn(1 + i, w); tone(out, 'sine', f * .72, w, .13, .19, f * 1.25, 0, .004); }); tone(out, 'sine', cn(5, t + .34), t + .34, .5, .12, 0, 0, .01).connect(echo); },
@@ -574,6 +574,28 @@ const via = (a, e, f) => { const full = out, ring = echo; out = a; echo = e; try
 // What happens on the doorstep has a volume of its own, so a card opened early can fade it.
 let porch = null; const atEnd = (f, music) => { if (!porch) { porch = [fxOut, fxEcho, songOut, songEcho].map(to => { const g = ac.createGain(); g.connect(to); return g; }); } via(porch[music ? 2 : 0], porch[music ? 3 : 1], f); };
 const leave = () => { if (!porch) return; const p = porch; porch = null; for (const g of p) g.gain.setTargetAtTime(0, now(), .04); setTimeout(() => p.forEach(g => g.disconnect()), 5000); };
+// The four giants that chase, each with a voice of its own. far: heard from a long way off as it first shows on the skyline, about three seconds before it roars, under the music and mostly echo.
+// won: what it says when you get clean away, a bar after the fanfare. A giant only ever calls once in a ride.
+const near1 = (f, want) => { while (f < want * .72) f *= 2; while (f > want * 1.45) f /= 2; return f; };
+const far1 = (a, wet = 1) => { if (wet) { a.connect(echo); const more = ac.createGain(); more.gain.value = wet; a.connect(more); more.connect(echo); } return a; };
+const CALLS = {
+  // Mossback: a huge soft voice that bends up at the end, as if she were asking. Then she hums like somebody pleased.
+  mossback: { far(t) { const f = near1(cn(0, t), 330); for (const [w, a, b, len, v] of [[0, 1, 1.5, .75, .2], [.85, 1.12, 1.68, 1.05, .15]]) { far1(tone(out, 'triangle', f * a, t + w, len, v, f * b, 0, .16)); far1(tone(out, 'sine', f * a * 2, t + w, len * .8, v * .35, f * b * 2, 0, .2)); } },
+    won(u, q) { [[0, 2, 3], [3, 1, 1], [4, 2, 2], [6, 3, 6]].forEach(([w, c, l], i) => { const at = u + w * q, f = near1(cn(c, at), 420); tone(out, 'triangle', i > 2 ? f * .84 : f, at, l * q * 1.1, .24, f, 0, .05).connect(echo); tone(out, 'sawtooth', f, at, l * q, .05, 0, 1300, .06); }); } },
+  // Isinglass: glass bending, two threads a hair apart so that they shimmer. Then the same two threads in a curl.
+  isinglass: { far(t) { const f = near1(cn(4, t), 880); for (const [w, a, b, len, v] of [[0, 1.12, 1, .6, .085], [.5, 1, 1.335, 1.3, .1]]) for (const m of [1, 1.006]) { far1(tone(out, 'sine', f * a * m, t + w, len, v, f * b * m, 0, .12)); if (m < 1.001) far1(tone(out, 'sine', f * a * 3.01, t + w, len * .6, v * .2, f * b * 3.01, 0, .08)); } },
+    won(u, q) { [[0, 5, 1], [1, 6, 1], [2, 7, 1], [3, 6, 1], [4, 5, 1], [5, 7, 1], [6, 8, 6]].forEach(([w, c, l]) => { const at = u + w * q, f = near1(cn(c, at), c > 6 ? 1500 : 1150); for (const m of [1, 1.006]) tone(out, 'sine', f * m, at, l * q * 1.4, .11, 0, 0, .012).connect(echo); tone(out, 'sine', f * 3.01, at, .16, .03, 0, 0, .002); }); } },
+  // The hand: a key being wound, quicker and quicker, and a sprung brass note. Then it raps with its knuckles and plays the note twice.
+  hand: { far(t) { let w = 0; for (let i = 0; i < 9; i++) { hiss(out, t + w, .03, .3, 2300 + i * 130, 'bandpass'); far1(tone(out, 'square', 700 + i * 45, t + w, .03, .12, 0, 3000, .001), .3); w += .15 - i * .011; } const f = near1(cn(0, t + w), 440); far1(tone(out, 'sawtooth', f * .94, t + w, .8, .12, f, 2400, .02)); far1(tone(out, 'triangle', f * .94, t + w, .8, .1, f, 0, .02)); },
+    won(u, q) { [0, 1, 2].forEach(i => hit('anvil', u + i * q, .16, 1 + i * .12, out)); [[4, 2, 2], [6, 3, 6]].forEach(([w, c, l]) => { const at = u + w * q, f = near1(cn(c, at), 620); tone(out, 'sawtooth', f * .92, at, l * q, .14, f, 3000, .012).connect(echo); tone(out, 'triangle', f * .92, at, l * q, .13, f, 0, .012); }); } },
+  // Hollow: a breath as wide as the sky, a long note falling through it, and one star. Then the note climbs back up, with three.
+  hollow: { far(t) { const f = near1(cn(4, t), 620); const s = ac.createBufferSource(), a = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = 'bandpass'; q.Q.value = 1.4; q.frequency.setValueAtTime(420, t); q.frequency.linearRampToValueAtTime(900, t + .6); q.frequency.linearRampToValueAtTime(380, t + 1.25); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.12, t + .6); a.gain.linearRampToValueAtTime(0, t + 1.25); s.connect(q); q.connect(a); a.connect(out); far1(a, .5); s.start(t); s.stop(t + 1.28); far1(tone(out, 'sine', f, t + .25, 1.7, .15, f * .667, 0, .4)); far1(tone(out, 'sine', f * 2, t + .3, 1.3, .035, f * 1.334, 0, .4)); far1(tone(out, 'sine', near1(cn(4, t + 1.5), 2300), t + 1.5, .7, .05, 0, 0, .003)); },
+    won(u, q) { [[0, 1, 4], [4, 2, 4], [8, 4, 8]].forEach(([w, c, l], i) => { const at = u + w * q * .75, f = near1(cn(c, at), 560 + i * 110); breath(f, at, l * q * .9, .15); tone(out, 'sine', near1(cn(c + 1, at), 2300 + i * 250), at + q, .8, .06, 0, 0, .002).connect(echo); }); } }
+};
+// How loud each is from far off, set so that in the quiet part of a Rush it stays a few decibels under the band; and how loud when it says goodbye.
+const FAROFF = { mossback: .22, isinglass: .15, hand: .27, hollow: .19 }, GOODBYE = .65;
+const speak = (id, what, t, q) => { const v = what === 'far' ? FAROFF[id] : GOODBYE, g = [out, echo].map(to => { const a = ac.createGain(); a.gain.value = v; a.connect(to); return a; }); via(g[0], g[1], () => CALLS[id][what](t, q)); setTimeout(() => g.forEach(a => a.disconnect()), 12000); };
+let beast = '', called = null;
 const recent = {};
 function calm() { held = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(send.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
 function build(ctx) {
@@ -585,7 +607,7 @@ function build(ctx) {
   const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out);
   const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bed();
 }
-root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
+root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, kit: { tone, hiss, k, cn, grid, ping, out: () => out },
   wake() { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; build(new A()); timer = setInterval(schedule, 40); } if (ac.state !== 'running') ac.resume().catch(() => {}); },
   sleep() { if (ac) ac.suspend().catch(() => {}); },
   // The courier will land in T seconds: lean on the tempo, never by more than an eighth, so that a beat falls just there.
@@ -731,6 +753,8 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, kit: { tone, hi
     set(drumG.gain, (back ? .2 : glide ? .4 : 1) * (1 - pull * .75), glide ? .12 : .03); set(send.gain, wide < 0 ? .35 + wide * .2 : Math.max(glide || hang ? .55 : .35, .35 + wide * .3), .15);
     set(room.gain, before ? .8 + near2 * .8 : racing && !quietNow ? push < .1 ? CALM : LIFT : 1, before ? .15 : push > .1 ? .04 : .45);
     set(veil.frequency, lost ? 160 : back ? 500 : (moon ? 9000 : 18000) * (520 / 18000) ** Math.max(near, dim, pull * .75), back ? .05 : .09); set(hushG.gain, lost ? .5 : Math.max(near, pull * .7) * .45, .1);
+    // The courier passes the place where a giant first shows, 31 before its stretch begins.
+    beast = C.giant ? C.giant.giant : ''; if (own(CALLS, beast) && !S.big && called !== S && S.mode === 'run') { const x = C.giant.from - 31; if (px <= x && S.x > x && S.x - px < 3) { called = S; speak(beast, 'far', now()); } }
     const giant = !C.daily && root.Giants && root.Giants.find && root.Giants.find(C); if (giant && S.mode === 'run' && S.x - px < 3) { const x = giant[1] - 5.4; if (px <= x && S.x > x) root.Sound.play(giant[0]); }
     if (S.ev) for (const e of S.ev) if (e[0] === 'strike' && C.items[e[1]] && C.items[e[1]].heart) root.Sound.play('thrum');
     let close = false; if (S.mode === 'run' && !S.ride && S.x > px && S.x - px < 3) for (const i of root.Core.near(C, S.x).items) {

@@ -11,10 +11,10 @@ const HOW = {
   moth: { more: 1.4, v: 10, dark: true, go: 'After dark. Trust the lamps' },
   bough: { more: 1.2, v: 11.1, free: [471, 513], go: 'Hold in the wind to climb' },
   fall: { more: .9, v: 11.8, keep: [340, 592], go: 'The Hush is right behind you' },
-  line: { more: .9, v: 12.4, go: 'Hold the lines. Let go late' }, wind: { more: .8, v: 10.5, free: [604, 652], go: 'Fast air ahead. Hold to ride it' }, glass: { more: .9, v: 11.4, free: [252, 300], go: 'The glass will not wait' },
+  line: { more: .9, v: 12.39, go: 'Hold the lines. Let go late' }, wind: { more: .8, v: 10.5, free: [604, 652], go: 'Fast air ahead. Hold to ride it' }, glass: { more: .9, v: 11.4, free: [252, 300], go: 'The glass will not wait' },
   star: { more: .7, v: 11.2, go: 'Swing hard, let go high' }, serpent: { more: .7, v: 9.3, go: 'She is awake. Run along her back' }, tower: { more: 1.1, v: 10.9, keep: [284, 598], go: 'The Hush is close behind' },
   belt: { more: .9, v: 11.2, free: [440, 488], go: 'The yard is running fast tonight' }, boom: { more: .7, v: 15.1, free: [384, 432], go: 'Cannons and rockets. Pick your moment' }, plate: { more: .8, v: 13.1, go: 'The clock is running fast' },
-  lode: { more: 1.2, v: 11.2, keep: [601, 856], go: 'Hold to stick. Let go to fly' }, storm: { more: .5, v: 11.5, go: 'Lightning first, rockets second' }, thrum: { more: .5, v: 10.9, go: 'Old Thrum is throwing things' },
+  lode: { more: 1.2, v: 11.2, keep: [601, 856], go: 'Hold to stick. Let go to fly' }, storm: { more: .5, v: 11.44, go: 'Lightning first, rockets second' }, thrum: { more: .5, v: 10.9, go: 'Old Thrum is throwing things' },
   shore: { more: .9, v: 10.8, go: 'Not so quiet today' }, chime: { more: .8, v: 12.2, free: [682, 730], go: 'Keep the beat. Keep your head down' }, drift: { more: .7, v: 11.5, go: 'Follow the fireflies, quickly' },
   pale: { more: .7, v: 11.9, free: [610, 658], go: 'Rockets in the orchard' }, deep: { more: .6, v: 11.7, go: 'The Hush is right behind you' }, hollow: { more: 1, v: 11.5, keep: [528, 756], go: 'Hollow is watching. Run' }
 };
@@ -36,7 +36,7 @@ const ADD = {
   belt: 'w28 u53.5 1154 u212.3 r306 2353 w393 t481 r571.5 3577 c649 b712',
   boom: 'c26 t34 391 r99.1 e432.7 2485 w553 r630.6 1633.4 r817 b836',
   plate: 'u26 1116 r237.1 4399 t514 r518.1 2700 w727 c783',
-  lode: 'a26 r84.3 t97 e157 3162 e261.4 2374 1548 b896',
+  lode: 'a26 r84.3 t97 e157 3162 e261.4 2390 1548 b896',
   storm: 'c26 1101 w107 c189 a263 t385 3527 e612 2807 w813 r1018 b1072',
   thrum: 'w26 377 t94 1505 r542.5 2724 r929.8 u949',
   shore: 'a26 r105.1 1111 t262 2316 u370.2 b524 3541 r603.6',

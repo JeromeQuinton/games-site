@@ -22,11 +22,11 @@ const sum = q => q.each.reduce((a, n) => a + n, 0), stamps = q => [true, sum(q) 
 root.Relay = { ID, LEGS, BRIGHT, SPARE, OVER, start, leg, last, cut, arrive, sum, stamps, far };
 if (typeof document === 'undefined') return;
 
-const RV = root.Racers, A = root.Art, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], who = k => LEGS[k] && LEGS[k].who ? RV.find(LEGS[k].who) : null, clamp = Core.clamp;
+const RV = root.Racers, A = root.Art, F = root.Feel, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], who = k => LEGS[k] && LEGS[k].who ? RV.find(LEGS[k].who) : null, clamp = Core.clamp;
 const count = n => `${NUM[n] || n} light${n === 1 ? '' : 's'}`;
 const hello = q => { const w = who(q.leg), n = who(q.leg + 1); return w ? `You are ${w.name}${q.leg ? ' now' : ''}. Carry ${count(q.lights)} to ${n ? n.name : 'the last runner, you'}` : `Your turn. Bring ${q.lights === 1 ? 'the last light' : q.lights === 2 ? 'both lights' : 'all ' + count(q.lights)} home`; };
 const bye = (k, had) => `${who(k).name}: ${had ? LEGS[k].pass : 'All gone, but the lamp post lent us one.'}`;
-const look = (k, mine) => { const w = who(k); return w ? { cols: w.cols, coat: w.coat, extra: g => RV.extra(w.id, g) } : { cols: mine }; };
+const look = (k, mine) => { const w = who(k); return w ? { cols: w.cols, coat: w.coat, way: w.id, extra: g => RV.extra(w.id, g) } : { cols: mine }; };
 // One step of the handover: the runner slows beside the next one. Returns true when the next stretch should begin.
 function pass(S, C, t, dt, ground) {
   const to = C.end + STOP; S.x += (to - S.x) * Math.min(1, dt * 5); const y = ground(S.x); S.vy = S.y < y - .05 ? S.vy + 40 * dt : 0; S.y = Math.min(y, S.y + S.vy * dt); if (S.y >= y - .05) { S.y = y; S.on = C.pieces.findIndex(p => p.main && S.x >= p.x0 && S.x <= p.x1); } S.s = (to - S.x) * 5; return t >= OVER;
@@ -35,7 +35,7 @@ function pass(S, C, t, dt, ground) {
 function next(g, S, C, t, time, ground, mine, given, play) {
   if (!C.relay || C.relay >= LEGS.length || C.end - S.x > 60) return; const o = look(C.relay, mine), run = Math.max(0, t - OFF), x = C.end + NEXT + run * run * 9, y = ground(x), here = t < 0 ? 0 : clamp(Math.floor((t - FLY - AIR) / EACH) + 1, 0, given);
   if (t < 0 && !S.saw && x - S.x < 26) { S.saw = 1; play('near'); }
-  g.save(); if (!run) { g.translate(x * 2, 0); g.scale(-1, 1); } A.courier(g, Object.assign({ x, y: y - (t < 0 ? Math.abs(Math.sin(time * 5)) * .5 : 0), phase: run ? x * 1.55 : 1.57, vy: 0, time }, o)); g.restore();
+  g.save(); if (!run) { g.translate(x * 2, 0); g.scale(-1, 1); } const v = run * 18, turn = x * F.stride(18, o.way), pose = run ? F.other(v, 0, o.way, turn) : null; if (run) F.sash(g, x, y, v, 0, o.way, time, o.cols); A.courier(g, Object.assign({ pose, x, y: y - (t < 0 ? Math.abs(Math.sin(time * 5)) * .5 : 0), phase: run ? turn : 1.57, vy: 0, time }, o)); g.restore();
   if (t < 0) { const w = who(C.relay); g.font = '800 1px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = .28; g.strokeStyle = A.INK; const s = w ? w.name : 'You'; g.strokeText(s, x, y - 4.6); g.fillStyle = w ? w.tag : A.LIGHT; g.fillText(s, x, y - 4.6); }
   for (let i = 0; i < given; i++) { const u = clamp((t - FLY - i * EACH) / AIR, 0, 1); if (t < 0 || !u) continue; const hx = x + 1.5 + i * .75 - run * 2.4, hy = y - 2.2 + Math.sin(time * 4 + i) * .2, sx = S.x - 1 - i * .5, sy = S.y - 1.6, e = u * u * (3 - 2 * u); A.pod(g, sx + (hx - sx) * e, sy + (hy - sy) * e - Math.sin(u * 3.14) * 3, .5, time); }
   if (here > (S.gave || 0)) { S.gave = here; play(here === given ? 'last' : 'light'); }

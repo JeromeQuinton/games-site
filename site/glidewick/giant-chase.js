@@ -35,8 +35,8 @@ function ready(C) {
   C.items = C.items.map((o, i) => { if (o.t !== 'bramble' || o.x < q.from + LAND + THROW || o.x > q.to) return o; thrown.push(i); return Object.assign({}, o, { thrown: true, k: 0 }); }); root.Courses.index(C);
   C.giant = Object.assign({}, q, { thrown, before: C.tick }); C.tick = tick; return C;
 }
-// Other regions add theirs from their own file: GiantChase.add('course id', { giant, region, from, to, v, far, back, sweet, call, won, lost }), and in the page GiantChase.look('giant', { draw, exit, y }).
-const add = (id, q) => { CHASES[id] = q; }, look = (name, q) => { DRAW[name] = q.draw; if (q.exit) EXIT[name] = q.exit; if (q.y) NOSE[name] = q.y; }, DRAW = {}, EXIT = {}, NOSE = { mossback: 5.2 };
+// Other regions add theirs from their own file: GiantChase.add('course id', { giant, region, from, to, v, far, back, sweet, call, won, lost }), and in the page GiantChase.look('giant', { draw, exit, y, far, win }).
+const add = (id, q) => { CHASES[id] = q; }, look = (name, q) => { DRAW[name] = q.draw; if (q.exit) EXIT[name] = q.exit; if (q.y) NOSE[name] = q.y; if (q.far) FAR[name] = q.far; if (q.win) WIN[name] = q.win; }, DRAW = {}, EXIT = {}, FAR = {}, WIN = {}, NOSE = { mossback: 5.2 };
 root.GiantChase = { CHASES, add, look, LAND, THROW, ready, tick, on, busy, near, gap };
 if (!root.document) return;
 
@@ -61,6 +61,29 @@ function where(S, C) {
   const u = (S.x - Q.to) / 62; return u > 1 ? null : EXIT[Q.giant](u, Q.to - S.gapEnd, level(C, Q.to) - NOSE[Q.giant], S, C);
 }
 EXIT.mossback = (u, x0, y0, S, C) => { const Q = C.giant, x = mix(x0, Q.to + 122, u); return [x, y0 + Math.sin(clamp(u * 1.9, 0, 1) * Math.PI) * 17 - Math.max(0, u - .42) * 46, u < .5 ? .3 - u * .9 : -.32]; };
+// ---- seen first a long way off, about three seconds before the roar, so you know who is coming. Drawn in hundredths of the screen's width, in the colours of the distance.
+const COME = 34, haze = C => { const t = A.th(C.theme); return A.mix(t.far[2], t.far[1], .3); };
+function herald(g, S, C, time) {
+  const Q = C.giant, f = FAR[Q.giant], v = (S.x - Q.from + COME) / (COME + (Q.linger || 4)); if (!f || S.big > 1 || v <= 0 || v >= 1) return;
+  const [L, R, T, B] = sight(g), k = (R - L) / 100; g.save(); g.translate(L, T); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; f(g, v, time, haze(C), (B - T) / k, C); g.restore(); g.globalAlpha = 1;
+}
+// Mist thrown up where something far away leaves the cloud or goes back into it.
+const mist = (g, x, y, u, col, r = 1) => { if (u <= 0 || u >= 1) return; g.globalAlpha = (1 - u) * .8; for (let i = 0; i < 7; i++) disc(g, x + (i - 3) * 2.1 * r * (.5 + u), y - Math.sin(u * 2.4) * (6 - Math.abs(i - 3) * 1.5) * r, (1.9 - Math.abs(i - 3) * .3) * r * (.6 + u * .6), col); g.globalAlpha = 1; };
+// Mossback leaps clean out of the cloud, garden and all, and dives in again behind you.
+FAR.mossback = (g, v, time, col, H, C) => {
+  const fog = A.mix(A.th(C.theme).mist, CREAM, .35), u = clamp((v - .06) / .8, 0, 1), sea = H * .8, X = u => 84 - 66 * u, Y = u => sea + 7 - Math.sin(u * Math.PI) * H * .6, x = X(u), y = Y(u), a = Math.atan2(Y(u + .01) - Y(u - .01), X(u - .01) - X(u + .01)), f = Math.sin(v * 24);
+  if (u > 0 && u < 1) { g.save(); g.beginPath(); g.rect(-20, -5, 140, sea + 5); g.clip(); g.translate(x, y); g.scale(-1, 1); g.rotate(a); g.fillStyle = col;
+    g.beginPath(); g.moveTo(9, .6); g.bezierCurveTo(8, -3.4, 2, -4, -3, -3.4); g.bezierCurveTo(-8, -2.6, -11, -1, -19, -1.6 + f); g.bezierCurveTo(-12, 1, -8, 3.4, 0, 3.6); g.bezierCurveTo(5, 3.7, 8.6, 3, 9, .6); g.fill();
+    g.beginPath(); g.moveTo(3, 1.5); g.quadraticCurveTo(-2, 5 + f * 2, -8, 8 + f * 3.4); g.quadraticCurveTo(-6, 3, -3, 1); g.fill(); g.beginPath(); g.moveTo(1, -2); g.quadraticCurveTo(-3, -6 - f * 1.5, -9, -7 - f * 2.6); g.quadraticCurveTo(-7, -4, -5, -2); g.fill();
+    for (const [px, h, r] of [[2, 2, 1.1], [-.6, 3.2, 1.5], [-3.4, 2.4, 1.2], [-6, 2.9, 1.4]]) { g.fillRect(px - .22, -3 - h, .44, h + .6); disc(g, px, -3.2 - h, r); }
+    disc(g, 5.6, -.7, .62, CREAM); g.strokeStyle = CREAM; g.globalAlpha = .55; g.lineWidth = .3; g.beginPath(); g.moveTo(8.4, -1); g.bezierCurveTo(7, -3.2, 2, -3.8, -3, -3.2); g.stroke(); g.globalAlpha = 1; g.restore(); }
+  mist(g, X(.09), sea, (u - .02) / .4, fog); mist(g, X(.9), sea, (v - .72) / .28, fog, 1.15);
+};
+// Breath on the back of your neck: what each of them does when it has nearly got you starts from this, 0 until it is close and 1 when it could touch you.
+const few = (a, b) => root.Feel && root.Feel.calm ? a >> 1 : root.Feel && root.Feel.lite ? a : b, reach = close => ease(clamp((close - .58) / .34, 0, 1));
+const puff = (g, x, y, r, time, col = CREAM, far = 13) => { if (r <= 0) return; for (let i = 0; i < 6; i++) { const u = (i / 6 + time * 1.15) % 1; g.globalAlpha = r * .5 * Math.sin(u * Math.PI); disc(g, x + u * far, y + Math.sin(i * 2.4) * 1.6 * (.4 + u) - u * 1.4, .5 + u * 1.5, col); } g.globalAlpha = 1; };
+// Got away without a bump: her whole garden goes up in flowers as she passes under you.
+WIN.mossback = (g, S, C, u, x, y, time) => { const n = few(14, 34); for (let i = 0; i < n; i++) { const v = (u - .1 - (i * .618 % 1) * .34) / .34; if (v <= 0 || v >= 1) continue; const s = (i * .37 % 1) - .5, bx = x - 23 + s * 22 + s * v * 16, by = y - 8 - Math.sin(v * 2.2) * (12 + i % 5 * 2.2) + v * v * 9; g.globalAlpha = Math.min(1, (1 - v) * 2.5); for (let k = 0; k < 5; k++) leaf(g, bx, by, 1.25, .5, k * TAU / 5 + time * 2 + i, ['#ff6fa5', '#ff9d3c', '#ffd84f', '#ffffff'][i % 4]); disc(g, bx, by, .34, CREAM); } g.globalAlpha = 1; };
 const BLUE = '#2f6f8f', DEEP = '#1f4d6b', PALE = '#bfe8e0', RIM = '#8fd3d8', GREEN = '#5aa84a';
 Object.assign(DRAW, {
   // Mossback at a gallop: a sky-ray the size of a village, the garden on her back streaming in the wind. x, y is the end of her nose.
@@ -81,7 +104,7 @@ Object.assign(DRAW, {
     g.fillStyle = PALE; g.beginPath(); g.ellipse(-14, 9.4, 24, 6.4, -.05, 0, TAU); g.fill(); g.strokeStyle = '#8cc6c6'; g.lineWidth = .3; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(-13 + i, 9.6, 21 - i * 2.7, 5.6 - i * .6, -.05, Math.PI * 1.03, Math.PI * 1.95); g.stroke(); }
     g.globalAlpha = .5; for (const [a, b, r] of [[-19, -1.6, 1.1], [-23, .6, .8], [-27, -2, 1.3], [-31, .2, .7], [-15.5, .4, .6]]) disc(g, a, b, r, '#4a93ad'); g.globalAlpha = 1; g.restore();
     // Mouth, wide open: she is out of breath, not cross.
-    const m = 1.5 + close * 1 + Math.sin(time * 11) * .25; g.fillStyle = INK; g.beginPath(); g.moveTo(.3, 2.1); g.quadraticCurveTo(-3.6, 1.7, -6.6, 3); g.quadraticCurveTo(-4.6, 3.4 + m * 1.7, -.6, 3 + m); g.closePath(); g.fill(); g.fillStyle = '#ff7a8f'; g.beginPath(); g.ellipse(-2.8, 3.1 + m * .75, 1.9, .62, .1, 0, TAU); g.fill();
+    puff(g, .5, 2.6, reach(close), time); const m = 1.5 + close * 1 + reach(close) * Math.max(0, Math.sin(time * 7)) * .8 + Math.sin(time * 11) * .25; g.fillStyle = INK; g.beginPath(); g.moveTo(.3, 2.1); g.quadraticCurveTo(-3.6, 1.7, -6.6, 3); g.quadraticCurveTo(-4.6, 3.4 + m * 1.7, -.6, 3 + m); g.closePath(); g.fill(); g.fillStyle = '#ff7a8f'; g.beginPath(); g.ellipse(-2.8, 3.1 + m * .75, 1.9, .62, .1, 0, TAU); g.fill();
     // Eye as big as a door, looking at the road and then at you.
     const ex = -6.4, ey = -1.9, blink = Math.sin(time * 1.9) > .985 ? .12 : 1; g.save(); g.translate(ex, ey); g.scale(1, blink); disc(g, 0, 0, 2.35, INK); disc(g, 0, 0, 2.05, CREAM); disc(g, .72, .3, 1.08 - close * .3, INK); disc(g, 1.06, -.06, .34, '#ffffff'); g.restore(); g.strokeStyle = INK; g.lineWidth = .55; g.beginPath(); g.moveTo(ex - 2.3, ey - 2.4); g.quadraticCurveTo(ex + .2, ey - 3.9, ex + 2.3, ey - 3.2); g.stroke(); g.fillStyle = '#ff9db555'; g.beginPath(); g.ellipse(-8.6, 1.4, 1.4, .8, 0, 0, TAU); g.fill();
     g.restore();
@@ -95,8 +118,8 @@ function wreck(g, C, x, y, time, close) {
 }
 function draw(g, S, C, time, front) {
   if (root.Feel && root.Feel.calm) time *= .45; // Calm mode: a lazy gallop, so limbs and splinters never flicker
-  if (!C.giant || !S.big) return; const w = where(S, C); if (!w) return; const [x, y, tilt] = w, c = near(S);
-  if (!front) { g.globalAlpha = 1; shine(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
+  if (!C.giant) return; if (!front) herald(g, S, C, time); if (!S.big) return; const w = where(S, C); if (!w) return; const [x, y, tilt] = w, c = near(S);
+  if (!front) { g.globalAlpha = 1; shine(g, x - 14, y, 27, '#8fd3d8', .3); } DRAW[C.giant.giant](g, x, y, tilt, time, front, c, C); if (!front && S.big % 2 === 0 && WIN[C.giant.giant]) WIN[C.giant.giant](g, S, C, (S.x - C.giant.to) / 62, x, y, time); if (front && S.big === 1) { wreck(g, C, x, y, time, c); flying(g, S, C, time); }
 }
 // Thorns in the air, and a ring on the road where each will come down. One that crosses you goes over your head, never through you.
 function flying(g, S, C, time) {
@@ -106,5 +129,5 @@ function flying(g, S, C, time) {
     for (let k = 1; k < 5; k++) { const q = Math.max(0, u - k * .035); g.globalAlpha = .4 - k * .08; disc(g, ...at(q), 1.1 - k * .15, '#ff8fa6'); } g.globalAlpha = 1;
     g.save(); g.translate(x, y); g.rotate(time * 9); const r = .85 + w * .22; for (const [k, c] of [[1.75, CREAM], [1.45, '#e8304a']]) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 18; j++) { const a = j * TAU / 18, q = r * (j % 2 ? 1 : k); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } disc(g, .1, .1, r * .62, '#8f1238'); g.restore(); }
 }
-Object.assign(root.GiantChase, { shine, sight, draw, view, aside, wall, lead, hidden, where, level, DRAW, EXIT });
+Object.assign(root.GiantChase, { few, reach, puff, FAR, WIN, shine, sight, draw, view, aside, wall, lead, hidden, where, level, DRAW, EXIT });
 })(globalThis);
