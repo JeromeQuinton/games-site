@@ -14,10 +14,12 @@ function list(q) {
 }
 // ---- After a ride: the best thing the player did, then the nearest thing within reach. Plain facts in, plain words out; test/lead.test.js checks the order.
 const one = t => Math.round(t * 10) / 10, say = t => t.toFixed(1) + 's', NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'], num = n => NUM[n] || String(n), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// Praise for these alone sounds odd over a card full of slips.
+const SMALL = new Set(['newmove', 'streak', 'moves', 'skim', 'sweet', 'smooth', 'air', 'feet']);
 // Everything true and worth saying about a ride, best first. Each is [rank, key, words, a second line].
 // Rank 1 is what the ride was for, 2 a first, 3 a record, 4 a feat, 5 something ordinary that still went well.
 function leads(q) {
-  const out = [], add = (rank, key, head, sub) => out.push({ rank, key, head, sub: sub || '' }), slips = q.falls + q.hits, had = q.was || [], got = k => !!(q.now && q.now[k]) && !had[k], r = q.race, moves = q.moves || [];
+  const out = [], add = (rank, key, head, sub) => out.push({ rank, key, head, sub: sub || '' }), slips = q.falls + q.hits, rough = !!q.now && (slips > 3 || slips > 1 && q.lights < 2), had = q.was || [], got = k => !!(q.now && q.now[k]) && !had[k], r = q.race, moves = q.moves || [];
   // 1. What the ride was for.
   if (q.story) add(1, 'story', `You finished ${q.story}`);
   if (r && r.ok) r.id === 'hush' ? add(1, 'race', 'You outran the Hush', 'It never caught you.') : add(1, 'race', `You beat ${r.name}${r.id === 'friend' && one(-r.gap) ? ' by ' + say(-r.gap) : ''}`);
@@ -58,12 +60,13 @@ function leads(q) {
   if (!q.falls && q.hits) add(5, 'feet', 'Not one fall', 'You were hit, but you stayed up.');
   if (q.air >= 3) add(5, 'air', `${q.air.toFixed(1)} seconds in the air`, 'That was your longest flight.');
   add(5, 'home', 'You made it to the end', slips > 2 ? 'That road argued the whole way. You won.' : '');
+  if (rough) for (const o of out) if (SMALL.has(o.key)) o.rank = 6;
   return out.map((o, i) => [o, i]).sort((a, b) => a[0].rank - b[0].rank || a[1] - b[1]).map(o => o[0]);
 }
 // The one line that leads. used: the keys that led the last two rides, newest last. Something that led lately gives way, but a feat never gives way to something ordinary, and what the ride was for always leads.
 function lead(q, used = []) {
   const all = leads(q), top = all[0], had = used.slice(-2); if (top.rank === 1) return top;
-  return all.find(o => !had.includes(o.key) && (top.rank === 5 || o.rank < 5)) || all.find(o => o.key !== had[had.length - 1] && (top.rank === 5 || o.rank < 5)) || top;
+  return all.find(o => !had.includes(o.key) && o.rank < 6 && (top.rank === 5 || o.rank < 5)) || all.find(o => o.key !== had[had.length - 1] && o.rank < 6 && (top.rank === 5 || o.rank < 5)) || top;
 }
 // The nearest thing within reach, or null. What the ride was for comes first, then the closest mark or time.
 function near(q) {
