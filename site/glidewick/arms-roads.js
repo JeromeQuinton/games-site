@@ -2,7 +2,7 @@
 // Each road has three arrangements, t = 0, 1, 2, of shadows, weapons and lights on the very same ground. The first is the one a newcomer rides.
 (function (root) {
 // One number a ride: how hard the shadows fight. 1 is as built. 1.25 is harder: weapons hold less, shadows swing up and down much wider, the big ones take more hits and throw more often. .8 is easier: more in each weapon, fewer hits needed. Marks, times and the road never move with it.
-const HARD = [1, 1, 1];
+const HARD = [1, 1, 1, 1];
 const { finish, LEG } = root.Arms, { Course } = root.Courses, BOW = 1, STAR = 2, BELL = 3; let H = 1;
 const s = (d, h, a) => ['foe', d, h, 'snuff', H === 1 ? a : (a == null ? .4 : a) * H + Math.max(0, H - 1) * 2.5], shell = d => ['foe', d, 0, 'shell'], caster = (d, len) => ['foe', d, 0, 'caster', len].concat(H === 1 ? [] : [Math.max(1, Math.round(3 * H))]);
 const lamp = (at, d, k) => [['beacon', at], ['arm', d, 2.3, k]], light = (d, h) => ['light', d, h], thorn = d => ['bramble', d], FLY = { zoom: 5, up: 1 }, fly = (w, yes, d, len) => yes ? w.shot(d, len, FLY) : w;
@@ -27,12 +27,12 @@ const ROADS = [
 [{ id: 'a-eater', name: 'The Lampeater', line: 'It swallowed three lights. Get them back.', again: ['', 'It has learnt. It starts by going to ground.', 'It has learnt. It starts with a charge.'], theme: 3, song: 5, swift: 48, rush: .7, card: '' }, (w, t) => { const by = (...v) => v[t]; w
   .g(12, 1).g(20, 5, .2, [['row', 4, 7]]).g(30, 0, 0, by([light(10, 1.6), s(18, 1.3), s(24, 3.4, .3)], [light(10, 1.6), s(18, 3.4, .3), s(24, 1.3)], [light(10, 1.6), s(17, 1.3), s(24, 1.3)])).g(20, 0, 0, [light(6, 1.6), ['row', 9, 4]]);
   const go = (m, i) => { w.say((i ? '' : 'The Lampeater! ') + ['Shoot when it lines up', i ? 'It is charging. Fly over it and burn' : 'Fly over it and burn', i ? 'It has gone to ground. Slam near it' : 'Slam near it'][m], 8).g(30, 0, 0, lamp(3, 14, m + 1).concat(i ? [] : [['foe', 0, 0, 'eater']])).g(24, 0, 0, [['row', 6, 3]]).g(30, 0, 0, [['arm', 6, 2.3, m + 1]]).g(LEG - 84, 0, 0, [['row', 4, 5]]); };
-  w.shot(0, LEG * 3, FLY); ORDER[t].forEach(go); w.g(30, 4, 0, [['row', 6, 8]]).g(46, 0, 0); }]];
+  w.shot(0, LEG * 3, FLY); ORDER[t].forEach(go); w.g(30, 4, 0, [['row', 6, 8]]).g(46, 0, 0); }]].concat(root.Arms.MORE || []);
 // The Lampeater's goes in each arrangement: 0 hovers for the bow, 1 charges for the fire, 2 goes to ground for the bell.
 const ORDER = [[0, 1, 2], [2, 0, 1], [1, 2, 0]];
 // need: deliveries before it opens; each also wants the one before it finished. free: shadows to set free for the second mark (for the Lampeater, its lights).
-const NEED = [4, 7, 10], FREE = [30, 30, 3], TURNS = 3, made = {};
-const road = (n, t = 0) => { const k = n + '.' + t; if (made[k]) return made[k]; const { again, ...m } = ROADS[n][0]; H = HARD[n]; const C = finish(Course(Object.assign({ pace: m.rush, draws: {}, need: NEED[n], free: FREE[n], n }, m), w => ROADS[n][1](w, t))); H = 1; C.turn = t; C.hard = HARD[n]; if (n === 2) C.goes = ORDER[t]; return made[k] = C; };
+const NEED = [4, 7, 10, 12], FREE = [30, 30, 3, 20], TURNS = 3, made = {};
+const road = (n, t = 0) => { const k = n + '.' + t; if (made[k]) return made[k]; const { again, ...m } = ROADS[n][0]; H = HARD[n]; const C = (ROADS[n][2] || finish)(Course(Object.assign({ pace: m.rush, draws: {}, need: NEED[n], free: FREE[n], n }, m), w => ROADS[n][1](w, t))); H = 1; C.turn = t; C.hard = HARD[n]; if (n === 2) C.goes = ORDER[t]; return made[k] = C; };
 root.Arms.LIST = ROADS.map(([m], n) => ({ id: m.id, name: m.name, line: m.line, again: m.again, theme: m.theme, need: NEED[n], free: FREE[n] })); root.Arms.TURNS = TURNS; root.Arms.HARD = HARD;
 root.Arms.road = (n, t = 0) => road(ROADS[n] ? n : 0, Number.isInteger(t) && t >= 0 ? t % TURNS : 0); Object.defineProperty(root.Arms, 'roads', { get: () => ROADS.map((q, n) => road(n)), configurable: true });
 })(globalThis);

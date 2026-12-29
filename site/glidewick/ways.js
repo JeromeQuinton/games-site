@@ -43,12 +43,12 @@ function leads(q) {
   if (q.giant) add(4, 'giant', `You outran ${q.giant}`, 'It never touched you.');
   if (q.thief) add(4, 'thief', 'You caught the thief', 'That was worth 25 sparks.');
   if (q.streak > 2) add(4, 'streak', `${q.streak} perfect landings in a row`);
-  if (q.now && !slips && !got(2)) add(4, 'again', 'Clean from start to end', 'Nothing laid a finger on you.');
+  if (q.now && !slips && !got(2)) r && !r.ok ? add(4, 'again', 'Not one slip, all the same', 'The delivery still counts.') : add(4, 'again', 'Clean from start to end', 'Nothing laid a finger on you.');
   if (q.practice && !slips) add(4, 'again', 'No slips at all');
   if (moves.length > 1) add(4, 'moves', `${num(moves.length)} named moves in one ride`);
   if (q.job === 'again') add(4, 'job', `Job done for ${small(q.who)}`);
   if (q.cap && q.lights >= q.cap) add(4, 'full', 'Every light brought home');
-  if (q.skim > 2) add(4, 'skim', `${q.skim} near misses`, q.hits ? '' : 'Nothing touched you.');
+  if (q.skim > 2) add(4, 'skim', `${q.skim} near misses`, q.hits || r && !r.ok ? '' : 'Nothing touched you.');
   if (q.sweet > 3) add(4, 'sweet', `${q.sweet} perfect moments`);
   // 5. What still went well.
   if (q.quick && !q.old) add(5, 'rush', 'Your first Rush here', 'Now you have a time to beat.');

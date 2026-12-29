@@ -23,6 +23,7 @@ const FX = {
   lost(t) { [3, 2, 0].forEach((c, i) => glide('triangle', note(c, t) / 2, note(c, t) / 2 * .94, t + i * .08, .3, .24, .004)); rush(t, .3, .4, .002, [3200, 700], .8); chime(1900, t, .3, .1); },
   out(t) { glide('sine', note(2, t), note(0, t), t, .35, .2, .01, .3); rush(t, .4, .1, .04, [1400, 500], .7); },
   lamp(t, n) { const w = K.grid(t, 2); FX.thunder(t); for (let i = 0; i < 4 + n * 2; i++) chime(note(i, w), w + i * .055, .7, .22 - i * .012); glide('sawtooth', 260, 70, t, .8, .12, .03, .7, 900); } };
+Sound.armsKit = { FX, LEVEL, chime, note, glide, rush, rise };
 const recent = {};
 Sound.arms = (name, n = 1) => { if (!Object.prototype.hasOwnProperty.call(FX, name) || !ready()) return; const t = ac.currentTime; if (t - (recent[name] || -1) < .045) return; recent[name] = t; trim = LEVEL[name]; FX[name](t, n); };
 let F = null; Sound.blaze = on => {

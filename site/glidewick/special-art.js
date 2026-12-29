@@ -140,6 +140,19 @@ const eater = card((g, h, o) => {
   halo(g, -48, 74, 26, LIGHT, .5); who(g, -48, 86, 9.6, o, { air: true, vy: -4, tilt: .05, pose: { quick: .7, air: -.8 }, tail: [[-.1, -1.7], [-1, -1.5], [-1.9, -1.9], [-2.6, -1.5]] }); vignette(g, h, '#08031f', 'bb');
 });
 
+// ---- the fourth shadow road: a ball of the dark, sent straight back by the Moonglass.
+const moon = card((g, h, o) => {
+  sky(g, h, ['#4a4fa8', '#8f8fe0', '#d6bdf2', '#ffe6ee']); stars(g, h, 60, 12, 40); halo(g, 14, 50, 90, '#ffffff', .55); disc(g, 14, 52, 36, '#e9dcff'); disc(g, 14, 52, 33.5, '#fffaf2'); for (const [x, y, r] of [[2, 36, 4], [30, 66, 5], [-4, 62, 2.6], [26, 38, 2.4], [12, 74, 3.4]]) disc(g, x, y, r, '#efe4fb');
+  isle(g, -66, 66, 14, '#9a8fd8', '#c3b4ee', 5); isle(g, 92, 60, 13, '#9a8fd8', '#c3b4ee', 8); bank(g, h, 86, 9, '#b7a5ea', '#f3e6ff', 6);
+  const f = x => 90 - 2.4 * cos((x - 10) / 30), L = ['#4d3fa6', '#7f6ee0', '#d9ccff'], c = ['#ffcf5a', '#fff3b8', '#4a3590', '#2b1f63']; for (const [x, s] of [[-92, 4.6], [97, 4.4]]) tree(g, x, f(x), s, .05, L, '#2b1f63'); fan(g, -72, f(-72), 2.6, .1, L, '#2b1f63'); land(g, -h - 40, h + 40, f, c, 6, 60); for (const x of [-60, 2, 74]) buds(g, x, f(x), 2.2, 0, '#ff6fb0', '#4d3fa6'); tuft(g, -14, f(-14), 2, 0, L); tuft(g, 30, f(30), 2.2, 0, L);
+  // From the glass to the one that threw it.
+  const G = [-21, 66], B = [18, 54], P = through([G, [2, 58], B], 24); halo(g, ...G, 30, '#ffffff', .9); brush(g, P, u => .8 + u * 5.6, '#5b7bff'); brush(g, P, u => .5 + u * 4, '#9fdcff'); brush(g, P, u => .2 + u * 2, '#ffffff');
+  shade(g, 'juggler', 56, 63, 8.4, .1); at(g, 56, 63, .1, 8.4, () => { disc(g, -.2, -.62, .36, DARK); gape(g, -.2, -1.1, .4, .34); oval(g, -.2, -.5, .13, .17, CREAM); });
+  halo(g, ...B, 20, '#ff8ccc', .8); at(g, ...B, .3, 6.8, () => root.Arms.ball(g, 0, 0, 0)); g.strokeStyle = '#ffffff'; g.lineWidth = 1; for (const [d, r] of [[9.5, .8], [12.5, .6]]) { g.beginPath(); g.arc(...B, d, -r - .2, r - .2); g.stroke(); }
+  who(g, -44, 89, 12.4, o, { air: true, vy: -3, tilt: .08, pose: { quick: .8, lean: .1, air: -.5 }, tail: [[-.1, -1.7], [-1, -1.9], [-1.9, -1.5], [-2.9, -1.9]] });
+  { const S = [-41, 70], H = [-26, 76]; line(g, [S, H], CREAM, 5.4); line(g, [S, H], (o.coat.coat || ['', '#4558c0'])[1], 2.9); star(g, ...G, 17, 10, .5, '#ffffff', .3); arms(g, 4, ...G, 8.6, .45); disc(g, ...H, 2.3, CREAM); disc(g, ...H, 1.6, '#ffd7a8'); } vignette(g, h, '#241a5c', '88');
+});
+
 // ---- Maren's story. She stands 88 tall, facing right. near and far: where her hands are. look: which way her eyes go.
 const M = { coat: '#d9573f', lit: '#f58a5c', dim: '#a43a3c', skin: '#f3bd8f', hair: '#5a2c22', boot: '#6b3a22', leg: '#2b2f6e', scarf: '#87a146', green: '#b4cc68', bag: '#8f5429', flap: '#bb7a3f' };
 const maren = (g, x, y, s, q) => at(g, x, y, 0, s, () => {
@@ -213,5 +226,5 @@ function border(g, W, H, B, IH, dark) {
   g.restore();
 }
 
-root.SpecialArt = { squall, gale, tempest, first, gather, eater, lamp, far, border };
+root.SpecialArt = { squall, gale, tempest, first, gather, eater, lamp, far, moon, border };
 })(window);

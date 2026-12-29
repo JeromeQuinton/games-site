@@ -7,7 +7,7 @@ const obj = v => !!v && typeof v === 'object' && !Array.isArray(v), int = (v, to
 const best = (s, id) => obj(s.best) && obj(s.best[id]) ? s.best[id] : {}, won = (s, k) => obj(s.storm) && obj(s.storm.won) && Object.values(s.storm.won).some(v => v >> k & 1), opens = (s, id) => Array.isArray(s.opens) && s.opens.includes(id);
 const heard = (s, k) => !!root.Scenes && !!root.Scenes.BOOKS[k] && Array.isArray(s.scenes) && root.Scenes.BOOKS[k].pages.every(id => s.scenes.includes(id)), done = s => root.Courses.list.filter(c => best(s, c.id).time).length;
 const where = () => { const ids = Object.keys(root.Storm.ROADS); return ids.length > 1 ? ', on any road that has storms' : ' on ' + root.Courses.list.find(c => c.id === ids[0]).name; };
-const gale = (s, text) => (text += where() + '.', opens(s, 'storm')) ? text : 'Storm Mail opens after 5 deliveries. ' + text, shade = (n, text) => s => n && !best(s, ['a-first', 'a-gather'][n - 1]).time ? `Finish ${root.Arms.LIST[n - 1].name} first. ${text}` : done(s) < root.Arms.LIST[n].need ? `${n ? root.Arms.LIST[n].name + ' opens' : 'The Shadows open'} after ${root.Arms.LIST[n].need} deliveries. ${text}` : text;
+const gale = (s, text) => (text += where() + '.', opens(s, 'storm')) ? text : 'Storm Mail opens after 5 deliveries. ' + text, shade = (n, text) => s => n && !best(s, ['a-first', 'a-gather', 'a-eater'][n - 1]).time ? `Finish ${root.Arms.LIST[n - 1].name} first. ${text}` : done(s) < root.Arms.LIST[n].need ? `${n ? root.Arms.LIST[n].name + ' opens' : 'The Shadows open'} after ${root.Arms.LIST[n].need} deliveries. ${text}` : text;
 const chapter = (k, r) => s => { const R = root.Courses.regions[r], T = root.Scenes.BOOKS[k].title, all = root.Courses.list.slice(R.from, R.from + R.n).every(c => best(s, c.id).time); if (all && r && !heard(s, 'first')) return `Hear the story ${root.Scenes.BOOKS.first.title} first, then ${T}.`; return all ? `Hear the story ${T}. It is in your satchel, under The story so far.` : `Deliver every road in ${R.name}, then hear the story ${T}.`; };
 // id, name, the line under the picture, what is true of a save that has it, how to win it, and what else is written on it. pic: its painting in special-art.js.
 const made = q => { const is = q.has; return Object.assign(q, { kind: 'special', r: -2, has: s => !!(s.finds && s.finds[q.id]) || !!is(s) }); }, LIST = [
@@ -18,7 +18,8 @@ const made = q => { const is = q.has; return Object.assign(q, { kind: 'special',
   { id: 'sp-gather', pic: 'gather', name: 'The Gathering Dark', line: 'The bell comes down', has: s => !!best(s, 'a-gather').time, clue: shade(1, 'Finish The Gathering Dark, in Shadows.'), about: 'Riding with the Thunderbell' },
   { id: 'sp-eater', pic: 'eater', name: 'The Lampeater', line: 'Three lights, burning again', has: s => !!best(s, 'a-eater').time && best(s, 'a-eater').beats >= 3, clue: shade(2, 'Save all three of the Lampeater’s lights in one ride.'), about: 'What it had swallowed' },
   { id: 'sp-lamp', pic: 'lamp', name: 'The First Lamp', line: 'Before there were couriers', has: s => heard(s, 'first'), clue: chapter('first', 0), about: 'A story from Sunleaf' },
-  { id: 'sp-far', pic: 'far', name: 'The Far Side', line: 'So that is where the teacup went', has: s => heard(s, 'far'), clue: chapter('far', 1), about: 'A story from Glasswind Pass' }
+  { id: 'sp-far', pic: 'far', name: 'The Far Side', line: 'So that is where the teacup went', has: s => heard(s, 'far'), clue: chapter('far', 1), about: 'A story from Glasswind Pass' },
+  { id: 'sp-moon', pic: 'moon', name: 'The Night Jugglers', line: 'Thrown at you, and thrown back', has: s => !!best(s, 'a-glass').time, clue: shade(3, 'Finish The Night Jugglers, in Shadows.'), about: 'Riding with the Moonglass' }
 ].map(made);
 // A later ride or chapter can bring a card: the same words as above, and pic may be a painting of its own, (g, W, H, o) => {}. Add it at the end, so nothing moves.
 const add = q => { if (!LIST.some(o => o.id === q.id)) LIST.push(made(q)); };
@@ -40,7 +41,7 @@ function give(s) { const n = count(s), out = []; for (const p of PRIZES) { if (p
 function after(s) { const list = unseen(s), prizes = give(s); told(s, list); root.Album.x.store(); return { news: list.map(p => p.id), prizes, n: count(s), total: LIST.length }; }
 
 // ---- the cards. r: the result of a ride. Which card it shows, or null for a ride that shows none.
-const of = r => !r ? null : r.storm ? r.won && LIST[r.k] || null : r.shade ? r.n === 2 && r.got < 3 ? null : LIST[3 + r.n] || null : null;
+const of = r => !r ? null : r.storm ? r.won && LIST[r.k] || null : r.shade ? r.n === 2 && r.got < 3 ? null : LIST.find(p => p.id === ['sp-first', 'sp-gather', 'sp-eater', 'sp-moon'][r.n]) || null : null;
 const wear = (a, s) => { const X = root.Album.x, T = root.Trails, look = a ? [a[4], (T.LAMPS[a[5]] || T.LAMPS[0]).id, a[6]] : [s.scarf, s.pod, s.storm ? s.storm.rank : 0]; return { cols: (X.scarves[look[0]] || X.scarves[0]).slice(1, 3), pod: look[1], coat: root.Storm ? root.Storm.look(Math.min(root.Storm.RANKS.length - 1, look[2])) : {} }; };
 const paint = (p, o) => (g, W, H) => { const f = typeof p.pic === 'function' ? p.pic : root.SpecialArt[p.pic]; f(g, W, H, o); };
 const facts = (p, time, more) => [p.about].concat(time ? [time.toFixed(1) + ' seconds'] : [], more || []);

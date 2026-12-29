@@ -1,8 +1,8 @@
 // Weapons grow: two steps each, bought with sparks. What is for sale, what is kept, and the page. What a step does in a ride is in arms.js (KIND.more and grown()).
 // Kept in save.arms: up (steps bought), wins (rides finished with each weapon found), turn (times each shadow ride was finished, which decides how its shadows stand next). Only shadow rides use it, so no other road, time or mark can change.
 (function (root) {
-const A = root.Arms, WINS = 3, COST = [150, 300], IDS = ['bow', 'star', 'bell'], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, whole = v => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
-const SAY = { bow: ['10 arrows, not 7', 'Arrows fly back. Catch one to keep it'], star: ['8 seconds of fire, not 6', 'Let go and an ember rolls on ahead'], bell: ['10 slams, not 7', 'Slam and keep holding to spring back up'] };
+const A = root.Arms, WINS = 3, COST = [150, 300], IDS = ['bow', 'star', 'bell', 'glass'], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, whole = v => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+const SAY = { bow: ['10 arrows, not 7', 'Arrows fly back. Catch one to keep it'], star: ['8 seconds of fire, not 6', 'Let go and an ember rolls on ahead'], bell: ['10 slams, not 7', 'Slam and keep holding to spring back up'], glass: ['11 turns, not 8', 'A perfect tap turns every ball in the air'] };
 const fresh = () => ({ arms: { up: {}, wins: {}, turn: {} } });
 // Names this version does not know are kept, for a later one.
 function mend(s) { const q = obj(s.arms), keep = (o, top) => Object.fromEntries(Object.entries(obj(o)).map(([k, v]) => [k, Math.min(top, whole(v))]).filter(([k, v]) => v && /^[a-z][\w-]{0,24}$/.test(k))); s.arms = Object.assign({}, q, { up: keep(q.up, 2), wins: keep(q.wins, 1e6), turn: keep(q.turn, 1e6) }); return s; }
@@ -10,7 +10,7 @@ function mend(s) { const q = obj(s.arms), keep = (o, top) => Object.fromEntries(
 function join(a, b) { const q = mend({ arms: b.arms }).arms; mend(a); for (const k of ['up', 'wins', 'turn']) for (const id in q[k]) a.arms[k][id] = Math.max(a.arms[k][id] || 0, q[k][id]); return a; }
 const step = (s, id) => obj(obj(s.arms).up)[id] || 0, wins = (s, id) => obj(obj(s.arms).wins)[id] || 0;
 // Somebody who finished these rides before weapons could grow has found the weapons in them.
-const found = (s, id) => wins(s, id) > 0 || step(s, id) > 0 || !!obj(s.best)[id === 'bell' ? 'a-gather' : 'a-first'];
+const found = (s, id) => wins(s, id) > 0 || step(s, id) > 0 || !!obj(s.best)[{ bell: 'a-gather', glass: 'a-glass' }[id] || 'a-first'];
 // Why the next step cannot be bought yet: '' when it can, null when there is none left.
 function bar(s, id) { const n = step(s, id), w = WINS - wins(s, id); return n > 1 ? null : !found(s, id) ? 'Not found yet' : n && w > 0 ? `${w} more ride${w > 1 ? 's' : ''} with it` : s.sparks < COST[n] ? `${COST[n] - s.sparks} more spark${COST[n] - s.sparks > 1 ? 's' : ''}` : ''; }
 function buy(s, id) { if (bar(s, id) !== '') return false; s.sparks -= COST[step(s, id)]; s.arms.up[id] = step(s, id) + 1; return true; }

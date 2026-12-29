@@ -35,7 +35,7 @@ function had(s) {
 // The scene to play before a ride, if any. q: { kind, plain, zone, n, delivered }. plain is false for practice, wandering and races.
 function before(s, q) {
   const one = id => id && !has(s, id) ? id : ''; if (q.kind === 'storm') return one('g16'); if (q.kind === 'slip') return q.plain ? one('g23') : ''; if (q.kind === 'shade') return !armed() || !q.plain ? '' : q.n === 0 ? one('g17') : q.n === 2 ? one('g21') : '';
-  if (q.kind !== 'day' || !q.plain) return ''; return one(LANDS[q.zone]) || (q.delivered >= 1 ? one('g07') : '') || (q.delivered >= 2 ? one('g08') : '');
+  if (q.kind !== 'day' || !q.plain) return ''; return one(LANDS[q.zone]) || (q.delivered >= 1 ? one('g08') : '') || (q.delivered >= 2 ? one('g07') : '');
 }
 // The scene to play after a ride, before its card. q: { kind, plain, last (a journey that ends with Maren's letter), won (all three of the Lampeater's lights), home, delivered, all }.
 function after(s, q) {

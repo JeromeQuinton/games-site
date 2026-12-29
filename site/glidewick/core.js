@@ -6,10 +6,10 @@ const GEAR = {
   scarf: { name: 'Travel scarf', text: 'The all-rounder you start with.' },
   silk: { name: 'Moth-silk scarf', text: 'Glides much further, but runs a little slower.', glide: 2.6, base: 8.9 },
   boots: { name: 'Cobble boots', text: 'Drops fast and gets double speed from smooth landings. Glides poorly.', glide: 6.4, gDown: 46, clean: 3 },
-  stone: { name: 'Skipping stone', text: 'One extra jump in the air. Carries four lights, not six.', cap: 4, hop: true },
+  stone: { name: 'Skipping stone', text: 'One extra jump in the air. Carries only four lights, and Bright cargo needs five.', cap: 4, hop: true },
   magnet: { name: 'Lodestone lantern', text: 'Pulls in sparks and lights from far off. Jumps a little lower.', pull: 3, jump: 11.4 },
   comet: { name: 'Comet pin', text: 'Tap again in the air to dash straight ahead. Glides poorly.', dash: true, glide: 6 },
-  thistle: { name: 'Thistle hat', text: 'Thorns throw you upwards instead of hurting. Carries four lights, not six.', cap: 4, thorn: true },
+  thistle: { name: 'Thistle hat', text: 'Thorns throw you upwards instead of hurting. Carries only four lights, and Bright cargo needs five.', cap: 4, thorn: true },
   hook: { name: 'Long hook', text: 'Catches lines and star posts from much further, and leaves them faster. Runs a little slower.', hook: 3.4, reach: 7, zip: 21, base: 9 }
 };
 // Region files add their own things here: { touch, force, carry }. See CONTRACT.md.
@@ -71,7 +71,7 @@ function step(S, C, down) {
     return;
   }
   if (C.steady && (S.on >= 0 || S.mode !== 'run')) S.tossed = 0; if (press && C.steady && !S.ride) struck(S, C);
-  if (S.idle > 0) S.idle -= DT; if (S.inv > 0) S.inv -= DT; if (press) S.buf = G.buffer; else if (S.buf > 0) S.buf -= DT;
+  if (S.idle > 0) S.idle -= DT; if (S.inv > 0) S.inv -= DT; if (press && !S.ate) S.buf = G.buffer; else if (S.buf > 0) S.buf -= DT;
   const px = S.x, py = S.y, list = near(C, S.x), lvl = flowLevel(S.flow), wind = windAt(S, C, list), want = G.base + lvl * 1.05 + (wind ? wind.d > 0 ? 3 : -1.5 : 0);
 
   if (S.ride) {
