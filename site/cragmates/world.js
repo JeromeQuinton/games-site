@@ -1,18 +1,18 @@
 // The Craglands: one painted map with ten towers on it. Lost land is grey; winning a tower brings the colour back.
 (function (root) {
 const A = root.Art, { SKIES, critter } = root.Scene, TAU = Math.PI * 2;
-// x and y are shares of the map. "road" is the tower you come from. "builds" are the two things you can put there.
+// x and y are shares of the map, chosen so that on every phone size no name covers the top of another tower. "road" is the tower you come from. "builds" are the two things you can put there.
 const PLACES = [
-  { x: .19, y: .85, road: null, cost: 4, builds: [['bakery', 'Bakery', 'Fresh bread every morning'], ['kites', 'Kite hill', 'The wind finally has a job']] },
-  { x: .53, y: .775, road: 0, cost: 6, builds: [['market', 'Lantern market', 'Open until the lanterns go out'], ['stage', 'Music stage', 'Thrum is already practising']] },
-  { x: .83, y: .87, road: 1, cost: 8, builds: [['garden', 'Night garden', 'Flowers that open after dark'], ['stars', 'Star tower', 'A very long telescope']] },
-  { x: .16, y: .57, road: 0, cost: 6, builds: [['cabin', 'Snow cabin', 'Smoke from the chimney, boots by the door'], ['rink', 'Ice rink', 'Tuff keeps falling through']] },
-  { x: .36, y: .39, side: -1, road: 3, cost: 8, builds: [['mill', 'Windmill', 'Puts all those gusts to use'], ['bell', 'Bell house', 'Toll says it’s slightly flat']] },
-  { x: .16, y: .24, road: 4, cost: 10, builds: [['beacon', 'Beacon', 'You can see it from the temple'], ['sledge', 'Sledge run', 'Fast down, slow back up']] },
-  { x: .84, y: .59, road: 3, cost: 8, builds: [['baths', 'Hot baths', 'The steam is behaving itself'], ['fruit', 'Fruit terrace', 'Everything grows in warm soil']] },
-  { x: .65, y: .43, side: 1, road: 6, cost: 10, builds: [['forge', 'Forge', 'Cinder runs it'], ['glass', 'Glassworks', 'Mind the shelves']] },
-  { x: .84, y: .25, road: 7, cost: 12, builds: [['balloon', 'Balloon dock', 'Next stop, anywhere'], ['fountain', 'Fire fountain', 'Perfectly safe from over there']] },
-  { x: .54, y: .575, side: 1, road: 1, cost: 8, builds: [['scarves', 'Scarf shop', 'Loomlegs runs it now. Eight sleeves cost extra'], ['tree', 'Tree house', 'The ladder is optional for owls']] }];
+  { x: .204, y: .875, road: null, cost: 4, builds: [['bakery', 'Bakery', 'Fresh bread every morning'], ['kites', 'Kite hill', 'The wind finally has a job']] },
+  { x: .528, y: .802, road: 0, cost: 6, builds: [['market', 'Lantern market', 'Open until the lanterns go out'], ['stage', 'Music stage', 'Thrum is already practising']] },
+  { x: .839, y: .868, road: 1, cost: 8, builds: [['garden', 'Night garden', 'Flowers that open after dark'], ['stars', 'Star tower', 'A very long telescope']] },
+  { x: .148, y: .589, road: 0, cost: 6, builds: [['cabin', 'Snow cabin', 'Smoke from the chimney, boots by the door'], ['rink', 'Ice rink', 'Tuff keeps falling through']] },
+  { x: .355, y: .415, side: -1, road: 3, cost: 8, builds: [['mill', 'Windmill', 'Puts all those gusts to use'], ['bell', 'Bell house', 'Toll says it’s slightly flat']] },
+  { x: .169, y: .308, road: 4, cost: 10, builds: [['beacon', 'Beacon', 'You can see it from the temple'], ['sledge', 'Sledge run', 'Fast down, slow back up']] },
+  { x: .858, y: .579, road: 3, cost: 8, builds: [['baths', 'Hot baths', 'The steam is behaving itself'], ['fruit', 'Fruit terrace', 'Everything grows in warm soil']] },
+  { x: .653, y: .451, side: 1, road: 6, cost: 10, builds: [['forge', 'Forge', 'Cinder runs it'], ['glass', 'Glassworks', 'Mind the shelves']] },
+  { x: .85, y: .298, road: 7, cost: 12, builds: [['balloon', 'Balloon dock', 'Next stop, anywhere'], ['fountain', 'Fire fountain', 'Perfectly safe from over there']] },
+  { x: .509, y: .516, side: 1, road: 1, cost: 8, builds: [['scarves', 'Scarf shop', 'Loomlegs runs it now. Eight sleeves cost extra'], ['tree', 'Tree house', 'The ladder is optional for owls']] }];
 const LANDMARK = ['The great tree is in bloom', 'The mountain lights are back', 'Balloons are flying again'];
 let c;
 const blob = (x, y, rx, ry, col, turn = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); c.fill(); };
@@ -39,6 +39,7 @@ function prepare(w, h, d) {
   paint = make(() => land(w, h)); dull = make(() => { c.drawImage(paint, 0, 0, w, h); c.globalCompositeOperation = 'saturation'; c.fillStyle = '#777'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#24395a94'; c.fillRect(0, 0, w, h); });
 }
 const POSE = t => ({ sway: t * 2, blink: Math.sin(t * .7) > .97 });
+// "step" is each tower's finish (builders.js). While "rise" goes from 0 to 1, the towers in "rising" change from the step kept there to their new one.
 // state: { won: [], open: [], built: {}, hero: {}, grow: [0 to 1 for each place], pick, folk: [mate numbers], calm }
 function draw(ctx, w, h, d, st, t) {
   prepare(w, h, d); c = ctx; const s = fitTo(w, h), T = st.calm ? 0 : t, reach = i => st.grow[i] * (st.done[root.Rules.STAGES[i].map] ? 1.25 : 1) * Math.min(w * .34, h * .27);
@@ -50,7 +51,8 @@ function draw(ctx, w, h, d, st, t) {
   for (const i of order) { const [x, y] = xy(i, w, h), lit = st.won[i] && st.grow[i] > .3; c.save(); c.translate(x, y); c.scale(s, s); const side = PLACES[i].side || (PLACES[i].x > .5 ? -1 : 1);
     if (st.pick === i) { c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 1, 29 + Math.sin(T * 4) * 1.5, 10, 0, 0, TAU); c.stroke(); glow(0, -26, 48, '#ffe27a66'); }
     if (lit && st.built[i] !== undefined) { c.save(); c.translate(side * 40, 5); const k = st.pop === i ? Math.max(.01, 1 - Math.pow(1 - Math.min(1, st.popped), 3) * 1) * (1 + .25 * Math.sin(Math.min(1, st.popped) * Math.PI)) : 1; c.scale(k, k); blob(0, 1, 24, 6, '#0b3b3338'); BUILD[PLACES[i].builds[st.built[i]][0]](c, T + i); c.restore(); }
-    root.World.tower(c, i, T, lit);
+    const now = (st.step || [])[i] || 0, was = st.rising && i in st.rising ? st.rising[i] : now; root.World.tower(c, i, T, lit, was);
+    if (was !== now) { const y = 6 - 100 * st.rise; c.save(); c.beginPath(); c.rect(-40, y, 80, 110); c.clip(); root.World.tower(c, i, T, lit, now); c.restore(); c.globalAlpha = Math.min(1, (1 - st.rise) * 5); box(-31, y - 1.2, 62, 2.4, '#fff6c8'); for (let k = 0; k < 6; k++) star(-28 + k * 11.2, y + Math.sin(k * 2.4 + st.rise * 14) * 7, 3.4, k % 2 ? '#ffd23f' : '#fff6c8'); c.globalAlpha = 1; }   // the new finish goes up from the ground
     if (st.hero[i]) { line(0, -56, 0, -76, 1.8, '#fff3dc'); poly([[1, -76], [15, -71], [1, -66]], '#ffc21a'); star(6, -71, 3.2, '#fff8d6'); }
     if (st.open[i] && !st.won[i]) { const kinds = i === 9 ? 'tnt' : i > 5 ? 'fon' : i > 2 ? 'pin' : 'nsh'; for (let k = 0; k < 3; k++) { const u = (T * .16 + k / 3) % 1; c.save(); c.globalAlpha = Math.min(1, u * 6, (1 - u) * 6); c.translate(-12 + k * 12, 2 - u * 52); c.scale(.34, .34); critter(c, kinds[k], T * 6 + k * 2); c.restore(); } }
     if (lit) { const who = st.folk[i % st.folk.length], hop = Math.abs(Math.sin(T * 2.4 + i)) * 3; c.save(); c.translate(-side * 25, 6 - hop); c.scale(.42 * side, .42); A.figure(c, who, POSE(T + i)); c.restore(); }
