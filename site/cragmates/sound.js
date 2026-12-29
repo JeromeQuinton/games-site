@@ -261,8 +261,19 @@ function feastPlay() {
   const T = Drum(), g = feast.g; if (g && (g.over || g !== run)) return feastEnd(); feastAt(); if (feast.still !== null || !feast.live) return;
   while (feast.i < T.BEATS * 4) { const t = feast.base + T.secondsAt(feast.i / 4); if (t > ac.currentTime + .2) break; if (t >= ac.currentTime - .02) { volume = .95; try { feast16(feast.i, Math.max(t, ac.currentTime)); } catch (e) { oops(e); } volume = 1; } feast.i++; }
 }
+// Recorded tunes: the map, and the Forgotten Temple's battles. While one plays the band rests and the effects take its key. The Temple's gets louder as the fight does.
+// The band comes back for a boss, from the calm before it, because its call has to be heard.
+let borrowed = false, reeled = null, beaten = -1; const bossNear = g => !!(boss || ahead(g) || (g.queue || []).some(k => k && MOTIF[k.type]));
+function recorded() {
+  const g = run, R = root.Reels, map = on && !feast && level === 1 && (!g || !!g.over), wall = on && !feast && level > 1 && !!g && !g.over && place[0] === 'temple' && !twist && !bossNear(g);
+  if (g !== reeled) { if (g) R.temple.reset(); reeled = g; beaten = -1; }
+  const a = R.map.want(ac, musicBus, map, g ? .6 : page === 'map' ? 1 : .8), b = R.temple.want(ac, musicBus, wall, wall ? breath ? .8 : [.8, .95, 1.1, 1.25][mood()] : 1); if (a && land === 0 && R.map.on) R.temple.load();
+  if (!a && !b) { if (borrowed) { borrowed = false; n = 0; } return false; }
+  if (b && R.temple.on && g.lights === 1 && g.full > 1 && !breath && mood()) { const at = R.temple.at, k = Math.ceil((at + .03) / (S16 * 16)), t = ac.currentTime + k * S16 * 16 - at; if (k !== beaten && t < ac.currentTime + .2) { beaten = k; note('stomp', 55, t, .45 * FRONT, 9, musicBus); note('stomp', 55, t + S16 * 3, .3 * FRONT, 9, musicBus); } }   // the last lantern: a heartbeat, on the recording's own bars
+  borrowed = true; tune = a ? 'home' : 'temple'; if (a && g) page = g.over; chord = a ? CHORD.F : CHORD.Bb; key = a ? -4 : 0; n = 0; next = ac.currentTime + .06; return true;
+}
 function schedule() {
-  if (!ac || ac.state !== 'running') return; if (on && warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { strained(); look(); breathe(); chosen(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; }
+  if (!ac || ac.state !== 'running') return; if (on && warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { strained(); look(); breathe(); chosen(); } catch (e) { oops(e); } let reel = false; if (root.Reels) try { reel = recorded(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; } if (reel) return;
   if (feast) { feastPlay(); if (feast) return; }
   if (next < ac.currentTime) next = ac.currentTime + .06; while (next < ac.currentTime + .2) { if (level) { volume = bandNow().mix || 1; try { play16(next); } catch (e) { oops(e); } volume = 1; n++; } next += S16; }
 }
@@ -490,5 +501,6 @@ const Sound = root.Sound = {
   _: { get ac() { return ac; }, get under() { return under; }, get last() { return final; }, LIGHT, turned, get shine() { return shine; }, PAGES, FEAST, FEASTS, get feast() { return feast; }, SKILL, LOOKS, SONGS, BAND, FX, PLACES, MAKE, buffer, note, MOTIF, ahead, get cue() { return cue; }, get now() { return { tune, key, energy, heat, boss, bar: n >> 4, page, land, idle, second }; } }
 };
 // Browsers start sound only from a touch, so the first touch anywhere does it. A paused run stays quiet.
+if (root.Reels && root.addEventListener) root.addEventListener('load', () => { if (on) root.Reels.map.load(); });
 if (root.document) for (const e of ['pointerdown', 'pointerup', 'click']) root.document.addEventListener(e, () => { if (!(asleep && run && !run.over)) Sound.wake(); }, true);
 })(globalThis);
