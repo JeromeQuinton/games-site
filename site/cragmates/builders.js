@@ -5,10 +5,10 @@
 const NAMES = ['', 'plain repairs', 'carved stonework', 'golden lantern tops'];
 const has = (save, k, i) => +((save[k] || {})[i] || 0) > 0;
 const step = (save, i) => (save.best || {})[i] !== 10 ? 0 : has(save, 'hero', i) && has(save, 'special', i) ? 3 : has(save, 'hero', i) || has(save, 'special', i) || has(save, 'lit', i) ? 2 : 1;
-// One short line on what earns the next step. "battle" is the special battle's name here, or nothing while it isn't offered; "heroic" says whether Heroic is offered yet.
+// One short line on what earns the next step. "battle" says whether the special battle here is offered yet, and "heroic" whether Heroic is. The battle isn't named, because some are called things like "Lights out".
 function next(save, i, battle, heroic) {
-  const n = step(save, i); if (n === 1) return `${battle ? `Win ${battle}, or` : 'Win'} with every lantern lit, for carved stonework.`;
-  if (n !== 2 || !heroic) return ''; const need = [!has(save, 'hero', i) && 'on Heroic', !has(save, 'special', i) && battle].filter(Boolean); return need.length ? `Win ${need.join(' and ')} for golden lantern tops.` : '';
+  const n = step(save, i); if (n === 1) return `Win with every lantern lit${battle ? ', or win the special battle,' : ','} for carved stonework.`;
+  if (n !== 2 || !heroic) return ''; const need = [!has(save, 'hero', i) && 'on Heroic', !has(save, 'special', i) && battle && 'the special battle'].filter(Boolean); return need.length ? `Win ${need.join(' and ')} for golden lantern tops.` : '';
 }
 root.Builders = { NAMES, step, next };
 if (typeof module !== 'undefined') module.exports = root.Builders;
