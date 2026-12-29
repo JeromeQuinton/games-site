@@ -35,5 +35,10 @@ function had(s) { const b = s && s.best && typeof s.best === 'object' ? s.best :
 // opensN is how many courses were delivered when the list was last added to. More than that means a version without the list has been played since, so it gets that version's buttons too.
 const count = s => root.Courses.list.filter(c => s.best && s.best[c.id]).length;
 const mend = s => { if (count(s) > s.opensN) { s.opens = s.opens.concat(had(s)); s.opensN = count(s); } s.opens = [...new Set(s.opens.filter(id => id === 'row' || Object.keys(ALL).includes(id)))]; if (!Object.keys(ALL).includes(s.lately) && !/^r[1-3]$/.test(s.lately)) s.lately = ''; return s; };
-root.Order = { ALL, TURN, next, way, road, had, mend, fresh: () => ({ opens: [], opensN: 0, lately: '' }) };
+// News on a results card, one piece at a time, the first of these that there is. Those in KEEP wait in save.later for a card with nothing bigger on it, oldest first within a kind. The rest can be seen in the village anyway. Only the newest rank counts.
+const NEWS = ['root', 'region', 'vesper', 'open', 'rank', 'prize', 'scarf', 'night', 'flames', 'marks'], KEEP = ['rank', 'prize', 'scarf'], of = s => s.split(':')[0];
+const news = (now, later) => { const up = now.some(s => of(s) === 'rank'), all = [...new Set(later.filter(s => !up || of(s) !== 'rank').concat(now))].sort((a, b) => NEWS.indexOf(of(a)) - NEWS.indexOf(of(b))); return { say: all[0] || '', later: all.slice(1).filter(s => KEEP.includes(of(s))).slice(0, 40) }; };
+const waits = v => Array.isArray(v) ? [...new Set(v.filter(s => typeof s === 'string' && /^(rank:\d{1,2}|scarf:\d{1,2}|prize:[a-z][\w-]{0,24})$/.test(s)))].slice(0, 40) : [];
+const join = (a, b) => { a.later = waits(waits(a.later).concat(waits(b.later))); return a; };
+root.Order = { ALL, TURN, NEWS, next, way, road, had, news, join, mend: s => { s.later = waits(s.later); return mend(s); }, fresh: () => ({ opens: [], opensN: 0, lately: '', later: [] }) };
 })(typeof window === 'undefined' ? globalThis : window);
