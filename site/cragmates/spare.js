@@ -35,7 +35,7 @@ const C = root.Carved, W = 34, SIGN = C && C.part('spare-sign', [-W / 2, -W / 2,
 // On the shoulder away from the boss warnings, behind the climbers.
 function draw(x, o) { if (!veil || run.over || !marks.length || marks[0].fresh) return; C.scale(x); for (const m of marks) { const q = run.cells[m.r][m.c]; if (!q || !q.mate || q.mate.born !== m.born) continue; x.globalAlpha = o.calm ? veil < 1 ? 0 : 1 : veil * Math.min(1, m.age / FADE); C.set(x, SIGN, o.px(m.c) - 22, -o.feet(m.r) - 44 - (q.stone ? 39 : 0)); } x.globalAlpha = 1; }
 root.Spare = { lack, list, step, draw, FROM, EASY, KEEP, MOST, SETTLE,
-  get marks() { return marks; }, get quiet() { return hush; },
+  get marks() { return marks; }, get quiet() { return hush; }, get gone() { return !marks.length || hush && !veil; },
   card: () => !hush && marks.length && marks[0].fresh ? marks[0].kind : -1,
   warm: x => { C.scale(x); C.set(x, SIGN); },
   picture: () => C.picture(SIGN, 4).c.toDataURL() };   // for the cards, which are part of the page

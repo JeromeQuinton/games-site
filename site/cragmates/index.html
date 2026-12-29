@@ -37,6 +37,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #quake i,#drive i{position:absolute;inset:auto 0 0;height:var(--f,0%);background:#c4452d}#drive i{background:#c98312}
 #quake b,#drive b{position:relative;display:block;font-size:18px}#quake span,#drive span{position:relative;font-size:min(13px,3vw);white-space:nowrap}#drive b{color:var(--gold);font-size:16px}#drive.ready{background:#6a3fc4}#drive.on b{color:#fff}#extra{padding-top:10px}
 #quake.ready{background:var(--hot);animation:pulse .9375s infinite}
+#quake.cue{overflow:visible;z-index:2;animation:cue .47s infinite alternate;box-shadow:0 0 0 3px #3a2a10,0 0 0 6px #fff3c4,0 0 22px 9px #fff0b8}@keyframes cue{from{box-shadow:0 0 0 3px #3a2a10,0 0 0 5px #fff3c4,0 0 8px 3px #fff0b8}}
 #quake.rush{animation:rush .28s infinite alternate;overflow:visible;z-index:2;background:var(--gold);color:#3a1c00}#quake.rush i{display:none}@keyframes rush{to{transform:scale(1.13) translateY(-6px);box-shadow:0 0 26px 8px #ffd23f}}
 @keyframes pulse{50%{filter:brightness(1.35)}}
 #mate{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,520px);padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);color:var(--cardink);border-radius:18px 18px 0 0}
@@ -80,7 +81,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #shop button:disabled{background:#a9b5a5}#shop button:disabled b{background:#ffffff66}
 .amber{color:var(--gold)}
 .fine{font-size:14px;opacity:.9}
-@media(prefers-reduced-motion:reduce){#quake.ready,#quake.rush,#purse.bump,#dock .point,#quake.point{animation:none}}
+@media(prefers-reduced-motion:reduce){#quake.ready,#quake.cue,#quake.rush,#purse.bump,#dock .point,#quake.point{animation:none}}
 #quake[data-power=flood].ready{background:#2f8fe8;color:#fff}#quake[data-power=flood] i{background:#2467b0}#quake[data-power=song].ready{background:#e8b13f;color:#3a1c00}#quake[data-power=song] i{background:#8f6a1f}
 #dock.many #powers #quake span{font-size:min(12px,2.7vw)}
 #mate #paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}#mate #paths button{background:var(--gold);color:var(--cardink);min-height:62px;padding:7px 8px 5px}#mate #paths button+button{background:#ff9fdf}#paths small,#crown small{display:block;font-weight:600;font-size:14px;margin-top:3px}
@@ -111,7 +112,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #styles{grid-template-columns:repeat(4,minmax(0,1fr))}#styles canvas{display:block;width:60px;height:38px;margin:0 auto 4px}#styles button{font-size:14px}
 #dares .hero{grid-column:1/-1;background:linear-gradient(90deg,#c2264a90,#ff7a2e90)}#dares .hero[aria-pressed=true]{background:linear-gradient(90deg,#c2264a,#d1551c)}
 #pairs ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;text-align:left}#pairs li{background:var(--paper,#fff3d0);color:#1b3330;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px}#pairs li b{display:block;font-weight:800;font-size:17px}#pairs .hid{background:#ffffff24;color:var(--ink)}
-.calm #quake.ready,.calm #quake.rush,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready,.calm #quake.rush{box-shadow:0 0 0 3px #fff}
+.calm #quake.ready,.calm #quake.rush,.calm #quake.cue,.calm #purse.bump,.calm #dock .point,.calm #quake.point{animation:none}.calm #quake.ready:not(.cue),.calm #quake.rush{box-shadow:0 0 0 3px #fff}
 #petrify{white-space:pre-line;line-height:1.1}#mate #petrify.cue{box-shadow:0 0 0 3px #ffb52e,0 0 0 5px #5a3300}#send{white-space:pre-line;line-height:1.05}#hud #send{font-size:14px;white-space:pre;height:44px;padding:0 6px;min-width:0}#hud #purse{flex:none}#kit #tell{position:sticky;top:0;z-index:2;margin:0 0 10px;padding:8px 12px 6px;border-radius:10px;background:#10292ff2;font-size:16px;line-height:1.25}#hud #send.skip{flex:0 1 auto;margin:0 auto;background:#10292fd9;color:var(--ink);font-size:13px;font-weight:600;opacity:.8}
 @media(max-width:374px){#hud #send{font-size:13px;padding:0 3px}}#hud #send.meek{background:#10292fd9;color:var(--ink)}#hud #send.duo{font-size:12px;letter-spacing:-.02em;line-height:1.15}#hud #send.duo::first-line{font-size:14px}
 #mate #paths button{display:flex;gap:4px;align-items:center;text-align:left;padding:5px 6px 4px 2px}#paths canvas,#crown canvas{width:52px;height:58px;flex:none}#paths span,#crown span{display:block}

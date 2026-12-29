@@ -36,6 +36,17 @@ function draw(x, o) {
   const u = Math.min(1, age / .35), z = reach(run) * (o.calm ? 1 : 1 - (1 - u) ** 3), f = Math.max(0, Math.min(1, (RING - age) / .5)); if (f) { x.globalAlpha = a * f * .85; x.beginPath(); x.ellipse(X, o.py(now.q.r + .3), o.W * z, o.H * z, 0, 0, 7); x.fillStyle = '#fff3c41c'; x.fill(); for (const [c, w] of [['#3a2a10', 6], ['#fff3c4', 3]]) { x.strokeStyle = c; x.lineWidth = w; x.stroke(); } }
   x.restore();
 }
-root.Cue = { step, draw, made, worth, best, left, off, CROWD, DOOM, ENOUGH, REST, STAY, get now() { return now; } };
+// The power button's glow: a boss is about to break a stone, and the power is ready. Beside a boss, the power is the one answer that keeps lanterns lit. Measured by test/drop-runs.js.
+const SOON = 3, LOW = 1.5, LAST = 2.5, AGAIN = 12, LEARNT = 5;   // seconds before the stone goes, how high the boss has to be (lower down, the power is better saved), seconds that it stays, and from one glow to the next, and drops before it has gone for good
+let fall = { run: null };
+const threat = g => R.canUnleash(g) && !g.critters.some(k => k.rush && !k.fall) && R.failing(g, SOON).some(o => g.critters.some(k => k.boss && !k.fall && k.biting && k.at === o.q && k.y >= LOW));
+// Call once a picture, after step. "made" is how many times the player has acted on it, "busy" means something else is asking for attention, and "clear" is false until the coin marks have gone: they give way to it.
+function drop(g, dt, made, busy, clear = true) {
+  if (fall.run !== g) fall = { run: g, want: false, on: false, t: 0, age: 0, rest: 0, end: -9 }; const d = fall; if (off(g, 0) || made >= LEARNT) { d.want = d.on = false; return; } if (g.hold) return; d.rest -= dt; d.age += dt; if (d.on) d.end = g.time;
+  if (busy || now || alarm(g) || !R.canUnleash(g)) { d.want = d.on = false; return; } if ((d.t += dt) >= LOOK) { d.t = 0; if (!d.on) d.want = d.rest <= 0 && threat(g); else if (d.age > LAST && !threat(g)) d.want = d.on = false; }
+  if (d.want && !d.on && clear) { d.on = true; d.age = 0; d.rest = AGAIN; }
+}
+const dropped = g => fall.run === g && g.time - fall.end < .5;   // was this drop the one being shown?
+root.Cue = { drop, dropped, threat, LEARNT, LOW, AGAIN, get dropping() { return !!fall.on; }, get wanted() { return !!fall.want; }, step, draw, made, worth, best, left, off, CROWD, DOOM, ENOUGH, REST, STAY, get now() { return now; } };
 if (typeof module !== 'undefined') module.exports = root.Cue;
 })(globalThis);
