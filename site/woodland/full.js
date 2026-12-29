@@ -16,7 +16,7 @@ const first = e => { if (asked || !can || on() || !wants() || D.getElementById('
 D.addEventListener('pointerup', first, true); D.addEventListener('click', first, true);
 function button(icon) {
   const b = D.createElement('button'), word = () => { if (!b.isConnected && b.dataset.up) return watch.delete(word); b.dataset.up = '1'; const t = on() ? 'Leave full screen' : 'Full screen'; if (icon) { b.setAttribute('aria-label', t); b.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${on() ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'}"/></svg>`; } else b.textContent = t; };
-  b.type = 'button'; b.className = icon ? 'full full-icon' : 'full'; b.onclick = e => { e.stopPropagation(); toggle(); }; word(); watch.add(word); return b;
+  b.type = 'button'; b.className = icon ? 'full full-icon' : 'full'; b.onclick = e => { e.stopPropagation(); toggle(); }; watch.forEach(f => f()); word(); watch.add(word); return b; // the menu makes a new one each time, so the ones that have gone are let go of here
 }
 window.Full = { can, get on() { return on(); }, button, toggle };
 })();
