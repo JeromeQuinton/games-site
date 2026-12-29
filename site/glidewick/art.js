@@ -12,7 +12,7 @@ const T = [
 // A region adds its six themes, plants, scenery, drawings of its own things, and its village.
 const REG = [], DRAW = {}, PIECE = {};
 const dusk = {}; function th(i) { if (i < 100) return T[i]; if (dusk[i]) return dusk[i]; const t = T[i - 100], d = (c, k = .5) => mix(c, '#0d0b33', k), n = Object.assign({}, t); n.sky = [d(t.sky[0], .8), d(t.sky[1], .72), d(t.sky[2], .62), d(t.sky[3], .42)]; n.sun = [t.sun[0], Math.min(.3, t.sun[1]), 40, '#eaf4ff']; n.far = t.far.map(c => d(c, .62)); n.mist = d(t.mist, .5); n.grass = d(t.grass, .3); n.soil = d(t.soil, .4); n.deep = d(t.deep, .45); n.leaf = t.leaf.map(c => d(c, .34)); n.stars = 1; n.night = 1; return dusk[i] = n; }
-const reg = theme => REG[theme % 100 / 6 | 0] || REG[0];
+const regOf = theme => { const t = T[theme % 100]; return t && t.home != null ? t.home : theme % 100 / 6 | 0; }, reg = theme => REG[regOf(theme)] || REG[0];
 function region(r) { if (r.themes) r.themes.forEach(t => T.push(t)); REG.push(r); Object.assign(DRAW, r.draw); Object.assign(PIECE, r.piece); }
 const rnd = seed => () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647;
 const mix = (a, b, t) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -70,6 +70,7 @@ function backdrop(g, theme, W, H, camx, prog, t, zoom = 1, lift = 0, over) {
   keep(theme);
   const F = root.Feel; if (F) { g.drawImage(F.dome(W, H, prog), 0, 0); if (over) over(); } else g.drawImage(sky(theme, W, H), 0, 0); const u = Math.max(W / 780, H / 1100) * zoom;
   for (let n = 0; n < 3; n++) { const L = layer(theme, n), I = root.Feel && n < 2 ? root.Feel.haze(L, n, prog) : L, tr = th(theme).style === 'trunks', w = Math.round(L.width * u), par = [.04, .09, .17][n], y = tr ? -H * .04 : H * ([.12, .2, .3][n] - prog * [.12, .3, .62][n]) + lift * [.9, 1.8, 3.4][n] * u * 2; let x = -Math.round(((camx * par * 40 * u) % w + w) % w); const hh = tr ? H * .95 : L.height * u, up = L.top || 0, uy = hh * up / L.height; for (; x < W; x += w) { if (y + uy < H) up ? g.drawImage(I, 0, up, L.width, L.height - up, x, y + uy, w, hh - uy) : g.drawImage(I, x, y, w, hh); if (F && n) F.windows(g, L, x, y, w, hh, prog, t, W, n); } if (n === 1) { sea(g, theme, W, H, camx * .1, t * 5, .74 + lift * .003, u, .75); } }
+  if (root.Vistas) root.Vistas.draw(g, theme, W, H, camx, prog, t, u, lift);
   if (reg(theme).air) reg(theme).air(g, th(theme), W, H, camx, t, u);
   sea(g, theme, W, H, camx * .3, t * 11, .84 + lift * .006, u, .9);
 }
@@ -98,7 +99,7 @@ function yAt(p, x) { const q = Math.max(0, Math.min(p.ys.length - 1, (x - p.x0) 
 function ground(g, C, S, vx0, vx1, time, only) {
   const t = th(C.theme);
   C.pieces.forEach((p, i) => {
-    if (p.x1 < vx0 - 14 || p.x0 > vx1 + 14) return; g.save(); const br = p.blink ? 0 : S.broke[i]; if (p.lift) g.translate(0, p.lift(S.x)); if (p.tip) { const [k, dy, m] = p.tip(S.x); g.transform(1, k, 0, 1, 0, dy - k * m); } if (p.eat) p.eat(g, S);
+    if (p.x1 < vx0 - 14 || p.x0 > vx1 + 14) return; g.save(); const br = p.blink ? 0 : S.broke[i]; if (p.lift) g.translate(p.slide ? p.slide(S.x) : 0, p.lift(S.x)); if (p.tip) { const [k, dy, m] = p.tip(S.x); g.transform(1, k, 0, 1, 0, dy - k * m); } if (p.eat) p.eat(g, S);
     if (br) { const u = S.t - br, fall = Math.max(0, u - p.frail); g.translate(Math.sin(u * 60) * .06 * (fall ? 0 : 1), fall * fall * 16); if (fall > 1.6) { g.restore(); return; } }
     if (PIECE[p.look]) { PIECE[p.look].draw(g, p, t, time, S, vx0, vx1, br); g.restore(); return; }
     if (p.look === 'bough') {
@@ -155,12 +156,16 @@ function pod(g, x, y, r, time, a = 1) { halo(g, x, y, r * 4.2, LIGHT, .75 * a); 
 // Small things reach no more than a few units past their own place, so they stop being drawn soon after you pass. Rings, cannons and the like reach much further and keep the wide margin.
 const SMALL = new Set(['mote', 'light', 'wick', 'card', 'bramble', 'bell', 'moth', 'flower', 'gust', 'hoop', 'burr', 'wind', 'rod', 'stud', 'chime', 'beacon', 'post']);
 const weed = C => { for (const o of C.items) if (o.t === 'bramble' && o.y != null) for (const p of C.pieces) if (p.spots && p.x0 < o.x && p.x1 > o.x && Math.abs(yAt(p, o.x) - o.y) < 1.5) p.spots = p.spots.filter(s => s.back || Math.abs(s.x - o.x) > (o.w || 1.6) / 2 + 1.7); };
+// Sparks that follow one another on the road are filled in one go for each colour, not three fills a spark: they are most of what a road draws.
+const SPARK = [[.24, '#ffffff'], [.19, '#a84f12'], [.15, LIGHT]], run = []; function sparks(g, C, t, time) { if (!run.length) return; const a = .78 + time * .8, c = Math.cos(a), s = Math.sin(a); for (const [r, col] of SPARK) { const p = r * (c - s), q = r * (c + s); g.fillStyle = r === .15 && (C.theme === 4 || t.pale) ? '#ff7a1f' : col; g.beginPath(); for (let i = 0; i < run.length; i += 2) { const x = run[i], y = run[i + 1]; g.moveTo(x + p, y + q); g.lineTo(x - q, y + p); g.lineTo(x - p, y - q); g.lineTo(x + q, y - p); g.closePath(); } g.fill(); } run.length = 0; }
 function items(g, C, S, vx0, vx1, time, seen) {
   signs(g, C, vx0, vx1, time); const t = th(C.theme);
   for (const o of C.items) {
-    if ((o.x1 || o.x + (o.w || 0)) < vx0 - (SMALL.has(o.t) && !o.tx ? 7 : 26) || o.x > vx1 + (o.wide || 6)) continue; const got = S.got[o.id], shift = o.on ? o.on.bend(o.x, S.x) - o.on.bend(o.x, o.x) : 0, own = C.draws && C.draws[o.t] || reg(C.theme).items && reg(C.theme).items[o.t] || DRAW[o.t];
-    if (shift) { g.save(); g.translate(0, shift); one(g, C, S, o, time, seen, t, got, own); g.restore(); } else one(g, C, S, o, time, seen, t, got, own);
+    if ((o.x1 || o.x + (o.w || 0)) < vx0 - (SMALL.has(o.t) && !o.tx ? 7 : 26) || o.x > vx1 + (o.wide || 6)) continue; const got = S.got[o.id], shift = o.on ? o.on.bend(o.x, S.x) - o.on.bend(o.x, o.x) : 0, side = o.on && o.on.slide ? o.on.slide(S.x) : 0, own = C.draws && C.draws[o.t] || reg(C.theme).items && reg(C.theme).items[o.t] || DRAW[o.t];
+    if (o.t === 'mote' && !own) { if (!got && !(o.thrown && root.GiantChase.hidden(S, o))) run.push(o.x, o.y + shift + Math.sin(time * 3 + o.x) * .1); continue; } sparks(g, C, t, time);
+    if (shift || side) { g.save(); g.translate(side, shift); one(g, C, S, o, time, seen, t, got, own); g.restore(); } else one(g, C, S, o, time, seen, t, got, own);
   }
+  sparks(g, C, t, time);
 }
 // Where a falling thorn will come down: a red patch with a pale edge on the road, and dots up to the thorn itself. It fades in as you come near, so a far one is no clutter.
 function landing(g, x, y, up, far) {
@@ -259,5 +264,5 @@ Object.assign(DRAW, {
   burr(g, o, S, t, time) { g.save(); g.translate(o.x, o.y); halo(g, 0, 0, o.r * 2.6, '#ff3d7a', .5); g.rotate(time * .7 + o.x); for (let i = 0; i < 10; i++) { g.rotate(TAU / 10); poly(g, [[-.42, -o.r * .7], [0, -o.r * 1.55], [.42, -o.r * .7]], CREAM); poly(g, [[-.25, -o.r * .7], [0, -o.r * 1.3], [.25, -o.r * .7]], '#ff3d7a'); } disc(g, 0, 0, o.r, CREAM); disc(g, 0, 0, o.r * .84, '#c2185b'); disc(g, -o.r * .2, -o.r * .22, o.r * .4, '#ff6fa0'); g.rotate(-(time * .7 + o.x)); disc(g, -.28, 0, .16, CREAM); disc(g, .28, 0, .16, CREAM); g.restore(); }
 });
 region({ steps: SUNLEAF, village });
-root.Art = { gate() {}, special: dusk, PIECE, DRAW, glow, T, th, REG, region, leaf, house, folk, mossback, rnd, canvas, plant, sky, layer, backdrop, build, ground, items, courier, ribbon, pod, halo, hush, finish, village, disc, poly, mix, CREAM, INK, LIGHT, WICK, yAt };
+root.Art = { regOf, gate() {}, special: dusk, PIECE, DRAW, glow, T, th, REG, region, leaf, house, folk, mossback, rnd, canvas, plant, sky, layer, backdrop, build, ground, items, courier, ribbon, pod, halo, hush, finish, village, disc, poly, mix, CREAM, INK, LIGHT, WICK, yAt };
 })(globalThis);

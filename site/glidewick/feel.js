@@ -38,7 +38,7 @@ function pass(S, dt, time, calm) {
 function bend(s, time) { const u = time - s.hit; if (!s.hit || u < 0 || u > 1.7) return 0; return -s.pow * Math.exp(-2.9 * u) * Math.cos(u * 12.5) * Math.min(1, u * 16); }
 
 // ---- the sky
-function strip() { if (wash) return wash; const c = A.canvas(2, 128), g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128), L = night() ? DARK : theme === 210 ? ['#0b0a3a', '#4a2aa8', '#ff7fae'] : theme === 211 ? ['#1c1160', '#8a2f9c', '#ff9a6a'] : LATE[theme % 100] || LATE[0]; q.addColorStop(0, L[0]); q.addColorStop(.42, L[1]); q.addColorStop(.8, L[2]); g.fillStyle = q; g.fillRect(0, 0, 2, 128); return wash = c; }
+function strip() { if (wash) return wash; const c = A.canvas(2, 128), g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128), L = night() ? DARK : theme === 210 ? ['#0b0a3a', '#4a2aa8', '#ff7fae'] : theme === 211 ? ['#1c1160', '#8a2f9c', '#ff9a6a'] : A.T[theme] && A.T[theme].late || LATE[theme % 100] || LATE[0]; q.addColorStop(0, L[0]); q.addColorStop(.42, L[1]); q.addColorStop(.8, L[2]); g.fillStyle = q; g.fillRect(0, 0, 2, 128); return wash = c; }
 const TALL = 1.2, slide = prog => RISE.has(theme % 100) ? -.2 * prog : -.2 * (1 - prog);
 // The two farthest sheets of islands take on the late sky too, in small steps, so no frame pays for a full-screen wash.
 // One sheet a picture: they are made ready early in the ride, one after the other, and when both are due for the next small step the second waits a picture.
@@ -58,7 +58,7 @@ function behind(g, S, x, y, cols, calm) { const a = heat * (.34 + beat * .3) + f
 function road(g, S, time, cols) {
   g.lineCap = 'round'; for (const q of glowed) { const u = time - q.t, fade = 1 - u / .9; if (fade <= 0) continue; const len = 5 + heat * 17, x0 = Math.max(q.p.x0, q.from - .5, q.x - len), a = fade * (.55 + heat * .45); if (q.x - x0 < .4) continue;
     const m = g.createLinearGradient(q.x - len, 0, q.x + .2, 0), c = heat > .3 ? cols[1] : A.LIGHT; m.addColorStop(0, c + '00'); m.addColorStop(.75, c + 'cc'); m.addColorStop(1, '#ffffff'); m.addColorStop(1, c + '00');
-    const ys = q.p.ys, i0 = Math.max(0, Math.floor((x0 - q.p.x0) * 2)), i1 = Math.min(ys.length - 1, Math.floor((q.x - q.p.x0) * 2)); g.save(); if (q.p.lift) g.translate(0, q.p.lift(S.x)); g.globalAlpha = a; g.strokeStyle = m; g.beginPath(); g.moveTo(x0, A.yAt(q.p, x0)); for (let i = i0 + 1; i <= i1; i++) g.lineTo(q.p.x0 + i * .5, ys[i]); g.lineTo(q.x, A.yAt(q.p, q.x)); g.lineWidth = .3 + heat * .2; g.stroke(); g.restore(); }
+    const ys = q.p.ys, i0 = Math.max(0, Math.floor((x0 - q.p.x0) * 2)), i1 = Math.min(ys.length - 1, Math.floor((q.x - q.p.x0) * 2)); g.save(); if (q.p.lift) g.translate(q.p.slide ? q.p.slide(S.x) : 0, q.p.lift(S.x)); g.globalAlpha = a; g.strokeStyle = m; g.beginPath(); g.moveTo(x0, A.yAt(q.p, x0)); for (let i = i0 + 1; i <= i1; i++) g.lineTo(q.p.x0 + i * .5, ys[i]); g.lineTo(q.x, A.yAt(q.p, q.x)); g.lineWidth = .3 + heat * .2; g.stroke(); g.restore(); }
   for (const q of rings) { const u = (time - q.t) / .5; if (u < 0 || u >= 1) continue; const r = q.r * (1 - (1 - u) * (1 - u)); g.globalAlpha = (1 - u) * .75; g.strokeStyle = q.col; g.lineWidth = .34 * (1 - u) + .04; g.beginPath(); g.ellipse(q.x, q.y, r, r * q.flat, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
 }
 function bird(g, x, y, s, flap, col, up) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, .62, .3, up ? -.35 : 0, 0, TAU); g.fill(); A.disc(g, .55, up ? -.32 : -.2, .24, col); A.poly(g, [[.74, up ? -.4 : -.28], [1.08, up ? -.34 : -.18], [.74, up ? -.2 : -.08]], '#ffb52e'); A.poly(g, [[-.5, 0], [-1.15, .22], [-.55, .24]], col); if (up) { A.poly(g, [[-.32, -.08], [.3, -.1], [-.35, -1.25 * flap]], col); } g.restore(); }
@@ -72,7 +72,7 @@ function crowd(g, x0, x1, time) { for (const f of folk) { if (f.x < x0 - 4 || f.
 
 // ---- close to the eye: leaves and cloud that rush past faster than the ground
 const near = {}; function hedge(th) {
-  if (near.key === th) return near.c; const t = A.th(th), W = 1500, H = 230, c = A.canvas(W, H), o = c.getContext('2d'), r = A.rnd(th * 13 + 5), z = th % 100 / 6 | 0, col = A.mix(t.deep, '#0a0820', .3), rim = A.mix(t.deep, t.leaf[0], .32);
+  if (near.key === th) return near.c; const t = A.th(th), W = 1500, H = 230, c = A.canvas(W, H), o = c.getContext('2d'), r = A.rnd(th * 13 + 5), z = A.regOf(th), col = A.mix(t.deep, '#0a0820', .3), rim = A.mix(t.deep, t.leaf[0], .32);
   for (const X of [140, 580, 850, 1290]) {
     o.fillStyle = col; o.beginPath(); o.ellipse(X, H + 26, 118 + r() * 40, 62 + r() * 22, 0, 0, TAU); o.fill(); const n = 7;
     if (z === 0) for (let i = 0; i < n; i++) { const k = i - 3; A.leaf(o, X + k * 13, H - 8, 172 - Math.abs(k) * 22 + r() * 26, 21, -Math.PI / 2 + k * .3 + .1, i % 2 ? rim : col, i % 2 ? col : rim); }
@@ -83,7 +83,7 @@ const near = {}; function hedge(th) {
   near.key = th; return near.c = c;
 }
 function front(g, W, H, cam, s, prog, time, dt, S, calm, cols) {
-  const z = theme % 100 / 6 | 0, t = A.th(theme), fast = clamp((camv - 8) / 8, 0, 1);
+  const z = A.regOf(theme), t = A.th(theme), fast = clamp((camv - 8) / 8, 0, 1);
   { const im = hedge(theme), k = clamp(H / 390, .8, 1.8) * .5, w = Math.round(im.width * k), h = im.height * k, y = H - h * .8 + clamp(cam.lift * 9 + Math.max(0, (cam.h || 18) - 20) * 9, 0, h); if (y < H - 4) { let x = -Math.round(((cam.x * s * (calm ? 1 : 1.45)) % w + w) % w); for (; x < W; x += w) g.drawImage(im, x, y, w, h); } }
   if (calm || !dt && !specks.length) return;
   // Leaves, glass dust or sparks, by region, that stretch as you speed up.

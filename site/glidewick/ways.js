@@ -23,11 +23,12 @@ function leads(q) {
   const out = [], add = (rank, key, head, sub) => out.push({ rank, key, head, sub: sub || '' }), slips = q.falls + q.hits, rough = !!q.now && (slips > 3 || slips > 1 && q.lights < 2), had = q.was || [], got = k => !!(q.now && q.now[k]) && !had[k], r = q.race, moves = q.moves || [];
   // 1. What the ride was for.
   if (q.story) add(1, 'story', `You finished ${q.story}`);
-  if (r && r.ok) r.id === 'hush' ? add(1, 'race', 'You outran the Hush', 'It never caught you.') : add(1, 'race', `You beat ${r.name}${r.id === 'friend' && one(-r.gap) ? ' by ' + say(-r.gap) : ''}`);
+  if (r && r.ok) r.id === 'hush' ? add(1, 'race', 'You outran the Hush', 'It never caught you.') : add(1, 'race', r.me && r.me === r.them && r.id !== 'friend' ? `A tie with ${r.name}, and it is yours` : `You beat ${r.name}${r.id === 'friend' && one(-r.gap) ? ' by ' + say(-r.gap) : ''}`);
   if (q.dare) add(1, 'dare', 'You met the challenge'); if (q.job === 'new') add(1, 'job', `Job done for ${small(q.who)}`);
   // 2. Firsts.
   if (q.vesper != null) add(2, 'vesper', `You beat Vesper${one(q.vesper) ? ' by ' + say(q.vesper) : ''}`, 'Her record is yours. She is pretending not to mind.');
-  if (q.safe) add(2, 'safe', `${q.safe} is safe`, 'The Hush has gone quiet.');
+  if (q.safe) add(2, 'safe', `${q.safe} is safe`, q.last ? 'That was the last road of all. There is more to find on every one.' : 'The Hush has gone quiet.');
+  if (q.whole) add(2, 'whole', `${q.whole} is whole again`, 'All 36 lights are home.');
   if (q.turned) add(2, 'turned', 'You outran the Hush', 'It came back for you, and you kept ahead.');
   if (q.secret && q.first) add(2, 'secret', 'You found the way', `${q.name} was never meant to be crossed.`);
   if (q.delivered === 1 && q.first) add(2, 'delivery', 'Your first delivery', 'Every road has three marks to win. Marks bring prizes.');
@@ -60,7 +61,7 @@ function leads(q) {
   if (q.smooth > 4) add(5, 'smooth', `${q.smooth} smooth landings`);
   if (!q.falls && q.hits) add(5, 'feet', 'Not one fall', 'You were hit, but you stayed up.');
   if (q.air >= 3) add(5, 'air', `${q.air.toFixed(1)} seconds in the air`, 'That was your longest flight.');
-  add(5, 'home', 'You made it to the end', slips > 2 ? 'That road argued the whole way. You won.' : '');
+  add(5, 'home', 'You made it to the end', slips > 2 ? r && !r.ok ? 'That road argued the whole way.' : 'That road argued the whole way. You won.' : '');
   if (rough) for (const o of out) if (SMALL.has(o.key)) o.rank = 6;
   return out.map((o, i) => [o, i]).sort((a, b) => a[0].rank - b[0].rank || a[1] - b[1]).map(o => o[0]);
 }

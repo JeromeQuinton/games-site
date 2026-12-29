@@ -34,11 +34,11 @@ const NAMES = {
 const plain = id => String(id).replace(/-night$/, ''), lamps = {};
 // Where the lamps stand by day, kept the first time a course is asked about.
 const ends = id => lamps[id] || (lamps[id] = (C => C ? C.items.filter(o => o.t === 'beacon').map(o => o.x).sort((a, b) => a - b) : [])(root.Courses.list.find(c => c.id === id) || root.Courses.regions.map((r, i) => r.secret && root.Courses.secret(i)).find(c => c && c.id === id)));
-const list = id => NAMES[id] ? NAMES[id].split('|') : [];
-const at = (C, x) => { const id = plain(C.id), n = ends(id).filter(l => l <= x + .1).length; return { n, name: list(id)[n] || '' }; };
+const list = id => { const s = NAMES[id] || root.Long && root.Long.names(id); return s ? s.split('|') : []; };
+const at = (C, x) => { const id = root.Long ? root.Long.key(C) : plain(C.id), n = (C.long ? C.items.filter(o => o.t === 'beacon').map(o => o.x) : ends(plain(id))).filter(l => l <= x + .1).length; return { n, name: list(C.long && list(id).length ? id : plain(C.id))[n] || '' }; };
 // The stretch that cost the most. A fall counts double, because it costs time as well. slips: [[x, 'fall' or 'hit', lost a light]].
 function worst(C, slips) {
-  if (!list(plain(C.id)).length) return null; const by = {}; for (const [x, k, lost] of slips) { const q = at(C, x), w = by[q.n] || (by[q.n] = { n: q.n, name: q.name, x, slips: 0, lights: 0, cost: 0 }); w.x = Math.min(w.x, x); w.slips++; w.lights += lost ? 1 : 0; w.cost += (k === 'fall' ? 2 : 1) + (lost ? 1 : 0); }
+  if (!list(plain(C.id)).length || C.long && !list(root.Long.key(C)).length) return null; const by = {}; for (const [x, k, lost] of slips) { const q = at(C, x), w = by[q.n] || (by[q.n] = { n: q.n, name: q.name, x, slips: 0, lights: 0, cost: 0 }); w.x = Math.min(w.x, x); w.slips++; w.lights += lost ? 1 : 0; w.cost += (k === 'fall' ? 2 : 1) + (lost ? 1 : 0); }
   const top = Object.values(by).sort((a, b) => b.cost - a.cost || a.n - b.n)[0]; if (!top) return null;
   const own = C.items.filter(o => o.t === 'beacon' && o.x <= top.x + .1).sort((a, b) => b.x - a.x)[0]; top.lamp = own ? own.x : null; top.all = slips.length === top.slips; return top;
 }

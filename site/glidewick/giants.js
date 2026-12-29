@@ -4,7 +4,7 @@ const A = root.Art, { leaf, disc, halo, mix, CREAM, INK, LIGHT } = A, TAU = Math
 // Each sits in the middle of a long clear stretch: no edge, thorn, bell or ring while its near side passes. test/giants.test.js checks this.
 const AT = { fork: ['whale', 393], bough: ['whale', 495, 5], wind: ['skin', 628], glass: ['skin', 276], belt: ['pipe', 464], boom: ['pipe', 408], chime: ['antler', 706], pale: ['antler', 634] };
 // At night Glass has a thorn just there, so nothing stands in front of it.
-const find = C => C.id === 'glass-night' ? null : AT[C.day || C.id], NEAR = .3;
+const find = C => C.id === 'glass-night' ? null : C.long && !(AT[C.id] && AT[C.id][1] < C.half + 20) ? null : AT[C.day || C.id], NEAR = .3;
 let eye = 0;
 // Nearer things slide faster than the road and farther ones slower. z runs from -1, behind, to 1, in front.
 const sx = (x, z) => eye + (x - eye) * (1 + z * NEAR);

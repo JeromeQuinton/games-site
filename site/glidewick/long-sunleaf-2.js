@@ -1,0 +1,32 @@
+// Sunleaf, the second halves of Moth Garden and Falling Canopy. Rules and road only; how they look is in long-show.js. x, y and the words are those of courses.js.
+(function (root) {
+const { Long, Drift } = root, { rise, sink, dock, bridge, ferry, ease, WATER } = Drift, SWIFT = { belt: 9, haste: 5, look: 'swift' }, FRAIL = { frail: .8, look: 'bough' };
+
+// Moth Garden: night comes down, the garden lights up, and the moths make a staircase.
+Long.add('moth', { cut: 445, names: 'Moth Stairs|Bell Border|The Moth Cloud|Ring and Wing|Garden Wall|Lights Out|Moonlit Wings|The Gliding Bed|Wings over Water|The Burr Hop|Two Bells|The Quiet Climb|Moth Staircase', road(w, at) { at('gate', 24); w
+  .g(14, 2, 0, [['row', 2, 5]]).g(18, 1, 0, [['moth', 12, 1, .4], ['line', 8.4, .35]]).say('Night. Look, they glow', -14).g(18, 7, .4, [['row', 3, 8]]).g(9, 1, -.45, [['free', 7.4, .8, 15]]).gap(16, 1, [['light', 9, 5.8]]).g(18, 4, 0, [['beacon', 7]])
+  .g(12, 0, 0, [['line', 10.2, .16]]).shot(0, 44, { zoom: 8, up: 3 }).gap(41, -6, [['moth', 6, 1, .4, 0], ['moth', 14.5, 2.4, .4, 2], ['moth', 23, 3.8, .4, 4], ['moth', 31.5, 5.2, .4, 0], ['light', 27.4, 8.6]]).g(18, 2, 0, [['row', 6, 5]]).g(21, 2, 0, [['bramble', 14.5], ['line', 11.3, .15]])
+  .g(24, 12, .55, [['row', 2, 10], ['beacon', 1]]).g(9, 1, -.5, [['free', 7.4, 1.4, 15]]).gap(19, 1, [['burr', 11, 8.6, 1.2], ['light', 11, 4.4]]).g(20, 4, 0, [['row', 6, 4]]).g(16, 1, 0, [['bell', 8, 3.4]])
+  .g(14, 0, 0, [['line', 12.2, .5]]).gap(9, 0, [], dock(20)).g(25, 0, 0, [['moth', 17, 1, 1], ['line', 13.3, .4]]).gap(8, 1, [], sink(2.2)).g(20, 0, 0, [['bell', 12, 3.4], ['line', 18.2, .5]]).gap(9, 0).g(18, 4, .2, [['beacon', 6], ['row', 8, 5]])
+  .g(14, 0, 0, [['line', 12.1, .7]]).gap(10, 0, [['ring', 3.4, 4.8, [23, -7, 12, 0], 'fast']]).ledge(9, -8.4, 36, 3, [['row', 4, 16], ['light', 33, 1.4]], SWIFT)
+  .g(38, 3, 0, [['bramble', 18], ['line', 14.8, .15], ['moth', 29, 1, .3], ['line', 25.4, .35], ['light', 33.5, 5]]).gap(7, 1).g(20, 4, .2, [['row', 6, 5]]).g(16, 1, 0, [['bramble', 9, 3.4], ['line', 5.2, .3]])
+  .g(12, 0, 0, [['beacon', 3], ['line', 10.2, .5]]).shot(0, 70, { zoom: 8, up: 3 }).gap(24, -1, [['moth', 7, 1.4, .4, 0], ['flower', 16, 16, 0], ['light', 12, 7]]).g(16, 0, 0, [['line', 14.2, .4]]).gap(20, 0, [['moth', 7, 1.4, .4, 2], ['light', 13, 6.4], ['burr', 13.5, 10.4, 1.1]]).g(34, 6, .2, [['beacon', 5], ['row', 10, 4], ['bramble', 26], ['line', 22.4, .15]])
+  .g(24, 1, 0, [['bell', 10, 3.4], ['bell', 16.4, 3.4], ['row', 18, 3]]).g(14, 0, 0, [['line', 12.2, .14]]).gap(6.5, 0, [], FRAIL).g(9, 0, 0, [['line', 7.2, .14]]).gap(6.5, 0, [], FRAIL).g(9, 0, 0, [['line', 7.2, .5]]).gap(9, 1).g(20, 3, .1, [['row', 5, 4], ['line', 18.2, .4]]).gap(8, 0, [], sink(1.8)).g(14, 0, 0, [['line', 12.2, .4]]).gap(8, 1).g(36, 2, 0, [['beacon', 4], ['moth', 23, 1, .4], ['line', 19.4, .35]]).gap(7, 1).g(20, 5, .3, [['row', 5, 6]])
+  .g(24, 13, .6, [['row', 2, 10], ['beacon', 1]]).g(10, 1, -.55, [['free', 8.4, 1, 16]]).shot(-8, 96, { zoom: 11, up: 5 })
+  // The staircase: up on their backs to the moon, then the long way down.
+  .gap(70, 0, [['moth', 7, 1.2, .3, 0], ['moth', 15.5, 3.6, .3, 1], ['moth', 24, 6.2, .3, 2], ['moth', 32.5, 8.8, .3, 3], ['moth', 41, 11.4, .3, 4], ['burr', 20, 11.4, 1.1], ['hoop', 28.4, 13], ['light', 36.8, 14.4], ['hoop', 51, 15], ['light', 60, 10]]).g(22, 6, .1, [['row', 8, 6]]).g(46, 0, 0); } });
+
+// Falling Canopy: a moment's quiet, a cold blue dawn, and then the Hush comes on again.
+Long.add('fall', { cut: 556.5, names: 'The Hush Wakes|Leaf Litter|Broken Branches|Flower Ledge|Lifted Up|One Bad Thorn|The Long Snap|A Breath|Here It Comes|The Falling Bridge|Rolling Leaves|Between the Burrs|Breaking Twigs|Down the Water|The Last Branch', hush: { to: 1230, lull: [560, 690] }, road(w, at) { at('gate', 30); w
+  .g(16, 3, 0, [['row', 3, 6]]).g(24, 11, .5, [['row', 2, 10]]).say('It has dropped back. Breathe', -20).g(10, 1, -.5, [['free', 8.4, 1, 15]]).gap(14, 2, [['light', 8, 4.6]]).g(20, 4, 0, [['beacon', 8]])
+  .g(14, 0, 0, [['line', 12.2, .4]]).gap(8, 0).g(14, 0, 0, [['line', 12.2, .4]]).gap(8, .5, [], rise(12)).g(16, 0, 0, [['light', 8, 3.4], ['line', 14.2, .5]]).gap(9, 1).g(18, 3, .1, [['row', 5, 5]]).say('Here it comes again!', -6)
+  .g(12, 1, 0, [['beacon', 4]]); bridge(w, [[12, 6], [10, 6], [10, 6, [['light', 5, 3.2]], -2], [10, 9]]); w.g(26, 3, 0, [['bell', 18, 3.4], ['row', 20, 3]])
+  .g(16, 1, 0, [['bramble', 9], ['line', 5.8, .15]]).g(12, 0, 0, [['beacon', 3], ['line', 10, .7]]).gap(9, 0, [['ring', 3.2, 4.8, [24, -6.4, 13, 1]]]).ledge(11, -7.4, 30, 4, [['light', 14, 1.4], ['light', 21, 1.4], ['row', 23, 3]])
+  .g(16, 0, 0, [['moth', 9, 1, .4], ['line', 5.3, .4]]).g(16, 1, 0, [['bramble', 13], ['line', 9.8, .15]]).g(10, 0, 0, [['line', 8.2, .14]]).gap(7, 1).g(24, 11, .5, [['row', 2, 10], ['beacon', 1]]).g(10, 1, -.5, [['free', 8.4, 9, 15]])
+  .shot(-6, 60, { zoom: 9, up: 3 }).gap(46, -4, [['draft', 6, 8, 24, 9], ['burr', 19.5, 15.5, 1.2], ['draft', 26, 8, 24, 9], ['light', 31, 5.5], ['burr', 38.5, 16, 1.2]], FRAIL).g(12, 0, 0, [['line', 10.2, .5]]).gap(8, 1).g(18, 4, .2, [['beacon', 6], ['row', 8, 5]])
+  .g(16, 0, 0, [['bell', 6, 3.4], ['bramble', 12.6], ['line', 9.4, .14]]).g(12, 0, 0, [['line', 10.2, .14]]); for (let i = 0; i < 4; i++) w.gap(6, i % 2 ? -1 : 1.4, [], FRAIL).g(8.5, 0, 0, [['line', 6.7, .16]].concat(i === 2 ? [['light', 4.2, 3.4]] : [])); w.gap(6.5, 1).g(18, 4, .2, [['beacon', 6]])
+  .g(16, 1, 0, [['bramble', 9, 3.6], ['line', 5.2, .3]]).gap(0, 0, [], WATER).g(44, 24, .5, [['row', 4, 5], ['bell', 18, 3.5], ['bramble', 31], ['line', 26.8, .16], ['row', 36, 4]]).g(12, 1, 0).g(14, 0, 0, [['beacon', 4], ['line', 12.2, .5]])
+  .gap(28, -2, [['moth', 8, 1.6, .4, 0], ['draft', 14, 9, 22, 9], ['light', 14, 6.4], ['burr', 21, 12.5, 1.1]]).g(18, 5, .3, [['row', 5, 6]]).g(28, 16, .7, [['row', 2, 13]]).g(10, 1.2, -.6, [['gust', 8, 19, 15], ['free', 7.4, 9, 16]])
+  // The last branch goes as you land on it.
+  .shot(-10, 84, { zoom: 11, up: 3 }).gap(46, 12, [['hoop', 15, 10], ['burr', 13, 23.5, 1.1], ['light', 27, 11], ['burr', 31, 18.5, 1.1], ['hoop', 38, 7.4]], sink(4)).g(22, 3, 0, [['row', 8, 4]]).gap(8, 4).g(38, 3, 0, [['row', 5, 4], ['bramble', 23], ['line', 19.8, .15]]).gap(8, 0).g(14, 0, 0, [['line', 12.2, .14]]).gap(6.5, .5, [], FRAIL).g(9, 0, 0, [['light', 4.5, 3.3], ['line', 7.2, .14]]).gap(6.5, .5, [], FRAIL).g(9, 0, 0, [['line', 7.2, .5]]).gap(9, 1).g(22, 4, .1, [['row', 5, 6]]).g(46, 1, 0); } });
+})(typeof window === 'undefined' ? globalThis : window);

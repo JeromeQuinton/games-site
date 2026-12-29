@@ -79,7 +79,7 @@ function where(q, t) {
   if (q.id === 'hush') return q.over ? null : [q.hx, q.hy, 0, false];
   const { run } = q, L = q.leg ? run.pass[q.leg - 1] : 0, end = run.pass[Math.min(q.leg, run.pass.length - 1)], T = q.id === 'brisk' ? Math.min(end, L + (t - q.from) / q.slow) : t, f = T * 10, i = Math.floor(f), a = run.at[i], b = run.at[i + 1]; if (!a || !b) return null; const u = f - i; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[1] - a[1], q.id === 'brisk' && T >= end, (b[0] - a[0]) * 10];
 }
-const ok = q => q.over && q.me > q.them, face = q => q.id === 'hush' ? q.them ? 'Caught' : q.me ? 'Away' : `${q.gap.toFixed(1)}s ahead` : `${q.me} : ${q.them}`, share = q => q.id === 'hush' ? Math.min(1, q.gap / 4) : q.me + q.them ? q.me / (q.me + q.them) : .5;
+const ok = q => q.over && (q.me > q.them || (q.id === 'mallow' || q.id === 'wren') && q.me === q.them && q.me > 0), face = q => q.id === 'hush' ? q.them ? 'Caught' : q.me ? 'Away' : `${q.gap.toFixed(1)}s ahead` : `${q.me} : ${q.them}`, share = q => q.id === 'hush' ? Math.min(1, q.gap / 4) : q.me + q.them ? q.me / (q.me + q.them) : .5;
 // Small things that tell them apart at a glance, in the courier's own space.
 function extra(id, g) {
   if (id === 'hush') return;

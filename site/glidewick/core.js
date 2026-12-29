@@ -144,7 +144,7 @@ function step(S, C, down) {
   }
   touch(S, C, list);
   if (S.on < 0 && !S.ride && !S.swing && S.rope < 0 && !S.carry && S.y > mainY(C, S.x) + (list.pieces.some(i => C.pieces[i].main && S.x > C.pieces[i].x0 + 1 && S.x < C.pieces[i].x1) ? 3.2 : 11)) { fall(S, C, S.acted ? (down ? 'late' : 'glide') : 'edge'); return; }
-  if (C.hush && !S.gentle && S.x > C.hush.from && S.x < C.hush.to) { if (!S.swing && !(S.carry && S.carry.wait)) S.hx = Math.max(S.hx + C.hush.v * (C.strict ? S.tries > 2 ? .9 : 1 : S.held ? .6 : S.tries > 1 ? .78 : 1) * (list.winds.some(i => { const o = C.items[i]; return o.d < 0 && S.x > o.x && S.x < o.x + o.w; }) ? .45 : 1) * DT, S.x - 9); if (S.held) S.hx = Math.min(S.hx, S.x - 4); if (S.hx > S.x - .6 && S.mode === 'run') fall(S, C, 'hush'); } else S.hx = Math.min(S.hx + 7 * DT, S.x - 14);
+  if (C.hush && !S.gentle && S.x > C.hush.from && S.x < C.hush.to && !(C.hush.lull && S.x > C.hush.lull[0] && S.x < C.hush.lull[1])) { if (!S.swing && !(S.carry && S.carry.wait)) S.hx = Math.max(S.hx + C.hush.v * (C.strict ? S.tries > 2 ? .9 : 1 : S.held ? .6 : S.tries > 1 ? .78 : 1) * (list.winds.some(i => { const o = C.items[i]; return o.d < 0 && S.x > o.x && S.x < o.x + o.w; }) ? .45 : 1) * DT, S.x - 9); if (S.held) S.hx = Math.min(S.hx, S.x - 4); if (S.hx > S.x - .6 && S.mode === 'run') fall(S, C, 'hush'); } else S.hx = Math.min(S.hx + 7 * DT, S.x - 14);
   if (S.x >= C.end && S.mode === 'run') { S.mode = 'done'; S.ev.push(['done']); }
 }
 // On a played ride every tap has its beat. Close enough counts as perfect; anything else still jumps.

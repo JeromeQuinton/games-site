@@ -27,7 +27,7 @@ const made = q => { const is = q.has; return Object.assign(q, { kind: 'special',
 ].map(made);
 // A later ride or chapter can bring a card: the same words as above, and pic may be a painting of its own, (g, W, H, o) => {}. Add it at the end, so nothing moves.
 const add = q => { if (!LIST.some(o => o.id === q.id)) LIST.push(made(q)); };
-const PRIZES = [{ n: 3, key: 'sx3', kind: 'frame', id: 'storm', name: 'Storm border' }, { n: 6, key: 'sx6', kind: 'lamp', id: 'swallowed', name: 'Rescued light' }];
+const PRIZES = [{ n: 3, key: 'sx3', kind: 'frame', id: 'storm', name: 'Storm border' }, { n: 6, key: 'sx6', kind: 'lamp', id: 'swallowed', name: 'Rescued light lantern' }];
 
 const fresh = () => ({ finds: {} });
 // [day, tenths of a second, lights, clean, scarf, lantern, rank]

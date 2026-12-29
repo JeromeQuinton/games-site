@@ -106,7 +106,7 @@ function posed(m, keep) {
   for (let k = 89; k >= 0; k--) { const i = Math.max(1, P.findIndex(p => p[0] >= k)), a = P[i - 1], b = P[i], u = (k - a[0]) / (b[0] - a[0]); keep(S.x + a[1] + (b[1] - a[1]) * u, S.y + a[2] + (b[2] - a[2]) * u); } return S;
 }
 function still(g, W, H, m, theme, sky) {
-  const C2 = Object.assign(Object.create(null), C, { theme }), home = m.k === 'home', lite = F.lite, marks = C.items.map(o => [o.hit, o.shot, o.from]), woke = C.pieces.map(p => p.woke), own = A.REG[theme % 100 / 6 | 0], no = () => { };
+  const C2 = Object.assign(Object.create(null), C, { theme }), home = m.k === 'home', lite = F.lite, marks = C.items.map(o => [o.hit, o.shot, o.from]), woke = C.pieces.map(p => p.woke), own = A.REG[A.regOf(theme)], no = () => { };
   C.items.forEach(o => { delete o.hit; delete o.shot; }); C.pieces.forEach(p => { delete p.woke; }); F.lite = false; F.start(C2, !!C.secret);
   try {
     let hist = [], trail = [], tilt = 0, time = 0, down = false, flow = 0; const keep = (x, y, still) => { hist.unshift([x, y - 1]); if (hist.length > 90) hist.pop(); const nx = x - .15, ny = y - 1.72; if (!trail.length) for (let i = 0; i < 11; i++) trail.push([nx - i * .3, ny]); trail[0] = [nx, ny]; for (let i = 1; i < 11; i++) { const p = trail[i], a = trail[i - 1]; p[0] -= DT * (still ? 9 : 7); p[1] += Math.sin(time * 11 - i * .8) * DT * 5 + DT * (still ? -.6 : 1.2); const dx = p[0] - a[0], dy = p[1] - a[1], d = Math.hypot(dx, dy) || 1; p[0] = a[0] + dx / d * .32; p[1] = a[1] + dy / d * .32; } };

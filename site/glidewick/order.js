@@ -32,6 +32,8 @@ const next = (opens, w) => { const q = TURN.find(([id, can]) => !opens.includes(
 const way = (opens, q, done) => q.id === 'day' || opens.includes('row') || opens.includes(q.id) && (q.id === 'race' ? done : q.id === 'night' ? done || q.open : q.open);
 // The road to go on with: this one if it is not delivered yet, else the next in its region, else the first there is. -1: every open road is delivered.
 const road = (i, n, left, reg) => { if (left(i)) return i; for (let j = i + 1; j < n && reg(j) === reg(i); j++) if (left(j)) return j; for (let j = 0; j < n; j++) if (left(j)) return j; return -1; };
+// Every open road is delivered: which kind of thing the big button leads to. can: the kinds that have something not done yet, best first; lately: the kinds led to so far, newest last. It is the one never led to, or the one longest ago.
+const beyond = (can, lately) => can.slice().sort((a, b) => lately.lastIndexOf(a) - lately.lastIndexOf(b))[0] || '';
 // A save from before this list keeps every button it had.
 function had(s) { const b = s && s.best && typeof s.best === 'object' ? s.best : {}, n = root.Courses.list.filter(c => b[c.id]).length; return ['row', 'rush', 'race', 'satchel', 'night', 'job', 'goals'].concat(n ? ['prac'] : [], n > 1 ? ['daily'] : [], n > 2 ? ['whale'] : [], n > 3 || s && s.trip ? ['trips'] : [], n > 3 ? ['dares'] : [], n > 4 && root.Storm && Object.keys(root.Storm.ROADS).some(id => b[id]) ? ['storm'] : [], n > 3 ? ['shade'] : [], n > 11 && b['a-eater'] ? ['glass'] : [], n > 4 ? ['slip'] : [], n > 6 ? ['symphony'] : [], n > 5 ? ['mallow'] : [], n > 8 ? ['wren'] : []); }
 // opensN is how many courses were delivered when the list was last added to. More than that means a version without the list has been played since, so it gets that version's buttons too.
@@ -42,5 +44,5 @@ const NEWS = ['root', 'region', 'vesper', 'rank', 'buy', 'open', 'prize', 'scarf
 const news = (now, later) => { const up = now.some(s => of(s) === 'rank'), all = [...new Set(later.filter(s => !up || of(s) !== 'rank').concat(now))].sort((a, b) => NEWS.indexOf(of(a)) - NEWS.indexOf(of(b))); return { say: all[0] || '', later: all.slice(1).filter(s => KEEP.includes(of(s))).slice(0, 40) }; };
 const waits = v => Array.isArray(v) ? [...new Set(v.filter(s => typeof s === 'string' && /^(rank:\d{1,2}|scarf:\d{1,2}|prize:[a-z][\w-]{0,24})$/.test(s)))].slice(0, 40) : [];
 const join = (a, b) => { a.later = waits(waits(a.later).concat(waits(b.later))); return a; };
-root.Order = { ALL, TURN, NEWS, next, way, road, had, news, join, mend: s => { s.later = waits(s.later); return mend(s); }, fresh: () => ({ opens: [], opensN: 0, lately: '', later: [] }) };
+root.Order = { ALL, TURN, NEWS, next, way, road, beyond, had, news, join, mend: s => { s.later = waits(s.later); return mend(s); }, fresh: () => ({ opens: [], opensN: 0, lately: '', later: [] }) };
 })(typeof window === 'undefined' ? globalThis : window);
