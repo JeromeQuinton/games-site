@@ -140,7 +140,7 @@ function hurt(W, u, n, by, o = {}) {
     say(W, 'ouch', { u, x: u.x, y: u.y, n, lead: u.id === W.lead });
     if (u.hp <= 0) {
       if (u.knack.secondWind && !u.wind) { u.wind = 25; u.hp = Math.round(u.max * .3); u.safe = 1.2; say(W, 'heal', { u, x: u.x, y: u.y, n: u.hp }); return n; }
-      u.hp = 0; u.down = true; u.help = 0; u.act = 'fall'; u.actT = 0; say(W, 'down', { u, x: u.x, y: u.y });
+      u.hp = 0; u.down = true; u.help = 0; u.act = 'fall'; u.actT = 0; say(W, 'down', { u, x: u.x, y: u.y, led: u.id === W.lead });
       const next = standing(W)[0]; if (u.id === W.lead && next) swap(W, next.id); if (!next) lose(W);
     }
     return n;
