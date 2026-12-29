@@ -549,7 +549,9 @@ function danger(W) {
     else if (S) out.push({ ...at, shape: 'circle', r: S.r, k: a.do === 'burrow' ? min(1, max(0, 1 - (p.windup - p.t) / .5)) : k });
   }
   for (const q of W.landing || []) if (q.at > W.t && !q.f.dead) out.push({ ...q, shape: 'circle', k: min(1, (W.t - q.from) / (q.at - q.from)), live: true }); // still coming down, whatever has become of the one who threw it
-  if (W.pools.some(p => p.kind === 'oil' && !p.safe)) kindling(W, out); return out;
+  if (W.pools.some(p => p.kind === 'oil' && !p.safe)) kindling(W, out);
+  if (W.moment && root.Road && root.Road.mark) { const m = root.Road.mark(W); if (m) out.push(m); } // a hiccup on its way: it throws people about and hurts nobody, so it is drawn in another colour
+  return out;
 }
 // Oil that is about to catch. A spark lights every pool it touches, each of those lights the next, and a barrel goes up with them. Your own oil burns only foes, so it passes the fire on but isn't marked.
 function kindling(W, out) {

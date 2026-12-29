@@ -153,6 +153,40 @@ Content.road = {
       [['racer', 'I win! I’d do a lap, but I’ve got plans this month.']],
       [['kit', 'We never speak of this.']]
     ]
+  },
+  hiccups: {
+    see: [
+      [['sorrel', 'That house has the hiccups. It needs a fright.']],
+      [['kit', 'A house with hiccups. Somebody ought to say boo.']],
+      [['moss', 'Oh, you poor house. My gran cured hers with a good boo.']],
+      [['purl', 'Hiccups! Quick, somebody say boo to that house!']],
+      [['brass', 'Loose chimney? No. Hiccups. It wants a good boo.']],
+      [['nim', 'Hiccups. The recommended treatment is boo, three times.']]
+    ],
+    fly: [
+      [['sorrel', 'Everybody bend your knees!']],
+      [['kit', 'I meant to do that.']],
+      [['moss', 'Pardon you, dear.']],
+      [['purl', 'AGAIN! Do it AGAIN!']],
+      [['brass', 'I’m not built for up.']],
+      [['nim', 'For the record, that was me screaming.']]
+    ],
+    cured: [
+      [['sorrel', 'There. Well held, house.']],
+      [['kit', 'It says thank you. It’s left something on the step.']],
+      [['moss', 'All better. Small sips from now on.']],
+      [['purl', 'I miss them already.']],
+      [['brass', 'Good as new. I’d still look at that chimney.']],
+      [['nim', 'Patient discharged. Under its own legs.']]
+    ],
+    alone: [
+      [['sorrel', 'They’ve stopped. By themselves. How rude.']],
+      [['kit', 'It’s holding its breath. Everybody walk away slowly.']],
+      [['moss', 'There, they’ve gone. They do, if you wait.']],
+      [['purl', 'Is that all? I’d only just got the hang of landing.']],
+      [['brass', 'Fixed itself. I’ll take the credit, if nobody minds.']],
+      [['nim', 'Case closed. Cause unknown. Possibly soup.']]
+    ]
   }
 };
 

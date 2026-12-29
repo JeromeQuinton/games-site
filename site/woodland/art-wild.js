@@ -180,7 +180,7 @@ CAST['mite-ride'] = (k, r, o) => { const run = o.act === 'run', s = run ? o.t * 
 const actor0 = root.Art.actor; root.Art.actor = (g, type, x, y, s, o = {}) => type === 'mite' && o.act === 'ride' ? actor0(g, 'mite-ride', x, y, s, { ...o, act: 'run' }) : o.act === 'talk' && (type === 'toller' || type === 'racer') ? actor0(g, type + '-talk', x, y, s, { ...o, act: 'cheer' }) : actor0(g, type, x, y, s, o);
 
 // ---- things. These carry their own shadow, so they skip the plain one.
-const OWN = new Set(['washing', 'toll-gate', 'log']), prop0 = root.Art.prop;
+const OWN = new Set(['washing', 'toll-gate', 'log', 'hiccup-house']), prop0 = root.Art.prop;
 root.Art.prop = (g, type, x, y, s, o = {}) => { if (!OWN.has(type)) return prop0(g, type, x, y, s, o); g.save(); g.translate(x, y); g.scale(s / 100 * (o.face === -1 ? -1 : 1), s / 100); draw(g, k => PROP[type](k, { t: 0, ...o })); g.restore(); };
 const soft = (k, x, w, a = 1) => { if (!k.pass) for (const q of [1, .8, .58]) oval(k.g, x, 2, w * q, w * q * .23, `rgba(8,20,26,${.15 * a})`); };
 const peg = (k, x, y, a = 0) => k.at(x, y, a, 1, () => { k.f('M-3.500 -9H3.500L4 7H1L0 1L-1 7H-4Z', ['#f0bd80', '#a8683c', -9, 7], 1.8); k.l('M-4 -2H4', '#7f8ea4', 2); });
@@ -202,6 +202,18 @@ const WASH = [
 PROP.washing = (k, o) => { const i = mod(o.i | 0, 5), t = (o.t || 0) + i * .7, b = wave(t * 4.200); soft(k, 0, WIDE[i] * (1 - b * .1), 1);
   k.at(0, -HIGH[i] - 6 - b * 7, .06, 1, () => { WASH[i](k, t); if (k.pass && lite() < 1) { const w = WIDE[i]; k.at(-w - 14 + wave(t * 10) * 4, 4, 0, 1, () => k.l('M0 -16H-18M-4 0H-26M0 16H-16', '#ffffff', 3.4)); const u = mod(t * 1.300, 1); k.at(-w * .5, 26 + u * 26, 0, 1, () => k.d(ell(0, 0, 2.600, 4), '#bfeeff', 1 - u)); } }); };
 
+// ---- a cottage with the hiccups: round as a teapot, spotted roof, a letterbox for a mouth. k is how much breath it has taken, hop runs from 1 to 0 after a hiccup.
+PROP['hiccup-house'] = (k, o) => { const t = o.t || 0, still = !!o.calm, q = clamp(o.k || 0), hop = clamp(o.hop || 0), jump = bump(clamp((1 - hop) * 1.6)) * (hop > 0 ? 1 : 0), shock = clamp((o.shock || 0) * 2.5), well = !!o.well, shake = still || q < .75 ? 0 : wave(t * 46) * 1.6, up = jump * (still ? 8 : 26), W1 = 1 + q * .15 + jump * -.06 + (well && !still ? wave(t * 2.4) * .012 : 0), H1 = 1 + q * .12 + jump * .12 + shock * .06;
+  soft(k, 0, 58 - up * .5, 1.5); for (const s of [-1, 1]) k.at(s * 21, -4 - up * .55, 0, 1, () => { k.f('M-7 -10H7V0C13 0 13 6 9 6H-9C-13 6 -12 0 -7 0Z', ['#9a6a4a', '#5f3a30', -10, 6], 2.2); });
+  k.at(shake, -8 - up, 0, 1, () => { const X = v => v * W1, Y = v => v * H1, body = `M${X(-34)} 0C${X(-50)} ${Y(-16)} ${X(-48)} ${Y(-44)} ${X(-34)} ${Y(-54)}H${X(34)}C${X(48)} ${Y(-44)} ${X(50)} ${Y(-16)} ${X(34)} 0C${X(16)} 5 ${X(-16)} 5 ${X(-34)} 0Z`;
+    k.f(body, ['#c4f0e2', '#5aa89c', Y(-54), 2], 2.8); for (const s of [-1, 1]) k.d(ell(X(s * 34), Y(-22), 8 + q * 5, 5.5 + q * 4), '#ff8fa0', .55 + q * .4);
+    for (const s of [-1, 1]) { const ex = X(s * 18), ey = Y(-36); k.f(ell(ex, ey, 11, 11 + shock * 3), '#a8603c', 2); if (q > .35 && !shock) { k.f(ell(ex, ey, 8.2), '#8ed0c2', 1.2); k.l(`M${ex - 6 * s} ${ey - 4}L${ex + 4 * s} ${ey}L${ex - 6 * s} ${ey + 4}`, INK, 3); } else { k.f(ell(ex, ey, 8.2, 8.2 + shock * 3), ['#fffbe0', '#ffc24f', ey - 8, ey + 8], 1.2); if (well && !shock) k.l(`M${ex - 5} ${ey + 1}Q${ex} ${ey - 7} ${ex + 5} ${ey + 1}`, INK, 3); else { k.d(ell(ex, ey + 1, 3.4 - shock * 1.2), INK); k.d(ell(ex + 1.2, ey - .8, 1.2), '#ffffff'); } } }
+    // the front door is its mouth
+    if (jump > .05 || shock) k.f(ell(0, Y(-13), 11 + jump * 4, 11 + jump * 5), ['#5a2234', '#a8405a', Y(-24), 0], 2.4); else if (well) { k.f('M-12 -17Q0 -14 12 -17Q9 -3 0 -3Q-9 -3 -12 -17Z', ['#5a2234', '#a8405a', -17, -3], 2.4); } else if (q > .05) { k.f(ell(0, Y(-14), 6.5 - q * 2.5, 5 - q * 1.5), '#5a2234', 2.2); } else { k.f('M-10 -22A10 10 0 0 1 10 -22V-1H-10Z', ['#ff9a74', '#c04a48', -32, -1], 2.2); k.l('M-5 -14H5', '#5a2234', 3); }
+    k.at(0, -Y(54) - jump * (still ? 4 : 14), 0, 1, () => { k.f(`M${X(-46)} 4C${X(-44)} -18 ${X(-20)} -40 0 -46C${X(20)} -40 ${X(44)} -18 ${X(46)} 4C${X(24)} 11 ${X(-24)} 11 ${X(-46)} 4Z`, ['#f08ab8', '#a03a78', -46, 8], 2.8); for (const [x, y, r] of [[-24, -10, 5], [-4, -26, 5.5], [20, -14, 5.5], [2, -4, 4.5], [34, -1, 3.6], [-36, 0, 3.4]]) k.d(ell(X(x), y, r, r * .85), '#fff0f6'); k.f('M12 -34V-56H25V-26Z', ['#ffd9a8', '#c98a5a', -56, -26], 2.2); k.f('M9 -60H28V-53H9Z', '#fff0cf', 2); });
+  });
+  if (k.pass && well && !still) { const u = mod(t * .6, 1); k.at(18 + u * 8, -128 - u * 22, 0, 1 - u * .3, () => k.d('M0 6C-8 0 -5 -7 0 -3C5 -7 8 0 0 6Z', '#ff8aa8', 1 - u)); }
+};
 PROP['toll-gate'] = (k, o) => { const t = o.t || 0, q = clamp(+o.open || 0), a = -1.28 * q + wave(t * 2) * .006 + (q > .97 ? wave(t * 5) * .008 : 0); soft(k, -70, 42, 1.4); soft(k, 92, 14, 1.4); if (!k.pass) oval(k.g, -34 + 62 * Math.cos(a), 3, 64 * Math.cos(a), 5, 'rgba(8,20,26,.24)');
   // the booth, built for somebody the size of a boot
   k.f('M-98 0V-62H-46V0Z', ['#e0a45e', '#8a5230', -62, 0]); k.l('M-85 -60V-2M-59 -22V-2M-72 -22V-2', '#7a4628', 2); k.f('M-91 -52H-53V-26H-91Z', ['#2a2140', '#57406a', -52, -26], 2.4); k.light(-72, -38, 34, '#ffb84a', .7); k.at(-72, -52, 0, 1, () => { k.l('M0 0V4', '#ffd35a', 2); k.f(ell(0, 8, 5, 5.500), ['#fff6c0', '#ffa83a', 2, 14], 1.6); });

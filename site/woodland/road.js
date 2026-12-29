@@ -2,14 +2,14 @@
 // world.js calls Road.step every tick when W.opts.road names a moment: cart, ducks, hat, knight or star. Words come from Content.road, pictures from play.js.
 (function (root) {
 'use strict';
-const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star', 'wash', 'toll', 'race'];
+const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star', 'wash', 'toll', 'race', 'hiccups'];
 // What the knight can do grows with each duel, so it's never the same one twice.
 const THRUST = { do: 'swipe', range: 1.5, windup: .5, rest: .75, push: 1 }, LUNGE = { do: 'charge', range: 5, length: 5.5, speed: 13, windup: .6, rest: 1 }, LEAP = { do: 'leap', range: 5.5, radius: 1.5, windup: .7, rest: 1.1 }, THORNS = { do: 'shoot', range: 7, count: 3, spread: .7, speed: 7, windup: .55, rest: 1 }, SPIN = { do: 'slam', range: 2, radius: 2.1, windup: .65, rest: 1.2, push: 1 }, FLOURISH = { do: 'ring', range: 6, count: 12, speed: 5, windup: .8, rest: 1.3 };
 const STYLES = [[THRUST, LUNGE], [THRUST, LUNGE, LEAP], [THRUST, LUNGE, THORNS], [THRUST, LEAP, SPIN], [LUNGE, SPIN, THORNS, THRUST], [LUNGE, LEAP, FLOURISH, THRUST, SPIN]];
 if (!C.foes.knight) C.foes.knight = { id: 'knight', name: 'The Thimble Knight', art: 'knight', hp: 215, dmg: 14, speed: 3, size: .36, xp: 26, sight: .01, attacks: STYLES[0], blurb: 'Would like a word, and then a duel.' };
-const FEE = 10, LOTS = 5;
+const FEE = 10, LOTS = 5, BOOS = 3, BREATH = 2, FLING = 3.3, FLIGHT = .62;
 if (!C.foes.toller) C.foes.toller = { id: 'toller', name: 'The Toll Toad', art: 'toller', hp: 1, dmg: 0, speed: 0, size: .2, xp: 0, attacks: [] };
-const words = (W, kind, key, n) => { const l = ((C.road || {})[kind] || {})[key]; if (!l || !l.length) return []; const here = q => q.every(([who]) => !C.heroes[who] || W.units.some(u => u.id === who)), q = l[n == null ? floor(W.rng() * l.length) : min(n, l.length - 1)] || []; return n == null && !here(q) ? l[0] : q; }; // lines for a hero who stayed at home are dropped in speak
+const words = (W, kind, key, n) => { const l = ((C.road || {})[kind] || {})[key]; if (!l || !l.length) return []; const here = q => q.every(([who]) => !C.heroes[who] || W.units.some(u => u.id === who)), q = l[n == null ? floor(W.rng() * l.length) : min(n, l.length - 1)] || []; return n == null && !here(q) ? l.find(here) || l[0] : q; }; // lines for a hero who stayed at home are dropped in speak
 
 // ---- choosing one ----
 // Everybody meets all five once, gentlest first. After that it is a surprise, and the knight turns up a little more often until the last duel.
@@ -43,9 +43,11 @@ Object.assign(BEGIN, {
   // five things off somebody's washing line, blowing about. Catch each by getting to it.
   wash(W, H, R, p) { R.l = Array.from({ length: LOTS }, (_, i) => { const a = i * TAU / LOTS + W.rng(), q = around(W, H, p, 1.2 + W.rng() * 1.5); return thing(W, 'washing', q, { i, r: .3, dir: a, z: .4, wob: W.rng() * 9 }); }); R.got = 0; R.o = R.l[0]; R.end = 1e9; },
   // a very small toad, a very large hat, and a gate you could easily walk round
-  toll(W, H, R, p) { R.o = thing(W, 'toller', { x: p.x - .15, y: p.y + .55 }, { r: .25 }); R.gate = thing(W, 'toll-gate', { x: p.x + .95, y: p.y }, { kind: 'prop', c: 'toll', r: .3, solid: true, open: 0, m: { use: `Pay ${FEE} buttons` }, name: '' }); R.end = 1e9; },
+  toll(W, H, R, p) { R.o = thing(W, 'toller', { x: p.x - .15, y: p.y + .55 }, { r: .25 }); R.gate = thing(W, 'toll-gate', { x: p.x + .95, y: p.y }, { kind: 'prop', c: 'toll', r: .3, solid: true, open: 0, m: { use: `Pay ${FEE} buttons` }, name: '', key: 'toll' }); R.end = 1e9; },
   race(W, H, R, p) { R.o = thing(W, 'racer', p, { r: .3 }); const F = flood(W, H, p), L = H.lead(W); let best = null, m = -1e9; for (let y = 1; y < W.h - 1; y++) for (let x = 1; x < W.w - 1; x++) { const d = F[y * W.w + x]; if (d < 12 || d > 24 || H.solid(W, x + 1.5, y + .5) || H.solid(W, x - .5, y + .5) || '~fmi^='.includes(H.tile(W, x + .5, y + .5))) continue; const q = { x: x + .5, y: y + .5 }; if (W.things.some(t => !t.gone && H.dist(t, q) < 1.5)) continue; const v = -abs(d - 19) + H.dist(L, q) * .3 + W.rng(); if (v > m) { m = v; best = q; } }
     if (!best) { R.o.gone = true; return over(W, H, R, false); } R.flag = thing(W, 'race-flag', best, { r: .3 }); R.path = []; const back = flood(W, H, best); let x = floor(p.x), y = floor(p.y); for (let k = 0; k < 60 && back[y * W.w + x] > 0; k++) { let b = null, n = back[y * W.w + x]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (back[(y + j) * W.w + x + i] < n) { n = back[(y + j) * W.w + x + i]; b = [x + i, y + j]; } if (!b) break; [x, y] = b; R.path.push({ x: x + .5, y: y + .5 }); } R.end = 1e9; },
+  // a cottage with the hiccups. Everybody near it goes up in the air together and nobody is hurt. Say boo while it breathes in, three times, and it is cured.
+  hiccups(W, H, R, p) { R.o = thing(W, 'hiccup-house', p, { kind: 'prop', c: 'hiccups', r: .62, solid: true, name: '', key: 'hiccups', swell: 0, hop: 0 }); R.boos = 0; R.next = 1.6; R.fly = []; R.l = []; R.end = 75; },
 });
 function flood(W, H, to) { const F = new Uint8Array(W.w * W.h).fill(255), q = [floor(to.y) * W.w + floor(to.x)]; F[q[0]] = 0; for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W.w, y = (k - x) / W.w; if (F[k] > 60) break; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, j = Y * W.w + X; if (X < 0 || Y < 0 || X >= W.w || Y >= W.h || F[j] !== 255 || H.solid(W, X + .5, Y + .5)) continue; F[j] = F[k] + 1; q.push(j); } } return F; }
 const RUN = {
@@ -89,7 +91,25 @@ Object.assign(RUN, {
     if (q) { const v = (R.t < 1.6 ? 5.2 : 3.35 + sin(R.t * 1.3) * .5) * dt, m = H.dist(t, q) || 1; if (abs(q.x - t.x) > .1) t.face = q.x > t.x ? 1 : -1; if (m < v + .05) { t.x = q.x; t.y = q.y; R.k++; } else { t.x += (q.x - t.x) / m * v; t.y += (q.y - t.y) / m * v; } }
     const me = H.dist(L, R.flag) < 1.1 && !L.down, it = R.k >= R.path.length; if (me || it) { t.act = me ? 'bow' : 'cheer'; if (me) { t.tx = R.flag; } t.leave = W.t + 5; R.flag.leave = W.t + 5; R.x = R.flag.x; R.y = R.flag.y; H.say(W, 'racedone', { won: me, x: R.x, y: R.y }); speak(W, H, words(W, 'race', me ? 'won' : 'lost'), me && H.dist(t, L) > 7 ? L : t, .4); if (me) prize(W, H, R.x, R.y, 'elite', 1); over(W, H, R, me); }
     else if (R.t > 40 || d > 26) { t.leave = R.flag.leave = W.t; over(W, H, R, false); } },
+  hiccups(W, H, R, dt) { const t = R.o, L = H.lead(W), d = H.dist(t, L); t.hop = max(0, t.hop - dt * 1.6); t.shock = max(0, (t.shock || 0) - dt); flights(W, H, R, dt);
+    if (!R.found) { if (d < 6.5 && !L.down) { R.found = true; R.t = 0; speak(W, H, words(W, 'hiccups', 'see'), L); task(W, H, booed(R)); for (const id of some(W, 4)) { const q = around(W, H, t, 2.2), f = H.foe(W, id, q.x, q.y, { called: true }); f.awake = true; f.rest = 1.2; R.l.push(f); H.say(W, 'poof', q); } } return; }
+    if (d > 20 && !R.fly.length) { for (const f of R.l) if (!f.dead) { f.dead = true; f.gone = 0; } W.foes = W.foes.filter(f => !f.dead); t.gone = true; t.m = {}; return over(W, H, R, false); }
+    if (W.over) { R.breath = null; t.swell = 0; t.m = {}; return; }
+    if (t.used) { t.used = false; if (R.breath != null && !R.said) { R.said = true; R.boos++; t.m = {}; t.shock = 1; H.say(W, 'hicboo', { x: t.x, y: t.y, n: R.boos, of: BOOS }); if (R.boos >= BOOS) { R.breath = null; t.swell = 0; t.well = true; t.leave = W.t + 6.5; R.x = t.x; R.y = t.y; H.say(W, 'hiccured', { x: t.x, y: t.y }); speak(W, H, words(W, 'hiccups', 'cured'), L, 2.5); for (const h of H.standing(W)) h.hp = min(h.max, h.hp + h.max * .25); prize(W, H, t.x, t.y + .9, 'elite', 2); return over(W, H, R, true); } task(W, H, booed(R)); } }
+    if (R.breath == null) { if (R.t > R.end) { t.well = true; t.leave = W.t + 5; speak(W, H, words(W, 'hiccups', 'alone'), L); return over(W, H, R, false); } if ((R.next -= dt) > 0) return; R.breath = 0; R.said = false; t.m = { use: 'Say boo' }; H.say(W, 'hicin', { x: t.x, y: t.y }); return; }
+    R.breath += dt; t.swell = min(1, R.breath / BREATH); if (R.breath < BREATH) return;
+    R.breath = null; t.swell = 0; t.hop = 1; t.m = {}; R.next = 2.3; R.n = (R.n || 0) + 1; H.say(W, 'hic', { x: t.x, y: t.y, r: FLING, n: R.n });
+    for (const u of W.units) if (!u.dead && !u.down && !u.guardian && !(u.under > .4) && H.dist(u, t) < FLING + u.r) launch(W, H, R, u); if (R.n === 1) speak(W, H, words(W, 'hiccups', 'fly'), L, .8); },
 });
+const booed = R => `Say boo as it breathes in: ${R.boos}/${BOOS}`;
+// The ground the next hiccup will reach, for World.danger. Everybody touching it flies, and nobody else.
+const HICCUP = { do: 'hiccup' };
+function mark(W) { const R = W.moment; return R && R.kind === 'hiccups' && !R.done && R.breath != null ? { f: R.o, a: HICCUP, shape: 'circle', x: R.o.x, y: R.o.y, r: FLING, k: min(1, R.breath / BREATH), live: false, breath: true } : null; }
+// Up and outwards, over open ground only: it stops short of walls, water and the edge, and never comes down on thorns, fire or in a stream. Whoever is in the air can't strike or be struck.
+function launch(W, H, R, u) { const t = R.o, d = H.dist(u, t), a = (d > .05 ? atan2(u.y - t.y, u.x - t.x) : W.rng() * TAU) + (W.rng() - .5) * .3, go = max(2, FLING + 1.1 - d) * (u.heavy ? .7 : 1), r = u.r * .85, room = (x, y) => !H.solid(W, x, y) && [[r, r], [r, -r], [-r, r], [-r, -r]].every(([i, j]) => !H.solid(W, x + i, y + j)); let far = 0;
+  for (let q = .15; q <= go; q += .15) { const x = u.x + cos(a) * q, y = u.y + sin(a) * q; if (!room(x, y)) break; if (!'~f^'.includes(H.tile(W, x, y)) && !W.things.some(o => o.solid && !o.gone && o !== t && hypot(o.x - x, o.y - y) < o.r + u.r)) far = q; }
+  u.kx = u.ky = u.vx = u.vy = 0; u.dash = 0; if (u.side === 'hero') { u.charge = 0; u.safe = max(u.safe, FLIGHT + .35); } else { u.awake = true; u.plan = null; u.pushed = null; u.rest = max(u.rest || 0, 1); u.st.stun = max(u.st.stun || 0, FLIGHT + .5); } R.fly.push({ u, x: u.x, y: u.y, dx: cos(a) * far, dy: sin(a) * far, t: 0 }); }
+function flights(W, H, R, dt) { R.fly = R.fly.filter(q => { const u = q.u; q.t += dt; const k = min(1, q.t / FLIGHT); u.flung = k < 1; if (u.dead || u.down || k >= 1) { u.z = 0; u.flung = false; } if (u.dead || u.down) return false; u.x = q.x + q.dx * k; u.y = q.y + q.dy * k; u.kx = u.ky = u.vx = u.vy = 0; u.dash = 0; if (k < 1) { u.z = 4 * k * (1 - k) * 1.9; return true; } H.say(W, 'hicland', { x: u.x, y: u.y, u }); return false; }); }
 function refuse(W, H, R) { const t = R.o; R.angry = true; R.gate.m = {}; R.guard = []; speak(W, H, words(W, 'toll', 'refused'), t); task(W, H, 'See off the toll’s security'); for (const id of some(W, 5)) { const q = around(W, H, t, 3.6), f = H.foe(W, id, q.x, q.y, { called: true }); f.awake = true; f.rest = 1; R.guard.push(f); H.say(W, 'poof', q); } }
 const awake = (W, H, not) => W.foes.filter(f => f !== not && f.awake && H.dist(f, H.lead(W)) < 9).length;
 // The knight steps out of the fight and becomes somebody standing in the road, then goes.
@@ -102,11 +122,11 @@ const lampFor = (W, H, R) => { const L = H.lead(W), l = W.things.filter(t => t.k
 function begin(W, H, kind, p) { const R = W.moment = { kind, t: 0, x: p.x, y: p.y, met: W.opts.rival ? W.opts.rival() : 0 }; BEGIN[kind](W, H, R, p); H.say(W, 'road', { kind, x: p.x, y: p.y }); return R; }
 function step(W, H, dt) {
   const R = W.moment; for (const t of W.things) if (t.leave && W.t > t.leave && !t.gone) { t.gone = true; H.say(W, 'poof', t); }
-  if (R) { if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
+  if (R) { if (R.done && R.fly && R.fly.length) flights(W, H, R, dt); if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
   // wait for a quiet stretch once the area has got going
   if (W.over || W.done || W.fight || W.t < (W.opts.roadAfter ?? 22) || W.kills < 3 && W.t < 60) return; W.quiet = W.heat < .06 && W.calmT > 2 ? (W.quiet || 0) + dt : 0; if (W.quiet < 2.5) return; W.quiet = 1.5;
   const p = spot(W, H, W.opts.road === 'ducks' ? .8 : W.opts.road === 'cart' ? 1.4 : 1.7); if (p) begin(W, H, W.opts.road, p);
 }
-root.Road = { KINDS, FEE, STYLES, choose, spot, begin, step, yielded, knock };
+root.Road = { KINDS, FEE, BOOS, FLING, BREATH, STYLES, mark, choose, spot, begin, step, yielded, knock };
 if (typeof module !== 'undefined') module.exports = root.Road;
 })(typeof window === 'undefined' ? globalThis : window);
