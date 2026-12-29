@@ -21,6 +21,11 @@ const pace = save => PACE[slow(save) ? 2 : 1];
 const may = (save, id) => { const n = pace(save).open[id]; return !save.ease || n === undefined || wins(save) >= n || fights(save) > n * 3; }, held = (save, id) => !!save.ease && fights(save) < (pace(save).from[id] || save.gift && pace(save).taught[id] || 0);
 // Lines that can wait: at the newer pace, each is left for later unless nothing has been said for GAP seconds.
 const GAP = 15, CALM = new Set(['carve', 'early', 'crown', 'chain', 'low', 'thin', 'stone2', 'caught', 'crash', 'tired', 'fallen']), crowds = (save, id, since) => slow(save) && CALM.has(id) && since < GAP;
+// In a newcomer's first fights, lines that teach something keep at least SPACE seconds of quiet between them, the most useful first. Anything about this very moment (a glowing mate, a Goldbug, a boss, a light nearly lost, a tap that did nothing) is said at once.
+const SPACE = 10, ORDER = ['red', 'tap', 'pack', 'quake', 'c', 'pair'], early = save => slow(save) && fights(save) < 4, place = id => ORDER.findIndex(o => o === id || o === 'quake' && /^quake/.test(id) || o === 'c' && /^c[a-z]$/.test(id));   // bosses have capital letters
+const waits = (save, id) => early(save) && !!id && place(id) >= 0, resting = (save, quiet) => early(save) && quiet < SPACE;
+// Which waiting line to say now, or -1. "ids" are the lines in the order they came, and "quiet" is the seconds since anything was said.
+function next(save, ids, quiet) { const now = ids.findIndex(id => !waits(save, id)); if (now >= 0 || !ids.length) return now; return resting(save, quiet) ? -1 : ids.reduce((b, id, i) => place(id) < place(ids[b]) ? i : b, 0); }
 const SECS = 16;   // how long the offer stays up
 let rich = 0, told = -99;   // how long far more coins than anything costs have lain unspent, and when a line last said what to buy
 let now = null, wait = 0, due = [], rest = 0, second = false;   // someone still waiting gets a turn from wave 5, once the first newcomer is placed
@@ -85,6 +90,6 @@ function advise(g, save, last, asked) {   // "asked": a newcomer is already aski
   const u = FOR[boss ? 'boss' : worst === 'm' ? 'air' : open ? 'open' : 'rest'].map(id => R.SHOP.find(u => u.id === id)).find(fits) || R.SHOP.filter(u => u.id !== 'keeper' && fits(u)).sort((a, b) => cost(a) - cost(b))[0]; if (u) out.push({ kind: 'shop', id: u.id, name: `Get ${u.name} for ${cost(u)} amber`, tell: u.tell });
   return out.find(o => o.id !== last) || out[0] || null;
 }
-root.Coach = { may, held, slow, crowds, PACE, wins, fights, advise, room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
+root.Coach = { waits, resting, next, SPACE, may, held, slow, crowds, PACE, wins, fights, advise, room, breathe, TRY, SECS, begin, tick, see, tip, later, ledge, worth };
 if (typeof module !== 'undefined') module.exports = root.Coach;
 })(globalThis);
