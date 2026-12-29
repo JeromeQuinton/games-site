@@ -267,6 +267,27 @@ function nextTale(save, all) {
 // The lines of a told tale, with the names put in.
 function taleLines(t, all, nameOf, areaOf) { const w = wordsFor(t, all); if (!w) return []; const fill = x => typeof x === 'string' ? x.replace(/\{by\}/g, nameOf(t.by)).replace(/([a-z,] )\{who\}/gi, (m, a) => a + nameOf(t.who).replace(/^The /, 'the ')).replace(/\{who\}/g, nameOf(t.who)).replace(/\{area\}/g, areaOf(t.area)) : x; return (w.from[t.say] || w.from[w.ok[0]]).map(([who, text, mood]) => [who === '{by}' ? t.by : who === '{who}' ? t.who : who, fill(text), mood]); }
 
+// ---- letters home. village.letters: { at: the outing the last one came on, look: the outing last asked about, met: when each could first have been written, got: what has come, with the choice it followed }.
+// The first is never before the fifth homecoming, then never sooner than three apart. A letter waits for a quiet homecoming, so it is never on top of a new building, a guardian or the end of a chapter.
+const AFTER = 5, APART = 3, QUIET = ['basket', 'home', 'lantern', 'warmth', 'mark', 'page'];
+const written = (save, x) => { const f = save.flags || {}; return Object.entries(x.needs).every(([k, is]) => is === true ? !!f[k] : f[k] === is) && (!x.beat || (((save.areas || {})[x.beat[0]] || {}).opened || []).some(k => String(k).startsWith(x.beat[1] + ':'))) && (!x.by || typeof x.text[f[x.by]] === 'string'); };
+const plain = o => !!o && typeof o === 'object' && !Array.isArray(o);
+// The record, made whole if a save brings a damaged one. Letters from a later version are kept.
+function mail(save) { const v = own(save), l = v.letters, n = save.outings || 0; if (!plain(l)) return null; if (!plain(l.met)) l.met = {}; l.got = Array.isArray(l.got) ? l.got.filter(g => g && g.id) : []; if (!(l.at <= n)) l.at = n; return l; }
+const sameTale = (a, b) => taleKey(a) === taleKey(b), today = save => { const l = mail(save); return !!l && !!l.got.length && l.at === (save.outings || 0); };
+function post(save, p, list) {
+  const n = save.outings || 0; if (!n) return null; const l = mail(save) || (own(save).letters = { at: n - 1, look: n, met: {}, got: [] });
+  for (const x of D.LETTERS) if (l.met[x.id] === undefined && written(save, x)) l.met[x.id] = n;
+  if (l.look === n) return null; l.look = n;
+  if (n < AFTER || n - l.at < APART || save.paid || evening(save, p) || list.some(q => !QUIET.includes(q.kind))) return null;
+  const x = D.LETTERS.find(x => l.met[x.id] < n - 1 && !l.got.some(g => g.id === x.id) && written(save, x)); return x ? { id: x.id, is: x.by ? save.flags[x.by] : '' } : null;
+}
+// It has been put in the player's hands. Only then does it count as come.
+function posted(save, id, is) { const l = mail(save); if (!l || l.got.some(g => g.id === id)) return; l.at = save.outings || 0; l.got.push({ id, is }); }
+const letter = (id, is) => { const x = by(D.LETTERS, id); if (!x) return null; const text = x.by ? x.text[is] : x.text; return text ? { ...x, text } : null; };
+// Newest first, in the words it came in.
+const letters = save => ((mail(save) || {}).got || []).map(g => letter(g.id, g.is)).filter(Boolean).reverse();
+
 // ---- what neighbours are talking about. done: finished quests, oldest first. Whatever is new since last time is the talk of the village until the next one.
 function lately(save, done) { const v = own(save), l = v.life || (v.life = { done: null, last: '', at: -1, heard: [] }), fresh = done.filter(id => !(l.done || []).includes(id)); if (fresh.length) { l.recent = [...(l.recent || [l.last]), ...fresh].filter(Boolean).slice(-2); l.last = fresh[fresh.length - 1]; } l.done = done.slice(); if (l.at !== (save.outings || 0)) { l.at = save.outings || 0; l.heard = []; } return l; }
 // here: who is about today. Newest things first, then ordinary talk; each once until the next outing.
@@ -284,5 +305,5 @@ const heard = (save, id) => { const l = own(save).life; if (!l) return; if (!l.h
 const JOINS = {}; for (const w of D.WAYS) for (const [a, b] of [[w[0], w[1]], [w[1], w[0]]]) (JOINS[a] = JOINS[a] || []).push(b);
 function way(from, to) { const back = { [from]: '' }, line = [from]; while (line.length) { const n = line.shift(); if (n === to) { const out = []; for (let x = n; x !== from; x = back[x]) out.unshift(x); return out; } for (const m of JOINS[n] || []) if (back[m] === undefined) { back[m] = n; line.push(m); } } return []; }
 
-root.VillageRules = { arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
+root.VillageRules = { post, posted, today, sameTale, letter, letters, arrive, hasTab, newTab, openTab, quiet, young, waiting, flopped, steps, offered, worded, build, unbuild, canUndo, forgePrice, ornaments, stand, standing, coat, recoat, dare, takeDare, fair, faired, ducks, knighted, guardians, clock, homes, lanterns, evening, held, lately, chats, calmed, heard, way, JOINS, own, nextTale, taleLines, marks, forgeLit, owlHome, progress, met, lot, open, millKind, warmth, has, beds, seeds, ripe, sow, pick, add, holds, take, casts, castsAll, spots, cast, keep, letGo, dishFor, cook, jobs, jobReady, finishJob, creatures, welcome, legends, trade, sendCaravan, caravanBack, unload, improvable, better, pairKey, talks, talkNow, talked, came, news, seenNews, aims, by };
 })(globalThis);
