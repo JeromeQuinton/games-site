@@ -6,7 +6,7 @@ const { floor, min, max } = Math, num = v => typeof v === 'number' && isFinite(v
 const every = () => root.Deep.EVERY, name = id => ((root.Content.foes || {})[id] || {}).name || 'The guardian', low = n => n.replace(/^The /, 'the ');
 const guardian = (run, depth) => { const id = run.big || root.Deep.family({ ...run, depth }).big; return { depth, id, name: name(id) }; };
 const past = run => !!run.done && run.done.depth === run.depth; // this depth was won, even if everybody fell looking about afterwards
-const beaten = run => { const l = []; for (let d = every(); d < run.depth + past(run); d += every()) l.push(guardian(run, d)); return l; };
+const beaten = run => { const l = []; for (let d = num(run.from) + every(); d < run.depth + past(run); d += every()) l.push(guardian(run, d)); return l; };
 function tally(run) { const t = run.tally && typeof run.tally === 'object' ? run.tally : run.tally = run.depth > 1 || run.done ? { part: true } : {}; for (const k of ['foes', 'buttons', 'finds']) t[k] = num(t[k]); if ('now' in t) t.now = num(t.now); t.lamps = Array.isArray(t.lamps) ? t.lamps.filter(d => num(d) === d && d) : []; if (!t.best || typeof t.best.name !== 'string') t.best = null; return t; }
 // Opening the wood again: what was seen off before the game was closed part way through a depth.
 function carried(run) { const t = tally(run); if (t.now && !run.done && !run.over) t.foes += t.now; delete t.now; }

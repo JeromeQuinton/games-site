@@ -88,7 +88,7 @@ class Pen {
   light(x, y, r, col, a) { if (this.pass) halo(this.g, x, y, r, col, a, true); }
 }
 const pen = new Pen();
-function draw(g, fn, over, edge = 7) { const k = pen; k.g = g; k.over = over || null; k.edge = edge; due = 1; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = k.ink; k.pass = 0; fn(k); k.pass = 1; fn(k); g.restore(); }
+function draw(g, fn, over, edge = 7, once) { const k = pen; k.g = g; k.over = over || null; k.edge = edge; due = 1; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = k.ink; k.pass = 0; if (!once) fn(k); k.pass = 1; fn(k); g.restore(); }
 root.Art = Object.assign(root.Art || {}, { C: { INK, DEEP, LINEN, EMBER, MOSS, WATER, DANGER } });
 root.ArtKit = { TAU, INK, DEEP, LINEN, EMBER, MOSS, WATER, DANGER, rnd, mix, canvas, P, ell, disc, oval, poly, box, glow, halo, clamp, ease, inout, wave, bump, draw, thrift, lay };
 })(typeof window === 'undefined' ? globalThis : window);

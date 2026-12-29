@@ -280,7 +280,10 @@ const CHATS = [
   ['nook:post', 'nim', 'I posted a leaf. It came back stamped.', 'purl', 'Is that good? It sounds good.'], ['nook:knitting', 'brass', 'How long’s that scarf by now, do you think?', 'moss', 'Longer than the wood. She’ll have to go round again.'], ['nook:moon', 'purl', 'I saw the moon in a bucket. With beetles on.', 'nim', 'I’ve put it down under “Boats”.'],
   ['dish:pie', 'sorrel', 'Is there any riverbank pie left?', 'kit', 'There’s some in my coat.'], ['dish:soup', 'moss', 'It’s Gerald for supper again.', 'sorrel', 'You’ve got to stop naming the soup.'], ['dish:tea', 'purl', 'Midnight tea, and I didn’t sneeze ONCE.', 'baker', 'I know, love. I’d moved all the plates.'],
   ['dish:proper', 'nim', 'The minutes show that I had seconds.', 'brass', 'They’re your minutes.'], ['dish:stuffed', 'brass', 'That pumpkin would hold up a roof.', 'miller', 'What pumpkin?'],
-  ['quest:sorrels-errand', 'baker', 'I can see to lock up at night now.', 'sorrel', 'I’ll still check it.'], ['quest:sorrels-errand', 'purl', 'I walked home in the dark and it WASN’T.', 'moss', 'That’s the lantern. It’s very good at it.']].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
+  ['quest:sorrels-errand', 'baker', 'I can see to lock up at night now.', 'sorrel', 'I’ll still check it.'], ['quest:sorrels-errand', 'purl', 'I walked home in the dark and it WASN’T.', 'moss', 'That’s the lantern. It’s very good at it.'],
+  // whoever hangs the ribbons from the Guardian Trials
+  ['ribbons:1', 'miller', 'I’ve hung your ribbon. The wall’s not straight.', 'sorrel', 'It never has been.'], ['ribbons:3', 'miller', 'Three ribbons. I’ve worn out a hammer.', 'brass', 'That was MY hammer.'],
+  ['ribbons:5', 'miller', 'Could you win some smaller ribbons?', 'purl', 'We could lose a bit, if that helps.'], ['ribbons:9', 'miller', 'Somebody’s cut up my curtain.', 'kit', 'It looks ever so good on the wall.']].map(([on, a, x, b, y], i) => ({ id: i, on, say: [[a, x], [b, y]] }));
 // Houses on the hill, one for everybody who was helped on the road. after: the quest that brings them. unit steps out when the house is tapped.
 const HOMES = [
   { id: 'tuft', after: 'seed-path', unit: 'passenger', name: 'Mr Tuft', line: 'It’s a hedge with a front door. It felt right at the time.', x: .185, y: .335, wall: '#CFE0B0', roof: '#4C7C5C' },

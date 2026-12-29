@@ -116,8 +116,8 @@ function place(W, m, p, c) {
 function pack(W, m, p, c) {
   const id = 'p' + W.uid++; let i = 0;
   const free = (a, r) => { for (let k = 0; k < 12; k++) { const x = p.x + cos(a + k) * r, y = p.y + sin(a + k) * r; if (!solid(W, x, y)) return [x, y]; } return [p.x, p.y]; };
-  for (const type of m.pack) { const n = i++, [x, y] = free(n * 2.4, n ? .55 + .42 * Math.sqrt(n) : 0); foe(W, type, x, y, { pack: id, mark: c, asleep: m.asleep, up: m.level || 0 }); }
-  if (m.elite) { const [x, y] = free(1, .4), f = foe(W, m.elite, x, y, { pack: id, mark: c, up: m.level || 0 }); elite(W, f, m.trait); }
+  for (const type of m.pack) { const n = i++, [x, y] = free(n * 2.4, n ? .55 + .42 * Math.sqrt(n) : 0); foe(W, type, x, y, { pack: id, mark: c, asleep: m.asleep, up: m.level || 0, share: m.share }); }
+  if (m.elite) { const [x, y] = free(1, .4), f = foe(W, m.elite, x, y, { pack: id, mark: c, up: m.level || 0, share: m.share }); elite(W, f, m.trait); }
 }
 function foe(W, type, x, y, o = {}) {
   const M = W.mods, D = root.Content.foes[type] || { id: type, name: type, art: type, hp: 18, dmg: 6, speed: 2.6, size: .32, xp: 3, attacks: [{ do: 'swipe', range: 1, windup: .45, rest: 1.1 }] };
@@ -188,8 +188,8 @@ function beat(W, u, by, o = {}) {
   W.streak++; W.streakT = 2.6; W.meter = min(1, W.meter + .035);
   if (u.carry) { for (let i = 0; i < 6; i++) drop(W, { kind: 'buttons', n: Math.ceil(u.carry / 3) }, u.x, u.y, 4); say(W, 'caught', { x: u.x, y: u.y, n: u.carry }); }
   if (W.t - (W.rushT || -9) > 3) { W.rushT = W.t; W.rush = 0; } if (++W.rush === 6) bark(W, 'crowd');
-  W.rough = (W.rough || 0) + 1; say(W, 'kill', { u, x: u.x, y: u.y, how: o.how || o.kind, elite: !!u.elite, guardian: !!u.guardian, streak: W.streak }); if (!W.yard && !W.area.memory) say(W, 'xp', { n: Math.round(u.xp * W.scale), x: u.x, y: u.y });
-  loot(W, u.guardian ? 'boss' : u.elite ? 'elite' : 'foe', u.x, u.y, u.D.loot); if (u.champion) { W.opened.add(u.key); W.big = u.champion.loot === 'big'; loot(W, 'chest', u.x, u.y); W.big = false; }
+  W.rough = (W.rough || 0) + 1; say(W, 'kill', { u, x: u.x, y: u.y, how: o.how || o.kind, elite: !!u.elite, guardian: !!u.guardian, streak: W.streak }); if (!W.yard && !W.area.memory) say(W, 'xp', { n: Math.round(u.xp * W.scale * (u.share || 1)), x: u.x, y: u.y });
+  if (!u.share || W.rng() < u.share) loot(W, u.guardian ? 'boss' : u.elite ? 'elite' : 'foe', u.x, u.y, u.D.loot); if (u.champion) { W.opened.add(u.key); W.big = u.champion.loot === 'big'; loot(W, 'chest', u.x, u.y); W.big = false; }
   if (u.guardian && by && by.kit) { TOLD(W, 'last', by.id, u.name); if (standing(W).length === 1 && heroes(W).length > 1) TOLD(W, 'narrow', by.id, u.name); }
   const b = by && by.knack; if (b) { if (b.growHeal && W.rng() < .12 + .05 * b.growHeal) W.zones.push({ kind: 'patch', x: u.x, y: u.y, r: 1.4, t: 5, tick: 0 }); if (b.popKill && !o.pop) later(W, .12, () => { say(W, 'boom', { x: u.x, y: u.y, r: 1.5 }); area(W, u.x, u.y, 1.5, f => hurt(W, f, by.kit.power * .8 * b.popKill, by, { quiet: true, pop: true })); }); if (b.spareSkill) by.cd = by.cd.map(c => max(0, c - .5 * b.spareSkill)); }
   if (u.elite === 'splitting') for (let i = 0; i < 3; i++) { const f = foe(W, u.foe, u.x + cos(i * 2.1) * .5, u.y + sin(i * 2.1) * .5, { pack: u.pack }); f.kx = cos(i * 2.1) * 6; f.ky = sin(i * 2.1) * 6; wake(W, f); }
@@ -485,7 +485,7 @@ function things(W, dt) {
   const L = lead(W); W.near = null;
   for (const t of W.things) {
     t.t += dt; if (t.hit > 0) t.hit = max(0, t.hit - dt * 4); if (t.gone) continue; const d = dist(t, L);
-    if (t.kind === 'house') { if (t.walk) { t.x += t.walk * dt; if (t.x > W.w + 2) t.x = -2; } }
+    if (t.kind === 'house') { if (t.walk) { t.x += t.walk * dt; if (t.m.far && (t.far = (t.far || 0) + abs(t.walk) * dt) > t.m.far) { t.walk = 0; t.gone = true; } if (t.x > W.w + 2) t.x = -2; else if (t.x < -2) t.x = W.w + 2; } }
     else if (t.kind === 'lantern' && !t.lit && d < 1.7 && !L.down) { t.lit = true; t.t = 0; W.lit[t.id] = true; W.back = { x: t.x, y: t.y + 1 }; for (const h of heroes(W)) { if (h.down) revive(W, h, 1); if (W.mods.lamps) h.hp = h.max; } say(W, 'light', { t, x: t.x, y: t.y }); area(W, t.x, t.y, 4, f => { shove(W, f, atan2(f.y - t.y, f.x - t.x), 9); stun(W, f, 1); }); fire(W, 'lit:' + t.id); goal(W, 'light'); }
     else if (t.kind === 'secret' && d < 1.2) { t.gone = true; W.secrets++; W.found++; W.opened.add(t.key); say(W, 'secret', { t, x: t.x, y: t.y, name: t.name, n: W.secrets, of: W.secretsAll }); TOLD(W, 'secret', L.id, t.name || ''); if (t.m.say) (W.kept = W.kept || []).push(t.m.say); W.big = t.m.loot === 'big'; loot(W, 'chest', t.x, t.y); W.big = false; effects(W, t.m.then, t); }
     else if (t.kind === 'note' && !t.said && d < 2 && W.heat < .12) { t.said = true; say(W, 'say', { lines: t.m.say || [] }); }
@@ -501,7 +501,7 @@ function things(W, dt) {
   const g = W.goals[W.goal]; if (g && g.do === 'beat') { if (W.foes.some(f => !g.foe || g.foe === 'any' || f.foe === g.foe)) g.dry = 0; else if (!(W.t < W.due) && (g.dry = (g.dry || 0) + dt) > 3) { nextGoal(W); return; } } // everyone it wanted was seen to on the way here
   if (g && g.do === 'reach') { const p = (W.marks[g.at] || [])[0]; if (!p || dist(p, L) < 2.2) goal(W, 'reach'); }
 }
-function target(W) { if (W.aim) return W.aim; const g = W.goals[W.goal], L = lead(W); if (!g) return null; let l = []; if (g.do === 'beat') l = W.foes.filter(f => !g.foe || g.foe === 'any' || f.foe === g.foe); else if (g.do === 'light') l = W.things.filter(t => t.kind === 'lantern' && !t.lit); else if (g.do === 'use') l = W.things.filter(t => t.c === g.at && !t.used); else if (g.do === 'escort') l = W.things.some(t => t.c === g.at && t.said) ? W.marks[g.to] || [] : W.things.filter(t => t.c === g.at); else l = W.marks[g.at] || []; return l.reduce((a, b) => !a || dist(b, L) < dist(a, L) ? b : a, null); }
+function target(W) { if (W.aim) return W.aim; const g = W.goals[W.goal], L = lead(W); if (!g) return null; let l = []; if (g.do === 'beat') l = W.foes.filter(f => (!g.foe || g.foe === 'any' || f.foe === g.foe) && (f.guardian || !(W.t < W.due && dist(f, L) > 22))); /* more are on their way here: don't send anybody off across the map */ else if (g.do === 'light') l = W.things.filter(t => t.kind === 'lantern' && !t.lit); else if (g.do === 'use') l = W.things.filter(t => t.c === g.at && !t.used); else if (g.do === 'escort') l = W.things.some(t => t.c === g.at && t.said) ? W.marks[g.to] || [] : W.things.filter(t => t.c === g.at); else l = W.marks[g.at] || []; return l.reduce((a, b) => !a || dist(b, L) < dist(a, L) ? b : a, null); }
 
 // ---- foes ----
 function field(W) { // steps to the hero you steer, for finding a way round trees

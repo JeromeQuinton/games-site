@@ -91,12 +91,13 @@ const choose = (k, at) => new Promise(done => {
 });
 const ask = (k, html, pic, buttons) => new Promise(done => { k.card(); const el = k.panel(`<div class="tr-end">${html}</div>`, buttons.map(([t, v]) => [t, () => { k.hide(); done(v); }])); if (pic) el.querySelector('.tr-end').prepend(pic); k.settle(); });
 // One go at a trial: every fight, then what became of it.
+const Q = () => root.Quips, line = (k, q) => q && { text: q.text, heard: () => { if (Q().tell(k.save, q)) k.commit(); } };
 async function run(k, t) {
   start(k.save, t.id); k.commit(); let at = null, secs = 0, got = null, fell = null, lead = team(k).includes(k.save.lead) ? k.save.lead : team(k)[0]; const n = t.who.length;
   for (let i = 0; i < n; i++) {
     const last = i === n - 1; k.host.mods = mods(t, i); k.host.after = last ? 'Take a bow' : 'Next';
     k.host.trial = {
-      calm(W) { if (W.over) return { a: '', b: '' }; secs += W.t - W.fightAt; rest(W, t); at = root.World.state(W); lead = W.lead; if (last) { got = win(k.save, t.id, secs); k.commit(); return { a: 'That’s the lot', b: `All ${n} calmed in ${clock(got.secs)}.` }; } return { a: `${i + 1} of ${n} calmed`, b: `Next, ${lower(nameOf(t.who[i + 1]))}.` }; },
+      calm(W) { if (W.over) return { a: '', b: '' }; secs += W.t - W.fightAt; rest(W, t); at = root.World.state(W); lead = W.lead; if (last) { got = win(k.save, t.id, secs); k.commit(); return { a: 'That’s the lot', b: `All ${n} calmed in ${clock(got.secs)}.`, say: Q() && line(k, Q().guard(k.save, t.who[i], 'won')) }; } return { a: `${i + 1} of ${n} calmed`, b: `Next, ${lower(nameOf(t.who[i + 1]))}.`, say: Q() && line(k, Q().breather(k.save, t.who[i], t.who[i + 1])) }; },
       lost(W) { const f = W.fight; fell = { i, left: f ? max(1, round(f.hp / f.max * 100)) : 100 }; return 'Everybody needs a sit down'; },
     };
     const r = await k.fight(area(t, i), { party: team(k), lead, start: at }); if (r.fell || !r.finished) return { fell, left: !r.fell }; if (r.gaveUp && !last) return { left: true };
@@ -111,8 +112,8 @@ async function visit(k) {
       const g = r.got, box = document.createElement('div'); box.className = 'tr-won'; box.append(k.paint(104, 104, c => ribbon(c, t.id, 52, 52, 100))); if (g.banner) box.append(k.paint(104, 104, c => ribbon(c, BANNER.id, 52, 52, 100)));
       if (!await ask(k, `<div><h2>${esc(g.banner ? BANNER.name : t.ribbon)}</h2><p>${esc(g.banner ? BANNER.say : t.say)}</p><p><b>${clock(g.secs)}</b> ${g.better ? g.first ? 'and a ribbon for The Wall.' : 'and that’s your best yet.' : `this time. Your best is ${clock(g.best)}.`}</p></div>`, box, [['More trials', true], ['Home', false]])) return; const l = ladder(k.save, k.all), i = l.findIndex(x => x.id === t.id); id = g.first && l[i + 1] && l[i + 1].open ? l[i + 1].id : id; continue;
     }
-    const f = r.fell || { i: 0, left: 100 }, who = nameOf(t.who[f.i]), small = k.save.level < t.suits - 1;
-    if (!await ask(k, `<div><h2>So close</h2><p>${esc(who)} was down to ${f.left}%. That was number ${f.i + 1} of ${t.who.length}.</p>${small ? `<p>This one suits a party of about level ${t.suits}. You’re ${k.save.level}.</p>` : ''}</div>`.replace('So close', f.left <= 25 && f.i === t.who.length - 1 ? 'So close' : 'That’ll do for now'), k.face(t.who[f.i], 84, 'calm'), [['Try again', true], ['Home', false]])) return; again = true;
+    const f = r.fell || { i: 0, left: 100 }, who = nameOf(t.who[f.i]), small = k.save.level < t.suits - 1, kind = Q() && Q().guard(k.save, t.who[f.i], 'lost'); if (kind && Q().tell(k.save, kind)) k.commit();
+    if (!await ask(k, `<div><h2>So close</h2><p>${esc(who)} was down to ${f.left}%. That was number ${f.i + 1} of ${t.who.length}.</p>${kind ? `<p class="tr-kind">${esc(kind.text)}</p>` : ''}${small ? `<p>This one suits a party of about level ${t.suits}. You’re ${k.save.level}.</p>` : ''}</div>`.replace('So close', f.left <= 25 && f.i === t.who.length - 1 ? 'So close' : 'That’ll do for now'), k.face(t.who[f.i], 84, 'calm'), [['Try again', true], ['Home', false]])) return; again = true;
   }
 }
 Object.assign(root.Trials, { ribbon, visit, clock });

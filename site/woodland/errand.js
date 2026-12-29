@@ -8,8 +8,10 @@ const crowd = (...l) => l.flatMap(([n, k]) => Array(n).fill(k)), say = (lines, m
 const PACKS = { '%': crowd([1, 'porter'], [4, 'eel'], [2, 'moth']), '&': crowd([1, 'magpie'], [4, 'eel'], [4, 'moth']), '>': crowd([1, 'snail'], [3, 'eel'], [2, 'spitter'], [3, 'moth']), '?': crowd([1, 'geyser'], [4, 'eel'], [4, 'moth']), Z: crowd([2, 'porter'], [4, 'moth']) };
 const put = (A, x, y, c) => { const r = A.map[y]; if ('TWx#'.includes(r[x])) throw Error('no room for ' + c); A.map[y] = r.slice(0, x) + c + r.slice(x + 1); };
 const LVL = root.ERRAND_LEVEL || 34, FINDS = 25, NEW = { 'errand-begun': false }, TURNS = { rounds: 'turns' }, WITH = { rounds: 'together' };
+// The Ferry Queue grew a ticket office later (patches/longer). At night it's shut: this story is four lamps and a bell, and is told on the ground it was written for.
+const OLD = 42, whole = A => { const lost = new Set, edge = OLD - 1; A.map = A.map.slice(0, OLD).map((r, y) => y < 22 ? r : y < edge ? r.slice(0, 77) + 'T'.repeat(r.length - 77) : r.replace(/[^TW]/g, 'T')); for (const c in A.marks) if (!A.map.some(r => r.includes(c))) { delete A.marks[c]; lost.add(c); } delete A.was; for (const c in A.marks) if (A.marks[c].door) delete A.marks[c].if; };
 function build() {
-  const A = clone(C.areas['ferry-queue']), M = A.marks, open = A.events.find(e => e.on === 'start' && e.if && e.if.rung).then[0]; Object.assign(A, { id: ID, name: 'The Ferry Queue, After Dark', level: LVL, finds: FINDS, night: true, errand: true, road: false, hint: '' });
+  const A = clone(C.areas['ferry-queue']), M = A.marks; whole(A); const open = A.events.find(e => e.on === 'start' && e.if && e.if.rung).then[0]; Object.assign(A, { id: ID, name: 'The Ferry Queue, After Dark', level: LVL, finds: FINDS, night: true, errand: true, road: false, hint: '' });
   for (const k in PACKS) M[k] = { pack: PACKS[k] };
   for (const k of ['z', '0', '1', '3', '4', '5', '6', '7', '9', 'E', 'F', 'G', 'L', 'M', 'R', 'S', 'U', 'a', 'e', 'h', 'j', 'k', 'l', 'n', 'v', 'K']) M[k] = {};
   for (const k of ['V', 'X', 'Y', 'y']) M[k] = { chest: 'small' };

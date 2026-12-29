@@ -35,5 +35,7 @@
     nim: { name: 'Nim', kind: 'owl', role: 'Songweaver', hp: 7, acts: ['call', 'strike', 'hush'] },
   };
   C.has = (flags, cond) => !cond || Object.entries(cond).every(([k, v]) => v === null || v === false ? !flags[k] : Array.isArray(v) ? v.includes(flags[k]) : v === true ? !!flags[k] : flags[k] === v);
+  // An area made longer may have a new goal in the middle: `grew` is its number. A game saved before that counted without it, so whoever was past it stays past it.
+  C.grown = save => { for (const [id, a] of Object.entries(save.areas || {})) { const A = C.areas[id]; if (!A || A.grew === undefined || !a || typeof a !== 'object' || a.of === A.goals.length) continue; const on = n => n > A.grew ? n + 1 : n, by = a.by && typeof a.by === 'object' ? a.by : {}, mine = Object.keys(by).filter(q => { const s = ((C.quests[q] || {}).steps || []).find(s => s.area === id); return s && !s.goals; }); if (a.goal > 0 && (!Object.keys(by).length || mine.some(q => by[q] === a.goal))) a.goal = on(a.goal); for (const q of mine) by[q] = on(by[q]); a.of = A.goals.length; } return save; };
   C.questList = () => Object.values(C.quests).sort((a, b) => a.chapter - b.chapter || a.order - b.order);
 })(typeof window !== 'undefined' ? window : globalThis);
