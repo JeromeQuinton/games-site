@@ -2,7 +2,7 @@
 // world.js calls Road.step every tick when W.opts.road names a moment: cart, ducks, hat, knight or star. Words come from Content.road, pictures from play.js.
 (function (root) {
 'use strict';
-const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star', 'wash', 'toll', 'race', 'hiccups'];
+const C = root.Content, { min, max, hypot, atan2, cos, sin, floor, abs } = Math, TAU = Math.PI * 2, KINDS = ['cart', 'ducks', 'hat', 'knight', 'star', 'wash', 'toll', 'race', 'hiccups', 'gnome', 'cloud', 'wool'];
 // What the knight can do grows with each duel, so it's never the same one twice.
 const THRUST = { do: 'swipe', range: 1.5, windup: .5, rest: .75, push: 1 }, LUNGE = { do: 'charge', range: 5, length: 5.5, speed: 13, windup: .6, rest: 1 }, LEAP = { do: 'leap', range: 5.5, radius: 1.5, windup: .7, rest: 1.1 }, THORNS = { do: 'shoot', range: 7, count: 3, spread: .7, speed: 7, windup: .55, rest: 1 }, SPIN = { do: 'slam', range: 2, radius: 2.1, windup: .65, rest: 1.2, push: 1 }, FLOURISH = { do: 'ring', range: 6, count: 12, speed: 5, windup: .8, rest: 1.3 };
 const STYLES = [[THRUST, LUNGE], [THRUST, LUNGE, LEAP], [THRUST, LUNGE, THORNS], [THRUST, LEAP, SPIN], [LUNGE, SPIN, THORNS, THRUST], [LUNGE, LEAP, FLOURISH, THRUST, SPIN]];
@@ -16,9 +16,9 @@ const words = (W, kind, key, n) => { const l = ((C.road || {})[kind] || {})[key]
 function choose(save, rng = Math.random) { const r = save.road = save.road || { seen: {}, last: '' }, all = KINDS.filter(k => (C.road || {})[k] && (k !== 'toll' || (save.buttons || 0) >= FEE)).filter(k => k !== 'knight' || ((save.rival || {}).won || 0) < 6), turn = all.indexOf(r.last) + 1, first = [...all.slice(turn), ...all.slice(0, turn)].find(k => !r.seen[k] && k !== r.last); if (first) return first; if (rng() < .15) return null; const l = all.filter(k => k !== r.last); if (l.includes('knight')) l.push('knight'); return l[floor(rng() * l.length)]; }
 
 // ---- finding a place: open ground a little way ahead, away from everything ----
-function spot(W, H, room = 1.6, from = 8, to = 15, apart = 6) {
+function spot(W, H, room = 1.6, from = 8, to = 15, apart = 6, also = null) {
   const L = H.lead(W), T = H.target(W), out = [], open = (x, y) => { for (let i = 0; i < 10; i++) if (H.solid(W, x + cos(i * TAU / 10) * room, y + sin(i * TAU / 10) * room)) return false; return !H.solid(W, x, y); };
-  for (let y = 1; y < W.h - 1; y++) for (let x = 1; x < W.w - 1; x++) { const d = W.fld ? W.fld[y * W.w + x] : 255; if (d < from || d > to) continue; const p = { x: x + .5, y: y + .5 }; if (!open(p.x, p.y) || '~fmi^='.includes(H.tile(W, p.x, p.y))) continue;
+  for (let y = 1; y < W.h - 1; y++) for (let x = 1; x < W.w - 1; x++) { const d = W.fld ? W.fld[y * W.w + x] : 255; if (d < from || d > to) continue; const p = { x: x + .5, y: y + .5 }; if (!open(p.x, p.y) || '~fmi^='.includes(H.tile(W, p.x, p.y)) || also && !also(p)) continue;
     if (W.things.some(t => !t.gone && H.dist(t, p) < (t.kind === 'door' || t.kind === 'enter' ? 5 : 2)) || W.foes.some(f => H.dist(f, p) < (f.guardian ? max(apart, 12) : apart))) continue; out.push([p, (T ? H.dist(p, T) - H.dist(L, T) : 0) + W.rng() * 4]); }
   return out.length ? out.sort((a, b) => a[1] - b[1])[0][0] : null;
 }
@@ -27,8 +27,8 @@ const locals = W => { const l = Object.values(W.area.marks || {}).flatMap(m => m
 const some = (W, n) => { const l = locals(W); return Array.from({ length: n }, () => l[floor(W.rng() * l.length)]); };
 const thing = (W, look, p, o) => { const t = { kind: 'road', look, x: p.x, y: p.y, t: 0, r: .4, m: {}, hit: 0, face: 1, act: 'idle', ...o }; W.things.push(t); return t; };
 // One line after another over the speaker's head. 'you' is the hero being steered.
-function speak(W, H, lines, u, wait = 0) { let t = wait; for (const [who, text] of lines || []) { if (C.heroes[who] && !W.units.some(h => h.id === who)) continue; H.later(W, t, () => { if (!who) return H.say(W, 'say', { lines: [[who, text]] }); const s = ['knight', 'mouse', 'toller', 'racer'].includes(who) ? u : W.units.find(h => h.id === who && !h.down) || H.lead(W); H.say(W, 'roadsay', { u: s || u, text, who }); }); t += 1.2 + text.length * .045; } return t; }
-const task = (W, H, text) => { W.task = text; H.say(W, 'task', { text }); };
+function speak(W, H, lines, u, wait = 0) { let t = wait; for (const [who, text] of lines || []) { if (C.heroes[who] && !W.units.some(h => h.id === who)) continue; H.later(W, t, () => { if (!who) return H.say(W, 'say', { lines: [[who, text]] }); const s = ['knight', 'mouse', 'toller', 'racer', 'gnome'].includes(who) ? u : W.units.find(h => h.id === who && !h.down) || H.lead(W); H.say(W, 'roadsay', { u: s || u, text, who }); }); t += 1.2 + text.length * .045; } return t; }
+const task = (W, H, text) => { W.task = text; if (W.moment) W.moment.text = text; H.say(W, 'task', { text }); };
 function prize(W, H, x, y, from, n) { H.loot(W, from, x, y); for (let i = 0; i < n; i++) H.drop(W, { kind: 'heart', n: 1 }, x, y); }
 function over(W, H, R, won) { R.done = true; task(W, H, ''); H.say(W, 'roadend', { kind: R.kind, won, x: R.x, y: R.y }); }
 
@@ -48,6 +48,12 @@ Object.assign(BEGIN, {
     if (!best) { R.o.gone = true; return over(W, H, R, false); } R.flag = thing(W, 'race-flag', best, { r: .3 }); R.path = []; const back = flood(W, H, best); let x = floor(p.x), y = floor(p.y); for (let k = 0; k < 60 && back[y * W.w + x] > 0; k++) { let b = null, n = back[y * W.w + x]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (back[(y + j) * W.w + x + i] < n) { n = back[(y + j) * W.w + x + i]; b = [x + i, y + j]; } if (!b) break; [x, y] = b; R.path.push({ x: x + .5, y: y + .5 }); } R.end = 1e9; },
   // a cottage with the hiccups. Everybody near it goes up in the air together and nobody is hurt. Say boo while it breathes in, three times, and it is cured.
   hiccups(W, H, R, p) { R.o = thing(W, 'hiccup-house', p, { kind: 'prop', c: 'hiccups', r: .62, solid: true, name: '', key: 'hiccups', swell: 0, hop: 0 }); R.boos = 0; R.next = 1.6; R.fly = []; R.l = []; R.end = 75; },
+  // a gnome who is definitely a statue. Creep up while its back is turned and tap it, three times. Moving while it looks only sends it a few steps off.
+  gnome(W, H, R, p) { R.o = thing(W, 'gnome', p, { r: .3, pose: 0, look2: 0, bell: 0 }); R.home = { x: p.x, y: p.y }; R.taps = 0; R.at = 'away'; R.left = 2; R.end = 80; },
+  // a cloud that has fallen down. Get underneath and it bounces, a little higher every time, until it is home.
+  cloud(W, H, R, p) { R.o = thing(W, 'fallen-cloud', p, { r: .6, z: 0, sad: 1, wet: 0 }); R.up = 0; R.end = 90; },
+  // a sheep who has come undone. Run round it to wind the wool back on, and step back when it breathes in to sneeze.
+  wool(W, H, R, p) { R.o = thing(W, 'undone-sheep', p, { r: .42, solid: true, k: 0, swell: 0, spin: 0 }); R.turns = 0; R.back = 0; R.way = 0; R.next = 5; R.fly = []; R.l = []; R.trail = []; R.end = 95; },
 });
 function flood(W, H, to) { const F = new Uint8Array(W.w * W.h).fill(255), q = [floor(to.y) * W.w + floor(to.x)]; F[q[0]] = 0; for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W.w, y = (k - x) / W.w; if (F[k] > 60) break; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, j = Y * W.w + X; if (X < 0 || Y < 0 || X >= W.w || Y >= W.h || F[j] !== 255 || H.solid(W, X + .5, Y + .5)) continue; F[j] = F[k] + 1; q.push(j); } } return F; }
 const RUN = {
@@ -100,13 +106,73 @@ Object.assign(RUN, {
     R.breath += dt; t.swell = min(1, R.breath / BREATH); if (R.breath < BREATH) return;
     R.breath = null; t.swell = 0; t.hop = 1; t.m = {}; R.next = 2.3; R.n = (R.n || 0) + 1; H.say(W, 'hic', { x: t.x, y: t.y, r: FLING, n: R.n });
     for (const u of W.units) if (!u.dead && !u.down && !u.guardian && !(u.under > .4) && H.dist(u, t) < FLING + u.r) launch(W, H, R, u); if (R.n === 1) speak(W, H, words(W, 'hiccups', 'fly'), L, .8); },
+  gnome(W, H, R, dt) { const t = R.o, L = H.lead(W), d = H.dist(t, L); t.shock = max(0, (t.shock || 0) - dt);
+    if (!R.found) { if (d < 7 && !L.down) { R.found = true; R.t = 0; t.pa = null; speak(W, H, words(W, 'gnome', 'see'), L); task(W, H, crept(R)); } return; }
+    if (d > 20) { t.gone = true; return over(W, H, R, false); } if (W.over) return;
+    if (R.run) { const q = R.run, m = hypot(q.x - t.x, q.y - t.y), v = 10 * dt; q.t += dt; t.act = 'run'; if (abs(q.x - t.x) > .1) t.face = q.x > t.x ? 1 : -1; if (m <= v || q.t > 1.6) { R.run = null; t.act = 'idle'; R.at = 'bell'; R.left = max(.3, BELL + .1 - q.t); H.say(W, 'gnomestill', { x: t.x, y: t.y }); } else H.slide(W, t, (q.x - t.x) / m * v, (q.y - t.y) / m * v); return; }
+    // how fast the hero is really going, by whatever means: a skill that hurls you forward counts as moving too
+    const pace = R.who === L.id ? hypot(L.x - R.px, L.y - R.py) / dt : 0; R.who = L.id; R.px = L.x; R.py = L.y;
+    if (awake(W, H)) { if (R.at !== 'away') task(W, H, crept(R)); R.at = 'away'; R.left = max(R.left, .8); t.bell = t.look2 = 0; if (R.t > R.end) { t.leave = W.t + .2; over(W, H, R, false); } return; } // foes about: it stays stone until they are dealt with, and can't be tapped
+    const saw = () => { t.look2 = 0; if (!(W.t - R.sawT < 1.3)) H.say(W, 'gnomesaw', { x: t.x, y: t.y }); R.sawT = W.t; if (!R.told) { R.told = true; speak(W, H, words(W, 'gnome', 'seen'), t, .2); } scuttle(W, H, R, 4); };
+    // reached its side. It has to have had its look round since it last ran, or it is off again: only stopping gets you there
+    if (d < NEAR && !L.down && R.wary) return saw();
+    if (d < NEAR && !L.down) { R.taps++; t.shock = .6; t.look2 = 0; H.say(W, 'gnometap', { x: t.x, y: t.y, n: R.taps, of: TAPS });
+      if (R.taps >= TAPS) { t.bell = 0; t.act = 'bow'; t.leave = W.t + 6.5; R.x = t.x; R.y = t.y; speak(W, H, [...words(W, 'gnome', 'own'), ...words(W, 'gnome', 'won')], t, .7); prize(W, H, t.x, t.y + .5, 'elite', 2); return over(W, H, R, true); }
+      t.pose = R.taps; if (R.taps === 1) speak(W, H, words(W, 'gnome', 'tap'), t, .5); scuttle(W, H, R, 5.4); return; }
+    if (R.t > R.end) { t.leave = W.t + .2; speak(W, H, words(W, 'gnome', 'alone'), L, .5); return over(W, H, R, false); }
+    R.left -= dt;
+    if (R.at === 'away') { if (R.left <= 0) { R.at = 'bell'; R.left = BELL; t.bell = 1; H.say(W, 'gnomebell', { x: t.x, y: t.y }); task(W, H, 'Stand still!'); } }
+    else if (R.at === 'bell') { t.bell = 1; if (R.left <= 0) { R.at = 'look'; R.left = LOOK; t.bell = 0; t.look2 = 1; t.face = L.x < t.x ? -1 : 1; H.say(W, 'gnomelook', { x: t.x, y: t.y }); } }
+    else { if (R.left < LOOK - .2 && ((L.move || 0) > .35 || L.dash > 0 || pace > 1.6) && !L.down) return saw();
+      if (R.left <= 0) { R.at = 'away'; R.wary = false; R.left = 1 + W.rng() * .7; t.look2 = 0; task(W, H, crept(R)); } } },
+  cloud(W, H, R, dt) { const t = R.o, L = H.lead(W), d = H.dist(t, L); t.wet = max(0, t.wet - dt); t.squash = max(0, (t.squash || 0) - dt * 3);
+    if (!R.found) { if (d < 6.5 && !L.down) { R.found = true; R.t = 0; speak(W, H, words(W, 'cloud', 'see'), L); task(W, H, bounced(R)); } return; }
+    if (d > 20) { t.gone = true; return over(W, H, R, false); } if (W.over) return;
+    if (R.fall) { const f = R.fall; f.t += dt; const k = min(1, f.t / f.T); t.x = f.x + (f.to.x - f.x) * k; t.y = f.y + (f.to.y - f.y) * k; t.z = f.h * 4 * k * (1 - k) + 1.5 * k + f.z * (1 - k); t.sad = max(0, t.sad - dt * 2); if (k < 1) return; R.fall = null;
+      if (!L.down && H.dist(L, f.to) < UNDER + L.r) return bounce(W, H, R); t.z = 0; t.sad = 1; t.wet = 2; t.squash = 1; R.wait = 1; H.say(W, 'cloudflop', { x: t.x, y: t.y }); if (!R.told) { R.told = true; speak(W, H, words(W, 'cloud', 'miss'), L, .3); } return; }
+    if (R.t > R.end) { t.rise = W.t; t.leave = W.t + 5; speak(W, H, words(W, 'cloud', 'alone'), L); return over(W, H, R, false); }
+    R.wait = max(0, (R.wait || 0) - dt); if (!R.wait && d < 1.25 && !L.down) return bounce(W, H, R); if ((R.sat = R.wait ? 0 : (R.sat || 0) + dt) > 3 && d > 1.5) H.slide(W, t, (L.x - t.x) / d * dt, (L.y - t.y) / d * dt); }, // sat too long, it shuffles nearer, but the last step is yours
+  wool(W, H, R, dt) { const t = R.o, L = H.lead(W), d = H.dist(t, L); t.shock = max(0, (t.shock || 0) - dt); flights(W, H, R, dt);
+    if (!R.found) { if (d < 6.5 && !L.down) { R.found = true; R.t = 0; speak(W, H, words(W, 'wool', 'see'), L); task(W, H, wound(R)); for (const id of some(W, 3)) { const q = around(W, H, t, 4.5), f = H.foe(W, id, q.x, q.y, { called: true }); f.awake = true; f.rest = 1.5; R.l.push(f); H.say(W, 'poof', q); } } return; }
+    if (d > 20 && !R.fly.length) { for (const f of R.l) if (!f.dead) { f.dead = true; f.gone = 0; } W.foes = W.foes.filter(f => !f.dead); t.gone = true; t.solid = false; return over(W, H, R, false); }
+    if (W.over) { R.breath = null; t.swell = 0; R.trail = []; return; }
+    // winding: only going round counts, and turning back costs nothing but the first half step
+    const a = atan2(L.y - t.y, L.x - t.x), up = R.fly.some(q => q.u === L), near = d < REEL && !L.down && !up, was = floor(R.turns); if (R.who !== L.id) R.a = null; R.who = L.id; if (near && R.a != null && R.breath == null) { const g = H.clamp(H.turn(R.a, a), -WIND * dt, WIND * dt); if (g) { const w = g > 0 ? 1 : -1; if (w === R.way || !R.way) { R.way = w; R.turns += max(0, abs(g) - R.back) / TAU; R.back = max(0, R.back - abs(g)); } else { R.back += abs(g); if (R.back > .7) { R.way = w; R.back = 0; } } t.spin += g; } } R.a = near ? a : null;
+    // the loose wool lies behind you for a moment, and local feet find it
+    R.trail = R.trail.filter(q => W.t - q.t < 1.5); if (near && L.move > .2) { const q = R.trail[R.trail.length - 1]; if (!q || hypot(q.x - L.x, q.y - L.y) > .25) R.trail.push({ x: L.x, y: L.y, t: W.t }); }
+    for (const f of W.foes) if (!f.dead && f.awake && !f.guardian && !f.heavy && !(f.tripped > W.t) && !f.flung && R.trail.some(q => W.t - q.t > .25 && hypot(q.x - f.x, q.y - f.y) < f.r + .2)) { f.tripped = W.t + 3.5; f.plan = null; H.stun(W, f, 1.4); H.say(W, 'wooltrip', { x: f.x, y: f.y }); }
+    t.k = min(1, R.turns / TURNS); if (floor(R.turns) > was) { H.say(W, 'woolturn', { x: t.x, y: t.y, n: min(TURNS, floor(R.turns)), of: TURNS }); task(W, H, wound(R)); }
+    if (R.turns >= TURNS) { R.breath = null; t.swell = 0; t.k = 1; t.well = true; R.trail = []; t.leave = W.t + 6.5; R.x = t.x; R.y = t.y; H.say(W, 'wooldone', { x: t.x, y: t.y }); speak(W, H, words(W, 'wool', 'won'), L, .8); prize(W, H, t.x, t.y + .9, 'elite', 2); return over(W, H, R, true); }
+    if (R.breath == null) { if (R.t > R.end) { t.leave = W.t + .2; speak(W, H, words(W, 'wool', 'alone'), L, .5); return over(W, H, R, false); } if ((R.next -= dt) > 0) return; R.breath = 0; H.say(W, 'woolin', { x: t.x, y: t.y }); task(W, H, 'Step back! Sneeze coming'); return; }
+    R.breath += dt; t.swell = min(1, R.breath / SNIFF); if (R.breath < SNIFF) return;
+    R.breath = null; t.swell = 0; t.shock = 1; R.next = 4.2 + W.rng(); H.say(W, 'woolsneeze', { x: t.x, y: t.y, r: PUFF });
+    for (const u of W.units) if (!u.dead && !u.down && !u.guardian && !(u.under > .4) && H.dist(u, t) < PUFF + u.r) { if (u === L) { R.turns = max(0, R.turns - .5); R.a = null; if (!R.told) { R.told = true; speak(W, H, words(W, 'wool', 'sneeze'), L, .8); } } launch(W, H, R, u, PUFF); } task(W, H, wound(R)); },
 });
 const booed = R => `Say boo as it breathes in: ${R.boos}/${BOOS}`;
+// ---- the gnome, the cloud and the sheep ----
+const CALM = ['gnome', 'cloud', 'wool'];
+// What the player has to keep an eye on just now, so that the page can keep talk off it.
+const watch = W => { const R = W.moment; return !R || R.done || !R.found || !CALM.includes(R.kind) ? null : R.fall ? R.fall.to : R.o; };
+const TAPS = 3, NEAR = 1.15, BELL = 1, LOOK = 1.3, WIND = 2.9 /* turning any faster than this winds no more */, UPS = 7, UNDER = 1.1, TURNS = 5, REEL = 3.1, SNIFF = 1.5, PUFF = 2.5;
+const crept = R => `Creep up behind it: ${R.taps}/${TAPS}`, bounced = R => `Get under the cloud: ${R.up}/${UPS}`, wound = R => `Run round the sheep: ${min(TURNS, floor(R.turns))}/${TURNS}`;
+// Somewhere open and level that a hero can walk to: never over water, thorns, a wall or in a doorway.
+const seen = (L, q) => abs(q.x - L.x) < 5.4 && q.y - L.y < 2 && L.y - q.y < 2.3; // on the screen of the smallest phone, clear of its edges
+function footing(W, H, p, from, far, keep) { const L = H.lead(W), F = flood(W, H, from), under = W.covers ? W.covers() : () => false, out = []; for (let i = 0; i < 24; i++) for (const r of [far, far * .8, far * .6]) { const a = i * TAU / 24, q = { x: p.x + cos(a) * r, y: p.y + sin(a) * r }; if (!seen(L, q) || H.solid(W, q.x, q.y) || '~fmi^='.includes(H.tile(W, q.x, q.y)) || [0, 1, 2, 3, 4, 5].some(j => H.solid(W, q.x + cos(j * TAU / 6) * .55, q.y + sin(j * TAU / 6) * .55)) || F[floor(q.y) * W.w + floor(q.x)] > far * 1.5 + 2 || W.things.some(t => !t.gone && (t.solid || t.kind === 'door' || t.kind === 'enter') && H.dist(t, q) < (t.solid ? 1 : 3))) continue; out.push([q, keep(q, r) + W.rng() * 1.5 - (under(q.x, q.y) ? 50 : 0)]); } // behind a button only if there is nowhere else
+  return out.length ? out.sort((a, b) => b[1] - a[1])[0][0] : null; }
+// Can a hero of any size run right round this spot, close in, without meeting a tree, a crate or water?
+function circuit(W, H, p) { for (let i = 0; i < 24; i++) { const x = p.x + cos(i * TAU / 24) * 1.3, y = p.y + sin(i * TAU / 24) * 1.3; if ([[.4, 0], [-.4, 0], [0, .4], [0, -.4]].some(([a, b]) => H.solid(W, x + a, y + b)) || '~f^'.includes(H.tile(W, x, y)) || W.things.some(t => t.solid && !t.gone && hypot(t.x - x, t.y - y) < t.r + .45)) return false; } return true; }
+// Off it goes, hat ringing, and the first thing it does when it stops is look back: so whoever just runs after it never gets there.
+function scuttle(W, H, R, far) { const t = R.o, L = H.lead(W), best = r => footing(W, H, t, t, r, q => H.dist(q, L) * 1.5 - max(0, H.dist(q, R.home) - 8) * 2), q = best(far) || best(far * .55) || best(1.6); R.run = { ...(q || { x: t.x, y: t.y }), t: 0 }; R.wary = true; t.bell = 1; H.say(W, 'gnomebell', { x: t.x, y: t.y, run: true }); task(W, H, 'Stand still!'); }
+// Higher and further each time, but always near enough to walk to with time in hand.
+function bounce(W, H, R) { const t = R.o, L = H.lead(W); R.up++; t.squash = 1; t.sad = 0; R.sat = 0; H.say(W, 'cloudup', { x: t.x, y: t.y, n: R.up, of: UPS });
+  if (R.up >= UPS) { t.rise = W.t; t.leave = W.t + 5; R.x = t.x; R.y = t.y; task(W, H, ''); H.say(W, 'cloudhome', { x: t.x, y: t.y }); speak(W, H, words(W, 'cloud', 'won'), L, .9); prize(W, H, L.x, L.y, 'elite', 2); return over(W, H, R, true); }
+  const far = 1.7 + R.up * .4, to = footing(W, H, L, L, far, (q, r) => r - max(0, H.dist(q, R) - 7) * 2) || { x: L.x, y: L.y }; R.fall = { x: t.x, y: t.y, z: t.z, to, t: 0, T: 1.75 + R.up * .14, h: 2 + R.up * .35 }; task(W, H, bounced(R)); }
 // The ground the next hiccup will reach, for World.danger. Everybody touching it flies, and nobody else.
-const HICCUP = { do: 'hiccup' };
-function mark(W) { const R = W.moment; return R && R.kind === 'hiccups' && !R.done && R.breath != null ? { f: R.o, a: HICCUP, shape: 'circle', x: R.o.x, y: R.o.y, r: FLING, k: min(1, R.breath / BREATH), live: false, breath: true } : null; }
+const HICCUP = { do: 'hiccup' }, LANDS = { do: 'cloud' };
+function mark(W) { const R = W.moment; if (!R || R.done) return null; const o = { f: R.o, a: HICCUP, shape: 'circle', x: R.o && R.o.x, y: R.o && R.o.y, live: false, breath: true };
+  return R.kind === 'hiccups' && R.breath != null ? { ...o, r: FLING, k: min(1, R.breath / BREATH) } : R.kind === 'wool' && R.breath != null ? { ...o, r: PUFF, k: min(1, R.breath / SNIFF) } : R.kind === 'cloud' && R.fall ? { ...o, a: LANDS, friend: true, x: R.fall.to.x, y: R.fall.to.y, r: UNDER, k: min(1, R.fall.t / R.fall.T) } : null; }
 // Up and outwards, over open ground only: it stops short of walls, water and the edge, and never comes down on thorns, fire or in a stream. Whoever is in the air can't strike or be struck.
-function launch(W, H, R, u) { const t = R.o, d = H.dist(u, t), a = (d > .05 ? atan2(u.y - t.y, u.x - t.x) : W.rng() * TAU) + (W.rng() - .5) * .3, go = max(2, FLING + 1.1 - d) * (u.heavy ? .7 : 1), r = u.r * .85, room = (x, y) => !H.solid(W, x, y) && [[r, r], [r, -r], [-r, r], [-r, -r]].every(([i, j]) => !H.solid(W, x + i, y + j)); let far = 0;
+function launch(W, H, R, u, reach = FLING) { const t = R.o, d = H.dist(u, t), a = (d > .05 ? atan2(u.y - t.y, u.x - t.x) : W.rng() * TAU) + (W.rng() - .5) * .3, go = max(2, reach + 1.1 - d) * (u.heavy ? .7 : 1), r = u.r * .85, room = (x, y) => !H.solid(W, x, y) && [[r, r], [r, -r], [-r, r], [-r, -r]].every(([i, j]) => !H.solid(W, x + i, y + j)); let far = 0;
   for (let q = .15; q <= go; q += .15) { const x = u.x + cos(a) * q, y = u.y + sin(a) * q; if (!room(x, y)) break; if (!'~f^'.includes(H.tile(W, x, y)) && !W.things.some(o => o.solid && !o.gone && o !== t && hypot(o.x - x, o.y - y) < o.r + u.r)) far = q; }
   u.kx = u.ky = u.vx = u.vy = 0; u.dash = 0; if (u.side === 'hero') { u.charge = 0; u.safe = max(u.safe, FLIGHT + .35); } else { u.awake = true; u.plan = null; u.pushed = null; u.rest = max(u.rest || 0, 1); u.st.stun = max(u.st.stun || 0, FLIGHT + .5); } R.fly.push({ u, x: u.x, y: u.y, dx: cos(a) * far, dy: sin(a) * far, t: 0 }); }
 function flights(W, H, R, dt) { R.fly = R.fly.filter(q => { const u = q.u; q.t += dt; const k = min(1, q.t / FLIGHT); u.flung = k < 1; if (u.dead || u.down || k >= 1) { u.z = 0; u.flung = false; } if (u.dead || u.down) return false; u.x = q.x + q.dx * k; u.y = q.y + q.dy * k; u.kx = u.ky = u.vx = u.vy = 0; u.dash = 0; if (k < 1) { u.z = 4 * k * (1 - k) * 1.9; return true; } H.say(W, 'hicland', { x: u.x, y: u.y, u }); return false; }); }
@@ -122,11 +188,13 @@ const lampFor = (W, H, R) => { const L = H.lead(W), l = W.things.filter(t => t.k
 function begin(W, H, kind, p) { const R = W.moment = { kind, t: 0, x: p.x, y: p.y, met: W.opts.rival ? W.opts.rival() : 0 }; BEGIN[kind](W, H, R, p); H.say(W, 'road', { kind, x: p.x, y: p.y }); return R; }
 function step(W, H, dt) {
   const R = W.moment; for (const t of W.things) if (t.leave && W.t > t.leave && !t.gone) { t.gone = true; H.say(W, 'poof', t); }
-  if (R) { if (R.done && R.fly && R.fly.length) flights(W, H, R, dt); if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
+  if (R) { if (R.done && R.fly && R.fly.length) flights(W, H, R, dt); if (!R.done) { R.t += dt; RUN[R.kind](W, H, R, dt); if (CALM.includes(R.kind) && !R.done && !W.done && R.text && !W.task) task(W, H, R.text); /* a new story goal wipes the line at the top: put it back, because it says when to stand still */ W.aim = R.done || W.fight ? null : R.kind === 'ducks' ? (R.found ? lampFor(W, H, R) : null) : R.kind === 'knight' || R.kind === 'toll' ? null : R.kind === 'race' ? (R.off ? R.flag : null) : R.kind === 'cart' || R.found ? R.o : null; } else W.aim = null; return; }
   // wait for a quiet stretch once the area has got going
   if (W.over || W.done || W.fight || W.t < (W.opts.roadAfter ?? 22) || W.kills < 3 && W.t < 60) return; W.quiet = W.heat < .06 && W.calmT > 2 ? (W.quiet || 0) + dt : 0; if (W.quiet < 2.5) return; W.quiet = 1.5;
+  // the sheep needs room to run all the way round it. Where a path is too narrow for that, the gnome stands there instead and the sheep waits for another day
+  if (W.opts.road === 'wool') { const p = [2.7, 2.2, 1.7].reduce((p, r) => p || spot(W, H, r, 8, 15, 6, q => circuit(W, H, q)), null); if (p) return void begin(W, H, 'wool', p); if ((W.tight = (W.tight || 0) + 1) < 6) return; W.opts.road = 'gnome'; }
   const p = spot(W, H, W.opts.road === 'ducks' ? .8 : W.opts.road === 'cart' ? 1.4 : 1.7); if (p) begin(W, H, W.opts.road, p);
 }
-root.Road = { KINDS, FEE, BOOS, FLING, BREATH, STYLES, mark, choose, spot, begin, step, yielded, knock };
+root.Road = { KINDS, FEE, BOOS, FLING, BREATH, TAPS, UPS, TURNS, PUFF, SNIFF, UNDER, STYLES, mark, choose, spot, begin, step, yielded, knock, circuit, watch };
 if (typeof module !== 'undefined') module.exports = root.Road;
 })(typeof window === 'undefined' ? globalThis : window);

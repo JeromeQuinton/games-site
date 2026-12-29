@@ -82,6 +82,12 @@ function likeness(kit, id, size, dark) {
   return kit.pic(size, (g, s) => { const p = id && still(id, dark); if (p) { const z = s / Math.max(p.width, p.height); g.imageSmoothingQuality = 'high'; g.drawImage(p, (s - p.width * z) / 2, (s - p.height * z) / 2, p.width * z, p.height * z); }
     if (!p || dark) { g.fillStyle = dark ? '#D9D2BA' : '#8A6A48'; g.font = '700 ' + Math.round(s * (p ? .4 : .7)) + 'px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', s / 2, s * .54); } });
 }
+// A page full of new pictures would hold up the tap that asked for it, so they arrive two a frame.
+const due = [], arrive = () => { for (let n = 0; n < 2 && due.length; ) { const [c, f] = due.shift(); if (c.isConnected) { f(); n++; } } if (due.length) requestAnimationFrame(arrive); };
+function soon(kit, id, size, dark) {
+  const type = figure(id); if (!type || kept[type + (dark ? ':dark' : '')] !== undefined) return likeness(kit, id, size, dark);
+  let f, idle = !due.length; const c = kit.pic(size, (g, s) => { f = () => likeness({ pic: (z, draw) => draw(g, s) }, id, size, dark); }); due.push([c, f]); if (idle) requestAnimationFrame(arrive); return c;
+}
 // The left page never spills: if the words are long it drops to smaller text, then lets go of what matters least.
 function fitted(el) { const fit = () => { for (const k of ['tight', 'tighter', 'tightest']) if (el.isConnected && el.scrollHeight > el.clientHeight + 1) el.classList.add(k); }; requestAnimationFrame(fit); return el; }
 
@@ -104,7 +110,7 @@ const book = {
     const { h, btn } = k, s = k.S(), g = guide(s), spots = C().clearings ? C().clearings(s) : [], spot = spots.find(p => p.id === read), now = g.all.find(f => f.id === read) || g.all.find(f => f.met) || g.all[0], z = k.low ? 62 : 92;
     const left = spot ? fitted(h('div', { cls: 'vf-page' }, h('div', { cls: 'vf-who' }, h('div', { cls: 'vl-frame' }, k.pic(z, (c, q) => C().clearingPic(c, q, spot.secret))), h('div', {}, h('h3', { cls: 'vl-named' }, spot.name), h('p', { cls: 'vl-told soft' }, spot.area))), ...spot.say.map(([who, text]) => h('p', { cls: 'vl-told' }, who ? h('b', {}, (obj(obj(C().heroes)[who]).name || who) + ' ') : null, text)))) : fitted(h('div', { cls: 'vf-page' }, h('div', { cls: 'vf-who' }, h('div', { cls: 'vl-frame' + (now.met ? '' : ' vf-dim') }, likeness(k, now.id, z, !now.met)), h('div', {}, h('h3', { cls: 'vl-named' }, now.met ? now.name : 'Not met yet'), h('p', { cls: 'vl-told soft' }, now.met ? 'Calmed: ' + now.calmed : lives(s, now)))),
       ...(now.met ? [now.blurb && h('p', { cls: 'vl-told vf-blurb' }, now.blurb), now.habit && h('p', { cls: 'vl-told' }, now.habit), now.trick ? h('p', { cls: 'vf-trick' }, h('b', {}, 'Its trick '), now.trick) : now.wait && h('p', { cls: 'vf-trick wait' }, now.wait)].filter(Boolean) : [])));
-    return k.two([left], [h('p', { cls: 'vf-tally' }, g.met + ' of ' + g.all.length + ' met'), ...g.groups.flatMap(x => [k.label(x.name), h('div', { cls: 'vf-book' }, x.list.map(f => btn('', likeness(k, f.id, 46, !f.met), () => { read = f.id; k.inn('guide'); }, { cls: f.met ? '' : 'dark', 'aria-label': f.met ? f.name : 'Not met yet', 'aria-pressed': String(f === now && !spot) })))]), ...(spots.length ? [k.label('Hidden clearings found'), h('div', { cls: 'vf-book' }, spots.map(p => btn('', k.pic(46, (c, q) => C().clearingPic(c, q, p.secret)), () => { read = p.id; k.inn('guide'); }, { 'aria-label': p.name, 'aria-pressed': String(p === spot) })))] : [])]);
+    return k.two([left], [h('p', { cls: 'vf-tally' }, g.met + ' of ' + g.all.length + ' met'), ...g.groups.flatMap(x => [k.label(x.name), h('div', { cls: 'vf-book' }, x.list.map(f => btn('', soon(k, f.id, 46, !f.met), () => { read = f.id; k.inn('guide'); }, { cls: f.met ? '' : 'dark', 'aria-label': f.met ? f.name : 'Not met yet', 'aria-pressed': String(f === now && !spot) })))]), ...(spots.length ? [k.label('Hidden clearings found'), h('div', { cls: 'vf-book' }, spots.map(p => btn('', k.pic(46, (c, q) => C().clearingPic(c, q, p.secret)), () => { read = p.id; k.inn('guide'); }, { 'aria-label': p.name, 'aria-pressed': String(p === spot) })))] : [])]);
   }
 };
 const more = root.VillageMore = root.VillageMore || {}; (more.board = more.board || []).push(wanted); (more.inn = more.inn || []).push(book);

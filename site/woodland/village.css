@@ -65,7 +65,7 @@
 .vl-list{line-height:1.6;margin:0 0 10px;padding:0;list-style:none}.vl-list li{display:flex;justify-content:space-between;gap:12px;padding:5px 3px;border-bottom:1px solid #ffffff1a}
 .vl-sw{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 14px!important;margin-bottom:7px;border-radius:14px;background:#ffffff12}
 .vl.calm *{animation:none!important;transition:none!important}
-.vl.big{font-size:20px}.vl.big .vl-card p,.vl.big .vl-card h3{font-size:20px}
+.vl-pay{flex:none;display:flex;align-items:center;gap:6px;color:#e6dfc8;font-size:16px}.vl .vl-bar button.go{padding:0 6px}.vl.big{font-size:20px}.vl.big .vl-card p,.vl.big .vl-card h3{font-size:20px}
 .vl.low .vl-lot span{font-size:14px;padding:1px 6px;top:min(18px,var(--under,99px) - var(--foot,0px) - 2px)}.vl.low .vl-talk canvas{zoom:.85}.vl.low .vl-label{margin:5px 3px 4px}
 
 .vl .vl-link{min-height:48px;padding:0 2px;text-align:left;color:var(--ember,#FFBC62);text-decoration:underline;text-underline-offset:4px}
@@ -118,7 +118,7 @@
 .vl-bar .go small{display:block;font-size:14px;line-height:1.1;font-weight:400}
 
 .vl.low .vl-side>.plus,.vl.low .vl-blurb{font-size:15px;line-height:1.12}.vl.low .vl-side>.vl-faces canvas{zoom:.72}
-.vl.low .vl-main-pic>.vl-card{padding:7px 11px!important;margin:0}.vl.low.big .vl-main-pic>.vl-card :is(p,h3){font-size:17px;line-height:1.15}
+.vl.low .vl-main-pic>.vl-card{padding:7px 11px!important;margin:0}.vl.low.big .vl-card p{line-height:1.2}.vl.low.big .vl-main-pic>.vl-card :is(p,h3){font-size:17px;line-height:1.15}
 .vl-wood{background:var(--linen,#FFF3D7)!important;font-size:17px!important;margin-bottom:12px}
 .vl.slim .vl-warm{flex-basis:138px}
 .vl .vl-card.vl-here{outline:3px solid var(--ember);outline-offset:-3px}

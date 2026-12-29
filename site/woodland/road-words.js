@@ -1,5 +1,5 @@
 /* Things met on the road: words only. Every line is [who, text], under 70 letters.
-   who is a hero id, 'knight', 'mouse' (the pie cart's driver), 'toller' (the very small toad), 'racer' (the snail) or '' (nobody speaking).
+   who is a hero id, 'knight', 'mouse' (the pie cart's driver), 'toller' (the very small toad), 'racer' (the snail), 'gnome' (who is definitely a statue) or '' (nobody speaking).
    Hero lines can always be dropped if that hero isn't out: the rest still makes sense without them.
    In everything but the knight, the first list of each key needs no hero at all. */
 (function (root) {
@@ -186,6 +186,115 @@ Content.road = {
       [['purl', 'Is that all? I’d only just got the hang of landing.']],
       [['brass', 'Fixed itself. I’ll take the credit, if nobody minds.']],
       [['nim', 'Case closed. Cause unknown. Possibly soup.']]
+    ]
+  },
+  gnome: {
+    see: [
+      [['sorrel', 'That statue just scratched its nose. Go up quietly.']],
+      [['kit', 'That gnome wasn’t there when I blinked. Creep up on it.']],
+      [['moss', 'What a lovely statue. It’s humming. Let’s go gently.']],
+      [['purl', 'That statue BREATHED! Shh! Sneak up on it!']],
+      [['brass', 'Stone doesn’t fidget. I’d know. Go softly, now.']],
+      [['nim', 'A statue, allegedly. Move only when it isn’t looking.']]
+    ],
+    tap: [
+      [['gnome', 'Ooh, that’s cold hands. I mean: silence.']],
+      [['gnome', 'I’m a statue. We don’t do conversation.']],
+      [['gnome', 'Different statue. Over here. No relation.']]
+    ],
+    seen: [
+      [['gnome', 'Aha! I saw that. I mean, I didn’t. I’m stone.']],
+      [['gnome', 'You moved! Not that I’d notice. Being granite.']],
+      [['gnome', 'Statues can’t laugh. Please stop being funny.']]
+    ],
+    own: [
+      [['gnome', 'All right! I’m a gnome. Nobody ever checks.']],
+      [['gnome', 'Fine. Forty years, that’s stood up. Forty years.']],
+      [['gnome', 'You’ve got me. My nose has itched since spring.']]
+    ],
+    won: [
+      [['sorrel', 'Your secret’s safe. Go and have a sit-down.']],
+      [['kit', 'Best statue I’ve met. Second best gnome.']],
+      [['moss', 'Have a biscuit, love. Statues never get biscuits.']],
+      [['purl', 'Can you teach me? I’ve never been still in my life!']],
+      [['brass', 'Good solid work, that. I believed the left foot.']],
+      [['nim', 'I’ll put you down as garden furniture. Off you go.']]
+    ],
+    alone: [
+      [['sorrel', 'It’s gone. For a statue, it had a good turn of speed.']],
+      [['kit', 'Lost to a garden ornament. Tell nobody.']],
+      [['moss', 'It’ll be off for its tea. Even statues need tea.']],
+      [['purl', 'Bye, statue! I know you can hear me!']],
+      [['brass', 'It walked off. Statues did that less in my day.']],
+      [['nim', 'Statue has left. I’ll amend the map.']]
+    ]
+  },
+  cloud: {
+    see: [
+      [['sorrel', 'That cloud’s come down. Get under it and bump it up.']],
+      [['kit', 'A cloud, on the floor. Somebody get underneath.']],
+      [['moss', 'Poor thing’s fallen out of the sky. Give it a lift.']],
+      [['purl', 'A cloud! Can I bounce it? I’m going to bounce it!']],
+      [['brass', 'It wants pushing back up. Lift with the knees.']],
+      [['nim', 'Clouds belong up. Stand below and encourage it.']]
+    ],
+    miss: [
+      [['sorrel', 'It’s all right. Up you come. Try again.']],
+      [['kit', 'Well, now it’s crying on my boots.']],
+      [['moss', 'Oh, have a good rain, pet. Then we’ll go again.']],
+      [['purl', 'It’s RAINING on itself! Come on, up, up!']],
+      [['brass', 'Dropped it. Nobody saw. It’s fine.']],
+      [['nim', 'Light showers, caused entirely by us.']]
+    ],
+    won: [
+      [['sorrel', 'There it goes. Mind how you float.']],
+      [['kit', 'Off it goes. It never even said thanks. Oh, it did.']],
+      [['moss', 'Home in time for supper. Good little cloud.']],
+      [['purl', 'BYE, CLOUD! Come back and rain on Kit!']],
+      [['brass', 'Back where it belongs. Sky’s level again.']],
+      [['nim', 'One cloud, returned. The sky may wish to sign for it.']]
+    ],
+    alone: [
+      [['sorrel', 'It’s found its own way up. Clever thing.']],
+      [['kit', 'It floated off by itself. It was having a rest.']],
+      [['moss', 'There, it only wanted a sit-down.']],
+      [['purl', 'It went without me! I wasn’t finished!']],
+      [['brass', 'Wind’s got it. Wind’s good at that sort of job.']],
+      [['nim', 'It has self-resolved. As clouds do.']]
+    ]
+  },
+  wool: {
+    see: [
+      [['sorrel', 'That sheep’s come undone. Run round and wind it up!']],
+      [['kit', 'Somebody’s unravelled a sheep. Round and round we go.']],
+      [['moss', 'Oh, you’ll catch your death. Run round it, quick!']],
+      [['purl', 'A sheep with no jumper! Run round it! Run round it!']],
+      [['brass', 'Follow the wool round. Keep it nice and tight.']],
+      [['nim', 'The sheep has unravelled. Proceed in circles.']]
+    ],
+    sneeze: [
+      [['sorrel', 'Bless you. Stand further back next time, all of us.']],
+      [['kit', 'Right in the whiskers. Lovely.']],
+      [['moss', 'Bless you, dear. That’s the draught.']],
+      [['purl', 'It sneezed me! I’ve been SNEEZED!']],
+      [['brass', 'Bless you. That’s half a row gone.']],
+      [['nim', 'Bless you. I’ve lost count, and possibly a hat.']]
+    ],
+    won: [
+      [['sorrel', 'Good as new. A bit lumpy round the back.']],
+      [['kit', 'There. It’s got one sleeve too many. Suits it.']],
+      [['moss', 'Snug as anything. Off you trot, dear.']],
+      [['purl', 'It’s so ROUND! Everybody look how round it is!']],
+      [['brass', 'Neat finish, that. Tuck the end in and you’re done.']],
+      [['nim', 'Sheep complete. There was no wool left over. Good.']]
+    ],
+    alone: [
+      [['sorrel', 'It’s wandered off half done. It seems happy enough.']],
+      [['kit', 'Half a jumper. That’s fashion, that is.']],
+      [['moss', 'Off it goes. I’ll knit it a scarf.']],
+      [['purl', 'Come back! You’re only half a sheep!']],
+      [['brass', 'Left before I’d finished. Like every customer.']],
+      [['nim', 'Sheep departed. Thirty per cent bare. Cheerful.']]
     ]
   }
 };
