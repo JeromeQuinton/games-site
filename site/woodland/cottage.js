@@ -120,6 +120,7 @@ function clearing() {
 Object.defineProperty(C.areas, 'empty-house', { get: clearing, enumerable: false, configurable: true });
 C.quest({ id: 'the-empty-house', chapter: 1, order: 5.5, optional: true, own: 'the-cottage', name: 'The Empty House', prize: 'A cottage that walks', blurb: 'A door is banging in the woods, and nobody is at home to shut it.', map: { x: .58, y: .8 }, needs: { 'quest-millrace': true }, steps: [{ scene: 'empty-house-found' }, { area: 'empty-house' }, { scene: 'empty-house-name' }] });
 
-root.Cottage = Object.assign(root.Cottage || {}, { QUEST, REGION, ROOFS, DOORS, DECK, ROOM, STOP, CREW, ready, waiting, gone, places, paints, paint, look, title, person, plan, seenOff, rode, build, step, over, kept, set trip(t) { trip = t; }, get trip() { return trip; } });
+root.Cottage = Object.assign(root.Cottage || {}, { QUEST, REGION, ROOFS, DOORS, DECK, ROOM, STOP, CREW, ready, waiting, gone, places, paints, paint, look, title, person, plan, seenOff, rode, build, step, over, kept });
+Object.defineProperty(root.Cottage, 'trip', { get: () => trip, set: t => { trip = t; }, configurable: true }); // on its own: Object.assign copies what a getter gives and drops the setter, and then every choice of passenger is ignored
 if (typeof module !== 'undefined') module.exports = root.Cottage;
 })(typeof window === 'undefined' ? globalThis : window);
