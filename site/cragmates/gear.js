@@ -12,13 +12,13 @@ const LIST = [
   { id: 'hush', kind: 4, name: 'Hush bell', tell: 'Critters it rings can’t bite for a second', best: 'Good against Ramhorns and big bites' }];
 const MEND = .15, CLAY = 3, BOOTS = .9, SKIP = .6, HOP = 1.2, HUSH = 1, STICK = .87, WAKE = 1.4;
 // Storm levels answer gear: critters hold on a little tighter for each piece the team brought. It takes back part of what a piece gives, never all of it.
-const STORM = 1.04, load = g => STORM ** Object.keys(g.gear || {}).length;
+const STORM = 1.04, LOW = 1.02, load = g => (g.stage < 2 ? LOW : STORM) ** Object.keys(g.gear || {}).length;   // half as much on Dawn and Dusk, where most pieces give little back
 const stars = save => Object.values(save.hero || {}).reduce((t, n) => t + (Number.isFinite(+n) ? +n : 0), 0);
 const owned = save => LIST.slice(0, stars(save));
 const has = (save, id) => owned(save).some(o => o.id === id);
 // What the team takes into a run: only pieces that are owned, on the right mate, at the right rank.
 const worn = (save, rank) => { const o = {}; for (const p of owned(save)) if ((save.gear || {})[p.kind] === p.id && rank(p.kind) >= SLOT) o[p.kind] = p.id; return o; };
 function mend(save) { const g = save.gear; for (const k in g || {}) if (!LIST.some(p => String(p.kind) === k && p.id === g[k])) delete g[k]; return save; }
-root.Gear = { SLOT, LIST, MEND, CLAY, BOOTS, SKIP, HOP, HUSH, STICK, WAKE, STORM, load, stars, owned, has, worn, mend };
+root.Gear = { SLOT, LIST, MEND, CLAY, BOOTS, SKIP, HOP, HUSH, STICK, WAKE, STORM, LOW, load, stars, owned, has, worn, mend };
 if (typeof module !== 'undefined') module.exports = root.Gear;
 })(globalThis);
