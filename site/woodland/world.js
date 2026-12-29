@@ -598,7 +598,7 @@ let xsOf = new Float64Array(256); function step(W, dt, I = {}) { W.auto = !!(W.o
   if (W.rough > 3 && W.heat < .05 && !W.fight) { W.rough = 0; say(W, 'cleared', {}); } if (W.streakT > 0 && (W.streakT -= dt) <= 0) { if (W.streak > 4) say(W, 'streak', { n: W.streak }); W.streak = 0; }
   if (L.hp < L.max * .25 && !L.down && W.heat > .06) { if (!W.lowSaid) { W.lowSaid = true; bark(W, 'low', L.id); } } else if (L.hp > L.max * .5) W.lowSaid = false; W.hush = W.heat > .06 ? 0 : (W.hush || 0) + dt; if (W.hush > 30) { W.hush = -40; bark(W, 'quiet', L.id); }
   W.calmT += dt; let awake = 0; for (const f of W.foes) if (f.awake && dist(f, L) < 9) awake += f.guardian ? 9 : f.elite ? 4 : 1; W.heat += (min(1, awake / 7) - W.heat) * min(1, dt * 1.6);
-  if (W.area.fair && root.Fair) root.Fair.step(W, KIT, dt); else if (W.yard) yard(W, dt);
+  if (W.area.fair && root.Fair) root.Fair.step(W, KIT, dt); else if (W.yard) yard(W, dt); if (W.area.ride && root.Cottage) root.Cottage.step(W, KIT, dt);
   let n = 0;
   for (const u of W.units) {
     u.actT += dt; if (u.flash > 0) u.flash = max(0, u.flash - dt * 7); for (const k in u.st) if (u.st[k] > 0) u.st[k] -= dt; if (u.afterT > 0) u.afterT -= dt;
