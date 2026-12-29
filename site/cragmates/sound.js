@@ -261,16 +261,35 @@ function feastPlay() {
   const T = Drum(), g = feast.g; if (g && (g.over || g !== run)) return feastEnd(); feastAt(); if (feast.still !== null || !feast.live) return;
   while (feast.i < T.BEATS * 4) { const t = feast.base + T.secondsAt(feast.i / 4); if (t > ac.currentTime + .2) break; if (t >= ac.currentTime - .02) { volume = .95; try { feast16(feast.i, Math.max(t, ac.currentTime)); } catch (e) { oops(e); } volume = 1; } feast.i++; }
 }
-// Recorded tunes: the map, and the Forgotten Temple's battles. While one plays the band rests and the effects take its key. The Temple's gets louder as the fight does, by the same steps as the band (measured in LUFS, whole and through a small speaker).
-// The band comes back for a boss, from the calm before it, because its call has to be heard.
-let borrowed = false, reeled = null, beaten = -1; const cleared = g => !g.endless && g.wave >= ends && !(g.queue || []).length && !g.critters.some(k => !k.fall), bossNear = g => !!(boss || ahead(g) || (g.queue || []).some(k => k && MOTIF[k.type]));
+// Recorded tunes: the map, each land's battles and the four bosses. While one plays the band rests and the effects take its key. A battle's gets louder as the fight does, by the same steps as the band (measured in LUFS, whole and through a small speaker).
+// The band comes back in the calm before a boss, because its call has to be heard. The boss's own recording starts as it lands on the wall, and in its second bar the same call says once more who it is.
+// The battles in TWIST keep the band, which plays their twist.
+const TONIC = { map: ['F', -4], temple: ['Bb', 0], summit: ['F', -1], kettle: ['Dm', 0], wood: ['Dm', 2], B: ['Dm', 0], Y: ['Dm', 0], Z: ['Dm', 0], W: ['Dm', 0] }, LANDS = ['temple', 'summit', 'kettle', 'wood'], BAR = S16 * 16;
+let borrowed = false, reeled = null, beaten = -1, chief = null, said = null; const cleared = g => !g.endless && g.wave >= ends && !(g.queue || []).length && !g.critters.some(k => !k.fall), bossNear = g => !!(boss || ahead(g) || (g.queue || []).some(k => k && MOTIF[k.type]));
+function unsay() { if (said) { said.bus.gain.setTargetAtTime(0, ac.currentTime, .03); said = null; } }
+// The call over a boss's recording, for one bar from "t": when it lands, and when another boss is on its way.
+function callOver(a, t) {
+  const M = MOTIF[a.who], bus = ac.createGain(), at = fitted(M, { lead: { at: {} } }, 0), v = M.v * (a.who === 'B' ? .75 : .46) * (a.hunt ? 1 + .5 * a.near : 1.15) * FRONT, long = l => S16 * (l + (HELD.has(M.k) ? -.1 : 2)); bus.connect(musicBus); said = { bus, from: t, end: t + BAR };
+  for (let s = 0; s < 16; s++) { const c = at[s], [k, m, lane] = M.drum, x = a.hunt ? loud(lane[s]) : 0, u = t + s * S16; if (c) { note(M.k, c[0], u, v, long(c[1]), bus); if (formed(run)) note(M.k, c[0], u + S16 * 2, v * .6, long(c[1]), bus); } if (x) note(k, m, u, x * (.35 + .35 * a.near), S16 * 1.5, bus); }
+}
 function recorded() {
-  const g = run, R = root.Reels, map = on && !feast && level === 1 && (!g || !!g.over), wall = on && !feast && level > 1 && !!g && !g.over && place[0] === 'temple' && !twist && !bossNear(g) && (R.temple.on || !cleared(g));   // once the last boss has fallen the run is over in a moment, so the recording doesn't start again for it
-  if (g !== reeled) { if (g) R.temple.reset(); reeled = g; beaten = -1; }
-  const a = R.map.want(ac, musicBus, map, g ? .6 : page === 'map' ? 1 : .8), b = R.temple.want(ac, musicBus, wall, wall ? breath ? .6 : [.65, .95, 1.15, 1.45][mood()] : 1); if (a && land === 0 && R.map.on) R.temple.load();
-  if (!a && !b) { if (borrowed) { borrowed = false; n = 0; } return false; }
-  if (b && R.temple.on && g.lights === 1 && g.full > 1 && !breath && mood()) { const at = R.temple.at, k = Math.ceil((at + .03) / (S16 * 16)), t = ac.currentTime + k * S16 * 16 - at; if (k !== beaten && t < ac.currentTime + .2) { beaten = k; note('stomp', 55, t, .45 * FRONT, 9, musicBus); note('stomp', 55, t + S16 * 3, .3 * FRONT, 9, musicBus); } }   // the last lantern: a heartbeat, on the recording's own bars
-  borrowed = true; tune = a ? 'home' : 'temple'; if (a && g) page = g.over; chord = a ? CHORD.F : CHORD.Bb; key = a ? -4 : 0; n = 0; next = ac.currentTime + .06; return true;
+  const g = run, R = root.Reels, still = on && !feast, land1 = place[0], fight = still && level > 1 && !!g && !g.over && !twist, map = still && level === 1 && (!g || !!g.over);
+  if (g !== reeled) { if (g) for (const k in R) if (k !== 'map') R[k].reset(); reeled = g; beaten = -1; }
+  if (fight) { R[land1].load(); for (const k of g.queue || []) if (k && MOTIF[k.type]) { R[k.type].load(); break; } const a = ahead(g); if (a) R[a.who].load(); }
+  // A boss gives way to another only at a bar line.
+  let who = fight && boss && R[boss] ? boss : null; if (who && chief && who !== chief && R[chief].on && R[chief].at % BAR > .12) who = chief; if (who !== chief) { unsay(); beaten = -1; if (who) R[who].reset(); chief = who; }
+  const wall = fight && !boss && !bossNear(g) && (R[land1].on || !cleared(g)), t = ac.currentTime, hot = breath ? .6 : [.65, .95, 1.15, 1.45][mood()], under = said && t > said.from - .1 && t < said.end - .1;   // once the last boss has fallen the run is over in a moment, so the recording doesn't start again for it
+  let got = R.map.want(ac, musicBus, map, g ? .6 : page === 'map' ? 1 : .8) ? 'map' : null; if (got && R.map.on) R[LANDS[land] || 'temple'].load();
+  for (const k of LANDS) if (R[k].want(ac, musicBus, wall && k === land1, hot)) got = k; for (const k of BOSS) if (R[k].want(ac, musicBus, k === who, under ? hot * .5 : hot)) got = k;
+  if (!got) { if (borrowed) { borrowed = false; n = 0; unsay(); } return false; }
+  borrowed = true; tune = got === 'map' ? 'home' : got; if (map && g) page = g.over; chord = CHORD[TONIC[got][0]]; key = TONIC[got][1]; n = 0; next = t + .06;
+  if (got !== 'map' && R[got].on) {   // on the recording's own bars: the call, and a heartbeat on the last lantern
+    const at = R[got].at, k = Math.ceil((at + .03) / BAR), T = t + k * BAR - at; if (k !== beaten && T < t + .2) {
+      beaten = k; if (g.lights === 1 && g.full > 1 && !breath && mood()) { note('stomp', 55, T, .45 * FRONT, 9, musicBus); note('stomp', 55, T + S16 * 3, .3 * FRONT, 9, musicBus); }
+      if (got === who) { const a = k === 1 ? { who, near: 0 } : ahead(g); if (a) { if (k === 1 || told.who !== a.who || told.g !== g) told = { who: a.who, g, bars: 9 }; if (++told.bars >= (a.every || 1)) { told.bars = 0; callOver(a, T); } } else told = {}; }
+    }
+  }
+  return true;
 }
 function schedule() {
   if (!ac || ac.state !== 'running') return; if (on && warm.length) { const [k, m] = warm.shift(); buffer(k, m); } try { strained(); look(); breathe(); chosen(); } catch (e) { oops(e); } let reel = false; if (root.Reels) try { reel = recorded(); } catch (e) { oops(e); } if (!on) { if (feast) feastAt(); return; } if (reel) return;
