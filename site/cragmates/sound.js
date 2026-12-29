@@ -261,13 +261,13 @@ function feastPlay() {
   const T = Drum(), g = feast.g; if (g && (g.over || g !== run)) return feastEnd(); feastAt(); if (feast.still !== null || !feast.live) return;
   while (feast.i < T.BEATS * 4) { const t = feast.base + T.secondsAt(feast.i / 4); if (t > ac.currentTime + .2) break; if (t >= ac.currentTime - .02) { volume = .95; try { feast16(feast.i, Math.max(t, ac.currentTime)); } catch (e) { oops(e); } volume = 1; } feast.i++; }
 }
-// Recorded tunes: the map, and the Forgotten Temple's battles. While one plays the band rests and the effects take its key. The Temple's gets louder as the fight does.
+// Recorded tunes: the map, and the Forgotten Temple's battles. While one plays the band rests and the effects take its key. The Temple's gets louder as the fight does, by the same steps as the band (measured in LUFS, whole and through a small speaker).
 // The band comes back for a boss, from the calm before it, because its call has to be heard.
-let borrowed = false, reeled = null, beaten = -1; const bossNear = g => !!(boss || ahead(g) || (g.queue || []).some(k => k && MOTIF[k.type]));
+let borrowed = false, reeled = null, beaten = -1; const cleared = g => !g.endless && g.wave >= ends && !(g.queue || []).length && !g.critters.some(k => !k.fall), bossNear = g => !!(boss || ahead(g) || (g.queue || []).some(k => k && MOTIF[k.type]));
 function recorded() {
-  const g = run, R = root.Reels, map = on && !feast && level === 1 && (!g || !!g.over), wall = on && !feast && level > 1 && !!g && !g.over && place[0] === 'temple' && !twist && !bossNear(g);
+  const g = run, R = root.Reels, map = on && !feast && level === 1 && (!g || !!g.over), wall = on && !feast && level > 1 && !!g && !g.over && place[0] === 'temple' && !twist && !bossNear(g) && (R.temple.on || !cleared(g));   // once the last boss has fallen the run is over in a moment, so the recording doesn't start again for it
   if (g !== reeled) { if (g) R.temple.reset(); reeled = g; beaten = -1; }
-  const a = R.map.want(ac, musicBus, map, g ? .6 : page === 'map' ? 1 : .8), b = R.temple.want(ac, musicBus, wall, wall ? breath ? .8 : [.8, .95, 1.1, 1.25][mood()] : 1); if (a && land === 0 && R.map.on) R.temple.load();
+  const a = R.map.want(ac, musicBus, map, g ? .6 : page === 'map' ? 1 : .8), b = R.temple.want(ac, musicBus, wall, wall ? breath ? .6 : [.65, .95, 1.15, 1.45][mood()] : 1); if (a && land === 0 && R.map.on) R.temple.load();
   if (!a && !b) { if (borrowed) { borrowed = false; n = 0; } return false; }
   if (b && R.temple.on && g.lights === 1 && g.full > 1 && !breath && mood()) { const at = R.temple.at, k = Math.ceil((at + .03) / (S16 * 16)), t = ac.currentTime + k * S16 * 16 - at; if (k !== beaten && t < ac.currentTime + .2) { beaten = k; note('stomp', 55, t, .45 * FRONT, 9, musicBus); note('stomp', 55, t + S16 * 3, .3 * FRONT, 9, musicBus); } }   // the last lantern: a heartbeat, on the recording's own bars
   borrowed = true; tune = a ? 'home' : 'temple'; if (a && g) page = g.over; chord = a ? CHORD.F : CHORD.Bb; key = a ? -4 : 0; n = 0; next = ac.currentTime + .06; return true;
