@@ -25,10 +25,10 @@ const EYE = [-1, 1].map(d => part('2Beye' + d, [d > 0 ? -9 : -53, -52, 62, 58], 
   solid(hew(flip(d, [[36, -36], [9, -28], [9, -33], [33, -41]]), 1.5), SLATE, 'stone', { ink: 2, cracks: 0 });
 }));
 const REACH = [[22, 4, -.2], [20, 26, .85]];
-(root.Second = root.Second || {}).B = (c, s, aim) => {
+(root.Second = root.Second || {}).B = (c, s, aim, p) => {
   C.scale(c); const tag = aim === 'nap' ? 'nap' : aim ? 'aim' : '';
-  REACH.forEach(([x, y, a], i) => { for (const d of [-1, 1]) { const p = Math.sin(s + i * 2 + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, ARM, x, y + p * 2.2, a + p * .16); c.restore(); } });
-  set(c, BODY); [-1, 1].forEach((d, i) => { const a = Math.sin(s * .5 + i * 2) * .035; set(c, HEAD[i], 0, 0, a, d * 18, -10); set(c, EYE[i], 0, 0, a, d * 18, -10, 1, 1, tag); });
+  const M = root.Gait; REACH.forEach(([x, y, a], i) => { for (const d of [-1, 1]) { if (p) { M.put(c, ARM, p, i, d, x, y, a); continue; } const q = Math.sin(s + i * 2 + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, ARM, x, y + q * 2.2, a + q * .16); c.restore(); } });
+  if (p) M.on(c, p); set(c, BODY); [-1, 1].forEach((d, i) => { const a = p ? p.late * d * .04 : Math.sin(s * .5 + i * 2) * .035; set(c, HEAD[i], 0, 0, a, d * 18, -10); set(c, EYE[i], 0, 0, a, d * 18, -10, 1, 1, tag); }); if (p) M.off(c);
 };
 })(globalThis);
 // Brumble's second form: twice the cold. Glacier white with a dark teal face, two tiers of ice for a mane and two more for a beard.
@@ -56,12 +56,12 @@ const FACE = part('2Yface', [-27, -30, 54, 46], m => {
     solid(hew([[d * 21, -21], [d * 4, -13], [d * 4, -18], [d * 19, -27]], 1), '#f4fffe', 'stone', { ink: 1.8, cracks: 0 }); });
 });
 const PAW = limb('2Ypaw', TEAL, 19, '#f4fffe', 9);
-(root.Second = root.Second || {}).Y = (c, s, aim) => {
-  C.scale(c); const b = Math.sin(s), k = 1 + b * .02;
-  set(c, BACK, 0, 0, 0, 0, 0, k, k);
-  [[27, 4, -.25], [21, 25, .85]].forEach(([x, y, a], i) => both(d => { const p = Math.sin(s + i * 2 + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, PAW, x, y + p * 2.2, a + p * .16); c.restore(); }));
-  set(c, FRONT, 0, 0, 0, 0, 0, 2 - k, 2 - k); set(c, FORM); set(c, LOW, 0, 0, b * .05, 0, 10); set(c, HIGH, 0, 0, b * -.04, 0, 8);
-  set(c, FACE, 0, 0, 0, 0, 0, 1, 1, aim === 'nap' ? 'nap' : aim ? 'aim' : '');
+(root.Second = root.Second || {}).Y = (c, s, aim, p) => {
+  C.scale(c); const M = root.Gait, b = p ? p.late : Math.sin(s), k = 1 + b * .02;
+  if (p) M.on(c, p); set(c, BACK, 0, 0, 0, 0, 0, k, k); if (p) M.off(c);
+  [[27, 4, -.25], [21, 25, .85]].forEach(([x, y, a], i) => both(d => { if (p) return M.put(c, PAW, p, i, d, x, y, a); const q = Math.sin(s + i * 2 + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, PAW, x, y + q * 2.2, a + q * .16); c.restore(); }));
+  if (p) M.on(c, p); set(c, FRONT, 0, 0, 0, 0, 0, 2 - k, 2 - k); set(c, FORM); set(c, LOW, 0, 0, b * .05, 0, 10); set(c, HIGH, 0, 0, b * -.04, 0, 8);
+  set(c, FACE, 0, 0, 0, 0, 0, 1, 1, aim === 'nap' ? 'nap' : aim ? 'aim' : ''); if (p) M.off(c);
 };
 })(globalThis);
 // Grumblepot's second form: the lid is bolted down, the pot has become a boiler, and it is about to go off.
@@ -96,12 +96,12 @@ const VALVE = part('2Zvalve', [-18, -64, 36, 26], () => {
 });
 const EYES = part('2Zeyes', [-26, -30, 52, 32], m => { if (m === 'nap') return LAYER.nap(10.4, -13, 5.4, '#ffe2a0'); glare(10.4, -12, 5.8, m ? '#ff3f6e' : '#ffbe2e', { brow: DEEP }); });
 const REACH = [[29, -10, -.62, 0], [21, 20, .6, 2]];
-(root.Second = root.Second || {}).Z = (c, s, aim) => {
-  C.scale(c); const nap = aim === 'nap', b = Math.abs(Math.sin(s * .7));
+(root.Second = root.Second || {}).Z = (c, s, aim, p) => {
+  C.scale(c); const M = root.Gait, nap = aim === 'nap', b = Math.abs(Math.sin(s * .7)); if (p) M.on(c, p);
   if (!nap) set(c, FLAME, 0, 30, 0, 0, -17, 1, aim ? 1.06 + Math.sin(s * 3) * .06 : .9 + Math.sin(s * 2.3) * .08);
   if (!nap) for (const d of [-1, 1]) { const k = ((s * .16 + (d > 0 ? .5 : 0)) % 1 + 1) % 1, z = Math.sin(k * Math.PI) * .95; set(c, PUFF, d * (11 + k * 13), -49 - k * 8, 0, 0, 0, z, z); }   // steam escaping from under the valve
-  for (const d of [-1, 1]) for (const [x, y, a, o] of REACH) { c.save(); c.scale(d, 1); const p = Math.sin(s + o + (d > 0 ? 0 : Math.PI)); set(c, ARM, x, y + p * 2.4, a + p * .16); c.restore(); }
-  set(c, FORM); set(c, VALVE, 0, -b * 4 * (nap ? .3 : 1), Math.sin(s * .7) * .05, 0, -41); set(c, EYES, 0, 0, 0, 0, 0, 1, 1, nap ? 'nap' : aim ? 'aim' : '');
+  if (p) M.off(c); for (const d of [-1, 1]) for (const [x, y, a, o] of REACH) { if (p) { M.put(c, ARM, p, o ? 1 : 0, d, x, y, a); continue; } c.save(); c.scale(d, 1); const q = Math.sin(s + o + (d > 0 ? 0 : Math.PI)); set(c, ARM, x, y + q * 2.4, a + q * .16); c.restore(); }
+  if (p) M.on(c, p); set(c, FORM); set(c, VALVE, 0, -b * 4 * (nap ? .3 : 1), Math.sin(s * .7) * .05, 0, -41); set(c, EYES, 0, 0, 0, 0, 0, 1, 1, nap ? 'nap' : aim ? 'aim' : ''); if (p) M.off(c);
 };
 })(globalThis);
 // Loomlegs, second form: a masked acrobat, slim, long-limbed and striped, with a scarf streaming behind.
@@ -134,12 +134,12 @@ const EYES = part('2Weyes', [-24, -32, 48, 32], m => {
   if (m === 'nap') return LAYER.nap(9.6, -17, 5.4, '#ffe27a');
   for (const d of [-1, 1]) { const x = d * 9.6, t = T(); shine(x, -17, m ? 14 : 9.5, m ? '#ff3f6e' : '#ffe23d', '99'); solid(egg(x, -17, 7.4, 7.4), m ? '#ff4f7a' : '#fff07a', 'clay', { ink: 2.2, edge: .9 }); shine(x + 1, -16, 6.4, m ? '#ff5f86' : '#fff27a', 'ee'); t.strokeStyle = m ? '#8a0c34' : '#a86a00'; t.lineWidth = 1.1; t.beginPath(); t.arc(x, -17, 4.8, 0, TAU); t.stroke(); t.fillStyle = INK; for (const [u, v] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]]) { t.beginPath(); t.arc(x + u, -17 + v, 1.1, 0, TAU); t.fill(); } }
 });
-const REACH = [[LOW, 5, 9, 0, 0], [MID, 5, 6, .42, 2], [MID, 6, 0, -.2, 4], [UP, 6, -3, 0, 6]];
-(root.Second = root.Second || {}).W = (c, s, aim) => {
-  C.scale(c); const b = Math.sin(s), f = Math.sin(s * .8 + 1);
-  for (const [p, x, y, a, o] of REACH) for (const d of [-1, 1]) { const q = Math.sin(s + o + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, p, x, y + q * 1.6, a + q * .09); c.restore(); }
-  set(c, SHORT, 6, 4, .78 + f * .12); set(c, LONG, 6, 3, .3 - f * .12);
-  set(c, BODY, 0, 0, b * .1, 0, -6); set(c, HEAD, 0, 0, b * -.04, 0, 0); set(c, EYES, 0, 0, b * -.04, 0, 0, 1, 1, aim === 'nap' ? 'nap' : aim ? 'aim' : '');
+const REACH = [[LOW, 5, 9, 0, 0, 14, 33], [MID, 5, 6, .42, 2, 38, 4], [MID, 6, 0, -.2, 4, 38, 4], [UP, 6, -3, 0, 6, 31, -44]];   // the last two are where its foot is
+(root.Second = root.Second || {}).W = (c, s, aim, p) => {
+  C.scale(c); const M = root.Gait, b = p ? p.late : Math.sin(s), f = Math.sin(s * .8 + 1);
+  for (const [leg, x, y, a, o, fx, fy] of REACH) for (const d of [-1, 1]) { if (p) { M.put(c, leg, p, 3 - o / 2, d, x, y, a, fx, fy); continue; } const q = Math.sin(s + o + (d > 0 ? 0 : Math.PI)); c.save(); c.scale(d, 1); set(c, leg, x, y + q * 1.6, a + q * .09); c.restore(); }
+  if (p) M.on(c, p); set(c, SHORT, 6, 4, .78 + f * .12); set(c, LONG, 6, 3, .3 - f * .12);
+  set(c, BODY, 0, 0, b * .1, 0, -6); set(c, HEAD, 0, 0, b * -.04, 0, 0); set(c, EYES, 0, 0, b * -.04, 0, 0, 1, 1, aim === 'nap' ? 'nap' : aim ? 'aim' : ''); if (p) M.off(c);
 };
 })(globalThis);
-(root => { const S = root.Scene, was = S.critter; S.critter = (c, k, s, aim) => { const own = k[1] === '2' && root.Second[k[0]]; return own ? own(c, s, aim) : was(c, k, s, aim); }; })(globalThis);
+(root => { const S = root.Scene, was = S.critter; S.critter = (c, k, s, aim, p) => { const own = k[1] === '2' && root.Second[k[0]]; return own ? own(c, s, aim, p) : was(c, k, s, aim, p); }; })(globalThis);

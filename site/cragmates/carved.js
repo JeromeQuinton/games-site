@@ -66,7 +66,11 @@ function picture(p, res, tag = '') { const key = p.name + tag + '@' + res; let c
 // The game's own canvas paints every part at one fixed size, so a character that grows for a moment never has to be painted again mid-fight.
 let res = 4, painted = 0; const fixed = new Map(), scaleOf = ctx => { if (fixed.has(ctx)) return fixed.get(ctx); const m = ctx.getTransform(); return Math.max(2, Math.min(9, Math.ceil(Math.hypot(m.a, m.b) - .05))); };
 // put a part down: moved by dx, dy and turned about a joint
+let bent = null, flat = null;   // how the mate being drawn leans, from poise.js. Its feet stay where they are
+function lean(ctx, b) { ctx.translate(b.x, b.hip); ctx.rotate(b.a); ctx.scale(b.w, b.h); ctx.translate(0, -b.hip); }
 function set(ctx, p, dx = 0, dy = 0, turn = 0, jx = 0, jy = 0, sx = 1, sy = 1, tag) {
+  if (bent && p.foot) { const b = bent; bent = null; ctx.save(); ctx.setTransform(flat); set(ctx, p, dx, dy, turn, jx, jy, sx, sy, tag); ctx.restore(); bent = b; return; }
+  if (bent && turn < .02 && turn > -.02) turn = 0;   // too small to see, and any turn is painted the slow way
   const c = picture(p, res, tag), w = c.c.width / res, h = c.c.height / res; if (!turn && sx === 1 && sy === 1) return ctx.drawImage(c.c, p.x + dx + c.x / res, p.y + dy + c.y / res, w, h);
   ctx.save(); ctx.translate(jx + dx, jy + dy); ctx.rotate(turn); ctx.scale(sx, sy); ctx.drawImage(c.c, p.x - jx + c.x / res, p.y - jy + c.y / res, w, h); ctx.restore();
 }
@@ -117,7 +121,7 @@ const RIG = {
   10(c, s) { const b = Math.sin(s.sway) * .6, k = Math.max(0, s.rise || 0); set(c, P.owlWing, -14, -28 + b, .2 + k * .7); set(c, P.owlFeet); set(c, P.owlBody, 0, b); set(c, P.owlEyes, 0, b, 0, 0, 0, 1, 1, face(s)); set(c, P.owlLamp, 0, b * .5, k * -.12, 15, 0); set(c, P.owlWing, 15, -25 + b, -.25 - k * .5); }
 };
 const REST = { walk: 0, go: 0, rise: 0, air: false, blink: false, sway: 0 };
-A.figure = (ctx, k, state, palette, choice) => { if (!RIG[k] || (palette && choice === undefined)) return old(ctx, k, state, palette, choice); res = scaleOf(ctx); const s = { ...REST, ...state }, gear = choice !== undefined && root.Carved.GEAR ? root.Carved.GEAR[k][choice] : null; if (gear) gear[0](ctx, s); RIG[k](ctx, s); if (gear) gear[1](ctx, s); };
+A.figure = (ctx, k, state, palette, choice) => { if (!RIG[k] || (palette && choice === undefined)) return old(ctx, k, state, palette, choice); res = scaleOf(ctx); const s = { ...REST, ...state }, gear = choice !== undefined && root.Carved.GEAR ? root.Carved.GEAR[k][choice] : null; if (s.p) { ctx.save(); if (s.p.up) ctx.translate(0, -s.p.up); flat = ctx.getTransform(); lean(ctx, bent = s.p); } if (gear) gear[0](ctx, s); RIG[k](ctx, s); if (gear) gear[1](ctx, s); if (s.p) { bent = null; ctx.restore(); } };
 root.document && document.addEventListener('repaint', () => shelf.clear());   // the phone threw the pictures away while it slept: see game.js
 root.Carved = { solid, moss, drip, flower, leafy, shine, rune, coil, hollow, look, hew, lump, egg, slab, blade, part, set, picture, easel, trim, mix, dice, INK, TAU, P, RIG, on: (c, n, f) => { const k = [t, rnd]; t = c; rnd = typeof n === 'function' ? n : dice(n); f(); [t, rnd] = k; }, fix: (ctx, size) => { fixed.set(ctx, Math.max(2, Math.min(5, Math.ceil(size)))); }, get painted() { return painted; }, get res() { return res; }, rnd: () => rnd(), get t() { return t; }, scale: c => { res = scaleOf(c); } };
 })(globalThis);

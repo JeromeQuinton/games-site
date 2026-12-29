@@ -62,12 +62,12 @@ const g = {
 };
 const no = () => { }, spin = (c, p, x, y, a = 0, k = 1) => set(c, p, x, y, a, 0, 0, k, k);
 const GEAR = [
-  [[c => set(c, g.yoke), c => { spin(c, g.rock, -25, -30); spin(c, g.rock, 26, -30, 1); }], [c => set(c, g.arms), (c, s) => spin(c, g.big, 0, -55 - s.rise * 5)]],
+  [[c => set(c, g.yoke), c => { spin(c, g.rock, -25, -30); spin(c, g.rock, 26, -30, 1); }], [c => set(c, g.arms), (c, s) => spin(c, g.big, 0, -55 - s.rise * 5 + (s.p ? Math.min(0, s.p.v) * 9 : 0), 0, s.p ? .3 + .7 * s.back : 1)]],
   [[(c, s) => set(c, g.bloom, 0, 0, n(s.sway, .03), 0, -28), c => set(c, g.daisies)], [c => set(c, g.thorns), c => set(c, g.horns)]],
   [[(c, s) => { for (const [x, y] of [[-24, -34], [-14, -47], [1, -55]]) spin(c, g.shot, x, y + n(s.sway * 2 + x, 2), x); }, c => set(c, g.strap)], [no, c => set(c, g.barrel)]],
   [[no, (c, s) => spin(c, g.sun, 0, -53, n(s.sway, .06))], [no, (c, s) => set(c, g.jar, 0, 0, 0, 0, 0, 1, 1, Math.sin(s.sway * 6) > 0 ? '' : 'b')]],
-  [[no, (c, s) => set(c, g.ram, n(s.walk, s.go * 6))], [c => set(c, g.rack), (c, s) => { for (const d of [-1, 1]) spin(c, g.bell, d * 26, -45, n(s.walk, s.go * .2)); }]],
-  [[(c, s) => { const f = n(s.sway * 3, .1); for (const [x, k, a] of [[-15, .66, -.5], [15, .66, .5], [-9, 1, -.18], [9, 1, .18]]) spin(c, g.blaze, x, -21, a + f, k); }, c => set(c, g.logs)], [no, (c, s) => { spin(c, g.blue, 0, -51, n(s.sway * 3, .12)); set(c, g.stove); }]],
+  [[no, (c, s) => set(c, g.ram, n(s.walk, s.go * (s.p ? 3 : 6)), 0, s.p ? n(s.walk, s.go * .16) : 0, 0, -40)], [c => set(c, g.rack), (c, s) => { for (const d of [-1, 1]) spin(c, g.bell, d * 26, -45, n(s.walk, s.go * .2)); }]],
+  [[(c, s) => { const f = n(s.sway * 3, .1) + (s.p ? s.p.side * s.p.v * .35 : 0); for (const [x, k, a] of [[-15, .66, -.5], [15, .66, .5], [-9, 1, -.18], [9, 1, .18]]) spin(c, g.blaze, x, -21, a + f, k); }, c => set(c, g.logs)], [no, (c, s) => { spin(c, g.blue, 0, -51, n(s.sway * 3, .12)); set(c, g.stove); }]],
   [[no, (c, s) => { for (const x of [-19, 0, 19]) spin(c, g.hook, x, -55 + Math.abs(x) * .35 + n(s.sway * 2 + x, 1.5), x * .026); }], [no, c => set(c, g.knot)]],
   [[c => set(c, g.hornsBig), no], [c => set(c, g.studs), c => set(c, g.bands)]],
   [[no, (c, s) => { set(c, g.boot, -15); set(c, g.boot, 14 + s.rise * 5, -s.rise * 8); set(c, g.band); }], [no, (c, s) => { set(c, g.chain, s.rise * 9, -s.rise * 9); set(c, g.helm, 0, -s.rise * 3); }]],

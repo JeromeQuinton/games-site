@@ -27,9 +27,14 @@ const HEAD = part('pinch-head', [-22, -36, 44, 38], nap => {
   for (const d of [-1, 1]) { const x = d * 7.4, e = hew([[x - d * 4.2, -11.4], [x - d * 3.4, -14.6], [x + d * 4.2, -16.4], [x + d * 3.8, -10.8], [x, -9.4]], 2); shine(x, -13, 6.4, '#ffe23d', '66'); t.fillStyle = '#ffe23d'; t.fill(e.p); t.fillStyle = '#fffbd0'; t.beginPath(); t.ellipse(x - 1, -13.6, 1.9, 1.5, 0, 0, C.TAU); t.fill(); t.fillStyle = '#2a0c14'; t.beginPath(); t.ellipse(x - d * .4, -12.8, 1, 2.9, 0, 0, C.TAU); t.fill(); }   // sly slits, with a small glow so the mask stays black
 });
 const REACH = [[-1, 9, -5, -.72, 0], [-1, 9, 14, .6, 2], [1, 9, 14, .6, 2]], was = S.critter;
-S.critter = (c, k, s, aim) => {
-  if (k !== 'c') return was(c, k, s, aim); C.scale(c);
+S.critter = (c, k, s, aim, p) => {
+  if (k !== 'c') return was(c, k, s, aim, p); C.scale(c);
   const f = Math.max(0, Math.min(1, +Pinch.full || 0)), n = f < .3 ? 0 : f < .7 ? 1 : 2, z = [1 + f * .9, .84 + (f - .3) * .7, .86 + (f - .7) * .6][n], b = Math.sin(s), arm = (d, x, y, a) => { c.save(); c.scale(d, 1); set(c, ARM, x, y, a); c.restore(); };
+  if (p) {   // climbing: the sack swings behind as it creeps along, and one arm never lets go of it
+    const M = root.Gait; M.on(c, p); set(c, TAIL, -6, 15, Math.sin(s * .25) * .16 - p.swing * 1.6); set(c, BAGS[n], 17, -11, p.swing * -1.8, 0, 0, z, z); M.off(c);
+    for (const [d, x, y, a, o] of REACH) M.put(c, ARM, p, o ? 1 : 0, d, x, y, a);
+    M.on(c, p); set(c, FORM); arm(1, 8, -4, -.75 - p.swing * .4); set(c, HEAD, -1.5, -1, p.swing * .7, 0, 0); return M.off(c);
+  }
   set(c, TAIL, -6, 15, Math.sin(s * .5) * .2); set(c, BAGS[n], 17, -11 + b * .6, b * .07, 0, 0, z, z * (1 - b * .03));
   for (const [d, x, y, a, o] of REACH) { const p = Math.sin(s + o + (d > 0 ? 0 : Math.PI)); arm(d, x, y + p * 2.2, a + p * .16); }
   set(c, FORM); arm(1, 8, -4 + b * .6, -.75 + b * .06); set(c, HEAD, -1.5 + b * .4, -1 + b * .5, 0, 0, 0, 1, 1, aim === 'nap' ? 'nap' : '');

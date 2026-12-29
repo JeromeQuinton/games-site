@@ -11,12 +11,14 @@ function picture(k, n, z) {
   const half = Math.ceil(HALF * z), q = C.easel(half * 2, half * 2); q.setTransform(z, 0, 0, z, half, half); was(q, k, n / STEPS * TAU, false); p = C.trim(q); p.x -= half; p.y -= half;
   if (shelf.size >= KEEP) shelf.delete(shelf.keys().next().value); shelf.set(key, p); return p;
 }
-S.critter = (c, k, s, aim) => {
-  if (c !== stage || aim || !SIZE[k] || !root.Clear.on || base > DENSE) return was(c, k, s, aim);
-  const m = c.getTransform(), z = base * SIZE[k], big = Math.hypot(m.a, m.b) / z; if (big > 1.35) return was(c, k, s, aim);   // giants would look soft
-  const n = Math.round(s / TAU * STEPS) % STEPS, p = picture(k, n < 0 ? n + STEPS : n, z); if (!p) return was(c, k, s, aim);
-  if (Math.abs(big - 1) > .002 || Math.abs(m.b) > .002 || Math.abs(m.d - m.a) > .002) return c.drawImage(p.c, p.x / z, p.y / z, p.c.width / z, p.c.height / z);
-  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(p.c, Math.round(m.e) + p.x, Math.round(m.f) + p.y); c.setTransform(m);
+// "p" is the pose from gait.js. In a crowd only the moves of the whole body are kept, put on top of the picture.
+S.critter = (c, k, s, aim, p) => {
+  if (c !== stage || aim || !SIZE[k] || !root.Clear.on || base > DENSE) return was(c, k, s, aim, p);
+  const m = c.getTransform(), z = base * SIZE[k], big = Math.hypot(m.a, m.b) / z; if (big > 1.35) return was(c, k, s, aim, p);   // giants would look soft
+  const n = Math.round(s / TAU * STEPS) % STEPS, q = picture(k, n < 0 ? n + STEPS : n, z); if (!q) return was(c, k, s, aim, p);
+  if (p && p.whole) { c.save(); c.transform(p.a, p.b, p.c, p.d, p.e, p.f); c.drawImage(q.c, q.x / z, q.y / z, q.c.width / z, q.c.height / z); return c.restore(); }
+  if (Math.abs(big - 1) > .002 || Math.abs(m.b) > .002 || Math.abs(m.d - m.a) > .002) return c.drawImage(q.c, q.x / z, q.y / z, q.c.width / z, q.c.height / z);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(q.c, Math.round(m.e) + q.x, Math.round(m.f) + q.y); c.setTransform(m);
 };
 // Puts down a painted picture that is always shown at one size, "z" times the fight's own. In a crowd it uses a copy painted at that size, dot for dot. Otherwise, or when the fight zooms or the picture is turned, it is drawn as usual.
 let copies = new WeakMap();

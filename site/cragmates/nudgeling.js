@@ -24,8 +24,8 @@ const ARM = part('nudge-arm', [-5, -13, 34, 26], back => { sleeve(9); fingers([[
 const SHOVE = part('nudge-shove', [-5, -16, 38, 32], () => { sleeve(20); fingers([[17.6, 7.4, 4.4, 2.6, 2.3]]); solid(hew([[18, -5], [20.4, -11.6], [26.6, -12], [27, 11], [21, 11], [17.6, 5]], 3), MITT, 'clay', { ink: 2.6 }); solid(hew([[23.8, -9.6], [26.8, -9.8], [27, 8.8], [23.8, 8.8]], 1.4), '#fff0a8', 'clay', { ink: 0, edge: .5 }); });
 const FOOT = part('nudge-foot', [-4, -7, 20, 15], () => { fingers([[10.6, -3, 3.4, 2.4, -.3], [11.4, 1, 3.4, 2.4, 0], [10, 4.4, 3.2, 2.2, .4]]); solid(egg(5, .6, 6.4, 4.8), MITT, 'clay', { ink: 0 }); });
 const PAINT = [[BODY, ...Object.keys(FACE)], [TUFT, '', 'up'], [ARM, '', 'back'], [SHOVE, ''], [FOOT, '']], was = S.critter;
-S.critter = (c, k, s, aim) => {
-  if (k !== 'q') return was(c, k, s, aim); C.scale(c);
+S.critter = (c, k, s, aim, p) => {
+  if (k !== 'q') return was(c, k, s, aim, p); C.scale(c);
   const pose = aim === 'nap' ? 'nap' : FACE[Nudge.pose] ? Nudge.pose : '', b = Math.sin(s), put = (d, p, x, y, a, z = 1, tag) => { c.save(); c.scale(d, 1); set(c, p, x, y, a, 0, 0, z, 1, tag); c.restore(); };
   if (pose === 'push') {
     const u = Math.max(0, Math.min(1, +Nudge.u || 0)), j = Math.sin(s * 7) * (.25 + u * 1.1), x = 1 + u * 3, z = 1 + u * .14; c.save(); if (Nudge.dir < 0) c.scale(-1, 1);
@@ -34,6 +34,9 @@ S.critter = (c, k, s, aim) => {
     const h = Math.abs(Math.sin(s * 2)) * 1.6; for (const d of [-1, 1]) put(d, FOOT, 10, 18, .4); set(c, TUFT, 0, -21 - h, b * .16); set(c, BODY, 0, -h, b * .06, 0, 18, 1, 1, 'laugh'); for (const d of [-1, 1]) put(d, ARM, 18.5, -1 - h * .6, 2.12, .86, 'back');
   } else if (pose === 'fright') {
     for (const d of [-1, 1]) { put(d, FOOT, 10, 17, .5 + d * b * .3); put(d, ARM, 11, -6, -1.05 + d * b * .16); } set(c, TUFT, 0, -21, b * .05, 0, 0, 1, 1, 'up'); set(c, BODY, 0, 0, 0, 0, 0, 1, 1, 'fright');
+  } else if (p) {
+    const M = root.Gait; for (let d = -1; d < 2; d += 2) { M.put(c, FOOT, p, 1, d, 11, 16, .35, 8); M.put(c, ARM, p, 0, d, 10, -3, -.62, 14); }
+    M.on(c, p); set(c, TUFT, 0, -21, p.swing * -2.2); set(c, BODY, 0, 0, 0, 0, 0, 1, 1, pose); M.off(c);
   } else {
     for (const d of [-1, 1]) { const p = d * b; put(d, FOOT, 11, 16 - p * 2, .35 - p * .16); put(d, ARM, 10, -3 + p * 2.4, -.62 + p * .16); } set(c, TUFT, 0, -21 + b * .4, b * .1); set(c, BODY, 0, b * .4, 0, 0, 0, 1, 1, pose);
   }

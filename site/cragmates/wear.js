@@ -121,7 +121,7 @@ WEAR[9] = [
     else if (i === 0) for (const y of [-24, -18, -12.6]) dot(-15.6, y, 1.8, '#e8452f');
     else for (const y of [-29, -20, -11]) solid(hew([[x - 2.8, y], [x, y - 3.6], [x + 2.8, y], [x, y + 3.6]], .6), y === -20 ? '#ffd23f' : '#fff3d6', 'leaf', { ink: 1.3, edge: .6 }); })) } },
   { swap: { marShell: part('w9bShell', [-23, -40, 42, 38], plates(['#e0302c', '#e0302c', '#f03c34', '#e0302c'], (i, x) => { for (const [a, b, r] of [[[-15.6, -19, 2.8]], [[-10.4, -26, 3], [-10.4, -14, 3]], [[-2.8, -30, 3.1], [-2.8, -20, 3.5], [-2.6, -10, 3.1]], [[8.6, -25.5, 3.6], [8.8, -13.5, 3.4]]][i]) solid(egg(a, b, r, r * 1.1), '#2c222c', 'leaf', { ink: 0, edge: .7 }); })) },
-    extra: (c, s) => set(c, feelers, 0, -(s.rise * 4 + n(s.sway, .5))), keep: [0] }];
+    extra: (c, s) => set(c, feelers, s.p ? s.p.head : 0, -(s.rise * 4 + n(s.sway, .5))), keep: [0] }];
 
 // Glimmer, an owl with a lamp: his own body with another front
 const owl = (belly, o) => () => { const t = C.t; solid(hew([[-14, -36], [-15, -50], [-5, -43], [7, -43], [17, -50], [16, -36], [17, -18], [11, -3], [-9, -3], [-15, -18]], 6), '#5567b8', 'stone', { cracks: 2 }); const s = egg(1, -13, 9, 10.5); solid(s, belly, 'clay', { ink: 1.6 }); if (o.front) o.front(s);
