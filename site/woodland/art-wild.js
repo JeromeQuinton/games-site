@@ -409,7 +409,7 @@ const kind = n => n === undefined || n === null || typeof n === 'boolean' || !Nu
 function drop(k, type, fig) { if (drops[type] !== undefined) return drops[type]; const r = root.ArtGear.rigNow('idle', 0, .1); r.cast = 0; const a = find(k, type, fig, r, { t: .1, pose: 'idle', p: 0, type, act: 'idle' }), p = a.body.transformPoint({ x: a.K[0], y: a.K[1] }); return drops[type] = clamp(-p.y - 1, 16, 62); }
 // Draws the foe with its dressing. k is the pen, the rest is what picture() is about to hand the figure.
 function dress(k, n, type, fig, r, args) {
-  if (!k.pass) { args.wear = find(k, type, fig, r, args); args.wear.drop = drop(k, type, fig); } const a = args.wear, W = LOOK[n], own = W.head && a.own; a.r = r; a.t = args.t; a.act = args.act;
+  if (!k.pass || !args.wear) { args.wear = find(k, type, fig, r, args); args.wear.drop = drop(k, type, fig); } const a = args.wear, W = LOOK[n], own = W.head && a.own; a.r = r; a.t = args.t; a.act = args.act;
   if (W.under) W.under(k, a);
   if (own) { const at = k.at, seen = own.map(() => 0); let deep = 0; k.at = function (x, y, rot, sx, fn, sy) { for (let i = 0; i < own.length; i++) { const o = own[i]; if (Math.abs(x - o[0]) <= (o[3] || 0) && Math.abs(y - o[1]) <= (o[4] || 4) && deep + 1 >= (o[5] || 0) && seen[i]++ >= (o[2] || 0)) return; } deep++; at.call(this, x, y, rot, sx, fn, sy); deep--; }; try { fig(k, { ...r }, args); } finally { delete k.at; } } else fig(k, { ...r }, args);
   if (W.over) W.over(k, a);
