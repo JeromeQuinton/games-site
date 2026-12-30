@@ -313,7 +313,7 @@ K82.type = {"wide":{"cap":750,"g":{" ":[284,""],"C":[1047,"M62 -365V-385Q62 -484
   if (me && ask !== 'off' && (ask || (!navigator.webdriver && !visit()))) (() => {
     const short = ask ? ask === 'short' : !!read(KEY), set = me.set(), calm = !!set.calm, root = document.documentElement;
     const shell = document.createElement('div'); shell.id = 'k82'; shell.style.cssText = `position:fixed;inset:0;z-index:2147483000;background:${K82.ideas.ride.ground};cursor:pointer;touch-action:none`;
-    const word = document.createElement('div'); word.textContent = 'Tap to start'; word.style.cssText = 'position:absolute;left:0;right:0;bottom:max(12%,30px);text-align:center;font:600 20px/1.3 system-ui,sans-serif;color:#fff7e6;pointer-events:none;z-index:100000';
+    const word = document.createElement('div'); word.textContent = 'Tap to begin'; word.style.cssText = 'position:absolute;left:0;right:0;bottom:max(12%,30px);text-align:center;font:600 20px/1.3 system-ui,sans-serif;color:#fff7e6;pointer-events:none;z-index:100000';
     document.body.prepend(shell); let show = null, ac = null, state = 'wait', begun = 0;
     // The game rests while the logo plays, so both don't draw at once.
     const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame; let rest = false, mine = false, line = [], id = -1;

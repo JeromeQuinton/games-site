@@ -17,7 +17,7 @@ function buy(s, id) { if (bar(s, id) !== '') return false; s.sparks -= COST[step
 // The three steps in the order of the weapons' numbers, for a ride.
 const grow = s => [0].concat(IDS.map(id => step(s, id))), any = s => IDS.some(id => bar(s, id) === '');
 // Which arrangement ride n has now: the first until it has been finished once, then each in turn. Somebody who finished it before arrangements existed goes to the second.
-const turn = (s, n) => { const id = A.LIST[n] ? A.LIST[n].id : ''; return Math.max(obj(obj(s.arms).turn)[id] || 0, obj(s.best)[id] ? 1 : 0) % A.TURNS; };
+const turn = (s, n) => { const id = A.LIST[n] ? A.LIST[n].id : ''; return Math.max(obj(obj(s.arms).turn)[id] || 0, obj(s.best)[id] ? 1 : 0) % (A.LIST[n] && A.LIST[n].turns || A.TURNS); };
 // Called before the ride's own result is written down.
 function finished(s, n) { const id = A.LIST[n].id, was = Math.max(s.arms.turn[id] || 0, obj(s.best)[id] ? 1 : 0); s.arms.turn[id] = was + 1; }
 // A ride with these weapons was finished.

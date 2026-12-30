@@ -153,6 +153,18 @@ const moon = card((g, h, o) => {
   { const S = [-41, 70], H = [-26, 76]; line(g, [S, H], CREAM, 5.4); line(g, [S, H], (o.coat.coat || ['', '#4558c0'])[1], 2.9); star(g, ...G, 17, 10, .5, '#ffffff', .3); arms(g, 4, ...G, 8.6, .45); disc(g, ...H, 2.3, CREAM); disc(g, ...H, 1.6, '#ffd7a8'); } vignette(g, h, '#241a5c', '88');
 });
 
+// ---- The Hollow King: the great robe coming apart into light, and the small one who was in it, walking home.
+const small = card((g, h, o) => {
+  sky(g, h, ['#2a2468', '#5b3f9e', '#c06aa8', '#ffc98a']); stars(g, h, 60, 21, 34); halo(g, 40, 46, 96, '#ffcf5a', .8); halo(g, 40, 46, 50, '#fff3c0', .7); beams(g, 40, 46, 14, 0, TAU, 92, .1, '#ffe9a8', .5); isle(g, -78, 58, 13, '#4a3a92', '#6d59b8', 5); bank(g, h, 84, 9, '#7a4f9c', '#d98fb4', 6);
+  const f = x => 90 - 2 * cos((x + 6) / 32), L = ['#34307e', '#5a55b8', '#b9a8f2'], c = ['#7d6ee0', '#d9ccff', '#3a2b7a', '#221a52']; tree(g, -96, f(-96), 4.6, .05, L, '#221a52'); fan(g, 100, f(100), 2.8, -.1, L, '#221a52');
+  seen(g, .62, () => at(g, 44, 88, .05, 6.6, () => root.Arms.King.figure(g, 2, { m: 2, mood: 3, lift: .9 })));
+  { const q = rnd(4); for (let i = 0; i < 26; i++) { const a = q() * TAU, d = 16 + q() * 34, X = 44 + cos(a) * d, Y = 46 + sin(a) * d * .8, s = .7 + q() * 1.5; poly(g, [[X - s, Y - s * .5], [X + s * .7, Y - s], [X + s, Y + s * .5], [X - s * .4, Y + s]], i % 3 ? '#fff0b0' : '#5a45a8'); } }
+  for (const [x, y, s] of [[16, 13, 1], [70, 17, .9], [2, 27, .7], [86, 34, .7]]) { halo(g, x, y, 13 * s, WARM, .9); at(g, x, y, 0, 3.4 * s, () => { poly(g, [[-.62, .7], [-.8, -.3], [0, -1.1], [.8, -.3], [.62, .7]], CREAM); poly(g, [[-.4, .5], [-.55, -.22], [0, -.78], [.55, -.22], [.4, .5]], '#ffb13c'); oval(g, 0, 0, .28, .36, '#fffbe6'); }); }
+  land(g, -h - 40, h + 40, f, c, 9, 60); for (const x of [-70, 14, 76]) buds(g, x, f(x), 2.2, 0, '#ff8ccc', '#34307e'); tuft(g, -34, f(-34), 2.2, 0, L); tuft(g, 58, f(58), 2, 0, L);
+  halo(g, -6, 78, 24, LIGHT, .8); at(g, -6, 89.4, 0, 9.4, () => root.Arms.King.little(g));
+  who(g, -38, 88.6, 12.6, o, { pose: { quick: .3 }, tail: [[-.1, -1.7], [-1, -1.8], [-1.9, -1.5], [-2.8, -1.7]] }); vignette(g, h, '#1c1250', '88');
+});
+
 // ---- Maren's story. She stands 88 tall, facing right. near and far: where her hands are. look: which way her eyes go.
 const M = { coat: '#d9573f', lit: '#f58a5c', dim: '#a43a3c', skin: '#f3bd8f', hair: '#5a2c22', boot: '#6b3a22', leg: '#2b2f6e', scarf: '#87a146', green: '#b4cc68', bag: '#8f5429', flap: '#bb7a3f' };
 const maren = (g, x, y, s, q) => at(g, x, y, 0, s, () => {
@@ -313,5 +325,5 @@ const home = card((g, h, o) => {
   vignette(g, h, '#2a0c14', 'aa');
 });
 
-root.SpecialArt = { orchard, half, sat, next, home, squall, gale, tempest, first, gather, eater, lamp, far, moon, border };
+root.SpecialArt = { orchard, half, sat, next, home, squall, gale, tempest, first, gather, eater, lamp, far, moon, small, border };
 })(window);

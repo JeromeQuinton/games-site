@@ -10,9 +10,10 @@ const fresh = (S, C) => st = { S, k: 0, grade: 0, boss: false, on: false, t: 0, 
 function on(e, S, C, time) {
   if (!C.arms) return; if (!st || st.S !== S) fresh(S, C); const [what, i, p] = e; if (S.arm) st.used = S.arm;
   if (what === 'freed') { st.n++; if (!C.goes && last(C).includes(i)) win(S, HOW[p.how] || S.arm || st.used, false, time); }
+  if (what === 'kingdown') { win(S, C.w, false, time, true); st.freedT = time + 3.6; }
   if (what === 'eaterdone') win(S, p.m == null ? S.arm || st.used : p.m + 1, true, time);
 }
-function win(S, k, boss, time) { if (!k || !LOOK[k]) return; st.k = k; st.boss = boss; st.grade = R.grown(S, k); st.freedT = time; if (root.Sound) root.Sound.play('blow-ready'); }
+function win(S, k, boss, time, quiet) { if (!k || !LOOK[k]) return; st.k = k; st.boss = boss; st.grade = R.grown(S, k); st.freedT = time; if (root.Sound && !quiet) root.Sound.play('blow-ready'); }
 // Over the line. True if there is a finishing blow to see.
 function begin(S, C, play) { if (!C.arms || !st || st.S !== S || !st.k) return false; st.on = true; st.t = 0; st.hit = 1.3; st.over = false; st.struck = false; play(`blow-${NAME[st.k]}`, st.grade); return true; }
 const live = S => !!st && st.on && st.S === S;

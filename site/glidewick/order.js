@@ -16,14 +16,15 @@ const ALL = {
   storm: ['Storms', 'On Canopy Fork. Gusts blow out lights. Ride smoothly.'],
   shade: ['Shadows', 'They eat the light. Find a weapon. Under More rides.'],
   glass: ['The Night Jugglers', 'They throw the dark. Find the Moonglass and send it back.'],
+  king: ['The Hollow King', 'The biggest shadow of all. Choose a weapon and face him.'],
   trips: ['Journeys', 'Several roads in one go. They are under More rides.'],
   wren: ['Wren wants a race', 'Whoever makes more perfects wins.'],
   goals: ['Small goals', 'Three things to try. Each pays 30 sparks.'],
   dares: ['Gear challenges', 'Borrow some gear and try one thing with it.']
 };
-// What the ride just finished could bring, first come first served. w: n (courses delivered), rough (a ride with many falls), night (a course is ready to ride in the dark), trips, storm (a road with a storm is delivered), dares (one of them can be taken), glass (the fourth shadow ride has opened and is not ridden yet), met (rivals already seen).
+// What the ride just finished could bring, first come first served. w: n (courses delivered), rough (a ride with many falls), night (a course is ready to ride in the dark), trips, storm (a road with a storm is delivered), dares (one of them can be taken), glass (the fourth shadow ride has opened and is not ridden yet), king (the same for the fifth), met (rivals already seen).
 const TURN = [
-  ['shade', w => w.n > 3], ['storm', w => w.n > 4 && w.storm], ['glass', w => w.glass],
+  ['shade', w => w.n > 3], ['storm', w => w.n > 4 && w.storm], ['glass', w => w.glass], ['king', w => w.king],
   ['rush', w => w.n > 0], ['satchel', () => true], ['race', w => w.n > 2], ['night', w => w.night], ['prac', w => w.rough], ['daily', w => w.n > 1], ['job', w => w.n > 0], ['whale', w => w.n > 2], ['trips', w => w.trips], ['slip', w => w.n > 4], ['symphony', w => w.n > 6],
   ['goals', () => true], ['dares', w => w.dares], ['mallow', w => w.n > 5 && w.met < 3], ['wren', w => w.n > 8 && w.met < 4], ['prac', () => true], ['night', () => true]
 ];
@@ -35,7 +36,7 @@ const road = (i, n, left, reg) => { if (left(i)) return i; for (let j = i + 1; j
 // Every open road is delivered: which kind of thing the big button leads to. can: the kinds that have something not done yet, best first; lately: the kinds led to so far, newest last. It is the one never led to, or the one longest ago.
 const beyond = (can, lately) => can.slice().sort((a, b) => lately.lastIndexOf(a) - lately.lastIndexOf(b))[0] || '';
 // A save from before this list keeps every button it had.
-function had(s) { const b = s && s.best && typeof s.best === 'object' ? s.best : {}, n = root.Courses.list.filter(c => b[c.id]).length; return ['row', 'rush', 'race', 'satchel', 'night', 'job', 'goals'].concat(n ? ['prac'] : [], n > 1 ? ['daily'] : [], n > 2 ? ['whale'] : [], n > 3 || s && s.trip ? ['trips'] : [], n > 3 ? ['dares'] : [], n > 4 && root.Storm && Object.keys(root.Storm.ROADS).some(id => b[id]) ? ['storm'] : [], n > 3 ? ['shade'] : [], n > 11 && b['a-eater'] ? ['glass'] : [], n > 4 ? ['slip'] : [], n > 6 ? ['symphony'] : [], n > 5 ? ['mallow'] : [], n > 8 ? ['wren'] : []); }
+function had(s) { const b = s && s.best && typeof s.best === 'object' ? s.best : {}, n = root.Courses.list.filter(c => b[c.id]).length; return ['row', 'rush', 'race', 'satchel', 'night', 'job', 'goals'].concat(n ? ['prac'] : [], n > 1 ? ['daily'] : [], n > 2 ? ['whale'] : [], n > 3 || s && s.trip ? ['trips'] : [], n > 3 ? ['dares'] : [], n > 4 && root.Storm && Object.keys(root.Storm.ROADS).some(id => b[id]) ? ['storm'] : [], n > 3 ? ['shade'] : [], n > 11 && b['a-eater'] ? ['glass'] : [], n > 14 && b['a-glass'] ? ['king'] : [], n > 4 ? ['slip'] : [], n > 6 ? ['symphony'] : [], n > 5 ? ['mallow'] : [], n > 8 ? ['wren'] : []); }
 // opensN is how many courses were delivered when the list was last added to. More than that means a version without the list has been played since, so it gets that version's buttons too.
 const count = s => root.Courses.list.filter(c => s.best && s.best[c.id]).length;
 const mend = s => { if (count(s) > s.opensN) { s.opens = s.opens.concat(had(s)); s.opensN = count(s); } s.opens = [...new Set(s.opens.filter(id => id === 'row' || Object.keys(ALL).includes(id)))]; if (!Object.keys(ALL).includes(s.lately) && !/^r[1-3]$/.test(s.lately)) s.lately = ''; return s; };

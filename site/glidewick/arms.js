@@ -29,6 +29,7 @@ function at(S, C, o, i) {
   if (o.k === 'snuff') return u < -34 || u > 9 ? null : { x: o.x - u * .2, y: o.y + Math.sin(S.x * .32 + o.x) * o.a };
   if (o.k === 'shell') { if (u < -34 || u > 9) return null; const x = o.x - u * .1; return { x, y: ground(C, x) - .85 }; }
   if (o.k === 'juggler') return root.Arms.Glass.at(S, C, o);
+  if (o.st != null) return root.Arms.King.at(S, C, o);
   if (o.k === 'caster') { if (u < 0 || u > o.len + 12) return null; const x = S.x + 13 + (1 - ease(u / 11)) * 16 + ease((u - o.len) / 12) * 18; return { x, y: ground(C, x) - 3.1 - 1.5 * Math.sin(u * .11) - (1 - ease(u / 11)) * 5 - ease((u - o.len) / 12) * 6, out: u > o.len }; }
   if (u < -2 || u > LEG * 3 + 10) return null; const q = leg(S, o), v = q.u, hurt = beaten(S, i, q.n) ? ease((S.x - val(S, 'x' + i + q.n, S.x)) / 9) : 0, gone = q.all > LEG * 3 - 8 ? ease((q.all - LEG * 3 + 8) / 14) : 0;
   // It backs off between goes, and when a go is won.
@@ -55,6 +56,7 @@ function spared(S, what) { if (!S.arm) return false; const k = S.arm; drop(S); S
 function free(S, C, i, how) { const o = C.items[i], p = at(S, C, o, i) || o; S.got[i] = 1; S.run = S.t - (S.runT == null ? -9 : S.runT) < 1.3 ? (S.run || 0) + 1 : 1; S.runT = S.t; S.best = Math.max(S.best || 0, S.run); S.motes += 2; addFlow(S, 1); S.ev.push(['freed', i, { x: p.x, y: p.y, how, run: S.run }]); }
 function strike(S, C, i, how, n = 1) {
   const o = C.items[i], p = at(S, C, o, i); if (!p || p.out) return false;
+  if (o.st != null) return root.Arms.King.strike(S, C, i, how, n, p);
   if (o.k === 'juggler' && how !== 'glass' && how !== 'arrow') return false;
   if (FOE[o.k].hard && how === 'arrow') { S.ev.push(['glance', i, p]); return true; }
   if (o.k === 'eater') {
@@ -109,8 +111,8 @@ function meet(S, C) {
   if (S.ride) return; const cx = S.x, cy = S.y - 1.1;
   for (const i of C.foes) { if (S.got[i]) continue; const o = C.items[i], p = at(S, C, o, i); if (!p) continue; const r = FOE[o.k].r, dx = cx - p.x, d = Math.hypot(dx, cy - p.y);
     if (o.k === 'caster' || o.k === 'eater') for (const b of balls(S, C, o, i)) if (b.live && (S.arm === 4 ? b.d < -.4 : b.d < .35 && b.d > -.5)) { put(S, b.key, 1); if (S.y > b.y - .55) root.Core.hurt(S, 'dark'); else { addFlow(S, 1, 'skim'); } }
-    if (o.k !== 'eater' && o.k !== 'caster' && dx > 6 && !S.got[i]) { S.got[i] = 3; continue; }
-    if (p.out) continue;
+    if (o.k !== 'eater' && o.k !== 'caster' && o.k !== 'palm' && dx > 6 && !S.got[i]) { S.got[i] = 3; continue; }
+    if (p.out || o.k === 'palm') continue;
     if (S.slam && d < r + 1.7 && S.y < p.y + r) { S.vy = -14; S.on = -1; S.airT = .13; S.slam = 0; S.launched = true; strike(S, C, i, 'bell'); S.shots = (S.shots || []).concat({ t: 'wave', x: S.x, y: S.y, x0: S.x }); S.ev.push(['thunder']); if (S.arm === 3) spend(S, 1); continue; }
     if (o.k === 'snuff' && S.vy > 0 && S.on < 0 && d < r + .95 && S.y < p.y + .9) { S.vy = -13.5; S.jumped = false; S.launched = true; S.airT = .01; free(S, C, i, 'stomp'); continue; }
     if (S.inv <= 0 && d < r * .82 + .45) { if (o.k === 'snuff' || o.k === 'shell') S.got[i] = 3; root.Core.hurt(S, 'dark'); } }

@@ -9,9 +9,10 @@ const G = { window: .28, sweet: .11, late: -.4, reach: 1.9, home: .3, top: 3.7, 
 const THROW = { l: { pace: .2 }, q: { pace: .85 }, h: { pace: .3, high: 1 }, H: { pace: .85, high: 1 } };
 KIND[4] = { id: 'glass', name: 'Moonglass', say: 'Tap just as the dark reaches you', col: '#bfe6ff', full: 8, more: 11 };
 FOE.juggler = { r: 1.5, hp: 5, hard: 1 };
-const make = THINGS.foe.make; THINGS.foe.make = (it, x, top) => { const o = make(it, x, top); if (o.k === 'juggler') { o.th = String(it[6] || '').split(' ').filter(Boolean).map(q => [parseFloat(q), q.slice(-1)]); o.ahead = it[7] || 13.5; } return o; };
+const make = THINGS.foe.make; THINGS.foe.make = (it, x, top) => { const o = make(it, x, top); if (FOE[o.k].hands || o.k === 'juggler') { o.th = String(it[6] || '').split(' ').filter(Boolean).map(q => [parseFloat(q), q.slice(-1)]); o.ahead = it[7] || 13.5; } return o; };
 const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 function at(S, C, o) {
+  if (o.k === 'palm') return A.King.at(S, C, o);
   const u = S.x - o.x; if (u < -4 || u > o.len + 12) return null; const come = 1 - ease((u + 4) / 14), go = ease((u - o.len) / 12), x = S.x + o.ahead + come * 16 + go * 18;
   return { x, y: ground(C, x) - 3.6 - .9 * Math.sin(u * .09 + o.ahead) - (come + go) * 6, out: u > o.len || u < 6 };
 }
@@ -20,7 +21,7 @@ function balls(S, C, o, i) {
     const p = at(S, C, o), k = clamp(d / from, 0, 1), x = S.x + d * (1 + q.pace), g = ground(C, x) - (q.high ? G.top : .9); out.push({ X: o.x + X, key, d, n, from, live: d <= from, high: q.high, x, y: p ? g + (p.y - g) * k * k * k : g }); }); return out;
 }
 // Every ball in the air, whoever threw it. The Gathering Dark's throwers and the Lampeater can be answered too.
-function coming(S, C) { const out = []; for (const i of C.foes) { if (S.got[i]) continue; const o = C.items[i]; if (o.k === 'juggler' || o.k === 'caster' || o.k === 'eater') for (const b of o.k === 'juggler' ? balls(S, C, o, i) : A.balls(S, C, o, i)) if (b.live) { b.i = i; b.left = b.d / Math.max(S.vx, 8); b.near = Math.abs(S.y - 1.1 - b.y) < G.reach; out.push(b); } } return out.sort((a, b) => a.d - b.d); }
+function coming(S, C) { const out = []; for (const i of C.foes) { if (S.got[i]) continue; const o = C.items[i]; if (o.k === 'juggler' || o.k === 'palm' || o.k === 'caster' || o.k === 'eater') for (const b of o.k === 'juggler' || o.k === 'palm' ? balls(S, C, o, i) : A.balls(S, C, o, i)) if (b.live) { b.i = i; b.left = b.d / Math.max(S.vx, 8); b.near = Math.abs(S.y - 1.1 - b.y) < G.reach; out.push(b); } } return out.sort((a, b) => a.d - b.d); }
 function turn(S, C) {
   const b = coming(S, C).find(b => b.left < G.window && b.d > G.late - .05 && b.near && S.t - (S.missT == null ? -9 : S.missT) > (b.high ? G.restHigh : S.missJ ? G.restJump : G.rest));
   if (!b) { S.missT = S.t; S.missJ = S.on >= 0; if (coming(S, C).some(b => !b.high && b.left < .75)) S.ev.push(['soon']); return false; } const sweet = b.left < G.sweet, n = (sweet ? 2 : 1) + (b.high ? 1 : 0);
@@ -44,7 +45,7 @@ function tick(S, C) {
   if (press && S.arm === 4 && !S.ride && turn(S, C)) { S.ate = 1; S.buf = 0; }
   if (S.turned && S.turned.length) fly(S, C);
   if (S.ride) return; const cx = S.y - 1.1;
-  for (const i of C.foes) { const o = C.items[i]; if (S.got[i] || o.k !== 'juggler') continue; for (const b of balls(S, C, o, i)) { if (!b.live) continue; if (!val(S, 't' + b.key, 0)) { put(S, 't' + b.key, 1); S.ev.push(['thrown', i, { x: b.x, y: b.y, high: b.high }]); }
+  for (const i of C.foes) { const o = C.items[i]; if (S.got[i] || o.k !== 'juggler' && o.k !== 'palm') continue; for (const b of balls(S, C, o, i)) { if (!b.live) continue; if (!val(S, 't' + b.key, 0)) { put(S, 't' + b.key, 1); S.ev.push(['thrown', i, { x: b.x, y: b.y, high: b.high }]); }
     if (b.d > (S.arm === 4 ? G.late : .35)) continue; put(S, b.key, 1); if (Math.abs(cx - b.y) < 1.5) hurt(S, 'dark'); else if (S.y < b.y) addFlow(S, 1, 'skim'); } }
 }
 function finish(C) { A.finish(C); C.glass = 1; const t = C.tick; C.tick = (S, C) => { tick(S, C); t(S, C); }; return C; }
