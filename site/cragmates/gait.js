@@ -24,6 +24,8 @@ const K = {
   t: { grip: 15, duty: .6, order: 'trot', lift: 4, bob: 1.4, snap: .5, sway: 4.2, lean: .2, twist: -.08, long: .05, bite: [7, 3, .26, .08, .24, 0], fall: [5, 0, .45, 14, .2] },
   c: { grip: 15, duty: .62, order: 'trot', lift: 4, bob: 2, snap: .3, sway: 1.8, lean: .07, twist: .08, long: .08, bite: [6, 3, .14, .1, .2, 0], fall: [5.5, .1, .5, 24, .2] },
   q: { grip: 15, duty: .58, order: 'trot', lift: 4, bob: 2, snap: .34, sway: 3, lean: .13, twist: .05, long: .05, bite: [7, 3, .12, -.1, .24, 0], fall: [4.5, 0, .5, 24, .1] },
+  l: { grip: 14, duty: .58, order: 'trot', lift: 4, bob: 2, snap: .36, sway: 2, lean: .06, twist: .05, long: .06, bite: [7, 3, .1, .1, .22, 0], fall: [6.5, 0, .55, 28, .2] },
+  u: { grip: 15, duty: .66, order: 'trot', lift: 4, bob: 2.6, snap: .26, sway: 2.4, lean: .06, twist: .03, long: .05, bite: [8, 4, .1, -.12, .28, 0], fall: [4, .1, .5, 16, .1] },
   B: { grip: 19, duty: .74, order: 'wave', lift: 5, bob: 4.4, snap: .2, sway: 2, lean: .03, twist: .02, long: .08, bite: [9, 5, .06, -.1, .28, 0], fall: [1.9, .15, .3, 9, .04] },
   Z: { grip: 17, duty: .68, order: 'trot', lift: 5, bob: 2, snap: .2, sway: 3.4, lean: .075, twist: 0, long: .03, bite: [9, 5, .1, -.13, .28, .7], fall: [2.5, .1, .3, 12, .03] },
   Y: { grip: 19, duty: .7, order: 'trot', lift: 6, bob: 2.4, snap: .4, sway: 5.4, lean: .14, twist: .04, long: .04, bite: [9, 5, .08, -.12, .28, 0], fall: [1.6, 0, .4, 10, .06] },

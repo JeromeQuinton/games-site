@@ -3,7 +3,7 @@
 (function (root) {
 const S = root.Scene, C = root.Carved, STEPS = 24, TAU = Math.PI * 2, FRESH = 4, KEEP = 280, DENSE = 3, HALF = 48;
 // The usual size of each one in game.js. Pinchpaws, Nudgelings and bosses change with more than their climb, so they are always drawn part by part.
-const SIZE = { s: .95 }; for (const k of 'nhrdjmpifoxt') SIZE[k] = 1.02;
+const SIZE = { s: .95 }; for (const k of 'nhrdjmpifoxtlu') SIZE[k] = 1.02;
 let shelf = new Map(), stage = null, base = 2, fresh = 0; const was = S.critter;
 if (root.document) document.addEventListener('repaint', () => { shelf = new Map(); });
 function picture(k, n, z) {

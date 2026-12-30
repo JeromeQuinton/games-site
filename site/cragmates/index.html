@@ -99,7 +99,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 @media(min-width:520px) and (max-height:430px){#world:not([hidden]){inset:0 270px 0 0}#world:not([hidden])~#bar:not([hidden]){inset:0 0 0 auto;width:270px;border-radius:0;display:flex;flex-direction:column;overflow:auto}#world:not([hidden])~#bar #place{margin:auto 0;padding-inline:8px}#world:not([hidden])~#bar #place p{min-height:0}#world:not([hidden])~#bar #place #play{font-size:20px}#world:not([hidden])~#bar #chips{flex-wrap:wrap}#world:not([hidden])~#bar #chips button:not([hidden]){flex:1 1 40%;min-height:44px}#world:not([hidden])~#bar #tabs{flex:none;margin:0}#world:not([hidden])~#bar #tabs button{font-size:14px;letter-spacing:-.03em}#saved,#purse2{font-size:13px}}
 #place.slim>:not(#play){display:none}#place.slim #play{min-height:48px;font-size:21px}
 #chips{display:flex;gap:7px;margin-bottom:8px}#chips:not([hidden]) button:not([hidden]){flex:1;background:#ffffff24;color:var(--ink);border:3px solid transparent;padding:5px 2px 3px;font-size:16px;line-height:1.1;min-height:50px}#chips small{display:block;font-weight:600;font-size:13px;white-space:nowrap;margin-top:2px}#chips button[aria-pressed=true]{border-color:var(--gold)!important;background:#ffffff40!important}#chips .can{background:var(--mint)!important;color:#0b2b24!important}
-#chips.four{gap:5px}#chips.four button:not([hidden]){font-size:min(15px,3.85vw);letter-spacing:-.02em;padding:5px 0 3px;border-width:2px}#chips.four small{font-size:min(13px,3.35vw);letter-spacing:-.03em}#chips.both{gap:5px}#chips.both button:not([hidden]){font-size:min(15px,4.1vw);letter-spacing:-.02em;padding:4px 3px 2px;border-width:2px}#chips.both #bback{flex:0 0 58px}#chips.both b{font-weight:inherit}
+#chips.four{gap:5px}#chips.four button:not([hidden]){font-size:min(15px,3.85vw);letter-spacing:-.02em;padding:5px 0 3px;border-width:2px}#chips.four small{font-size:min(13px,3.35vw);letter-spacing:-.03em}#chips.both{gap:5px}#chips.both button:not([hidden]){font-size:min(15px,4.1vw);letter-spacing:-.02em;padding:4px 3px 2px;border-width:2px}#chips.both #bback{flex:0 0 58px}#chips.both b{font-weight:inherit}#chips.all3 #bback{flex:0 0 46px}#chips.all3 button:not([hidden]){font-size:min(14px,3.75vw);line-height:1.02;padding:2px 1px 1px}#chips.all3 small{margin-top:0}#chips.all3 b{display:flex;min-height:2.04em;align-items:center;justify-content:center}
 #tabs{display:flex;border-top:2px solid #ffffff1f;width:min(520px,100%);margin:auto}#tabs[hidden],#chips[hidden],#place[hidden]{display:none}#tabs button{flex:1;background:none;color:var(--ink);border-radius:0;min-height:48px;font-size:16px;padding:6px 2px 4px;position:relative}#tabs button[aria-current=page]{color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}#tabs .dot::after{content:'';position:absolute;top:8px;right:14%;width:10px;height:10px;border-radius:50%;background:var(--hot)}#tabs [data-tab=workshop].dot::after{top:5px;right:3px}
 #sheet{position:fixed;inset:0;touch-action:pan-y;display:grid;padding:14px;background:#10292ff7;overflow:auto}#sheet[hidden]{display:none}#sheet>div{width:min(400px,calc(100vw - 28px));margin:auto}#sheet h2{text-align:center;margin:0 0 6px;font-size:26px}#sheet p{text-align:center;margin:0 0 10px}#sheet #dares{margin:0}#done2{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 14px #10292f;width:100%;margin-top:12px;background:#3d5a59;color:#fff}
 .slip{position:fixed;inset:0;touch-action:pan-y;display:grid;padding:14px;background:#10292ff7;overflow:auto;text-align:center}.slip[hidden]{display:none}.slip>div{width:min(400px,calc(100vw - 28px));margin:auto}.slip h2{margin:0;font-size:26px}.slip h3{margin:14px 0 2px;font-size:20px;color:var(--gold)}.slip p{margin:0 0 8px;font-size:16px;line-height:1.3;text-wrap:balance}.slip button{width:100%;background:var(--gold)}.slip .last{margin-top:8px;background:#3d5a59;color:#fff}.slip textarea{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border:0;border-radius:12px;background:var(--card);color:var(--cardink);font:600 16px/1.3 inherit;font-family:inherit;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}.slip textarea::placeholder{color:#5c5846}.slip textarea[hidden]{display:none}.slip button+p:not(:empty){margin-top:8px}.slip button+textarea{margin-top:8px}
@@ -141,6 +141,7 @@ h2{font-size:22px;margin:20px 0 8px;line-height:1.1}
 #cover{position:fixed;inset:0;z-index:50;border:0;padding:0;margin:0;background:#0f86a8;border-radius:0;width:100%;height:100%;display:block;overflow:hidden;cursor:pointer}
 #cover[hidden]{display:none}#cover canvas{position:absolute;inset:0;width:100%;height:100%}
 #cover b{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 34px;border-radius:18px;font-size:24px;color:#3a1c04;background:linear-gradient(#ffe48a,#f2a92c);border:3px solid #241527;box-shadow:0 5px 0 #7a3c0a,inset 0 2px 0 #fff6c8;white-space:nowrap}
+#watch{display:block;width:100%;margin:0 0 12px;background:#10292f;color:var(--gold);border:3px solid var(--gold)}#watch[hidden]{display:none}#replay{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));text-align:center}#replay[hidden],#replay [hidden]{display:none}#replay p{margin:0;max-width:400px;font-size:17px;font-weight:700;padding:7px 14px;border-radius:12px;background:#10292fe6}#replay p:empty{display:none}#replay>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(400px,100%)}#replay button{flex:1 1 40%;min-height:52px;font-size:18px}#replay #shoot,#replay #sendit{background:var(--gold)}#replay.on button{flex:0 1 auto;min-height:44px;font-size:16px;background:#10292fc7;color:#fff}#reeling{display:block;width:min(300px,80%);height:10px;border-radius:6px;background:#10292fc7;overflow:hidden}#reeling b{display:block;height:100%;width:0;background:var(--gold)}body.again #panel,body.again #bar{visibility:hidden}
 .prize{margin:12px 0 4px}#card .prize canvas{display:block;width:232px;height:auto;margin:0 auto}#card .prize p{margin:6px 0 10px}.prize p:empty{display:none}@media(max-height:620px){#card .prize canvas{width:164px}}
 #slots h2{margin-top:14px}#card #slots p{margin:0 0 8px}#slots .row button{padding:7px 2px 5px;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}#slots canvas{width:96px;max-width:100%;height:auto}#slots i{font-style:normal;font-size:40px;line-height:1;opacity:.75}#slots small{margin:0}#slots .storing button{border:3px dashed var(--gold);background:#ffffff40}#slots>button{margin-top:8px;width:100%;background:#3d5a59;color:#fff}#slots>button:disabled{background:none;opacity:.8}
 body.treasure #dock,body.treasure #show,body.treasure #teach,body.finale #dock,body.finale #show,body.finale #teach,body.finale #send,body.finale #hint{visibility:hidden}
@@ -189,6 +190,7 @@ body.treasure #dock,body.treasure #show,body.treasure #teach,body.finale #dock,b
 <div id="panel"><div id="card">
 <h1 id="title">Cragmates Defence</h1>
 <p id="lead">Knock the critters off your tower. Turn mates to stone to steer the climb, then build on top of them.</p>
+<button id="watch" hidden></button>
 <p id="why" hidden></p>
 <div id="ranks" role="status" hidden></div>
 <ul id="found" hidden></ul>
@@ -217,22 +219,26 @@ body.treasure #dock,body.treasure #show,body.treasure #teach,body.finale #dock,b
 <p class="fine" id="small">Rough test version. Progress is saved only in this browser. Copy it with “Move my progress” to keep it safe.</p>
 </div></div>
 <div id="world" class="wait" hidden><canvas id="land" aria-hidden="true"></canvas><div id="stages" role="group" aria-label="Towers of the Craglands"></div><p id="saved"></p><button id="wide" class="whole" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><p id="purse2" class="amber"></p><p id="news" role="status" class="off"></p><button id="remind" hidden>Quick reminder</button></div>
-<div id="bar"><div id="place"><h2 id="where"></h2><p id="what"></p><div id="chips"><button id="endless">Endless<small></small></button><button id="more">Challenges<small></small></button><button id="special" hidden>Special<small></small></button><button id="build">Build<small></small></button><button id="bback" hidden>Back</button><button id="bone" hidden><b></b><small></small></button><button id="btwo" hidden><b></b><small></small></button></div><button id="rerun" hidden><span></span><small></small></button><button id="play">Play</button><button id="second">Skip the lesson</button></div>
+<div id="bar"><div id="place"><h2 id="where"></h2><p id="what"></p><div id="chips"><button id="endless">Endless<small></small></button><button id="more">Challenges<small></small></button><button id="special" hidden>Special<small></small></button><button id="build">Build<small></small></button><button id="bback" hidden>Back</button><button id="bone" hidden><b></b><small></small></button><button id="btwo" hidden><b></b><small></small></button><button id="bthree" hidden><b></b><small></small></button></div><button id="rerun" hidden><span></span><small></small></button><button id="play">Play</button><button id="second">Skip the lesson</button></div>
 <nav id="tabs" aria-label="Menu"><button data-tab="map">Map</button><button data-tab="team">Team</button><button data-tab="workshop">Workshop</button><button data-tab="book">Book</button></nav></div>
 <div id="story" role="dialog" aria-modal="true" aria-labelledby="storyname" hidden><div><canvas aria-hidden="true"></canvas><h2 id="storyname"></h2><p></p><span class="pair"><button id="hear" aria-label="Hear it again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.7 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="onward">Carry on</button></span></div></div>
 <div id="sheet" role="dialog" aria-modal="true" hidden><div><h2 id="sheetname"></h2><div id="dares" role="group" aria-label="Challenges"></div><div id="plots"></div><div id="decor" hidden></div><div id="recall" hidden></div><button id="done2">Done</button></div></div>
 <div id="carry" class="slip" role="dialog" aria-modal="true" aria-label="Move my progress" hidden><div><h2>Move my progress</h2><h3>From here</h3><p>Copy it, then send it to yourself in any message.</p><button id="give">Copy my progress</button><textarea id="given" rows="2" readonly aria-label="Your progress" hidden></textarea><p id="gave" role="status"></p><h3>To here</h3><p>Open the game on the other phone or browser and copy it there. Then put it in this box.</p><textarea id="taken" rows="2" aria-label="Progress from the other phone" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button id="take">Bring it in</button><p id="took" role="status">The better of each is kept, so nothing here is lost. A run you left partway stays where it is.</p><button id="done3" class="last">Done</button></div></div>
 <div id="dared" class="slip" role="dialog" aria-modal="true" aria-label="Send my score" hidden><div><h2>Send my score</h2><p>A friend can play the same run, with your score to beat.</p><textarea id="mine" rows="4" readonly aria-label="Your message, with the code"></textarea><button id="copy">Copy it</button><p id="sent" role="status"></p><button id="done4" class="last">Done</button></div></div>
 <div id="friend" class="slip" role="dialog" aria-modal="true" aria-label="Beat a friend’s score" hidden><div><h2>Beat a friend’s score</h2><p>Put the code they sent you in this box. The whole message is fine too.</p><textarea id="theirs" rows="4" aria-label="Your friend’s code" placeholder="Paste it here" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea><button id="read">Read the code</button><p id="reads" role="status"></p><button id="done5" class="last">Back</button></div></div>
+<div id="replay" role="dialog" aria-modal="true" aria-label="Slow-motion replay" hidden><p role="status"></p><i id="reeling" hidden><b></b></i><div><button id="rewatch">Watch again</button><button id="shoot">Make a video</button><button id="sendit">Send it</button><button id="unwatch">Done</button></div></div>
 <button id="cover" aria-label="Cragmates Defence. Tap to play"><canvas></canvas><canvas></canvas><b>Tap to play</b></button>
 <script src="battles.js"></script>
 <script src="encores.js"></script>
+<script src="thirds.js"></script>
 <script src="tricks.js"></script>
 <script src="wreck.js"></script>
 <script src="hollow.js"></script>
+<script src="siege.js"></script>
 <script src="ranks.js"></script>
 <script src="gear.js"></script>
 <script src="climb.js"></script>
+<script src="shelves.js"></script>
 <script src="treasure.js"></script>
 <script src="finale.js"></script>
 <script src="longer.js"></script>
@@ -255,6 +261,7 @@ body.treasure #dock,body.treasure #show,body.treasure #teach,body.finale #dock,b
 <script src="pinch.js"></script>
 <script src="nudgeling.js"></script>
 <script src="shoves.js"></script>
+<script src="siegelook.js"></script>
 <script src="valley.js"></script>
 <script src="grand.js"></script>
 <script src="sky.js"></script>
@@ -302,7 +309,10 @@ body.treasure #dock,body.treasure #show,body.treasure #teach,body.finale #dock,b
 <script src="ascent.js"></script>
 <script src="treasure-page.js"></script>
 <script src="finale-sound.js"></script>
+<script src="shelves-sound.js"></script>
 <script src="finale-page.js"></script>
+<script src="shelves-page.js"></script><script src="replay.js"></script>
+<script src="movie.js"></script>
 <script src="game.js"></script>
 <script src="screen.js"></script>
 </body>
