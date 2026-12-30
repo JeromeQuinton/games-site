@@ -523,7 +523,7 @@ function night(Music, run, F, dt) {
 //     matter: { [kind of loot or look of furniture]: 'china', 'wood', 'metal', 'cloth', 'cake', 'stone', 'glass' or 'paper' }, furniture: [the same for its six ordinary pieces],
 //     follow(Music, run, mode, thief, dt): every frame of play, for what has no event; may return how near trouble is, 0 to 1 }
 function join(F) {
-  const B = F({ ...root.Band, Band: root.Band, Voices, N, FX, ROOMS, SOLE, GLINT, made, turn, turns, buf, many, line, tuned, sole, foot, hurt, loop, breeze, say, num, plug: id => root.Core && root.Core.plug ? root.Core.plug(id) : {}, near: v => clamp((190 - v) / 165, 0, 1) }), p = B.id; if (!p || OWN[p]) return; OWN[p] = B; joined.push(F.toString());
+  const B = F({ ...root.Band, Band: root.Band, Voices, N, FX, ROOMS, SOLE, GLINT, made, matter, turn, turns, buf, many, line, tuned, sole, foot, hurt, loop, breeze, say, num, plug: id => root.Core && root.Core.plug ? root.Core.plug(id) : {}, near: v => clamp((190 - v) / 165, 0, 1) }), p = B.id; if (!p || OWN[p]) return; OWN[p] = B; joined.push(F.toString());
   Object.assign(N, B.noises); Object.assign(SOLE, B.soles); Object.assign(FX, B.fx); Object.assign(SNORE, B.snore); Object.assign(MATTER, B.matter); if (B.furniture) FURNITURE[p] = B.furniture; if (B.room) ROOMS[p] = B.room; FLOOR[p] = B.floor || FLOOR.hotel; DOG[p] = B.dog || DOG.hotel; HERE[p] = B.early && B.early.length ? B.early : ['deskbell']; for (const s of B.spoken || []) SPOKEN.add(s);
   if (Voices.join) { Voices.join(p, B.voices); for (const o of Voices.OWNERS[p] || []) { SHOUT[o] = 1; owned.add(o); } } if (root.Music && root.Music.join) root.Music.join(B);
 }

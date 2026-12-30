@@ -360,7 +360,7 @@ button.jnew{text-align:left}
 <script>
   // The title picture is shown as soon as its own file and its lettering are here. A gold line fills while the other files come; the buttons follow when the game can answer them.
   (() => {
-    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 130; let n = 0;
+    const front = document.getElementById('front'), art = document.getElementById('pic'), line = document.getElementById('soon'), ALL = 131; let n = 0;
     try { if (!window.Deco || (JSON.parse(localStorage.getItem('omf:1')) || {}).run) return; } catch { return; }
     const show = () => { if (window.game || !front.classList.contains('wait')) return; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (!w || !h) return; art.width = w; art.height = h; Deco.title.font = 1; Deco.title(art.getContext('2d'), w, h, performance.now() / 1000, matchMedia('(prefers-reduced-motion: reduce)').matches); front.classList.add('early'); };
     const ask = () => document.fonts.load('60px Limelight').then(f => { if (f.length) show(); else if (!window.game) setTimeout(ask, 60); }).catch(() => {}); if (document.fonts) ask();
@@ -477,6 +477,7 @@ button.jnew{text-align:left}
 <script src="auction-art.js"></script>
 <script src="auction-bidders.js"></script>
 <script src="sound-auction.js"></script>
+<script src="sound-grand.js"></script>
 <script src="auction-words.js"></script>
 <script>
   // The auction needs its rules, both files of pictures and its words. Without any of them that museum floor is an ordinary one on this visit.
