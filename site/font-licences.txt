@@ -73,6 +73,8 @@ copyright statement(s).
 Copyright Holder. This restriction only applies to the primary font name as
 Copyright Holder(s) and the Author(s) or with their explicit written
 COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+== unbounded (and the outlines in the company logo, with Michroma)
+Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

@@ -5,7 +5,7 @@ key=${1:?key}; from=$(cd "${2:?folder}" && pwd); note=${3:?what changed}; cd "$(
 [ -z "$(git status --porcelain)" ] || { echo "STOPPED: this clone has unsaved changes"; exit 1; }
 git pull --rebase origin main
 node tools/build.mjs "$key" "$from" site
-node tools/check.js "$(node -p "require('./tools/games.json')['$key'].slug")"
+node tools/check.js home "$(node -p "require('./tools/games.json')['$key'].slug")"
 git add -A
 if git diff --cached --quiet; then echo "Nothing changed, nothing to publish"; exit 0; fi
 git commit -q -m "$key: $note"
