@@ -5,6 +5,8 @@
 'use strict';
 const C = root.Content, { hypot, sin, cos, atan2, min, max, abs, PI } = Math;
 const SITES = { millrace: ['buckets', 26.5, 19.4], nettlecombe: ['seesaw', 49, 20.4], 'bell-barge': ['bell', 44.5, 20.6], 'high-street': ['awning', 29.5, 20.7] };
+// Ground dug later may have more of the same (the late boats, one deck bell each).
+const MORE = { 'bell-barge': [[32.5, 59.5], [50.5, 55.5], [66.5, 59.5]] };
 const NAMES = { buckets: 'Mill buckets', seesaw: 'School seesaw', bell: 'Deck bell', awning: 'Market awning' };
 // how long each part takes: going off, doing its work, getting ready again
 const TIMES = { buckets: { go: .35, down: .7, back: 7 }, seesaw: { go: .12, down: .9, back: 1.2 }, bell: { go: 9, ring: 3.5, back: 4 }, awning: { go: .7, down: 2.6, back: 8 } };
@@ -16,6 +18,7 @@ function along(W, K, x, y, dir, far, dry) { let d = 0; while (d < far && !(dry ?
 function begin(W) {
   const s = SITES[W.id]; if (!s || W.area !== C.areas[W.id] || W.opts.plain) return; const [look, x, y] = s; if (root.World.solid(W, x, y)) return;
   const t = { kind: 'handy', look, name: NAMES[look], x, y, r: look === 'bell' ? .42 : .3, solid: true, hit: 0, t: 0, m: {}, key: 'handy', state: 'ready', X: x, Y: y, p: 0, dir: 0, uses: 0, roll: 0 }; W.handy = [t]; W.things.push(t);
+  for (const [a, b] of MORE[W.id] || []) if (!root.World.solid(W, a, b)) { const u = { ...t, x: a, y: b, X: a, Y: b, n: W.handy.length }; W.handy.push(u); W.things.push(u); }
   if (look === 'seesaw') { t.ends = [{ x: x - 1.5, y }, { x: x + 1.5, y }]; t.high = 1; W.things.push(t.pad = { kind: 'handy', look: 'seesaw-end', of: t, x: x + 1.5, y, r: .3, solid: false, hit: 0, t: 0, m: {}, key: 'handy-end' }); }
 }
 // What Strike takes: one of these when you stand at it, facing it, and nobody is nearer than it is. The outline on the ground shows only then, so what is drawn is always what will happen.
@@ -70,7 +73,7 @@ const DO = {
   bell(W, K, t, dt) { // when the ringing is over it rolls home, touching nobody, so it can't be lost among the reeds
     if (t.state === 'back') { const d = hypot(t.X - t.x, t.Y - t.y), v = min(d, 2.4 * dt); t.solid = d < .05 && !W.units.some(u => u.side === 'hero' && K.dist(u, t) < .5); if (d > .001) { t.x += (t.X - t.x) / d * v; t.y += (t.Y - t.y) / d * v; t.roll -= v / .22; } return; }
     if (t.state === 'go') { const v = min(ROLL.v, 2 + t.left * 4) * dt; t.x += cos(t.dir) * v; t.y += sin(t.dir) * v; t.left -= v; t.roll += v / .22; for (const u of W.foes) if (!t.bowled.has(u) && !u.dead && K.dist(u, t) < u.r + .5) { t.bowled.add(u); pain(W, K, t, u, worth(W, K, t) * 1.6); if (!u.dead) { K.shove(W, u, t.dir + (((u.y - t.y) * cos(t.dir) - (u.x - t.x) * sin(t.dir)) > 0 ? .9 : -.9), 7, who(W, K, t)); K.stun(W, u, .4); } }
-      if (t.left <= .05) { set(t, 'ring'); t.solid = true; t.id = 'deck-bell'; t.peal = 0; W.zones.push({ kind: 'peal', id: t.id, side: 'bait', x: t.x, y: t.y, r: .4, t: TIMES.bell.ring }); } return; }
+      if (t.left <= .05) { set(t, 'ring'); t.solid = true; t.id = 'deck-bell' + (t.n || ''); t.peal = 0; W.zones.push({ kind: 'peal', id: t.id, side: 'bait', x: t.x, y: t.y, r: .4, t: TIMES.bell.ring }); } return; }
     if (t.state === 'ring') { if ((t.peal -= dt) <= 0) { t.peal = .7; K.say(W, 'handyring', { x: t.x, y: t.y }); for (const f of W.foes) if (!f.dead && !f.guardian && !(f.st.sleep > 1e6 && K.dist(f, t) > 5) && K.dist(f, t) < ROLL.hear) { K.wake(W, f); f.after = t.id; f.afterT = max(f.afterT || 0, .9); if (f.plan && !f.plan.done && f.plan.t < .15) f.plan = null; } } }
   },
   awning(W, K, t) {

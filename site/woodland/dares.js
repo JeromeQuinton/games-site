@@ -16,7 +16,7 @@ Content.dares = [
   { id: 'pepper3', hero: 'purl', name: 'All the best sneezes', text: 'Sneeze 3 different kinds of sneeze.', say: 'There’s a fourth. Purl won’t discuss it.' },
   { id: 'clank2', hero: 'brass', name: 'A clanker for company', text: 'Build 3 clankers with Brass.', say: 'They’ve already started a union.' },
   { id: 'overkill', hero: 'brass', name: 'Mind the furniture', text: 'Send 6 foes flying into things.', say: 'The things are fine. Brass checked.' },
-  { id: 'read4', hero: 'nim', name: 'Taking the register', text: 'Read out 4 foes at once with Nim.', say: 'All present. All regretting it.' },
+  { id: 'read4', hero: 'nim', name: 'Taking the register', text: 'Hold Strike with Nim to hit 4 noted foes at once.', say: 'All present. All regretting it.' },
   { id: 'hush', hero: 'nim', name: 'No talking', text: 'Stop 4 attacks before they land.', say: 'Thank you. That’s much better.' },
   { id: 'untouched', hero: null, name: 'Not a crumb on you', text: 'Clear a whole group without being hit.', say: 'Not a scratch. Not even a crease.' },
   { id: 'ontime8', hero: null, name: 'Keeping time', text: 'Land 8 strikes in a row, right on time.', say: 'Somebody’s foot was tapping. It was yours.' },

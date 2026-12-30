@@ -42,7 +42,7 @@ for (const [hero, knack, name, text] of [
   ['brass', 'sigParts', 'Loose Screws', 'Parts come loose faster.'],
   ['brass', 'sigClank', 'Two of Them', 'Two clankers can stand at once.'],
   ['nim', 'sigNotes', 'Permanent Ink', 'Notes last until somebody reads them.'],
-  ['nim', 'sigCopy', 'Carbon Copy', 'A beaten foe’s notes go to the nearest one.']])
+  ['nim', 'sigCopy', 'Carbon Copy', 'Nim’s notes on a beaten foe go to the nearest one.']])
   list.push({ id: 'sig-' + knack.slice(3).toLowerCase(), kind: 'sign', hero, knack, name, text, max: 1 });
 all('p-spark', 'Static', 'Every fourth hit jumps to more foes.', { knack: 'sparkHit' });
 all('p-burn', 'Embers', 'Your hits set foes alight.', { knack: 'burnHit' });
