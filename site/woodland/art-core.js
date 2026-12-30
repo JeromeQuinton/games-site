@@ -1,4 +1,4 @@
-// Moss & Ember drawing kit. Everything is drawn from shapes; there are no image files.
+// Nettlegrow drawing kit. Everything is drawn from shapes; there are no image files.
 (function (root) {
 'use strict';
 const TAU = Math.PI * 2, INK = '#142e30', DEEP = '#0b1c22', LINEN = '#fff3d7', EMBER = '#ffbc62', MOSS = '#a8d29d', WATER = '#9fd6dd', DANGER = '#ff9183';

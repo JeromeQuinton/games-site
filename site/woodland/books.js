@@ -13,6 +13,19 @@ const LIST = [
     { pages: [15, 16], before: 'nettlecombe' },
     { pages: [17, 18], after: 'nettlecombe', late: true, retells: 'guest-book' }
   ] },
+  { id: 'ferry', title: 'The Ferry Queue', parts: [
+    { pages: [1, 2], before: 'ferry-queue', files: ['book-ferry.js'] },
+    { pages: [3, 4], after: 'ferry-queue' },
+    { pages: [5, 9], after: 'eel-locks' },
+    { pages: [10, 14], after: 'bell-barge' }
+  ] },
+  { id: 'engine', title: 'The Orchard Engine', parts: [
+    { pages: [1, 2], before: 'ash-nursery', files: ['book-engine.js'] },
+    { pages: [3, 6], after: 'ash-nursery' },
+    { pages: [7, 9], after: 'glass-kiln' },
+    { pages: [10, 11], before: 'glass-moor' },
+    { pages: [12, 15], after: 'glass-moor' }
+  ] },
   { id: 'table', title: 'The Hundred-Year Table', parts: [
     { pages: [1, 2], before: 'root-archive', files: ['book-table.js'] },
     { pages: [3, 4], after: 'root-archive' },
@@ -23,7 +36,7 @@ const LIST = [
   ] }
 ];
 // Filled in by add-book-voice.js, never by hand: the recording for each page, or nothing where there is none yet.
-const VOICE = {"walk":["book-walk-1-8f8b5f.mp3","book-walk-2-658a53.mp3","book-walk-3-72c123.mp3","book-walk-4-59888f.mp3","book-walk-5-b87920.mp3","book-walk-6-85d4c2.mp3","book-walk-7-4200ec.mp3","book-walk-8-0b3baf.mp3","book-walk-9-c81558.mp3","book-walk-10-115504.mp3","book-walk-11-dc1e31.mp3","book-walk-12-c11c20.mp3","book-walk-13-ce3ee6.mp3","book-walk-14-139c84.mp3","book-walk-15-7baa34.mp3","book-walk-16-8c6726.mp3","book-walk-17-b5165c.mp3","book-walk-18-40f1e0.mp3"],"table":["book-table-1-445efd.mp3","book-table-2-5df033.mp3","book-table-3-11fa0c.mp3","book-table-4-bbaa46.mp3","book-table-5-1f8616.mp3","book-table-6-fadc33.mp3","book-table-7-258685.mp3","book-table-8-8fddd7.mp3","book-table-9-aea3bb.mp3","book-table-10-22757e.mp3","book-table-11-2306f0.mp3","book-table-12-7179ad.mp3","book-table-13-7b80f0.mp3","book-table-14-a7a606.mp3","book-table-15-a14612.mp3","book-table-16-a7ee4d.mp3","book-table-17-1a12da.mp3","book-table-18-509003.mp3","book-table-19-4b04e6.mp3"]};
+const VOICE = {"walk":["book-walk-1-8f8b5f.mp3","book-walk-2-658a53.mp3","book-walk-3-72c123.mp3","book-walk-4-59888f.mp3","book-walk-5-b87920.mp3","book-walk-6-85d4c2.mp3","book-walk-7-4200ec.mp3","book-walk-8-0b3baf.mp3","book-walk-9-c81558.mp3","book-walk-10-115504.mp3","book-walk-11-dc1e31.mp3","book-walk-12-c11c20.mp3","book-walk-13-ce3ee6.mp3","book-walk-14-139c84.mp3","book-walk-15-7baa34.mp3","book-walk-16-8c6726.mp3","book-walk-17-b5165c.mp3","book-walk-18-40f1e0.mp3"],"table":["book-table-1-445efd.mp3","book-table-2-5df033.mp3","book-table-3-11fa0c.mp3","book-table-4-bbaa46.mp3","book-table-5-1f8616.mp3","book-table-6-fadc33.mp3","book-table-7-258685.mp3","book-table-8-8fddd7.mp3","book-table-9-aea3bb.mp3","book-table-10-22757e.mp3","book-table-11-2306f0.mp3","book-table-12-7179ad.mp3","book-table-13-7b80f0.mp3","book-table-14-a7a606.mp3","book-table-15-a14612.mp3","book-table-16-a7ee4d.mp3","book-table-17-1a12da.mp3","book-table-18-509003.mp3","book-table-19-4b04e6.mp3"],"ferry":["book-ferry-1-b209f6.mp3","book-ferry-2-f1e151.mp3","book-ferry-3-a0f106.mp3","book-ferry-4-a8bab2.mp3","book-ferry-5-bdcb53.mp3","book-ferry-6-7044aa.mp3","book-ferry-7-3ce4b4.mp3","book-ferry-8-fe2512.mp3","book-ferry-9-bd2e9f.mp3","book-ferry-10-70cbf1.mp3","book-ferry-11-4e08e1.mp3","book-ferry-12-1b0615.mp3","book-ferry-13-246601.mp3","book-ferry-14-e036b2.mp3"],"engine":["book-engine-1-f77179.mp3","book-engine-2-fc7423.mp3","book-engine-3-eb7408.mp3","book-engine-4-3f812b.mp3","book-engine-5-b7794b.mp3","book-engine-6-3d4b3d.mp3","book-engine-7-33ef10.mp3","book-engine-8-c36c68.mp3","book-engine-9-cd4a97.mp3","book-engine-10-ccfda9.mp3","book-engine-11-5e653b.mp3","book-engine-12-ca7da1.mp3","book-engine-13-1b7f3e.mp3","book-engine-14-89fb95.mp3","book-engine-15-953d61.mp3"]};
 const PLAYER = ['book-player.js'], CSS = 'book.css', PATIENCE = 8000, D = root.document;
 const mark = (b, p) => `book-${b.id}-${p.pages[0]}`, all = () => Books.LIST.flatMap(b => b.parts.map(p => ({ book: b, part: p, mark: mark(b, p) })));
 const seen = (save, m) => !!(save.seen || {})[m], done = (save, q) => !!(save.flags || {})['quest-' + q];

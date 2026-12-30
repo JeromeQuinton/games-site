@@ -1,7 +1,7 @@
 // The registry every content file adds to. Works in the browser and in Node.
 (function (root) {
   const C = root.Content = { foes: {}, battles: {}, areas: {}, perks: {}, scenes: {}, quests: {}, memories: {}, items: {}, projects: {}, chapters: {}, pages: {}, problems: [] };
-  C.title = { name: 'Moss & Ember', line: 'A warm light in a wandering wood' }; // the only place the game's name is written, besides <title>
+  C.title = { name: 'Nettlegrow', line: 'A warm light in a wandering wood' }; // the only place the game's name is written, besides <title>
   const add = (shelf, need) => d => {
     for (const k of ['id', ...need]) if (d[k] === undefined) C.problems.push(`${shelf} ${d.id || '?'}: missing ${k}`);
     if (C[shelf][d.id]) C.problems.push(`${shelf} ${d.id}: declared twice`);

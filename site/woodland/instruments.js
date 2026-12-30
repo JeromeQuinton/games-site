@@ -1,4 +1,4 @@
-// Moss & Ember: every note and noise is made here in code. Instruments and effects are rendered once into short
+// Nettlegrow: every note and noise is made here in code. Instruments and effects are rendered once into short
 // recordings, a few at a time, then played back, which keeps a phone's processor free during battles.
 // The idea behind the music: the tune always stops one note short. The missing note is the Hearthstone's chime.
 (function (root) {
