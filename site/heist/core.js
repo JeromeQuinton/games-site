@@ -716,7 +716,7 @@
   const onTile = (F, p) => F.tiles.some(t => p.x > t.x && p.x < t.x + t.w && p.y > t.y && p.y < t.y + t.h);
 
   // Tougher heists and better gadgets (heat.js) fill these in. Without that file nothing here changes anything.
-  const HOOK = { better: () => false, fitted: () => false, tiptoe: () => false, alt: () => false, secs: () => 1 };
+  const HOOK = { better: () => false, fitted: () => false, tiptoe: () => false, wise: () => false, alt: () => false, secs: () => 1 };
   const weight = load => Math.max(0, load.reduce((s, i) => s + i.w, 0)), value = load => load.reduce((s, i) => s + i.v, 0);
   const pace = (load, extra = 0, slow = T.slow) => Math.max(T.minSpeed, 1 / (1 + slow * (weight(load) + extra)));
   const loud = (load, extra = 0) => Math.min(T.noiseCap, T.noise + T.noisePer * (weight(load) + extra));
@@ -1033,7 +1033,7 @@
   }
   function guard(run, g, dt, ev) {
     if (plug(run.loc).guard && plug(run.loc).guard(run, g, dt, ev)) return;
-    const F = run.floor, gone = doing(run, 'fade'), look = !gone && run.grace <= 0 && sees(F, g, run), fooled = gone || g.duped > 0 || (hid(run) && !g.dog && (g.mode !== 'chase' || g.lost > 0.05)), seen = look && !fooled, d = dist(g, run), brisk = [1, 1.15, 1.3][F.alarm ? 2 : F.stage];
+    const F = run.floor, gone = doing(run, 'fade'), look = !gone && run.grace <= 0 && sees(F, g, run), fooled = gone || g.duped > 0 || (hid(run) && !g.dog && !HOOK.wise(run, g) && (g.mode !== 'chase' || g.lost > 0.05)), seen = look && !fooled, d = dist(g, run), brisk = [1, 1.15, 1.3][F.alarm ? 2 : F.stage];
     if (g.duped > 0) g.duped = Math.max(0.001, g.duped - dt) === 0.001 ? -1 : g.duped - dt;
     if (g.jewels && (g.dizzy > 0 || g.picked)) spill(run, g, ev);
     if (g.dizzy > 0) g.peer = 0; if (dizzy(g, dt) || sip(F, g, dt) || (g.odd && oddGuard(run, g, dt, ev))) return;
@@ -1069,7 +1069,7 @@
   function nab(run, ev, by) {
     if (by.hand || by.soft) { knock(run, ev, 'heckled', by); run.grace = Math.max(run.grace, 1.1); return; } // stage hands only want the props back
     if (HOOK.nab && HOOK.nab(run, ev, by)) return;
-    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = by.how ? by.how : run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' && by.why && by.why !== 'decoy' ? by.why === 'light' ? 'Caught in the spotlight' : by.why === 'camera' ? 'Caught on camera' : by.why === 'clue' ? 'Found by the detective' : by.why === 'mate' ? 'Met a guard coming to help' : 'Far too noisy' : 'Walked into a guard'; return; }
+    if (!has(run, 'smoke') || run.smoked) { run.over = 'caught'; run.how = by.how ? by.how : run.floor.lift ? LIFT.ends[run.floor.lift] : by.thing ? `Woke ${NAMED[by.id][0].toLowerCase()}${NAMED[by.id].slice(1)}` : by.dog ? 'Heard by a dog' : by.type === 'sleuth' ? 'Found by the detective' : by.mode === 'chase' ? 'Outrun by a guard' : by.mode === 'look' && by.why && by.why !== 'decoy' ? by.why === 'light' ? 'Caught in the spotlight' : by.why === 'camera' ? 'Caught on camera' : by.why === 'mate' ? 'Met a guard coming to help' : 'Far too noisy' : 'Walked into a guard'; return; }
     const F = run.floor, p = { x: run.x, y: run.y }, best = run.load.filter(l => l.kind !== 'coins').sort((a, b) => b.v - a.v)[0], near = [...F.guards, F.owner, ...F.mob].filter(o => o && o.mode !== 'sleep');
     run.smoked = true; run.grace = 1.5; run.framed = null; run.hold = 0; for (const o of near) if (dist(o, p) < 110) { o.dizzy = 2.5; o.tough = 5; }
     // You reappear a short way back. Your best item stays where you vanished, and you can go back for it.

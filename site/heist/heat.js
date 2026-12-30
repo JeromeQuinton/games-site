@@ -6,9 +6,9 @@
   // What each level does to a floor. keen: how long a guard needs to be sure of you. ears: how far your steps carry. worth: what loot is worth. at: what a building does differently.
   const LEVELS = [null,
     { name: 'Normal watch', line: 'The building as you know it.' },
-    { name: 'Double watch', line: 'Guards look out for each other. Knock one down and another comes to check.', see: 1.12, run: 1.04, walk: 1.1, keen: 0.9, ears: 1.1, worth: 1.35, at: { hotel: { worth: 1.5 }, museum: { worth: 1.5 }, ship: { see: 1.25 } } },
-    { name: 'The detective', line: 'A detective walks to wherever you last stole something.', see: 1.12, run: 1.04, walk: 1.1, keen: 0.9, ears: 1.1, worth: 1.95, sleuth: true, at: { ship: { see: 1.25, worth: 1.8 } } }
-  ], OPEN = 5, TOP = LEVELS.length - 1, TUNED = ['hotel', 'museum', 'factory', 'ship']; // only these buildings offer level 2 and 3
+    { name: 'Double watch', line: 'Guards look out for each other. Knock one down and another comes to check.', see: 1.12, run: 1.04, walk: 1.1, keen: 0.9, ears: 1.1, worth: 1.35, at: { hotel: { worth: 1.6 }, museum: { worth: 1.7 }, ship: { see: 1.25 }, theatre: { worth: 1.75 }, palace: { worth: 1.5 }, library: { see: 1.04, keen: 0.96, ears: 1.04, walk: 1.05, worth: 1.6 }, studio: { see: 1.22, worth: 1.3 } } },
+    { name: 'The detective', line: 'A detective walks to wherever you last stole something.', see: 1.12, run: 1.04, walk: 1.1, keen: 0.9, ears: 1.1, worth: 1.95, sleuth: true, at: { ship: { see: 1.25, worth: 1.8 }, theatre: { worth: 2.3 }, wedding: { line: 'A detective walks to wherever you last stole something, and has read the guest list.' }, library: { see: 1, keen: 1, ears: 1, walk: 1, run: 1, worth: 2.4 }, studio: { see: 1.22, worth: 1.7 } } }
+  ], OPEN = 5, TOP = LEVELS.length - 1, TUNED = ['hotel', 'museum', 'factory', 'ship', 'theatre', 'palace', 'wedding', 'library', 'studio']; // only these buildings offer level 2 and 3
   // Improving a gadget, and the two specials to choose from. Both can be owned; one is fitted.
   const GEAR = {
     gloves: { price: 3000, better: 'Reach a quarter further.', picks: [{ name: 'Light fingers', text: 'Pick a guard’s pocket from the side as well as from behind.' }, { name: 'Armful', text: 'Grab one thing and everything close to it comes too. It’s noisy.' }] },
@@ -85,7 +85,9 @@
     // The detective gets a moment to notice, then walks to the last place something went. The spot is marked on the floor, so you always know where they are going.
     const c = F.clue; if (c && c.on) { const s = F.guards.find(g => g.type === 'sleuth'); if (!s) c.on = false; else if (c.wait > 0) c.wait -= dt; else if (!c.sent) { if (s.dizzy <= 0 && s.mode !== 'chase') { c.sent = true; const by = { x: c.x, y: c.y }; C.push(F, by, C.R); /* beside the furniture it stood on, not in it */ hear(F, s, by, ev, 'clue'); s.wait = T.search; s.busy = -T.far; if (!c.told) ev.push({ type: 'clue', g: s, x: c.x, y: c.y }); c.told = true; } } else if (s.mode === 'look' && s.why === 'clue' && s.dizzy > 0) c.sent = false; else if (s.mode === 'patrol' || s.mode === 'look' && s.why !== 'clue') c.on = false; }
   }
-  Object.assign(C.HOOK, { floor, late, nab, after, better, fitted, alt, secs, tiptoe: (run, m) => m <= T.tiptoe && fitted(run, 'slippers', 1) });
+  // A wedding guest's disguise fools everyone but the detective, who has seen the guest list. Every other way of hiding still works on them.
+  const wise = (run, g) => g.type === 'sleuth' && !!(run.floor.guest && run.floor.guest.on) && !(run.posed || run.crowd || run.wrapped > 0 || run.framed);
+  Object.assign(C.HOOK, { floor, late, nab, after, better, fitted, alt, secs, tiptoe: (run, m) => m <= T.tiptoe && fitted(run, 'slippers', 1), wise });
 
   // ---- the save. gear: which gadgets are improved, which specials are owned and which one is fitted. sec: how far each building's security has been opened, and the level chosen.
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo ? Math.min(v, hi) : lo;

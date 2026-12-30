@@ -831,7 +831,7 @@
     else { const turns = first || up && cover <= 0.5; took = !!(turns && left && !took); if (turns ? took : !['play', 'out', 'fall'].includes(mode)) left = Deco.ahead(first || cover > 0.5 ? 10 : 5); }
   };
   function frame(now) {
-    if (Tales.open) { last = now; requestAnimationFrame(frame); return; }
+    if (Tales.open || Prelude.busy) { last = now; requestAnimationFrame(frame); return; } // hidden behind a story
     const gap = now - last, dt = Math.min(0.1, (now - last) / 1000 || 0), t = now / 1000; last = now;
     if (mode === 'play' && was === 'play') stir(gap); if (mode === 'play' && was === 'play' && beat.add(gap)) { save.pace = beat.read(); if (save.lite === null && save.pace[0] < 42) slowed = true; } was = mode; if (slowed && mode === 'stairs') { slowed = false; if (save.lite === null) save.lite = true; beat.clear(); save.pace = null; keep(); size(); } // a slow phone gets the lighter drawing, between floors
     { const c = mode === 'stairs' && !calm.matches && $('liftArt'); if (c && now - rode > 32) { rode = now; const q = c.getContext('2d'); q.clearRect(0, 0, 276, 324); Lift.cage(q, 276, 324, t); } }
@@ -864,10 +864,13 @@
   }
   // The title picture.
   const art = $('pic'), front = on => { $('front').hidden = !on; };
-  $('go').onclick = () => { goFull(); front(false); fresh && !save.seen.includes('cold') ? (coldOpen(), save.runs && Aloud.say('SH25')) : ($('start').click(), Aloud.say('SH25')); }; $('pick').onclick = () => { front(false); street(); Aloud.say('SH25'); }; $('den').onclick = () => { front(false); hideout(); Aloud.say('SH25'); };
+  // A newcomer's first Break in: the opening scene, over the title, and then straight into the chase it ends on. Once only; the shelf in the journal has it afterwards.
+  const unseen = () => fresh && !save.runs && !save.seen.includes('cold') && !save.aloud.heard.includes('SH01');
+  const intro = () => { wake(); Prelude.play({ sound: save.sound, voice: save.aloud.voice, where: () => [(view.x + run.x * view.s) / view.d, (view.y + run.y * view.s) / view.d] }, whole => { if (whole !== null) { save.aloud.heard.push('SH01'); keep(); } front(false); coldOpen(); }); };
+  $('go').onclick = () => { if (Prelude.on) return; goFull(); if (unseen()) return intro(); front(false); fresh && !save.seen.includes('cold') ? (coldOpen(), save.runs && Aloud.say('SH25')) : ($('start').click(), Aloud.say('SH25')); }; $('pick').onclick = () => { front(false); street(); Aloud.say('SH25'); }; $('den').onclick = () => { front(false); hideout(); Aloud.say('SH25'); };
   Promise.all(['60px Limelight', '900 20px Alegreya'].map(f => document.fonts.load(f))).then(() => { Deco.title.font = Street.scene.font = 1; for (const k in tiles) Street.tile(tiles[k], k); }).catch(() => {}); let drew = 0, lettered = false; const part = () => { lettered = true; }; Promise.all(['60px Limelight', '900 20px Alegreya'].map(f => document.fonts.load(f))).then(part, part); setTimeout(part, 900);
-  const show1 = now => { if (!$('front').hidden && !took && !Tales.open && now - drew > 32) { drew = now; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (w && h) { if (art.width !== w || art.height !== h) { art.width = w; art.height = h; } { const k = art.getContext('2d'); Deco.title(k, w, h, now / 1000, calm.matches); if (window.Opening) Opening.title(k, now / 1000, calm.matches); if (lettered || now > 4000) $('front').classList.remove('wait'); } } } requestAnimationFrame(show1); };
-  Aloud.soon(fresh && !save.runs ? ['SH01'] : ['SH25']); $('coldName').hidden = true; dailyButton($('daily2')); front(!old.run);
+  const show1 = now => { if (!$('front').hidden && !took && !Tales.open && !Prelude.on && now - drew > 32) { drew = now; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(art.clientWidth * d), h = Math.round(art.clientHeight * d); if (w && h) { if (art.width !== w || art.height !== h) { art.width = w; art.height = h; } { const k = art.getContext('2d'); Deco.title(k, w, h, now / 1000, calm.matches); if (window.Opening) Opening.title(k, now / 1000, calm.matches); if (lettered || now > 4000) $('front').classList.remove('wait'); } } } requestAnimationFrame(show1); };
+  if (unseen()) setTimeout(() => { if (save.sound && save.aloud.voice && !Prelude.on) Prelude.ready(); }, 1500); else Aloud.soon(fresh && !save.runs ? ['SH01'] : ['SH25']); $('coldName').hidden = true; dailyButton($('daily2')); front(!old.run);
   requestAnimationFrame(frame); requestAnimationFrame(show1); // in this order, so the title picture knows whether a piece was painted
   window.game = { save, get run() { return run; }, get mode() { return mode; }, hook: null, street, hideout, coldOpen };
 }

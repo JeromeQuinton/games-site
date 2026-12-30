@@ -33,7 +33,7 @@ window.HeatRoom = (() => {
 
   // The three levels on the street. A level that isn't open says how to open it.
   function row(q) {
-    const { $, el, save, keep, L } = q, box = $('secure'), loc = save.loc, top = Heat.topOf(save, loc); if (box.hidden = top < 2 && !q.always) return; const on = Heat.onOf(save, loc), say = el('p', '', Heat.LEVELS[on].line); say.setAttribute('role', 'status');
+    const { $, el, save, keep, L } = q, box = $('secure'), loc = save.loc, top = Heat.topOf(save, loc); if (box.hidden = top < 2 && !q.always) return; const on = Heat.onOf(save, loc), say = el('p', '', Heat.rules(on, loc).line); say.setAttribute('role', 'status');
     const all = Heat.LEVELS.slice(1).map((_, i) => { const k = i + 1, x = Heat.rules(k, loc), open = k <= top, b = el('button'), s = el('span', 'lv'); for (let j = 0; j < k; j++) s.append(el('i')); b.append(s, el('b', '', x.name), el('small', '', open ? percent(x) : 'Locked')); b.setAttribute('aria-pressed', k === on); b.setAttribute('aria-label', `Security level ${k}: ${x.name}. ${open ? percent(x) : 'Locked'}`); b.classList.toggle('shut', !open);
       b.addEventListener('click', () => { if (!open) { say.textContent = `Get out from floor ${Heat.OPEN} or higher at level ${k - 1} to open this.`; return; } Heat.set(save, loc, k); keep(); Music.play('tap'); if (q.again) { q.again(); const at = $('secure').querySelector('[aria-pressed=true]'); if (at) at.focus({ preventScroll: true }); } else row(q); }); return b; });
     box.setAttribute('aria-label', `Security at ${L[loc].name.replace('The', 'the')}`); const g = el('div'); g.append(...all); box.replaceChildren(g, say);
