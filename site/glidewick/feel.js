@@ -23,7 +23,7 @@ function start(course, plain) {
 // ---- called as things happen
 function wake(x, power, time, far = 13) { for (const p of C.pieces) if (p.spots && p.x1 > x - far && p.x0 < x + far) for (const s of p.spots) { const d = Math.abs(s.x - x); if (d < far && !(s.hit && time - s.hit < .25 && s.pow > power)) { s.hit = time + d / 42; s.pow = power * (1 - d / far); } } }
 function ring(x, y, r, col, time, flat = .3) { rings.push({ x, y, r, col, t: time, flat }); if (rings.length > 8) rings.shift(); }
-function land(S, power, time) { const t = A.th(theme); wake(S.x, clamp(power * .05, .15, .75), time); ring(S.x, S.y, 2 + power * .2, t.lip, time); }
+function land(S, power, time) { const t = A.th(theme); touch(S, power, time); wake(S.x, clamp(power * .05, .15, .75), time); ring(S.x, S.y, 2 + power * .2, t.lip, time); }
 function rise(S, time, cols) { ring(S.x, S.y - 1, 13, cols[1], time, 1); flash = 1; }
 
 // ---- each frame of play
@@ -100,25 +100,48 @@ const WAYS = {
   mallow: { turn: .8, lean: -.04, reach: .85, lift: 1.25, bob: 2.6, hop: .42, arms: 'out', dive: -.2, sway: .15, tail: [9, .62, 8] },
   wren: { turn: 1.9, lean: .02, reach: .42, lift: .5, bob: 0, arms: 'still', dive: .72, rise: -.3 }
 };
-const body = { quick: 0, lean: 0, air: 0, flash: 0, way: null }, still = { quick: .35, lean: .1, air: 0, flash: 0, way: null }, haste = v => clamp((v - 9) / 6, 0, 1.25); let was = 0, foot = 0, miss = null;
-function fresh() { body.quick = body.lean = body.air = body.flash = was = foot = 0; miss = null; }
+const body = { quick: 0, lean: 0, air: 0, flash: 0, way: null, crouch: 0, duck: 0, brace: 0, roll: 0, tuck: 0, tipx: 0, tipy: 0, hem: 0, hemy: 0 }, still = { quick: .35, lean: .1, air: 0, flash: 0, way: null }, haste = v => clamp((v - 9) / 6, 0, 1.25); let was = 0, foot = 0, miss = null, fell = null, tumble = null; const lag = [0, 0, 0, 0];
+function fresh() { body.quick = body.lean = body.air = body.flash = was = foot = 0; miss = fell = tumble = null; lag.fill(0); body.crouch = body.duck = body.brace = body.roll = body.tuck = body.tipx = body.tipy = body.hem = body.hemy = 0; }
 // How far the legs turn for each step forward: fewer, longer strides as you speed up.
 const stride = (v, id) => (1.55 - .27 * haste(v)) * (WAYS[id] ? WAYS[id].turn : 1), tip = (w, vy, turn) => { const m = clamp(Math.abs(vy) / 11, 0, 1); return w.lean * (1 - m) + (vy < 0 && w.rise ? w.rise : w.dive) * m + (w.sway || 0) * Math.sin(turn) * (1 - m); };
+// A landing: knees bend for a moment, more after a long fall. A long fall taken at speed ends in a roll, which stops the moment the courier leaves the ground, so a jump is never late to show.
+const ROLL = .44; function touch(S, power, time) { fell = { t: time, k: clamp((power - 5) / 13, 0, 1) }; if (power > 16 && (S.s || 0) > 9 && !Feel.calm && !lite) tumble = { t: time }; }
+// A thing on a spring: k pulls it to where it should be, c stops it swinging for ever.
+const spring = (i, to, dt, k, c) => { lag[i + 1] += ((to - lag[i]) * k - lag[i + 1] * c) * dt; return lag[i] += lag[i + 1] * dt; }; const hang = [0, 0, 0, 0, 0, 0, 0, 0], tug = (i, to, dt, k, c) => { hang[i + 1] += ((to - hang[i]) * k - hang[i + 1] * c) * dt; return hang[i] = clamp(hang[i] + hang[i + 1] * dt, -.6, .6); };
+function react(S, dt, time, o) {
+  const run = S.on >= 0, v = Math.abs(run ? S.s || 0 : S.vx || 0), vy = run ? 0 : S.vy || 0, h = Math.min(dt, .034), still = o.quiet && !S.rope;
+  { const u = fell ? (time - fell.t) / .26 : 1; body.crouch = run && u >= 0 && u < 1 ? fell.k * Math.sin(Math.min(1, u * 1.35 + .28) * Math.PI) : 0; if (u >= 1) fell = null; }
+  { const u = tumble ? (time - tumble.t) / ROLL : 1; if (u >= 1 || u < 0 || !run || o.quiet) { tumble = null; body.roll = body.tuck = 0; } else { const e = u * u * (3 - 2 * u); body.roll = e * TAU; body.tuck = Math.sin(Math.min(1, u * 1.12) * Math.PI); body.crouch = 0; } }
+  { const u = miss ? (time - miss.t) / .42 : 1; body.duck = u >= 0 && u < 1 && !o.quiet ? miss.k * Math.sin(Math.pow(1 - u, 1.6) * Math.PI) * (Feel.calm ? .4 : 1) : 0; }
+  { const T = root.Tempest, w = T && T.on && !o.quiet ? T.blow : 0; if (dt) body.brace += (w - body.brace) * Math.min(1, dt * 8); if (T && T.flash > .55) body.flash = Math.max(body.flash, (T.flash - .55) * 1.3); }
+  if (h) for (let n = 0; n < 2; n++) { const q = h / 2, W = body.brace; body.tipx = tug(0, -clamp(v / 15, 0, 1.2) * .16 - W * .22, q, 190, 11); body.tipy = tug(2, clamp(vy / 15, -1, 1) * -.3 + Math.sin(time * (13 + v)) * (.02 + W * .07), q, 210, 10); body.hem = tug(4, -clamp(v / 15, 0, 1.2) * .22 - W * .2, q, 150, 11); body.hemy = tug(6, clamp(vy / 14, -1, 1) * -.32 - (run ? clamp(v / 15, 0, 1) * .07 : 0) + Math.sin(time * (11 + v * .8)) * (.025 + W * .06), q, 170, 10); }
+}
 function pose(S, dt, time, o) {
   const run = S.on >= 0, v = S.s || 0, q = o.quiet ? 0 : run ? haste(v) : Math.max(body.quick - dt * .5, haste(Math.abs(S.vx || v)) * .7), pull = dt && run ? clamp((v - was) / dt / 14, -1, 1) : 0; was = v;
   const lean = o.quiet || o.glide ? 0 : run ? .03 + q * .25 + (pull < 0 ? pull * .22 : pull * .08) + (o.slope < 0 ? -o.slope * .25 : -Math.min(.6, o.slope || 0) * .4) : S.vy < 0 ? .16 : .16 - clamp(S.vy / 16, 0, 1) * .34;
   if (dt) { body.quick += (q - body.quick) * Math.min(1, dt * 7); body.lean += (lean - body.lean) * Math.min(1, dt * 11); body.air += (clamp((S.vy || 0) / 13, -1, 1) - body.air) * Math.min(1, dt * 16); }
-  if (body.way = WAYS[o.way] || null) { const k = S.ride || S.swing || o.glide || o.quiet ? 0 : 1; body.lean += (tip(body.way, S.on < 0 ? S.vy : 0, o.turn || 0) * k - body.lean) * Math.min(1, dt * 9); } body.flash = miss ? Math.max(0, 1 - (time - miss.t) / .16) * miss.k : 0; return body;
+  if (body.way = WAYS[o.way] || null) { const k = S.ride || S.swing || o.glide || o.quiet ? 0 : 1; body.lean += (tip(body.way, S.on < 0 ? S.vy : 0, o.turn || 0) * k - body.lean) * Math.min(1, dt * 9); } body.flash = miss ? Math.max(0, 1 - (time - miss.t) / .16) * miss.k : 0; react(S, dt, time, o); return body;
 }
 // The scarf: a line of points dragged through the air. It streams out at speed, floats up when you drop, lags when you climb and goes where the wind goes.
 const drift = []; function scarf(trail, nx, ny, S, dt, time, calm) {
   const n = 11, len = .32, v = Math.hypot(S.on >= 0 ? S.s || 0 : S.vx || 0, S.on >= 0 ? 0 : S.vy || 0), q = clamp(v / 15, 0, 1.2); let wx = -5 - q * 5, wy = 0;
   if (!trail.length) { for (let i = 0; i < n; i++) { trail.push([nx - i * len, ny]); drift[i] = [0, 0]; } } while (drift.length < trail.length) drift.push([0, 0]);
   const B = C && C.bucket && C.bucket[clamp(Math.floor(S.x / 8), 0, C.bucket.length - 1)]; for (const i of B ? B.winds.concat(B.drafts) : []) { const o = C.items[i]; if (S.x < o.x || S.x > o.x + o.w || S.y > o.y || S.y < o.y - o.h) continue; if (o.t === 'draft') { wx = 0; wy = -17; } else if (o.d > 0) wx = 15; else { wx = -17; wy = -7; } }
+  if (body.brace > .02) { wx -= body.brace * 15; wy -= body.brace * 3; } const P = C && C.pieces[S.on >= 0 ? S.on : S.was], floor = P && P.ys && !P.bend ? P : null;
   const h = Math.min(dt, .034), amp = (calm ? .5 : 1) * (7 + q * 5), beat = 9 + q * 15; trail[0][0] = nx; trail[0][1] = ny;
   for (let i = 1; i < trail.length; i++) { const p = trail[i], a = trail[i - 1], d = drift[i], ox = p[0], oy = p[1], w = i / trail.length;
     if (h) { const k = Math.min(1, h * 9); d[0] += (wx - d[0]) * k; d[1] += (wy + Math.sin(time * beat - i * .72) * amp * (.2 + w) - d[1]) * k + 8 * h; p[0] += d[0] * h; p[1] += d[1] * h; }
-    const dx = p[0] - a[0], dy = p[1] - a[1], L = Math.hypot(dx, dy) || 1; p[0] = a[0] + dx / L * len; p[1] = a[1] + dy / L * len; if (h) { d[0] += (clamp((p[0] - ox) / h, -30, 30) - d[0]) * .2; d[1] += (clamp((p[1] - oy) / h, -30, 30) - d[1]) * .2; } }
+    const dx = p[0] - a[0], dy = p[1] - a[1], L = Math.hypot(dx, dy) || 1; p[0] = a[0] + dx / L * len; p[1] = a[1] + dy / L * len; if (floor && p[0] > floor.x0 && p[0] < floor.x1) { const y = Core.surf(floor, p[0], S.x) - .16; const up = y - a[1]; if (p[1] > y && p[1] < y + 1.6 && Math.abs(up) < len) { p[1] = y; p[0] = a[0] + (dx < 0 ? -1 : 1) * Math.sqrt(len * len - up * up); } } if (h) { d[0] += (clamp((p[0] - ox) / h, -30, 30) - d[0]) * .2; d[1] += (clamp((p[1] - oy) / h, -30, 30) - d[1]) * .2; } }
+}
+// The scarf as cloth. It turns over as it ripples: narrow where it is edge on, and there the lining shows. The end is cut in a swallow's tail. Three fills, the same as the flat ribbon it replaces.
+const X1 = new Float32Array(24), Y1 = new Float32Array(24), X2 = new Float32Array(24), Y2 = new Float32Array(24), TW = new Float32Array(24);
+function cloth(g, pts, cols, time) {
+  const n = Math.min(24, pts.length); if (n < 3) return; const q = body.quick, beat = 7 + q * 7;
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = i / (n - 1), tw = Math.cos(time * beat - i * .62) * k + (1 - k), w = (.17 + .3 * Math.sin(Math.min(1, k * 1.25) * 1.7)) * (.42 + .58 * Math.abs(tw)), nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w; TW[i] = tw; X1[i] = pts[i][0] + nx; Y1[i] = pts[i][1] + ny; X2[i] = pts[i][0] - nx; Y2[i] = pts[i][1] - ny; }
+  const e = n - 1, c = pts[e], d = pts[e - 1], tx = c[0] - d[0], ty = c[1] - d[1], out = () => { g.beginPath(); g.moveTo(X1[0], Y1[0]); for (let i = 1; i < n; i++) g.lineTo(X1[i], Y1[i]); g.lineTo(X1[e] + tx * 1.5, Y1[e] + ty * 1.5); g.lineTo(c[0] + tx * .2, c[1] + ty * .2); g.lineTo(X2[e] + tx * 1.5, Y2[e] + ty * 1.5); for (let i = e; i >= 0; i--) g.lineTo(X2[i], Y2[i]); g.closePath(); };
+  g.lineJoin = 'round'; out(); g.strokeStyle = A.CREAM; g.lineWidth = .24; g.stroke(); g.fillStyle = cols[0]; g.fill();
+  // The lining, wherever the cloth has turned, and a stripe down the side that faces you.
+  g.fillStyle = cols[1]; g.beginPath(); for (let i = 0; i < e; i++) { const f = (TW[i] + TW[i + 1]) / 2, s = f < -.12 ? 0 : .33; if (f > -.12 && f < .12) continue; const m = (A1, A2, j, u) => A1[j] + (A2[j] - A1[j]) * u; g.moveTo(m(X1, X2, i, s), m(Y1, Y2, i, s)); g.lineTo(m(X1, X2, i + 1, s), m(Y1, Y2, i + 1, s)); g.lineTo(m(X1, X2, i + 1, 1 - s), m(Y1, Y2, i + 1, 1 - s)); g.lineTo(m(X1, X2, i, 1 - s), m(Y1, Y2, i, 1 - s)); g.closePath(); } g.fill();
 }
 // Dust from each footfall, and at a sprint a little thrown up behind. `turn` is how far round the legs are; returns how many specks to add, none between footfalls.
 function step(S, turn) { const n = Math.floor(turn / Math.PI + .5); if (n === foot) return 0; foot = n; return S.on >= 0 && S.s > 9.5 && S.mode === 'run' ? body.quick > .75 ? 2 : 1 : 0; }
@@ -148,5 +171,5 @@ function fireworks(g, W, H, dt, time, calm) {
   if (endT > hit) for (const q of paper) { const y = q.y + (endT - hit) * q.v * 1.8, w = Math.sin(time * 7 + q.p); if (y > 1.05 || y < -.05) continue; g.globalAlpha = .95; g.fillStyle = q.c; g.fillRect((q.x + Math.sin(time * 1.6 + q.p) * .03) * W, y * H, 7 * Math.abs(w) + 1.5, 9); }
   g.globalAlpha = 1;
 }
-root.Feel = { start, wake, land, ring, rise, pass, bend, haze, dome, curtains, windows, behind, road, life, crowd, front, arrive, fireworks, pose, stride, scarf, step, gusts, whisker, sliver, other, sash, WAYS, set lite(v) { lite = v; }, get lite() { return lite; }, get heat() { return heat; }, set heat(v) { heat = v; }, get ended() { return endT; }, count: () => ({ flocks: flocks.length, folk: folk.length }) };
+const Feel = root.Feel = { calm: false, cloth, start, wake, land, ring, rise, pass, bend, haze, dome, curtains, windows, behind, road, life, crowd, front, arrive, fireworks, pose, stride, scarf, step, gusts, whisker, sliver, other, sash, WAYS, set lite(v) { lite = v; }, get lite() { return lite; }, get heat() { return heat; }, set heat(v) { heat = v; }, get ended() { return endT; }, count: () => ({ flocks: flocks.length, folk: folk.length }) };
 })(globalThis);
