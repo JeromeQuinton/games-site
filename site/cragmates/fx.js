@@ -49,9 +49,9 @@ root.Fx = {
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   },
   over(x) {
-    for (const o of chunks) { x.save(); x.globalAlpha = Math.min(1, (o.T - o.t) * 4); x.translate(o.X, o.Y); x.rotate(o.a); x.beginPath(); x.moveTo(-o.r, -o.r * .5); x.lineTo(o.r * .3, -o.r); x.lineTo(o.r, o.r * .2); x.lineTo(-o.r * .2, o.r * .8); x.closePath(); x.lineWidth = 3; x.strokeStyle = '#14202a'; x.stroke(); x.fillStyle = o.c; x.fill(); x.restore(); }
+    for (const o of chunks) { x.globalAlpha = Math.min(1, (o.T - o.t) * 4); root.Grand.rubble(x, o.c, Math.floor(o.r * 7), o.X, o.Y, o.a, o.r); } x.globalAlpha = 1;
     shine(x);
-    for (const o of stars) { const u = o.t / .16, r = o.r * (.55 + u * .6); x.save(); x.translate(o.X, o.Y); x.rotate(o.spin); x.fillStyle = o.c; x.beginPath(); for (let i = 0; i < 16; i++) { const q = i % 2 ? r * (.2 + .2 * (1 - u)) : r * (i % 4 ? .7 : 1); x.lineTo(Math.cos(i * TAU / 16) * q, Math.sin(i * TAU / 16) * q); } x.closePath(); x.fill(); x.restore(); }
+    for (const o of stars) { const u = o.t / .16; x.globalAlpha = Math.min(1, (1 - u) * 3); root.Grand.burst(x, o.c, o.X, o.Y, o.spin, o.r * (.85 + u * .6)); } x.globalAlpha = 1;
   },
   light(x, X, Y, r, c, a) { x.globalCompositeOperation = 'lighter'; lamp(x, X, Y, r, c, a); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
 };

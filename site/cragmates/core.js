@@ -1,7 +1,7 @@
 // Rules of the defence game. No drawing, sound or storage, so it can be tested on its own.
 // Columns run 0 to 4. Heights are in ledges: a critter at y = 2.5 is halfway up the third ledge.
 (function (root) {
-const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), Longer = root.Longer || require('./longer.js'), Gear = root.Gear || require('./gear.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js'), { GLOW, make: dim } = root.Hollow || require('./hollow.js'), Climb = root.Climb || require('./climb.js'), Treasure = root.Treasure || require('./treasure.js');
+const { SPECIALS, CALLS, calls, GIANT, PINCH, BLOWN } = root.Battles || require('./battles.js'), { ENCORES } = root.Encores || require('./encores.js'), Ranks = root.Ranks || require('./ranks.js'), Longer = root.Longer || require('./longer.js'), Gear = root.Gear || require('./gear.js'), { TRICK, make } = root.Tricks || require('./tricks.js'), Wreck = root.Wreck || require('./wreck.js'), { GLOW, make: dim } = root.Hollow || require('./hollow.js'), Climb = root.Climb || require('./climb.js'), Treasure = root.Treasure || require('./treasure.js'), Finale = root.Finale || require('./finale.js');
 const COLS = 5, ROWS = 6, BEAT = 60 / 128, DT = 1 / 60, LIGHTS = 5;
 // Mates act on the beat: "every" is counted in beats of the music.
 // "fights" marks the mates that can hold a column. "paths" is the choice of two at level 3; "key" is the unlock that brings a mate.
@@ -476,13 +476,15 @@ const hoard = { say, earn, DT, ROWS }, tapThief = (g, x, y) => Treasure.tap(g, x
 
 // A boss fight always gives the player something to do. Each hit on a boss fills the power a little ("fill" is what a whole boss is worth), and a power knocks it back down by "knock" ledges, a little less each time ("tire") so that nobody can hold one there for ever. "grip" makes ordinary bosses after Dawn a little stronger, so that this help doesn't make the game easier for good players. Dawn's small boss gives half the fill ("small"). While a boss is in the top two rows, the power also fills by "rise" a second, because by then there may be nothing left to hit it with. Not in score runs.
 const FIGHT = { fill: .6, knock: .8, hard: .3, tire: .75, grip: 1.05, small: .5, rise: .05 }, help = g => rankOf(g) > 1 ? FIGHT.hard : 1;   // Heroic 2 and 3 get only part of the help
+const grand = { say, earn, hurt, light, toughness, lastWave, rankOf, CRITTERS, DT }, finisher = { pick: (g, i) => Finale.pick(g, i, grand), tap: g => Finale.tap(g, grand) };   // for finale.js
 function hurt(g, k, d, heavy, chain) {
-  if (k.fall) return; const A = CRITTERS[k.type].armour; if (A && !heavy) d = Math.max(1, d - A);
+  if (k.fall || Finale.held(g, k)) return; const A = CRITTERS[k.type].armour; if (A && !heavy) d = Math.max(1, d - A);
   if (k.mark > 0) d *= 1 + k.glow; if (k.shove) d *= TRICK.weak; d *= hollow.through(g, k); const before = k.grip, K = CRITTERS[k.type]; k.grip -= d; k.hit = 0; if (k.boss && !g.trial && !g.pouring) g.charge = Math.min(1, g.charge + FIGHT.fill * (k.small ? FIGHT.small : 1) * help(g) * Math.min(d, Math.max(0, before)) / k.max * (1 + .3 * kept(g, 'spark')));
   if (k.boss) { const seg = k.max / 5; if (k.grip > 0 && Math.ceil(before / seg) > Math.ceil(k.grip / seg)) { k.slip = 1.3; if (K.frost) k.push = k.x < 1 ? 1 : k.x > COLS - 2 ? -1 : k.side; if (K.weave) { let to = Math.round(k.x); for (let c = Math.max(0, to - 2), e = Math.min(COLS - 1, to + 2); c <= e; c++) if (strength(g, c) < strength(g, to)) to = c; k.push = to - k.x; k.to = null; } const pay = k.small ? SMALL.slip : 25; earn(g, pay); say(g, 'slip', { x: k.x, y: k.y, pay }); if (k.grip <= seg * 2) call(g, k); } }
   if (K.temper && k.grip > 0) k.speed = Math.min(K.speed * 2.6, k.speed * 1.1);
   if (k.grip > 0) { if (heavy) say(g, 'thud', { x: k.x, y: k.y }); return; }
   if ((K.tether || plan(g).threads && !k.rush && !k.boss) && !k.snapped) { k.snapped = true; k.grip = k.max * (plan(g).regrip || .4); k.slip = 1.3; k.push = 0; k.to = null; k.biting = false; say(g, 'dangle', { x: k.x, y: k.y }); return; }
+  if (Finale.due(g, k, grand)) return Finale.begin(g, k, chain, grand);
   chain = chain || { n: 0 }; chain.n++; if (chain.n === 3) loosen(g, chain);
   if (chain.n === 4 && !chain.slid && kept(g, 'slide')) { chain.slid = true; const more = { n: 0, slid: true }; say(g, 'slide', {}); for (let c = 0; c < COLS; c++) g.rocks.push({ x: c, y: ROWS - .1, v: 2, d: 30 * Math.sqrt(toughness(g)), met: {}, big: 3, chain: more }); }
   const times = Math.min(5, chain.n), pay = k.rush ? RUSH_PAY : Math.round(CRITTERS[k.type].pay * (k.giant === true ? GIANT.pay : k.small ? SMALL.pay : 1) * times * (g.rich ? 2 : 1) * (k.mark > 0 && k.bounty ? 2 : 1) * (1 + .2 * kept(g, 'purse'))); earn(g, pay);
@@ -697,7 +699,7 @@ function missiles(g) {
   g.shots = g.shots.filter(s => !s.done).concat(hop);
 }
 function step(g) {
-  if (g.over || g.hold) return; if (g.treasure) return Treasure.step(g, hoard); g.time += DT;
+  if (g.over || g.hold) return; if (g.treasure) return Treasure.step(g, hoard); if (g.finale) return Finale.step(g, grand); g.time += DT;
   while (g.queue.length && g.queue[0].at <= g.time) { const s = g.queue.shift(); spawn(g, s.type, s.c, g.luck); }
   g.drive = Math.max(0, g.drive - DT); deal(g); weather(g); boiling(g); weaving(g); bugStep(g); hollow.beat(g); hollow.among(g, () => matesAct(g)); if (plan(g).glow) glowing(g); missiles(g); critters(g); echoes(g); running(g); showpiece(g); if (g.rope) Wreck.step(g, swinger, DT); if (g.critters.some(k => k.rush && !k.fall && k.y > (g.rope ? 4.6 : 5.1)) && !(g.rope && g.rope.swing)) { g.charge = 1; unleash(g); }
   if (g.long && g.wave >= Longer.ANSWER.from) Longer.watch(g);
@@ -735,6 +737,6 @@ const endlessPay = g => 1 + Math.floor(g.wave * .9) + (g.wave > 5 ? 1 : 0) + 5 *
 function deeds(g) { const n = g.tally.turned || 0, s = g.tally.slammed || 0, many = k => `${k} critter${k === 1 ? '' : 's'}`; return n && s ? `Your stone turned ${many(n)} aside, and your slams knocked off ${s}.` : n ? `Your stone turned ${many(n)} aside.` : s ? `Your slams knocked off ${many(s)}.` : ''; }
 function finish(g, how) { g.over = how; if (how === 'won') points(g, TRIAL.lantern * g.lights); g.reason = how === 'lost' ? reason(g) + fell(g) : ''; g.amber = g.lesson ? 3 : g.trial ? 1 + Math.floor(g.wave / 2) : g.special === Climb.ID ? Climb.amber(g) : g.special === 2 ? 0 : g.special ? (how === 'won' ? 3 + Math.min(5, g.lights) + Math.floor(PAY[g.stage] / 3) : Math.floor(g.wave / 2)) : g.endless ? endlessPay(g) : how === 'won' ? 7 + Math.min(5, g.lights) + Longer.pay(g) + PAY[g.stage] + RANKS.pay[rankOf(g)] + DARE_PAY * g.dares.length : 1 + Math.floor(g.wave / 2) + Math.floor(PAY[g.stage] / 4); say(g, how, {}); }
 root.Rules = { GLOW, hollow, failing, LAST, NIGHT, leapers, HERD, herd, FIGHT, FRESH, CHAMPS, champs, SMALL, SORE, CHAIN, answers, BRISK, bunched, flung, SECOND, TELL, RISE, second, swing, foretell, marked, deeds, ENCORES, SPECIALS, plan, price, GIANT, PINCH, CALLS, BOSS, RANKS, rankOf, tired, BADGES, coming, SHOW, loosen, bring, canBring, TRIAL, medal, pack, unpack, canPack, detour, WEB, webSpot, hang, tear, light, strength, shove, canShove, marls, SHOVE, PATCH, THIN, CROWD, harvest, grown, endlessPay, PAIRS, pairFor, plugOf, erupt, HERO_PAY, COLS, ROWS, BEAT, DT, LIGHTS, LOW, MATES, STONES, CRITTERS, STAGES, SHOP, MAPS, mapOf, DARES, DARE_PAY, GOALS, SLAM, DRIVE, LEVEL, carve, carveCost, overdrive, canDrive, thaw, warm, REACH, RING, start, rush, RUSH, RUSH_PAY, STYLES, KEEPSAKES, BUG, REST, kept, choose, tapBug, lastWave, isBoss, endlessWave, toughness, POWERS, UNLOCKS, TEAM, KICK, reachOf, step, has, canPlace, whyNot, pipFull, guarded, finish, reason, place, upgrade, upCost, petrify, unleash, canUnleash, send, canSend, sendPay, cell, spawn, power };
-Object.assign(root.Rules, { stops, doubled, swinger, TRICK, tricks, MERCY, lenient, CHAMPION, champion, canCrown, crown, tapThief });
+Object.assign(root.Rules, { stops, doubled, swinger, TRICK, tricks, MERCY, lenient, CHAMPION, champion, canCrown, crown, tapThief, finisher });
 if (typeof module !== 'undefined') module.exports = root.Rules;
 })(globalThis);
