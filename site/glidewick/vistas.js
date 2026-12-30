@@ -13,7 +13,7 @@ const hues = {}; const colours = theme => { if (hues[theme]) return hues[theme];
 const place = (v, W, camx, u) => W * .5 + (v.at - camx) * v.par * 40 * u;
 // One canvas for each landmark on this road, painted a good way before it comes into view, and never more than one in the same picture.
 function picture(v, theme) {
-  const key = theme + ':' + v.road + ':' + v.at; let c = kept.get(key); if (c) return c; const k = 1.6, pad = 8; c = A.canvas((v.w + pad * 2) * k, (v.h + pad * 2) * k); const g = c.getContext('2d'); g.scale(k, k); g.translate(v.w / 2 + pad, v.h + pad); g.lineCap = g.lineJoin = 'round'; v.paint(g, colours(theme)); c.pad = pad;
+  const key = theme + ':' + v.road + ':' + v.at; let c = kept.get(key); if (c) return c; const k = 1.6, pad = 8; c = A.canvas((v.w + pad * 2) * k, (v.h + pad * 2) * k); const g = c.getContext('2d'); g.scale(k, k); g.translate(v.w / 2 + pad, v.h + pad); g.lineCap = g.lineJoin = 'round'; v.paint(g, colours(theme)); if (root.Shine && root.Shine.mark) root.Shine.mark(g, c.width, c.height, theme); c.pad = pad;
   if (kept.size > 3) { const [old, q] = kept.entries().next().value; q.width = 1; kept.delete(old); } kept.set(key, c); return c;
 }
 function draw(g, theme, W, H, camx, prog, time, u, lift) {

@@ -9,17 +9,17 @@ const LOOKS = {
   bough: { name: 'far side', sky: ['#33187a', '#8a3fb8', '#ff7f96', '#ffd98a'], sun: [.7, .42, 80, '#fff0c0'], far: ['#c56fc0', '#8a45a8', '#54297f'], mist: '#ffb8c4', grass: '#19b89a', lip: '#b8ffd8', soil: '#4a2a86', deep: '#2b1760', leaf: ['#ff6fa0', '#ffb04a', '#1a8fa8'], bloom: '#ffe14f', style: 'falls', late: ['#2a1470', '#c04fa8', '#ffc070'], flash: '#eefcff' },
   fall: { name: 'last leaves', sky: ['#0c1a4a', '#2a5a90', '#70b8b0', '#ffe8a0'], sun: [.66, .5, 84, '#fff4c0'], far: ['#5a90a0', '#34607c', '#1e3c5a'], mist: '#c8f0d8', grass: '#f08a3a', lip: '#ffe08a', soil: '#2c2a5c', deep: '#18183c', leaf: ['#ffc23a', '#ff6a4a', '#2a8a80'], bloom: '#ff5d8f', style: 'ruins', late: ['#3a2070', '#e06a70', '#ffe090'], flash: '#ffffff' }
 };
-let C = null, warm = [], swapT = 9, done = false, was = null;
+const light = () => root.Shine || {}; let C = null, warm = [], swapT = 9, done = false, was = null;
 // Called for every ride. A road that was left on its far side is put back first.
 function start(course, x) {
   if (was) { was.theme = was.base; was = null; } C = null; if (!course.long || !A.T[course.look]) return; C = course; swapT = 9; done = x > C.gate; C.theme = done ? C.look : C.base; was = C;
-  warm = done ? [] : [0, 1, 2].map(k => () => A.layer(C.look, k)).concat([0, 1, 2, 3, 4].map(k => () => A.plant(C.look, k)));
+  warm = done ? [] : [0, 1, 2].map(k => () => light().soon ? light().soon(() => A.layer(C.look, k)) : A.layer(C.look, k)).concat([() => light().ready && light().ready(C.look)]).concat([0, 1, 2, 3, 4].map(k => () => A.plant(C.look, k)));
 }
 // Once a frame, after the far scenery and before the road. The new pictures are made ready one at a time on the way there.
 function step(g, W, H, dt, S) {
-  if (!C) return; if (dt && S.mode === 'run') {
+  if (!C) return; if (light().work) light().work(); if (dt && S.mode === 'run') {
     if (warm.length && S.x > C.gate - 170 && Math.floor(S.x / 12) !== Math.floor((S.x - S.vx * dt) / 12)) warm.shift()();
-    if (!done && S.x > C.gate) { done = true; swapT = 0; while (warm.length) warm.shift()(); C.theme = C.look; F.start(C); }
+    if (!done && S.x > C.gate) { done = true; swapT = 0; while (warm.length) warm.shift()(); if (light().finish) light().finish(); C.theme = C.look; F.start(C); }
   }
   if (swapT < .9) { swapT += dt; const a = clamp(1 - swapT / .9, 0, 1); g.save(); g.globalAlpha = a * a; g.fillStyle = A.T[C.look].flash; g.fillRect(0, 0, W, H); g.restore(); }
 }

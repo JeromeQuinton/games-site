@@ -16,6 +16,7 @@ const regOf = theme => { const t = T[theme % 100]; return t && t.home != null ? 
 function region(r) { if (r.themes) r.themes.forEach(t => T.push(t)); REG.push(r); Object.assign(DRAW, r.draw); Object.assign(PIECE, r.piece); }
 const rnd = seed => () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647;
 const mix = (a, b, t) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const shine = (k, ...a) => root.Shine && root.Shine[k] ? root.Shine[k](...a) : undefined;
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const disc = (g, x, y, r, c) => { if (c) g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fill(); };
 const poly = (g, pts, c) => { if (c) g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
@@ -33,7 +34,7 @@ const PLANT = [
 ];
 // Painted sheets are large, so only the last two themes stay in memory.
 const kept = []; function keep(theme) { if (kept[0] === theme) return; const i = kept.indexOf(theme); if (i > 0) kept.splice(i, 1); kept.unshift(theme); while (kept.length > 2) { const o = kept.pop(); for (const q of [sprites, layers]) for (const k in q) if (k.startsWith(o + ':')) { q[k].width = 1; delete q[k]; } if (clouds[o]) { clouds[o].width = 1; delete clouds[o]; } } }
-const sprites = {}; function plant(theme, k) { const key = theme + ':' + k; if (sprites[key]) return sprites[key]; const c = canvas(10 * 40, 12 * 40), g = c.getContext('2d'); g.scale(40, 40); g.translate(5, 11.6); (reg(theme).plants || PLANT)[k](g, th(theme), rnd(k * 97 + 5)); return sprites[key] = c; }
+const sprites = {}; function plant(theme, k) { const key = theme + ':' + k; if (sprites[key]) return sprites[key]; const c = canvas(10 * 40, 12 * 40), g = c.getContext('2d'); g.scale(40, 40); g.translate(5, 11.6); (reg(theme).plants || PLANT)[k](g, th(theme), rnd(k * 97 + 5)); shine('plant', g, th(theme), theme, k); return sprites[key] = c; }
 
 // ---- sky and far scenery, painted once per theme
 const skies = {}; function sky(theme, W, H) {
@@ -61,18 +62,19 @@ const layers = {}; function layer(theme, n) {
       if (n < 2 && k % 2 === 0) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(w, 0); g.quadraticCurveTo(w + 80, 60, w + 170, 14); g.stroke(); for (let j = 1; j < 6; j++) poly(g, [[w + j * 26, 8 + Math.sin(j / 6 * 3.1) * 28], [w + j * 26 + 12, 8 + Math.sin(j / 6 * 3.1) * 28], [w + j * 26 + 6, 24 + Math.sin(j / 6 * 3.1) * 28]], lit); }
     });
   }
-  c.top = bare(g, W, H); return layers[key] = c;
+  c.cells = cells(g, W, H); c.top = Math.min(...c.cells.map(q => q[2])); shine('sheet', g, t, W, H, n, theme); return layers[key] = c;
 }
 // The sky above the highest island is empty on every sheet, about half of what shows on a wide screen, so it is never painted.
-const bare = (g, W, H) => { const d = g.getImageData(0, 0, W, H >> 1), p = new Uint32Array(d.data.buffer); let i = 0; while (i < p.length && !p[i]) i++; return Math.max(0, Math.floor(i / W) - 2); };
-const clouds = {}; function cloud(theme) { if (clouds[theme]) return clouds[theme]; const t = th(theme), W = 900, c = canvas(W, 300), g = c.getContext('2d'), r = rnd(theme + 9); for (const [a, dy, col] of [[.55, 0, mix(t.far[0], t.mist, .5)], [.8, 46, t.mist]]) { g.globalAlpha = a; g.fillStyle = col; for (let i = 0; i < 22; i++) { const x = i * W / 22 + r() * 20, q = 34 + r() * 46; for (const o of [-W, 0, W]) disc(g, x + o, 96 + dy, q); } g.fillRect(0, 96 + dy, W, 300); } return clouds[theme] = c; }
+const cells = (g, W, H) => { const n = 12, w = W / 2, h = H / 2, s = w / n, c = canvas(w, h), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(g.canvas, 0, 0, w, h); const p = new Uint32Array(q.getImageData(0, 0, w, h).data.buffer), out = [], full = (y, i) => { for (let x = y * w + i * s, e = x + s; x < e; x++) if (p[x]) return true; return false; };
+  for (let i = 0; i < n; i++) { let a = 0, b = h - 1; while (a < h && !full(a, i)) a++; if (a === h) continue; while (!full(b, i)) b--; const x = i * s * 2, y = Math.max(0, a * 2 - 4), z = Math.min(H, b * 2 + 6), l = out[out.length - 1]; if (l && l[1] === x && Math.abs(l[2] - y) + Math.abs(l[3] - z) < 90) { l[1] += s * 2; l[2] = Math.min(l[2], y); l[3] = Math.max(l[3], z); } else out.push([x, x + s * 2, y, z]); } return out; };
+const clouds = {}; function cloud(theme) { if (clouds[theme]) return clouds[theme]; const t = th(theme), W = 900, c = canvas(W, 300), g = c.getContext('2d'), r = rnd(theme + 9); for (const [a, dy, col] of [[.55, 0, mix(t.far[0], t.mist, .5)], [.8, 46, t.mist]]) { g.globalAlpha = a; g.fillStyle = col; for (let i = 0; i < 22; i++) { const x = i * W / 22 + r() * 20, q = 34 + r() * 46; for (const o of [-W, 0, W]) disc(g, x + o, 96 + dy, q); } g.fillRect(0, 96 + dy, W, 300); } g.globalAlpha = 1; shine('cloud', g, t, W, theme); return clouds[theme] = c; }
 function backdrop(g, theme, W, H, camx, prog, t, zoom = 1, lift = 0, over) {
   keep(theme);
   const F = root.Feel; if (F) { g.drawImage(F.dome(W, H, prog), 0, 0); if (over) over(); } else g.drawImage(sky(theme, W, H), 0, 0); const u = Math.max(W / 780, H / 1100) * zoom;
-  for (let n = 0; n < 3; n++) { const L = layer(theme, n), I = root.Feel && n < 2 ? root.Feel.haze(L, n, prog) : L, tr = th(theme).style === 'trunks', w = Math.round(L.width * u), par = [.04, .09, .17][n], y = tr ? -H * .04 : H * ([.12, .2, .3][n] - prog * [.12, .3, .62][n]) + lift * [.9, 1.8, 3.4][n] * u * 2; let x = -Math.round(((camx * par * 40 * u) % w + w) % w); const hh = tr ? H * .95 : L.height * u, up = L.top || 0, uy = hh * up / L.height; for (; x < W; x += w) { if (y + uy < H) up ? g.drawImage(I, 0, up, L.width, L.height - up, x, y + uy, w, hh - uy) : g.drawImage(I, x, y, w, hh); if (F && n) F.windows(g, L, x, y, w, hh, prog, t, W, n); } if (n === 1) { sea(g, theme, W, H, camx * .1, t * 5, .74 + lift * .003, u, .75); } }
-  if (root.Vistas) root.Vistas.draw(g, theme, W, H, camx, prog, t, u, lift);
+  for (let n = 0; n < 3; n++) { const L = layer(theme, n), I = root.Feel && n < 2 ? root.Feel.haze(L, n, prog) : L, tr = th(theme).style === 'trunks', w = Math.round(L.width * u), par = [.04, .09, .17][n], y = tr ? -H * .04 : H * ([.12, .2, .3][n] - prog * [.12, .3, .62][n]) + lift * [.9, 1.8, 3.4][n] * u * 2; let x = -Math.round(((camx * par * 40 * u) % w + w) % w); const hh = tr ? H * .95 : L.height * u, up = L.top || 0, uy = hh * up / L.height; for (; x < W; x += w) { for (const [a, b, c, e] of L.cells) { const A0 = Math.round(a * w / L.width), B0 = Math.round(b * w / L.width), X0 = x + A0, X1 = x + B0, q = L.width / w, k = hh / L.height, end = Math.min(e, (H + 1 - y) / k); if (X1 > 0 && X0 < W && end > c) g.drawImage(I, A0 * q, c, (B0 - A0) * q, end - c, X0, y + c * k, X1 - X0, (end - c) * k); } if (F && n) F.windows(g, L, x, y, w, hh, prog, t, W, n); } if (n === 1) { sea(g, theme, W, H, camx * .1, t * 5, .74 + lift * .003, u, .75); } }
+  shine('far', g, theme, W, H, camx, prog, t, u, lift); if (root.Vistas) root.Vistas.draw(g, theme, W, H, camx, prog, t, u, lift);
   if (reg(theme).air) reg(theme).air(g, th(theme), W, H, camx, t, u);
-  sea(g, theme, W, H, camx * .3, t * 11, .84 + lift * .006, u, .9);
+  sea(g, theme, W, H, camx * .3, t * 11, .84 + lift * .006, u, .9); shine('sea', g, theme, W, H, camx, prog, t, u, lift);
 }
 function sea(g, theme, W, H, sx, drift, at, u, a) { const c = cloud(theme), w = Math.round(c.width * u * 1.1); g.globalAlpha = a; let x = -Math.round(((sx * 30 * u + drift * u) % w + w) % w); for (; x < W; x += w) g.drawImage(c, x, Math.round(H * at), w, Math.round(H * .3)); g.globalAlpha = 1; }
 
@@ -112,11 +114,11 @@ function ground(g, C, S, vx0, vx1, time, only) {
     }
     for (const s of p.spots) if (s.back && s.x > vx0 - 11 && s.x < vx1 + 11) { const im = plant(C.theme, s.k), sw = Math.sin(time * 1.3 + s.x) * .025 + (s.hit ? root.Feel.bend(s, time) * .3 : 0); g.save(); g.translate(s.x, yAt(p, s.x) + .15); g.transform(s.f, 0, sw, 1, 0, 0); g.drawImage(im, -5 * s.s, -11.6 * s.s, 10 * s.s, 12 * s.s); g.restore(); }
     if (p.look === 'ray') mossback(g, p, t, time);
-    g.fillStyle = p.look === 'ray' ? '#2f6f8f' : t.deep; g.fill(p.path.body); g.save(); g.clip(p.path.body); g.lineJoin = 'round';
+    g.fillStyle = p.look === 'ray' ? '#2f6f8f' : shine('body', g, p, t) || t.deep; g.fill(p.path.body); g.save(); g.clip(p.path.body); g.lineJoin = 'round';
     g.save(); g.translate(0, 1.7); g.strokeStyle = p.look === 'ray' ? '#4a93ad' : t.soil; g.lineWidth = 3.6; g.stroke(p.path.top); g.restore();
     for (const [x, d, q] of p.gems) { if (x < vx0 - 2 || x > vx1 + 2) continue; if (t.glass) { const y = yAt(p, x) + d; poly(g, [[x - q * 1.6, y + q], [x, y - q * 3], [x + q * 1.4, y + q * 2.6]], mix(t.soil, t.leaf[0], .35)); poly(g, [[x - q * 1.6, y + q], [x, y - q * 3], [x, y + q * 1.8]], mix(t.soil, t.leaf[1], .5)); continue; } disc(g, x, yAt(p, x) + d, q, p.look === 'ray' ? '#8fd3d8' : mix(t.soil, t.grass, .28)); }
     g.translate(0, .42); g.strokeStyle = t.grass; g.lineWidth = 1.15; g.stroke(p.path.top); g.restore();
-    g.fillStyle = t.lip; g.fill(p.path.grass); g.strokeStyle = t.lip; g.lineWidth = .24; g.lineCap = 'round'; g.stroke(p.path.top);
+    g.fillStyle = t.lip; g.fill(p.path.grass); g.strokeStyle = t.lip; g.lineWidth = .24; g.lineCap = 'round'; g.stroke(p.path.top); shine('edge', g, p, t, S, time);
     for (const s of p.spots) if (!s.back && s.x > vx0 - 11 && s.x < vx1 + 11) { const im = plant(C.theme, s.k), sw = Math.sin(time * 1.7 + s.x) * .05 + (s.hit ? root.Feel.bend(s, time) : 0); g.save(); g.translate(s.x, yAt(p, s.x) + .1); g.transform(s.f, 0, sw, 1, 0, 0); g.drawImage(im, -5 * s.s * .7, -11.6 * s.s * .7, 10 * s.s * .7, 12 * s.s * .7); g.restore(); }
     g.restore();
   });
@@ -152,7 +154,9 @@ function signs(g, C, x0, x1, time) {
 // ---- things on the course
 const ROAD = { fast: '#5ff0d8', wild: '#ff7ab8' };
 const WICK = ['#2fd6ff', '#ff4fd8'];
-function pod(g, x, y, r, time, a = 1) { halo(g, x, y, r * 4.2, LIGHT, .75 * a); g.save(); g.translate(x, y); g.rotate(Math.sin(time * 2 + x) * .15); g.fillStyle = '#a84f12'; g.beginPath(); g.ellipse(0, 0, r * .92, r * 1.12, 0, 0, TAU); g.fill(); g.fillStyle = LIGHT; g.beginPath(); g.ellipse(0, 0, r * .7, r * .9, 0, 0, TAU); g.fill(); g.fillStyle = CREAM; g.beginPath(); g.ellipse(-r * .16, -r * .15, r * .3, r * .46, 0, 0, TAU); g.fill(); leaf(g, 0, -r, r * 1.1, r * .3, -.7, '#4fc77a'); leaf(g, 0, -r, r * .9, r * .28, -2.3, '#2f9c66'); g.restore(); }
+// A light is painted once and kept, then laid down turned a little: one picture in place of seven shapes.
+let podArt = null; const podOnce = () => { if (podArt) return podArt; podArt = canvas(240, 240); const g = podArt.getContext('2d'), r = 64; g.translate(110, 156); g.fillStyle = '#a84f12'; g.beginPath(); g.ellipse(0, 0, r * .92, r * 1.12, 0, 0, TAU); g.fill(); g.fillStyle = LIGHT; g.beginPath(); g.ellipse(0, 0, r * .7, r * .9, 0, 0, TAU); g.fill(); g.fillStyle = CREAM; g.beginPath(); g.ellipse(-r * .16, -r * .15, r * .3, r * .46, 0, 0, TAU); g.fill(); leaf(g, 0, -r, r * 1.1, r * .3, -.7, '#4fc77a'); leaf(g, 0, -r, r * .9, r * .28, -2.3, '#2f9c66'); return podArt; };
+function pod(g, x, y, r, time, a = 1) { halo(g, x, y, r * 4.2, LIGHT, .75 * a); const k = r / 64; g.save(); g.translate(x, y); g.rotate(Math.sin(time * 2 + x) * .15); g.drawImage(podOnce(), -110 * k, -156 * k, 240 * k, 240 * k); g.restore(); }
 // Small things reach no more than a few units past their own place, so they stop being drawn soon after you pass. Rings, cannons and the like reach much further and keep the wide margin.
 const SMALL = new Set(['mote', 'light', 'wick', 'card', 'bramble', 'bell', 'moth', 'flower', 'gust', 'hoop', 'burr', 'wind', 'rod', 'stud', 'chime', 'beacon', 'post']);
 const weed = C => { for (const o of C.items) if (o.t === 'bramble' && o.y != null) for (const p of C.pieces) if (p.spots && p.x0 < o.x && p.x1 > o.x && Math.abs(yAt(p, o.x) - o.y) < 1.5) p.spots = p.spots.filter(s => s.back || Math.abs(s.x - o.x) > (o.w || 1.6) / 2 + 1.7); };
@@ -268,5 +272,5 @@ Object.assign(DRAW, {
   burr(g, o, S, t, time) { g.save(); g.translate(o.x, o.y); halo(g, 0, 0, o.r * 2.6, '#ff3d7a', .5); g.rotate(time * .7 + o.x); for (let i = 0; i < 10; i++) { g.rotate(TAU / 10); poly(g, [[-.42, -o.r * .7], [0, -o.r * 1.55], [.42, -o.r * .7]], CREAM); poly(g, [[-.25, -o.r * .7], [0, -o.r * 1.3], [.25, -o.r * .7]], '#ff3d7a'); } disc(g, 0, 0, o.r, CREAM); disc(g, 0, 0, o.r * .84, '#c2185b'); disc(g, -o.r * .2, -o.r * .22, o.r * .4, '#ff6fa0'); g.rotate(-(time * .7 + o.x)); disc(g, -.28, 0, .16, CREAM); disc(g, .28, 0, .16, CREAM); g.restore(); }
 });
 region({ steps: SUNLEAF, village });
-root.Art = { regOf, gate() {}, special: dusk, PIECE, DRAW, glow, T, th, REG, region, leaf, house, folk, mossback, rnd, canvas, plant, sky, layer, backdrop, build, ground, items, courier, ribbon, pod, halo, hush, finish, village, disc, poly, mix, CREAM, INK, LIGHT, WICK, yAt };
+root.Art = { cloud, regOf, gate() {}, special: dusk, PIECE, DRAW, glow, T, th, REG, region, leaf, house, folk, mossback, rnd, canvas, plant, sky, layer, backdrop, build, ground, items, courier, ribbon, pod, halo, hush, finish, village, disc, poly, mix, CREAM, INK, LIGHT, WICK, yAt };
 })(globalThis);
