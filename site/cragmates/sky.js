@@ -32,7 +32,7 @@ let key = '', late = null, glint = null, haze = null, steps = null, baked = null
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.ceil(w), height: Math.ceil(h) });
 const forget = () => { key = sum = ''; late = glint = haze = steps = baked = null; };
 if (root.document) document.addEventListener('repaint', forget);
-const name = (o, i) => [o.w, o.h, Math.min(2, devicePixelRatio || 1), i].join();
+const name = (o, i) => [o.w, o.h, Math.min(2, devicePixelRatio || 1), i, root.DecorLook ? root.DecorLook.key(i) : ''].join();
 function* paint(o, i) {
   const d = Math.min(2, devicePixelRatio || 1), pic = canvas(0, 0); pic.width = o.w * d; pic.height = o.h * d; const c = pic.getContext('2d', { alpha: false }); c.scale(d, d); yield* S.backdropSteps(c, o, i, { ...look(i), o }); yield;
   glint = beam(o, i); if (LATE[i].storm) haze = storm(o, LATE[i].storm); yield; late = pic;

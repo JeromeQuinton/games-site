@@ -67,7 +67,8 @@ function* crown(c, p, i) {
   for (let k = 0; k < 7; k++) inlay(c, 26.5 + k * 58, TOP - 6.4, 7, gold);
   yield;
   // pennants between the corbels
-  for (let k = 0; k < 8; k++) { const x = 44 + k * 43 + 0.5, y = TOP + 1, h = k % 2 ? 24 : 30, w = 7.5, path = q => { c.beginPath(); c.moveTo(x - w + q, y); c.lineTo(x + w - q, y); c.lineTo(x + w - q, y + h - q * 1.6); c.lineTo(x, y + h - 7 - q * .4); c.lineTo(x - w + q, y + h - q * 1.6); c.closePath(); };
+  // (none on a tower that wears banners of its own, decorlook.js)
+  if (!(root.DecorLook && root.DecorLook.at(i)[1])) for (let k = 0; k < 8; k++) { const x = 44 + k * 43 + 0.5, y = TOP + 1, h = k % 2 ? 24 : 30, w = 7.5, path = q => { c.beginPath(); c.moveTo(x - w + q, y); c.lineTo(x + w - q, y); c.lineTo(x + w - q, y + h - q * 1.6); c.lineTo(x, y + h - 7 - q * .4); c.lineTo(x - w + q, y + h - q * 1.6); c.closePath(); };
     c.save(); c.translate(2.4, 3); path(0); c.fillStyle = '#05081466'; c.fill(); c.restore(); path(0); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke(); c.fillStyle = gold; c.fill(); path(1.5); let G = c.createLinearGradient(x - w, y, x + w, y); const col = k % 2 ? mix(cloth, '#ffffff', .12) : cloth; G.addColorStop(0, mix(col, '#ffffff', .3)); G.addColorStop(.35, col); G.addColorStop(.6, mix(col, '#0a0614', .3)); G.addColorStop(1, col); c.fillStyle = G; c.fill(); MARK(c, x, y + h * .44, 4.6); c.fillStyle = mix(gold, '#ffffff', .25); c.fill(); G = c.createLinearGradient(0, y, 0, y + 10); G.addColorStop(0, '#05081499'); G.addColorStop(1, '#05081400'); path(0); c.fillStyle = G; c.fill(); }
   yield; if (p.hall) return;
   // ivy down both edges, and spilling over the parapet

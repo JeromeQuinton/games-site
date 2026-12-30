@@ -52,10 +52,10 @@ function hiss(bus, t, len, vol, cut, type = 'highpass', cut2) { const s = ac.cre
 // Stone, ice and air from grit.js. "rate" makes a thing smaller (over 1) or bigger; "len" lets go of it early. The different carvings of one kind take turns, so a run of hits never repeats itself.
 // They share a bus that steps back while a warning is heard.
 const cut = {}, took = {}; let rock, block;   // block: the piece now being carved, a little at a time
-function quarry(k, i, ms = Infinity) { const id = k + i; if (cut[id]) return cut[id]; const part = block && block.id === id ? block : { id, ...root.Grit.carve(k) }; if (ms < Infinity) block = part; if (!part.work(ms)) return; if (part === block) block = null; const [L, R] = part.out, buf = ac.createBuffer(2, L.length, root.Grit.RATE); buf.getChannelData(0).set(L); buf.getChannelData(1).set(R); return cut[id] = buf; }
+function quarry(k, i, ms = Infinity) { const id = k + i; if (cut[id]) return cut[id]; const part = block && block.id === id ? block : { id, ...root.Grit.carve(k) }; if (ms < Infinity) block = part; if (!part.work(ms)) return; if (part === block) block = null; const [L, R] = part.out, buf = ac.createBuffer(2, L.length, root.Grit.RATE); buf.getChannelData(0).set(L); buf.getChannelData(1).set(R); if (root.Grit.KINDS[k][0] === 2) { const b = cut[k + 1] = ac.createBuffer(2, L.length, root.Grit.RATE); b.getChannelData(0).set(R); b.getChannelData(1).set(L); } return cut[id] = buf; }   // the second of a pair is the first with its sides swapped, which costs nothing to make
 // Nothing is carved in the middle of a fight: until a piece is ready (the first seconds after sound starts) a short rush of noise stands in, and that piece is carved next.
 function carved(k, t, v, rate = 1, len = 9) {
-  const G = root.Grit; if (!G) return; const many = G.KINDS[k][0]; let i = ((took[k] ?? -1) + 1) % many; for (let j = 0; j < many && !cut[k + i]; j++) i = (i + 1) % many; if (!cut[k + i]) { hiss(out, t, Math.min(.25, len), v * .5, 1500 * rate, 'bandpass', 500 * rate); const at = (stones || []).findIndex(q => q[0] === k); if (at > 0) stones.splice(block ? 1 : 0, 0, ...stones.splice(at, 1)); return; } took[k] = i; const s = ac.createBufferSource(), a = ac.createGain(), full = cut[k + i].duration / rate, r = rate * (k === 'gong' ? 1 : .96 + Math.random() * .08); v *= volume;
+  const G = root.Grit; if (!G) return; const many = G.KINDS[k][0]; let i = ((took[k] ?? -1) + 1) % many; for (let j = 0; j < many && !cut[k + i]; j++) i = (i + 1) % many; if (!cut[k + i]) { hiss(out, t, Math.min(.25, len), v * .5, 1500 * rate, 'bandpass', 500 * rate); const at = (stones || []).findIndex(q => q[0] === k); if (at > 0) stones.splice(block ? 1 : 0, 0, ...stones.splice(at, 1)); return; } took[k] = i; const s = ac.createBufferSource(), a = ac.createGain(), full = cut[k + i].duration / rate, r = rate * (k === 'gong' ? 1 : .94 + Math.random() * .12); v *= volume;
   s.buffer = cut[k + i]; s.playbackRate.setValueAtTime(r, t); a.gain.setValueAtTime(v, t); if (len < full) { a.gain.setValueAtTime(v, t + len * .4); a.gain.linearRampToValueAtTime(0, t + len); } s.connect(a); a.connect(rock); s.start(t); if (len < full) s.stop(t + len + .02);
 }
 // ---------- tunes ----------
@@ -337,9 +337,11 @@ let warm = [], spare = null, stones = null, turn = 0;
 // Notes the game's sounds use now and then. Made one at a time once the band's are done, so hardly any is made in the middle of a fight.
 const SPARE = { squeeze: [44, 88], hum: [44, 76], bell: [48, 104], kalimba: [52, 100], horn: [68, 84], pluck: [56, 100], box: [68, 104], xylo: [48, 104], marimba: [44, 100], flute: [60, 88], bow: [56, 72], sleigh: [60, 60], stomp: [60, 60], tock: [60, 60], snap: [60, 60], brush: [60, 60], shake: [60, 60] };
 function prepare() {
+  turn++; if (!stones) stones = root.Grit ? root.Grit.names.slice() : [];
+  // On the map there is time to spare, so most of the stone is carved there, in turn with the band's notes. A run that starts sooner gets the rest in crumbs, so that its pictures stay smooth.
+  const fight = run && !run.over && !home(); if (stones.length && (!warm.length || !fight && turn % 2)) { if (quarry(...stones[0], fight ? 1.5 : 6)) stones.shift(); return; }
   if (warm.length) { const [k, m] = warm.shift(); buffer(k, m); return; }
-  if (!stones) stones = root.Grit ? root.Grit.names.slice() : []; if (stones.length) { if (quarry(...stones[0], 3)) stones.shift(); return; }
-  if (++turn % 3) return;
+  if (turn % 3) return;
   if (!spare) { spare = []; for (const k in SPARE) for (let m = SPARE[k][0]; m <= SPARE[k][1]; m += 4) spare.push([k, m]); }
   while (spare.length) { const [k, m] = spare.shift(); if (!made[k + base(k, m)]) { buffer(k, m); return; } }
 }

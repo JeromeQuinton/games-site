@@ -14,6 +14,7 @@ function unpack(text) {
   try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); return plain(o) && plain(o.best) ? o : null; } catch { return null; }
 }
 const spent = up => Rules.SHOP.reduce((n, u) => n + u.cost.slice(0, (up || {})[u.id] || 0).reduce((a, b) => a + b, 0), 0);
+const dressed = save => root.Decor ? root.Decor.spent(save) : 0;   // amber spent on lanterns, banners and roofs
 const both = (a, b) => { if (a === undefined) return b; if (b === undefined) return a; if (num(a) && num(b)) return Math.max(a, b); if (plain(a) && plain(b)) { const o = { ...b, ...a }; for (const k in o) o[k] = both(a[k], b[k]); return o; } return a === false || a === null ? b : a; };
 // "mine" is what is on this phone, and wins wherever there is no better or worse. Amber can't be made by carrying it to and fro: it is the richer side's worth, less what the joined workshop cost.
 function join(mine, theirs) {
@@ -23,7 +24,7 @@ function join(mine, theirs) {
   for (const k of STAY) if (k in mine) o[k] = mine[k]; else delete o[k];
   if (!theirs.ease || !mine.ease) delete o.ease; else o.ease = Math.min(theirs.ease, mine.ease);   // someone who knows the game on one phone isn't new on the other
   if (o.climb) o.climb = root.Climb.pick(...[mine, theirs].map(s => root.Climb.mend(s.climb)));   // the better climb whole, not the best of each number
-  o.amber = Math.max(0, Math.max(...[mine, theirs].map(s => (+s.amber || 0) + spent(s.up))) - spent(o.up)); return o;
+  o.amber = Math.max(0, Math.max(...[mine, theirs].map(s => (+s.amber || 0) + spent(s.up) + dressed(s))) - spent(o.up) - dressed(o)); return o;
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 root.Carry = { pack, unpack, join, spent, copy };

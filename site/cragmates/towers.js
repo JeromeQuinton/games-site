@@ -29,13 +29,13 @@ function paint(q, i, o) {
     if (stone !== null) { const h = up = mate === null ? 5 : 3.2; box(q, x - 4, y - h - .5, 8, h + .7, .9, C.INK); box(q, x - 3.4, y - h, 6.8, h - .2, .5, S.b); box(q, x - 3.4, y - h, 6.8, h * .55, .5, S.c); box(q, x - 1.5, y - h * .62, 3, h * .36, .5, tint(stone).a); }
     if (mate !== null) { const z = up ? .13 : .165; q.save(); q.translate(x, y - up); q.scale(z, z); A.figure(q, mate, {}, tint(mate)); q.restore(); } }
   const step = Math.min(6, 24 / Math.max(1, o.full - 1)), size = Math.min(1, step / 5.4);
-  for (let k = 0; k < o.full; k++) { const x = (k - (o.full - 1) / 2) * step, lit = k < o.lights, dot = (r, col) => { q.fillStyle = col; q.beginPath(); q.ellipse(x, -62, r * size, r * 1.2 * size, 0, 0, C.TAU); q.fill(); }; if (lit) C.on(q, 7, () => C.shine(x, -62, 9, '#ffd86a', 'cc')); dot(2.7, C.INK); dot(2, lit ? '#ffd23f' : '#59606e'); dot(1.2, lit ? '#fffbe0' : '#2a2d38'); }   // a lantern that went out is a dark ring
+  for (let k = 0; k < o.full; k++) { const x = (k - (o.full - 1) / 2) * step, lit = k < o.lights, dot = (r, col) => { q.fillStyle = col; q.beginPath(); q.ellipse(x, -62, r * size, r * 1.2 * size, 0, 0, C.TAU); q.fill(); }; if (lit) C.on(q, 7, () => C.shine(x, -62, 9, root.DecorLook.light(i), 'cc')); dot(2.7, C.INK); dot(2, lit ? root.DecorLook.at(i)[0] ? root.DecorLook.light(i) : '#ffd23f' : '#59606e'); dot(1.2, lit ? '#fffbe0' : '#2a2d38'); }   // a lantern that went out is a dark ring
 }
 // "size" is how many dots of the screen there are to a unit. "ready" is true if this tower has a picture to show.
 // Ten at once held a slow phone up for over a tenth of a second, so once TURN thousandths of a second have gone on painting in one picture of the map, the rest wait for the next. Until then a tower keeps its last look. "turn" starts a picture, and "waiting" says some are still to do.
 const TURN = 8; let spent = 0, waiting = false, painted = 0; const turn = () => { spent = 0; waiting = false; };
 function ready(i, text, size) {
-  if (!text) return false; const key = [text, size, root.Art.STONES.me.a].join(); let p = kept.get(i); if (p && p.key === key) return true; const o = known(i, text); if (!o) return false;
+  if (!text) return false; const key = [text, size, root.Art.STONES.me.a, root.DecorLook.at(i)[0]].join(); let p = kept.get(i); if (p && p.key === key) return true; const o = known(i, text); if (!o) return false;
   if (spent >= TURN) { waiting = true; return !!p; } const t = performance.now(), e = document.createElement('canvas'), q = e.getContext('2d');
   e.width = Math.ceil(BOX[2] * size); e.height = Math.ceil(BOX[3] * size); q.imageSmoothingQuality = 'high'; q.scale(size, size); q.translate(-BOX[0], -BOX[1]); paint(q, i, o); kept.set(i, { key, e, size }); painted++; spent += performance.now() - t; return true;
 }

@@ -5,10 +5,10 @@ const RATE = 24000, TAU = 2 * Math.PI, rnd = (a, b) => a + Math.random() * (b - 
 // A piece is a list of small jobs, so that a slow phone can do a few at a time between two pictures.
 // A piece of sound with two sides. "p" is where something is heard, from -1 (left) to 1 (right).
 function piece(sec, make) {
-  const n = Math.ceil(sec * RATE), L = new Float32Array(n), R = new Float32Array(n), jobs = [], SLICE = 6000, sliced = (m, f) => { for (let a = 0; a < m; a += SLICE) jobs.push(() => f(a, Math.min(m, a + SLICE))); };
+  const n = Math.ceil(sec * RATE), L = new Float32Array(n), R = new Float32Array(n), jobs = [], SLICE = 1500, sliced = (m, f) => { for (let a = 0; a < m; a += SLICE) jobs.push(() => f(a, Math.min(m, a + SLICE))); };
   const sides = p => [Math.cos((p + 1) * Math.PI / 4) * 1.41, Math.sin((p + 1) * Math.PI / 4) * 1.41];
   // One ringing tone that dies away: stone, wood, ice and metal are handfuls of these.
-  const ring = (t, f, v, fade, p = 0) => { const w = TAU * f / RATE, i0 = t * RATE | 0; if (w > 2.9 || i0 >= n) return; const [l, r] = sides(p), c = 2 * Math.cos(w), d = Math.exp(-1 / (fade * RATE)), end = Math.min(n, i0 + fade * 7 * RATE | 0); let a = 0, b = Math.sin(w), e = v; sliced(end - i0, (from, till) => { for (let i = i0 + from; i < i0 + till; i++) { L[i] += a * e * l; R[i] += a * e * r; const x = c * b - a; a = b; b = x; e *= d; } }); };
+  const ring = (t, f, v, fade, p = 0) => { const w = TAU * f / RATE, i0 = t * RATE | 0; if (w > 2.9 || i0 >= n) return; const [l, r] = sides(p), c = 2 * Math.cos(w), d = Math.exp(-1 / (fade * RATE)), end = Math.min(n, i0 + fade * 5.5 * RATE | 0); let a = 0, b = Math.sin(w), e = v; sliced(end - i0, (from, till) => { for (let i = i0 + from; i < i0 + till; i++) { L[i] += a * e * l; R[i] += a * e * r; const x = c * b - a; a = b; b = x; e *= d; } }); };
   // Rushing noise through a moving filter: from "f" to "g" over "len". "rise" is how long it takes to come up; "q" is how narrow it is.
   const rush = (t, len, v, f, g = f, { rise = .001, q = .7, fade = len / 4, p = 0, to = p } = {}) => { const i0 = t * RATE | 0, m = Math.min(n - i0, len * RATE | 0); let lo = 0, band = 0, l = 1, r = 1, k = 0; const D = 1 / q; sliced(m, (from, till) => { for (let i = from; i < till; i++) { const s = i / RATE; if (i % 32 === 0) { k = 2 * Math.sin(Math.PI * Math.min(.16, f * (g / f) ** (i / m) / RATE)); [l, r] = sides(p + (to - p) * i / m); } const x = Math.random() * 2 - 1; lo += k * band; band += k * (x - lo - D * band); const y = band * v * Math.min(1, s / rise) * Math.exp(-Math.max(0, s - rise) / fade) * Math.min(1, (m - i) / 200); L[i0 + i] += y * l; R[i0 + i] += y * r; } }); };
   const drop = (t, f, g, v, fade) => { let p = 0; const i0 = t * RATE | 0; sliced(Math.min(n - i0, fade * 7 * RATE | 0), (from, till) => { for (let i = from; i < till; i++) { const s = i / RATE, e = Math.exp(-s / fade); if (e < .001) break; p += TAU * (g + (f - g) * Math.exp(-s / .035)) / RATE; const y = Math.sin(p) * v * e; L[i0 + i] += y; R[i0 + i] += y; } }); };
@@ -26,7 +26,7 @@ function finish({ L, R, n, jobs, sliced }, hard) {
   let top = 0, k, norm; const e = Math.min(500, n), both = [L, R]; jobs.push(() => { for (const c of both) for (let i = 0; i < n; i++) { const v = Math.abs(c[i]); if (v > top) top = v; } k = hard * 1.6 / top; norm = .9 / Math.tanh(hard * 1.6); });
   for (const c of both) sliced(n, (from, till) => { for (let i = from; i < till; i++) c[i] = Math.tanh(c[i] * k) * norm * Math.min(1, (n - i) / e); }); return { out: both, jobs };
 }
-// name: [how many different ones to carve, how to carve one, hardness]
+// name: [how many take turns (of two, the second is the first with its sides swapped), how to carve one, hardness]
 const KINDS = {
   // A great stone landing.
   boulder: [2, () => piece(1.15, o => { o.rush(0, .012, 1.6, 3000); o.rush(0, .16, 2.2, 1500, 420, { fade: .045, q: 1 }); o.drop(0, 170, 52, .8, .16); o.knock(0, rnd(330, 370), .8, .11); o.knock(.014, rnd(540, 600), .5, .07, .3); o.knock(.03, 240, .5, .13, -.3); o.rain(.05, .8, 26, .3, 650, 2300); o.walls(.34); }), 2.2],
@@ -55,6 +55,6 @@ const KINDS = {
 };
 // carve(kind) gives { out: [left, right], work(ms) }: call work until it answers true, or work(Infinity) for all of it at once.
 function carve(k) { const { out, jobs } = finish(KINDS[k][1](), KINDS[k][2]); let at = 0; return { out, work(ms) { const t = performance.now(); while (at < jobs.length) { jobs[at++](); if (performance.now() - t > ms) break; } return at >= jobs.length; } }; }
-const Grit = { RATE, KINDS, names: Object.entries(KINDS).flatMap(([k, [n]]) => Array.from({ length: n }, (_, i) => [k, i])).sort((a, b) => a[1] - b[1]), carve };
+const Grit = { RATE, KINDS, names: Object.entries(KINDS).flatMap(([k, [n]]) => Array.from({ length: n === 2 ? 1 : n }, (_, i) => [k, i])).sort((a, b) => a[1] - b[1]), carve };
 root.Grit = Grit; if (typeof module !== 'undefined') module.exports = Grit;
 })(globalThis);
