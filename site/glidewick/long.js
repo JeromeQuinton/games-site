@@ -4,7 +4,7 @@
 const { Courses, Drift } = root, ROADS = {}, made = {}, LOOK = 40, END = '-long';
 // One road: cut is where the old road is left (it must be a place where a stretch of ground ended), road writes the rest, and at(name, d) remembers a place d from here.
 function add(id, r) { ROADS[id] = r; }
-const at = id => Courses.list.findIndex(c => c.id === id), has = i => !!(Courses.list[i] && ROADS[Courses.list[i].id]), key = C => C.long ? C.id + END : C.id;
+const at = id => Courses.list.findIndex(c => c.id === id), has = i => !!(Courses.list[i] && ROADS[Courses.list[i].id]), key = C => C.campaignRev ? Courses.revisionKey(C.id, C.long) : C.long ? C.id + END : C.id;
 // Writes the old road as far as the cut and drops the rest.
 function first(w, f, cut, id) {
   let shut = false; const q = {}; for (const k in w) q[k] = k === 'here' ? w.here : (...a) => { if (!shut) w[k](...a); if (!shut && w.here().x >= cut - .01) { shut = true; if (Math.abs(w.here().x - cut) > .01) throw Error(id + ': no stretch ends at ' + cut); } return q; }; f(q);

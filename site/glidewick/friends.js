@@ -6,7 +6,7 @@ const put = a => a.map(v => { let s = ''; v = Math.max(0, Math.round(v)); do { c
 const take = s => { const out = []; let v = 0, m = 1; for (const c of s) { const q = AZ.indexOf(c); if (q < 0) return null; v += (q & 31) * m; if (q & 32) m *= 32; else { out.push(v); v = 0; m = 1; } } return m === 1 ? out : null; };
 const sum = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 1021; return AZ[h >> 6 & 15] + AZ[h & 63]; };
 // Changes if the course does, so an old code is never raced on a road it was not ridden on.
-const shape = C => { let h = 3; const mix = v => { h = (h * 33 + Math.round(v * 8) + 1e6) % 32749; }; for (const p of C.pieces) { mix(p.x0); mix(p.x1); mix(p.ys[0]); } for (const o of C.items) if (o.t !== 'mote') { mix(o.x); mix(o.y || 0); } return h; };
+const shape = C => { let h = 3; const mix = v => { h = (h * 33 + Math.round(v * 8) + 1e6) % 32749; }; if (C.campaignRev) mix(C.campaignRev); for (const p of C.pieces) { mix(p.x0); mix(p.x1); mix(p.ys[0]); } for (const o of C.items) if (o.t !== 'mote') { mix(o.x); mix(o.y || 0); } return h; };
 const clean = s => String(s || '').replace(/[^\p{L}\p{N} '’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 // The presses of the ride going on: how long each rest and each press lasts, in steps.
 let runs = [], held = 0; const begin = () => { runs = [0]; held = 0; }, note = down => { const d = down ? 1 : 0; if (d !== held) { runs.push(0); held = d; } runs[runs.length - 1]++; };
@@ -14,13 +14,13 @@ let runs = [], held = 0; const begin = () => { runs = [0]; held = 0; }, note = d
 function rerun(C, gear, runs) { const { start, step } = root.Core, S = start(C, gear), at = []; let n = 0, d = 0; for (const k of runs) { for (let i = 0; i < k && S.mode !== 'done' && n < 24000; i++) { if (n++ % 6 === 0) at.push([S.x, S.y]); step(S, C, !!d); S.ev.length = 0; } d ^= 1; if (S.mode === 'done') break; } at.push([S.x, S.y]); return { at, t: S.t, done: S.mode === 'done', falls: S.falls }; }
 // Kept only if it comes out the same, to the step.
 const keep = (C, gear, S) => { const k = runs.slice(), q = rerun(C, gear, k); return q.done && Math.abs(q.t - S.t) < 1e-6 ? k : null; };
-function code(L, gears, q) { const i = L.findIndex(c => c.id === q.id), name = Array.from(clean(q.name)).map(c => c.codePointAt(0)), s = put([1, i, shape(L[i]), Math.max(0, gears.indexOf(q.gear)), q.time * 100, q.lights, q.scarf || 0, name.length].concat(name, q.keys)); return 'GW1.' + s + sum(s); }
+function code(L, gears, q) { const i = L.findIndex(c => c.id === q.id), name = Array.from(clean(q.name)).map(c => c.codePointAt(0)), s = put([1, i, shape(q.revision ? root.Courses.campaign(L[i]) : L[i]), Math.max(0, gears.indexOf(q.gear)), q.time * 100, q.lights, q.scarf || 0, name.length].concat(name, q.keys)); return 'GW1.' + s + sum(s); }
 function read(L, gears, text) {
   const t = String(text || '').replace(/[\u200b\u2060]/g, ''), k = t.indexOf('GW1.'); if (k < 0) return { bad: /GW1?/.test(t) ? 'That code is not complete. Copy the whole message and try again.' : 'There is no ride in that. Copy the whole message they sent you.' };
   // Some messages break a long line, so join the pieces until the code comes out right.
   let s = '', a = null, whole = ''; for (const q of t.slice(k + 4).split(/[\s>]+/).slice(0, 200)) { const v = (/^[\w-]*/.exec(q) || [''])[0]; whole += v; if (whole.length > 6000) break; if (whole.length > 11) { s = whole.slice(0, -2); a = sum(s) === whole.slice(-2) && take(s); if (a) break; } if (v !== q) break; } if (!a || a[0] !== 1) return { bad: 'That code is not complete. Copy the whole message and try again.' };
-  const [, i, form, g, cs, lights, scarf, n] = a, C = L[i], keys = a.slice(8 + n); if (!C || n > 12 || !gears[g] || !(cs > 500 && cs < 90000) || !keys.length || keys.reduce((p, q) => p + q, 0) > 60 * 900) return { bad: 'That ride cannot be read.' }; if (form !== shape(C)) return { bad: `${C.name} has changed since that ride. Ask them for a new one.` };
-  let name = ''; try { name = clean(String.fromCodePoint(...a.slice(8, 8 + n))); } catch (e) { } return { id: C.id, i, name, gear: gears[g], time: cs / 100, lights: Math.min(6, lights), scarf, keys, code: 'GW1.' + whole };
+  const [, i, form, g, cs, lights, scarf, n] = a, C = L[i], keys = a.slice(8 + n); if (!C || n > 12 || !gears[g] || !(cs > 500 && cs < 90000) || !keys.length || keys.reduce((p, q) => p + q, 0) > 60 * 900) return { bad: 'That ride cannot be read.' }; const revision = form === shape(C) ? 0 : (root.Courses && root.Courses.revisionKey(C.id, false) && form === shape(root.Courses.campaign(C)) ? root.Courses.campaign(C).campaignRev : -1); if (revision < 0) return { bad: `${C.name} has changed since that ride. Ask them for a new one.` };
+  let name = ''; try { name = clean(String.fromCodePoint(...a.slice(8, 8 + n))); } catch (e) { } return { id: C.id, i, revision, name, gear: gears[g], time: cs / 100, lights: Math.min(6, lights), scarf, keys, code: 'GW1.' + whole };
 }
 // The race. Phones may add up a little differently, so if their ride does not come out right here, only their time races.
 function race(q, C, cols) {

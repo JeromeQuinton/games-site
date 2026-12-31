@@ -221,5 +221,66 @@ const wet = {}; function storm(i, k, q) {
   const key = i + ':' + k; if (wet[key]) return wet[key]; const [m, f, after] = sources[i], C = Course(Object.assign({}, m, { id: m.id + '-storm' + k, day: m.id, storm: true, rush: m.rush - m.pace / 2 + q.rush, show: null, spice: q.spice, hush: q.hush ? { from: 24, to: m.hush ? m.hush.to : list[i].end - 30, v: 10.9 + m.rush - m.pace * .95 + (m.dark || 0) + q.hush } : m.hush }), f); if (after) after(C);
   let n = 0; C.items = C.items.filter(o => !(o.t === 'light' && ++n % q.light) && !['card', 'tap', 'hold', 'wick'].includes(o.t)); C.items.forEach((o, n) => o.id = n); index(C); C.says = []; return wet[key] = C;
 }
-root.Courses = { source: i => sources[i], storm, index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
+// Keep the published roads intact for other modes and their recorded inputs.
+const OPENING = {
+  light: { swift: [43, 85], sights: [['dragon', 75], ['hare', 119]] },
+  dew: { swift: [43, 86], sights: [['hare', 107]] },
+  fork: { swift: [39, 76], sights: [['hare', 113]] },
+  moth: { swift: [46, 91], sights: [['dragon', 198]] },
+  bough: { swift: [48, 95], sights: [['dragon', 225]] }
+};
+const revised = new WeakMap(), REV = 2;
+const revisionKey = (id, long) => OPENING[id] ? id + (long ? '-long' : '') + '-day' + REV : null;
+function campaign(base) {
+  const plan = OPENING[base.id]; if (!plan) return base;
+  if (revised.has(base)) return revised.get(base);
+  const C = Object.assign({}, base, {
+    campaignRev: REV, swift: plan.swift[base.long ? 1 : 0],
+    pieces: base.pieces.map(p => ({ ...p })),
+    items: base.items.map(o => ({ ...o })),
+    says: base.says.slice(), signs: (base.signs || []).map(s => ({ ...s }))
+  });
+  if (base.ray) C.ray = C.pieces[base.pieces.indexOf(base.ray)];
+  const surface = x => surf(C.pieces.find(p => p.main && x >= p.x0 && x <= p.x1), x, x);
+  const add = (t, x, y, props) => C.items.push({ t, x, y, ...props });
+  const say = (x, text) => C.says.push({ x, text });
+  const crack = (a, b, frail) => {
+    const i = C.pieces.findIndex(p => p.main && p.x0 < a && p.x1 > b), p = C.pieces[i];
+    const slice = (x0, x1, props) => ({ ...p, x0, x1, ys: p.ys.slice(Math.round((x0 - p.x0) / STEP), Math.round((x1 - p.x0) / STEP) + 1), ...props });
+    C.pieces.splice(i, 1, slice(p.x0, a), slice(a, b, { frail, look: 'bough' }), slice(b, p.x1));
+  };
+  C.sights = plan.sights.map(([kind, x]) => ({ kind, x, y: surface(x) - (kind === 'dragon' ? 9.5 : .7) }));
+  if (C.id === 'light') {
+    C.hush = { from: 323, to: 385, v: 8.4, lesson: true };
+    say(315, 'The Hush is back. Keep moving');
+    say(360, 'Hold across, then release to land');
+    add('bell', 380, surface(380) - 3.5);
+  } else if (C.id === 'dew') {
+    C.items.find(o => o.t === 'flower' && o.x === 160.5).manual = true;
+    say(138, 'Glide off the first bloom. Release to land on the next');
+  } else if (C.id === 'fork') {
+    crack(56, 60, .95); crack(231, 237, .56); crack(280, 286, .57);
+    say(52, 'A cracked bough gives way if you linger');
+    say(226, 'Hop the cracked boughs');
+    const thorn = C.items.find(o => o.t === 'bramble' && o.x === 84);
+    Object.assign(thorn, { rising: true, h: 1.75 });
+    say(77, 'Watch the leaves. Jump when the thorns rise');
+    const ledge = C.pieces.find(p => !p.main && p.x0 === 187);
+    add('light', 193.5, surf(ledge, 193.5, 193.5) - 2.8);
+  } else if (C.id === 'moth') {
+    C.duskBand = [194, 261];
+    say(195, 'Hop the thorns, then drop under the bell');
+    for (const o of C.items) if (o.x >= 204 && o.x <= 250 && ['bramble', 'bell', 'moth'].includes(o.t)) o.duskGlow = true;
+  } else if (C.id === 'bough') {
+    const y = surface(186);
+    add('wind', 186, y + 14, { w: 11, h: 26, d: 1, pennant: true });
+    add('burr', 198.5, y - 3.1, { r: 1.12 });
+    say(169, 'Read the flags: catch the gust, then drop below the burr');
+    say(201, 'Hold again to land on Mossback');
+  }
+  C.items.forEach((o, i) => o.id = i);
+  C.says.sort((a, b) => a.x - b.x);
+  index(C); return revised.set(base, C), C;
+}
+root.Courses = { source: i => sources[i], campaign, revisionKey, storm, index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
 })(globalThis);

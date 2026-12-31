@@ -33,6 +33,7 @@ function start(C, gear, at) {
   const S = { t: 0, x: C.x0 + 1, y: 0, vx: 11, vy: 0, s: 11, on: 0, coy: 0, buf: 0, down: false, jumped: false, launched: false, hop: false, lights: 3, flow: 0, motes: 0, moteRun: 0,
     got: new Uint8Array(C.items.length), broke: new Float32Array(C.pieces.length), falls: 0, hits: 0, tries: 0, beacon: -1, inv: 0, ride: null, hx: C.x0 - 14, mode: 'run', timer: 0, airT: 0, acted: 0, why: '', bx: C.x0 + 1, carry: null, rope: -1, off: 0, swing: null, idle: 0, was: -1, dash: 0, rushes: 0, sweet: 0, past: [], held: 0, upT: -9, heldT: 0, soft: false, G, ev: [] };
   S.y = surf(C.pieces[0], S.x, S.x);
+  if (C.campaignRev) { S.drag = 0; S.dragPace = 0; }
   if (at) { S.x = S.bx = at.x; S.hx = at.x - 14; C.items.forEach((o, i) => { if (o.t === 'beacon' && o.x < at.x + .1) S.got[i] = 1; }); S.on = C.pieces.findIndex(p => p.main && at.x >= p.x0 && at.x <= p.x1); S.y = surf(C.pieces[S.on], S.x, S.x); }
   return S;
 }
@@ -47,8 +48,28 @@ function atEdge(S, C) {
   if (S.on >= 0) { const p = C.pieces[S.on]; return p.next < 0 && p.x1 < C.end && p.x1 - S.x < S.s * SWEET.leap && slope(p, p.x1 - .3) > -.3; }
   return S.coy > S.G.coyote - SWEET.late && !S.launched;
 }
-function hurt(S, what) {
-  if (S.inv > 0) return; if (S.ward > 0) return root.Storm.bubble(S); if (S.arm && root.Arms.spared(S, what) || S.pow && root.Core.spared(S, what)) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5); S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); S.ev.push(['hit', what, had]);
+function slow(S, loss) {
+  // Drag has a temporary ceiling as well as a lower floor: otherwise landings,
+  // slopes and the normal minimum can erase the hit on the very next frame.
+  const speed = S.on >= 0 ? S.s : S.vx;
+  S.drag = loss; S.dragPace = Math.max(speed, S.G.base);
+  S.s *= 1 - loss; S.vx *= 1 - loss;
+}
+const dragCap = S => S.dragPace * (1 - S.drag);
+function regain(S) {
+  if (!(S.drag > 0)) return;
+  const gain = S.dragPace * S.drag * .55; S.drag *= .45;
+  S.s = Math.min(S.G.max, S.s + gain);
+  S.vx = Math.min(S.G.max, S.vx + gain);
+  if (gain > .75) S.ev.push(['regain']);
+}
+// Moving hazards share these functions with their drawing so tells match the hitbox.
+const rise = (o, x) => clamp((o.x - x - 2) / 10, 0, 1);
+const brambleTop = (o, x) => o.y + (o.rising ? rise(o, x) * o.h : 0) - o.h * .72;
+function hurt(S, what, glance = false) {
+  if (S.inv > 0) return; if (S.ward > 0) return root.Storm.bubble(S); if (S.arm && root.Arms.spared(S, what) || S.pow && root.Core.spared(S, what)) return; if (S.gentle) { S.inv = .6; return; } S.inv = 1.3; S.hits++; const had = S.lights > 0; if (had) S.lights--; S.flow = Math.max(0, S.flow - 5);
+  if (S.drag !== undefined) slow(S, glance ? .18 : .4); else { S.s = Math.max(P.min, S.s * .6); S.vx = Math.max(7, S.vx * .7); }
+  S.ev.push(['hit', what, had]);
 }
 function fling(S, tx, ty, ex, ey, T) { S.ride = { t: 0, T, x0: S.x, y0: S.y, vx: S.vx, vy: S.vy, tx, ty, ex, ey }; S.on = S.rope = -1; S.swing = S.carry = null; S.dash = 0; S.jumped = false; S.launched = true; S.hop = false; }
 // The third fall in a row is caught by the wind, and the next try starts where it sets you down, so nobody is sent back over a gap they have been carried across.
@@ -67,11 +88,12 @@ function step(S, C, down) {
   if (S.mode === 'done') return;
   if (S.mode === 'back') {
     S.timer -= DT;
-    if (S.timer <= 0) { S.mode = 'run'; S.x = S.bx; C.items.forEach((o, k) => { if (S.got[k] && !KEEP.has(o.t) && (o.x1 || o.x) > S.bx) S.got[k] = 0; }); const i = C.pieces.findIndex(p => p.main && S.x >= p.x0 && S.x <= p.x1); S.on = i; S.y = surf(C.pieces[i], S.x, S.x); S.s = 9.6; S.vx = 9.6; S.vy = 0; S.inv = 1; S.broke.fill(0); S.hx = S.x - (S.tries > 1 ? 15 : 9); S.coy = S.buf = 0; S.was = -1; S.idle = 0; S.ev.push(['again']); }
+    if (S.timer <= 0) { S.mode = 'run'; S.x = S.bx; C.items.forEach((o, k) => { if (S.got[k] && !KEEP.has(o.t) && (o.x1 || o.x) > S.bx) S.got[k] = 0; }); const i = C.pieces.findIndex(p => p.main && S.x >= p.x0 && S.x <= p.x1); S.on = i; S.y = surf(C.pieces[i], S.x, S.x); S.s = 9.6; S.vx = 9.6; S.vy = 0; if (C.campaignRev) S.drag = 0; S.inv = 1; S.broke.fill(0); S.hx = S.x - (S.tries > 1 ? 15 : 9); S.coy = S.buf = 0; S.was = -1; S.idle = 0; S.ev.push(['again']); }
     return;
   }
   if (C.steady && (S.on >= 0 || S.mode !== 'run')) S.tossed = 0; if (press && C.steady && !S.ride) struck(S, C);
   if (S.idle > 0) S.idle -= DT; if (S.inv > 0) S.inv -= DT; if (press && !S.ate) S.buf = G.buffer; else if (S.buf > 0) S.buf -= DT;
+  if (S.drag > 0) S.drag = Math.max(0, S.drag - .52 * DT);
   const px = S.x, py = S.y, list = near(C, S.x), lvl = flowLevel(S.flow), wind = windAt(S, C, list), want = G.base + lvl * 1.05 + (wind ? wind.d > 0 ? 3 : -1.5 : 0);
 
   if (S.ride) {
@@ -84,6 +106,7 @@ function step(S, C, down) {
   } else if (S.on >= 0) {
     const p = C.pieces[S.on], k = slope(p, S.x), L = Math.hypot(1, k), cs = 1 / L, sn = k / L;
     S.s += sn * 15 * DT; S.s += clamp(want + (p.belt || 0) - S.s, -(p.belt ? 7 : 1.7) * DT, (p.haste ? 13 : 7) * DT); if (p.act) THINGS[p.act].ground(S, C, p, down, DT); if (S.on < 0) { touch(S, C, list); return; } S.s = C.steady ? C.steady * L : clamp(S.s, G.min, G.max + (p.haste || 0));
+    if (S.drag > 0) S.s = Math.min(S.s, dragCap(S));
     S.x += S.s * cs * DT; S.vx = S.s * cs; S.vy = S.s * sn; S.y = surf(p, S.x, S.x); S.airT = 0; S.hop = !!(G.hop || G.dash);
     if (p.frail && !S.broke[S.on]) { S.broke[S.on] = S.t; S.ev.push(['crack', S.on]); }
     if (S.x > p.x1 && p.next >= 0) { S.on = p.next; S.y = surf(C.pieces[S.on], S.x, S.x); }
@@ -118,6 +141,7 @@ function step(S, C, down) {
     if (S.vy > 1) { const o = nextPad(S, C); if (o) { const dy = Math.max(.1, padY(o, S.x) - S.y), ga = held ? 1 : 30, t = held ? dy / Math.max(S.vy, 2) : (-S.vy + Math.sqrt(S.vy * S.vy + 2 * ga * dy)) / ga; if (t > .03) S.vx += clamp(clamp((o.x - S.x) / t, 5, 15.5) - S.vx, -26 * DT, 26 * DT); } }
     // A played ride moves at one speed, so the road and its tune never drift apart. Height does the steering instead.
     if (C.steady) { if (S.vy > 1) { const o = nextPad(S, C), t = o ? (o.x - S.x) / C.steady : 0; if (t > .03) S.vy += clamp(clamp((padY(o, S.x) - .1 - S.y) / t, 1, 24) - S.vy, -70 * DT, 40 * DT); } S.vx = C.steady; }
+    if (S.drag > 0 && !S.dash) S.vx = Math.min(S.vx, dragCap(S));
     S.x += S.vx * DT; S.y += S.vy * DT;
     if (down && S.idle <= 0 && S.vy > -11 && catchLine(S, C, list, py)) { touch(S, C, list); return; }
     for (const i of list.pieces) {
@@ -126,7 +150,7 @@ function step(S, C, down) {
       if (p.main && px < p.x0 && S.y > y1 && S.y < y1 + 3 && S.vy > -2) { S.on = i; S.y = y1; S.s = Math.max(8, S.vx * .85); S.ev.push(['vault']); break; }
       if (py <= y0 + .3 && S.y >= y1 && S.vy >= k * S.vx - .01) {
         const L = Math.hypot(1, k), vn = (S.vy - k * S.vx) / L, vt = (S.vx + S.vy * k) / L; S.on = i; S.y = y1; S.s = clamp(vt, G.min, G.max);
-        if (S.airT > .3) { const soft = S.soft && !down && S.t - S.upT < SWEET.land && vn < 11; if (vn < 7.6 || soft) { S.s = Math.min(G.max, Math.max(S.s, S.vx) + G.clean); addFlow(S, 1, 'clean'); if (soft) perfect(S, 'land'); } else { if (vn > 17) S.s *= .84; S.ev.push(['land', vn]); } }
+        if (S.airT > .3) { const soft = S.soft && !down && S.t - S.upT < SWEET.land && vn < 11; if (vn < 7.6 || soft) { S.s = Math.min(G.max, Math.max(S.s, S.vx) + G.clean); if (k > .06 || soft) regain(S); addFlow(S, 1, 'clean'); if (soft) perfect(S, 'land'); } else { if (vn > 17) { if (!C.campaignRev) S.s *= .84; else if (S.inv <= 0 && !S.gentle) slow(S, Math.min(.5, .32 + (vn - 17) * .0225)); } S.ev.push(['land', vn]); } }
         S.vy = 0; S.soft = false; break;
       }
     }
@@ -161,7 +185,7 @@ function catchLine(S, C, list, py) {
 // How long a throw lasts: up at v, then down on to something dy lower, with nothing held.
 function flight(v, dy) { let t = 0, y = 0, u = -v; while (t < 4 && (u < 0 || y < dy)) { u = Math.min(u + (u < 0 ? P.gLaunch : P.gDown) * DT, P.fallMax); y += u * DT; t += DT; } return t; }
 const padY = (o, x) => o.t === 'moth' ? mothY(o, x) : o.y;
-function nextPad(S, C) { let best = null; for (const i of near(C, S.x + 3).pads) { const o = C.items[i]; if (!S.got[i] && o.chain && o.x > S.x - 1 && o.x < S.x + 8 && padY(o, S.x) > S.y - .3 && (!best || o.x < best.x)) best = o; } return best; }
+function nextPad(S, C) { let best = null; for (const i of near(C, S.x + 3).pads) { const o = C.items[i]; if (!S.got[i] && !o.manual && o.chain && o.x > S.x - 1 && o.x < S.x + 8 && padY(o, S.x) > S.y - .3 && (!best || o.x < best.x)) best = o; } return best; }
 // Thrown forward so that doing nothing lands on whatever comes next.
 function throwTo(S, o, v) { if (!o.next) return clamp(Math.max(S.vx, S.s), 9.5, 14); const h = v * v / 48, dy = Math.max(-h + .5, o.next.y - S.y), t = v / 24 + Math.sqrt(2 * (h + dy) / 34); return clamp((o.next.x - S.x) / t, 6.5, 15.5); }
 function thorn(S, o, i, up) { addFlow(S, 1); if (up) { S.vx = Math.max(S.vx, S.s, 10); S.on = S.rope = -1; S.coy = 0; S.vy = -13; S.jumped = false; S.launched = true; S.airT = .01; S.acted = 1; } S.ev.push(['thorn', i]); }
@@ -175,14 +199,14 @@ function touch(S, C, list) {
       case 'wick': if (Math.hypot(dx, cy - o.y) < 1.9 + pull * .4) { S.got[i] = 1; S.ev.push(['wick', i]); } break;
       case 'card': if (Math.hypot(dx, cy - o.y) < 2) { S.got[i] = 1; S.ev.push(['card', i]); } break;
       case 'hoop': if (Math.abs(dx) < .5 && Math.abs(cy - o.y) < 2.1) { S.got[i] = 1; addFlow(S, 2, 'hoop'); } break;
-      case 'flower': if (!S.ride && !S.swing && S.rope < 0 && Math.abs(dx) < 1.9 && S.y > o.y - .7 && S.y < o.y + 1 && S.vy > -3) { S.vy = -(o.v || 16.5); S.vx = throwTo(S, o, -S.vy); S.tossed = o.next && o.next.pad ? 1 : 0; S.on = -1; S.coy = 0; S.jumped = false; S.launched = true; S.airT = .01; S.acted = 1; S.hop = !!(S.G.hop || S.G.dash); S.got[i] = 1; addFlow(S, 1); S.ev.push(['bounce', i]); } break;
+      case 'flower': if (!S.ride && !S.swing && S.rope < 0 && Math.abs(dx) < 1.9 && S.y > o.y - .7 && S.y < o.y + 1 && S.vy > -3) { S.vy = -(o.v || 16.5); S.vx = throwTo(S, o, -S.vy); regain(S); S.tossed = o.next && o.next.pad ? 1 : 0; S.on = -1; S.coy = 0; S.jumped = false; S.launched = true; S.airT = .01; S.acted = 1; S.hop = !!(S.G.hop || S.G.dash); S.got[i] = 1; addFlow(S, 1); S.ev.push(['bounce', i]); } break;
       case 'gust': if (dx > 0 && dx < 2) { S.got[i] = 1; S.on = -1; S.coy = 0; S.vy = -(o.v || 16); S.vx = o.s || 14; S.jumped = false; S.launched = true; S.airT = .01; S.acted = 1; S.ev.push(['gust', i]); } break;
-      case 'bramble': if (S.y > o.y + 2) break; if (!S.ride && Math.abs(dx) < o.w / 2 + .15 && S.y > o.y - o.h * .72) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 1); else hurt(S, 'bramble'); } else if (!S.got[i] && dx > o.w / 2 + .15 && S.on < 0 && !S.ride && S.y > o.y - o.h * .72 - 1.15) { S.got[i] = 1; addFlow(S, 1, 'skim'); } break;
-      case 'burr': if (!S.ride && Math.hypot(dx, cy - .2 - o.y) < o.r + .55) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 1); else { if (S.rope >= 0) { S.was = S.rope; S.rope = -1; S.idle = .5; S.vy = 2; } hurt(S, 'burr'); } } break;
-      case 'bell': if (!S.ride && Math.abs(dx) < .95 && cy - .6 < o.y + .8 && cy > o.y - 1.6) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 0); else hurt(S, 'bell'); } break;
+      case 'bramble': { const top = brambleTop(o, cx); if (S.y > o.y + 2) break; if (!S.ride && Math.abs(dx) < o.w / 2 + .15 && S.y > top) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 1); else hurt(S, 'bramble', S.y < top + .4); } else if (dx > o.w / 2 + .15 && S.on < 0 && !S.ride && S.y > top - 1.15) { S.got[i] = 1; addFlow(S, 1, 'skim'); } break; }
+      case 'burr': if (!S.ride && Math.hypot(dx, cy - .2 - o.y) < o.r + .55) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 1); else { if (S.rope >= 0) { S.was = S.rope; S.rope = -1; S.idle = .5; S.vy = 2; } hurt(S, 'burr', Math.abs(cy - .2 - o.y) > o.r * .8); } } break;
+      case 'bell': if (!S.ride && Math.abs(dx) < .95 && cy - .6 < o.y + .8 && cy > o.y - 1.6) { S.got[i] = 1; if (S.G.thorn) thorn(S, o, i, 0); else hurt(S, 'bell', cy > o.y + .75 || cy < o.y - 1); } break;
       case 'moth': { if (S.ride) break; const my = mothY(o, S.x), d = Math.hypot(dx, cy - my);
         if (d < 1.75 && S.vy > 0 && S.on < 0 && S.y < my + 1.25) { S.got[i] = 1; S.vy = -13.5; S.vx = throwTo(S, o, 13.5); S.jumped = false; S.launched = true; S.airT = .01; S.hop = !!(S.G.hop || S.G.dash); addFlow(S, 2); S.ev.push(['stomp', i]); }
-        else if (d < 1.15) { S.got[i] = 1; hurt(S, 'moth'); } break; }
+        else if (d < 1.15) { S.got[i] = 1; hurt(S, 'moth', Math.abs(cy - my) > .75); } break; }
       case 'beacon': if (dx > 0) { S.got[i] = 1; S.bx = o.x; S.tries = S.held = 0; S.past = []; S.ev.push(['beacon', i]); } break;
       default: { const h = THINGS[o.t]; if (h && h.touch) h.touch(S, C, o, i, dx, cy - o.y); }
     }
@@ -190,5 +214,5 @@ function touch(S, C, list) {
 }
 // Sends the courier into the air at a chosen speed. The building block for springs, cannons and the like.
 function launch(S, vx, vy) { S.on = S.rope = -1; S.swing = S.carry = null; S.coy = S.buf = 0; S.vx = vx; S.vy = vy; S.jumped = false; S.launched = true; S.airT = .01; S.acted = 1; S.hop = !!(S.G.hop || S.G.dash); }
-root.Core = { THINGS, nextPad, throwTo, fall, hurt, addFlow, fling, launch, DT, STEP, P, GEAR, start, step, copy, surf, slope, near, mainY, mothY, flowLevel, clamp, stats, flight, SWEET, perfect };
+root.Core = { THINGS, nextPad, throwTo, fall, hurt, addFlow, fling, launch, DT, STEP, P, GEAR, start, step, copy, surf, slope, near, mainY, mothY, flowLevel, clamp, stats, flight, SWEET, perfect, rise };
 })(globalThis);
