@@ -151,7 +151,8 @@ const KITS = {
 // --- Machinery ---
 let ac, master, out, send, band, songOut, songEcho, fxOut, fxEcho, warnOut, soft, softEcho, firm, firmEcho, small = false, bus, room, drumG, padG, musG, veil, echo, hushG, on = true, level = 0, want = 0, song = 0, next = 0, n = 0, timer, noise, wind, windGain, thin, thinG, run = 0, last = 0, rush = 1;
 let tellG = null, tellEnd = 0, tellO = [], tellQ = [], duckEnd = 0; let secret = false, dim = 0, dimWas = 0; let bend = 1, bendN = 0, shine = 0, sweet = 0, sweetT = -9; let live = 0, ahead = .18, late = 0, heart = 0, wide = 0, held = false, chain = 0, links = 0, chainT = -9, beats = [], bars = [], drum = {}, sets = new Map(), seen = null, seenX = 0, lastBeat = 0, beatLen = .5, endAt = 0;
-// Two volumes, music and effects, each off, low, middle or full. A warning never drops as far as the other effects, and the click that sets the sound timing ignores both.
+// Two volumes, music and effects, each off, low, middle or full. Non-music audio is trimmed across all settings; timing calibration ignores the controls.
+const FX_TRIM = .5;
 const STEPS = [0, .28, .58, 1], WARN = [0, .75, .9, 1], volumes = [3, 3], WARNS = new Set(['rocketwarn', 'giantthrow', 'bridgewarn']);
 const now = () => ac.currentTime, ready = () => ac && ac.state === 'running' && on;
 function tone(to, type, f, t, len, vol, f2, cut, att = .005) {
@@ -429,7 +430,7 @@ const six = () => { const g = get(song); return 15 / (g.bpm * (g.take ? 1 : rush
 // links is the same count without a ceiling: foley.js lets a long chain bloom. A time before the song began breaks the chain.
 const combo = t => { if (t < 0) { chain = links = 0; chainT = -9; return 0; } links = t - chainT < 3 ? links + 1 : 0; chain = Math.min(links, 6); chainT = t; return chain; };
 // A short dip never cuts a long one short, and nothing brings the song back over a tune that has the stage.
-const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (reel && reel.on) v = 1 - (1 - v) * .55; /* a recording ducks drums and all, so by less */ if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
+const duck = (t, v = .55, hold = .16) => { if (!volumes[1]) return; if (volumes[1] < 3 && out !== warnOut) v = 1 - (1 - v) * WARN[volumes[1]]; if (small) v = 1 - (1 - v) * .4; if (reel && reel.on) v = 1 - (1 - v) * .55; /* a recording ducks drums and all, so by less */ v = 1 - (1 - v) * FX_TRIM; if (tellG && t < tellEnd || t + hold < duckEnd) return; duckEnd = t + hold; musG.gain.setTargetAtTime(v, t, .01); musG.gain.setTargetAtTime(1, t + hold, .12); };
 const ping = (f, t, len, vol, type = 'triangle') => { const a = tone(out, type, f, t, len, vol); const v = get(song).voice; if (v === 'glass') tone(out, 'sine', f * 3.01, t, len * .4, vol * .3, 0, 0, .002); else if (v === 'thunder') tone(out, 'sawtooth', f, t, len * .6, vol * .25, 0, 2600); return a; };
 const run4 = (t, from, count, cut, vol, len) => { const u = grid(t, cut), q = six() / cut; for (let i = 0; i < count; i++) { const w = i ? u + i * q : Math.min(u, t + .06); ping(cn(from + i, w), w, len, vol); } };
 // Each named move has its own short tune, always in the chord of the moment: steps up the chord, and lengths in half-sixteenths. It is shaped like the move.
@@ -681,9 +682,9 @@ const recent = {};
 function calm() { held = gliding = false; heart = 0; wide = 0; seen = null; if (!ac) return; set(room.gain, 1, .2); if (!tellG || now() >= tellEnd) set(drumG.gain, 1, .05); set(send.gain, .35, .1); set(veil.frequency, 18000, .08); set(hushG.gain, 0, .2); }
 function build(ctx) {
   ac = ctx; const guard = ac.createDynamicsCompressor(), G = v => { const a = ac.createGain(); a.gain.value = v; return a; }, [m, f] = volumes;
-  master = G(on ? 1.05 : 0); master.connect(guard); guard.connect(ac.destination); out = fxOut = G(STEPS[f]); songOut = G(STEPS[m]); warnOut = G(WARN[f]); for (const q of [fxOut, songOut, warnOut]) q.connect(master); bus = G(.6); band = G(STEPS[m]); band.connect(bus); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; soft = G(SOFT); soft.connect(out); softEcho = G(SOFT); firm = G(FIRM); firm.connect(out); firmEcho = G(FIRM); room = G(1); bus.connect(room); room.connect(veil); veil.connect(master);
+  master = G(on ? 1.05 : 0); master.connect(guard); guard.connect(ac.destination); out = fxOut = G(STEPS[f] * FX_TRIM); songOut = G(STEPS[m]); warnOut = G(WARN[f] * FX_TRIM); for (const q of [fxOut, songOut, warnOut]) q.connect(master); bus = G(.6); band = G(STEPS[m]); band.connect(bus); veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; soft = G(SOFT); soft.connect(out); softEcho = G(SOFT); firm = G(FIRM); firm.connect(out); firmEcho = G(FIRM); room = G(1); bus.connect(room); room.connect(veil); veil.connect(master);
   drumG = G(1); padG = G(1); musG = G(1); drumG.connect(band); padG.connect(musG); musG.connect(band);
-  send = G(.35); echo = fxEcho = G(STEPS[f]); songEcho = G(STEPS[m]); fxEcho.connect(send); songEcho.connect(send); softEcho.connect(echo); firmEcho.connect(echo); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
+  send = G(.35); echo = fxEcho = G(STEPS[f] * FX_TRIM); songEcho = G(STEPS[m]); fxEcho.connect(send); songEcho.connect(send); softEcho.connect(echo); firmEcho.connect(echo); const dl = ac.createDelay(1), fb = G(.38), lp = ac.createBiquadFilter(); dl.delayTime.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
   bake();
   const w = ac.createBufferSource(); w.buffer = noise; w.loop = true; wind = ac.createBiquadFilter(); wind.type = 'bandpass'; wind.Q.value = .8; windGain = G(0); w.connect(wind); wind.connect(windGain); windGain.connect(out); thin = ac.createBiquadFilter(); thin.type = 'bandpass'; thin.Q.value = 7; thinG = G(0); w.connect(thin); thin.connect(thinG); thinG.connect(out);
   const h = ac.createBiquadFilter(); h.type = 'lowpass'; h.frequency.value = 320; h.Q.value = 2; hushG = G(0); w.connect(h); h.connect(hushG); hushG.connect(out); skyF = ac.createBiquadFilter(); skyF.type = 'bandpass'; skyG = G(0); w.connect(skyF); skyF.connect(skyG); skyG.connect(out); w.start(); bed();
@@ -831,15 +832,15 @@ root.Sound = { SONGS, FX, KITS, RIVALS, AIR, SKY, TALES, SCENES, CALLS, tap: () 
   // How loud the music and the effects are: 0 off, 1 low, 2 middle, 3 full. Anything else counts as full. Can be called before the first touch.
   mix(music, effects) {
     [music, effects].forEach((v, i) => { volumes[i] = typeof v === 'number' && isFinite(v) ? lim(Math.round(v), 0, 3) : 3; }); if (!ac) return; const [m, f] = volumes, t = now();
-    for (const [g, v] of [[band, STEPS[m]], [songOut, STEPS[m]], [songEcho, STEPS[m]], [fxOut, STEPS[f]], [fxEcho, STEPS[f]], [warnOut, WARN[f]]]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, .03); }
+    for (const [g, v] of [[band, STEPS[m]], [songOut, STEPS[m]], [songEcho, STEPS[m]], [fxOut, STEPS[f] * FX_TRIM], [fxEcho, STEPS[f] * FX_TRIM], [warnOut, WARN[f] * FX_TRIM]]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, .03); }
   },
   add(id, g) { SONGS[id] = g; }, tie(beat) { if (ready() && !endAt) tie(beat); },
   // A caught note of a played ride: the tune itself, loud and clear. It is both music and effect, so it takes the louder of the two.
-  tune(q, up) { if (!ready()) return; if (volumes[0] > volumes[1]) return via(songOut, songEcho, () => this.note(q, up)); this.note(q, up); },
+  tune(q, up) { if (!ready()) return; if (STEPS[volumes[0]] >= STEPS[volumes[1]] * FX_TRIM) return via(songOut, songEcho, () => this.note(q, up)); this.note(q, up); },
   note(q, up) { const g = get(song), was = lifted; lifted = up || 0; const f = hz(deg(g, q) + top(g)), t = now(); lifted = was; tone(out, 'triangle', f, t, .62, .2, 0, 0, .004).connect(echo); tone(out, 'sine', f * 2, t, .34, .07).connect(echo); tone(out, 'sine', f * 3.01, t, .16, .035, 0, 0, .002); tone(out, 'sawtooth', f, t, .3, .035, 0, 2600).connect(echo); },
   get lag() { return lag(); }, set lag(v) { set1 = v == null ? null : lim(v, 0, .5); }, get clock() { return ac ? ac.currentTime : 0; },
   quiet(v) { if (ac) bus.gain.setTargetAtTime(v ? 0 : .6, now(), .05); },
-  click(at, high) { if (!ready()) return; tone(master, 'triangle', high ? 1760 : 1320, at, .07, .3, 0, 0, .002); tone(master, 'square', high ? 880 : 660, at, .03, .08, 0, 0, .001); },
+  click(at, high) { if (!ready()) return; tone(master, 'triangle', high ? 1760 : 1320, at, .07, .3 * FX_TRIM, 0, 0, .002); tone(master, 'square', high ? 880 : 660, at, .03, .08 * FX_TRIM, 0, 0, .001); },
   // more: anything after the name goes to the sound itself, such as how grand a finish is.
   play(name, ...more) { if (!ready() || typeof FX[name] !== 'function' || name === 'done' && carry && carry < 4) return; // a relay's stretch ends with the runner's own line
     const t = now(); if (t - (recent[name] || -1) < .04) return; recent[name] = t; if (racing && SMALL.has(name)) quieter(() => FX[name](t, ...more)); else if (racing && SPECIAL.has(name)) special(() => FX[name](t, ...more)); else if (WARNS.has(name)) via(warnOut, echo, () => FX[name](t, ...more)); else FX[name](t, ...more); if (racing && name === 'rocketwarn') { for (const [g, v] of [[soft, SOFT], [firm, FIRM]]) { g.gain.setTargetAtTime(v * .2, t, .008); g.gain.setTargetAtTime(v, t + .36, .08); } } },
