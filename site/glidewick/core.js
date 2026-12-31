@@ -94,7 +94,7 @@ function step(S, C, down) {
   if (C.steady && (S.on >= 0 || S.mode !== 'run')) S.tossed = 0; if (press && C.steady && !S.ride) struck(S, C);
   if (S.idle > 0) S.idle -= DT; if (S.inv > 0) S.inv -= DT; if (press && !S.ate) S.buf = G.buffer; else if (S.buf > 0) S.buf -= DT;
   if (S.drag > 0) S.drag = Math.max(0, S.drag - .52 * DT);
-  const px = S.x, py = S.y, list = near(C, S.x), lvl = flowLevel(S.flow), wind = windAt(S, C, list), want = G.base + lvl * 1.05 + (wind ? wind.d > 0 ? 3 : -1.5 : 0);
+  const px = S.x, py = S.y, list = near(C, S.x), lvl = flowLevel(S.flow), wind = windAt(S, C, list), want = G.base + (S.mixPace || 0) + lvl * 1.05 + (wind ? wind.d > 0 ? 3 : -1.5 : 0);
 
   if (S.ride) {
     const r = S.ride; r.t += DT; const u = Math.min(1, r.t / r.T), u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = -2 * u3 + 3 * u2, d = u3 - u2;
@@ -136,7 +136,7 @@ function step(S, C, down) {
     else { S.vy += g * DT; if (S.vy > 0 && held && S.vy > G.glide) S.vy = Math.max(G.glide, S.vy - 75 * DT); }
     for (const i of list.zones) { const o = C.items[i]; if (S.x > o.x && S.x < o.x + o.w && S.y < o.y && S.y > o.y - o.h) THINGS[o.t].force(S, C, o, down, DT); }
     S.vy = Math.min(S.vy, G.fallMax);
-    if (held && S.vy > 0 && !wind && S.dash <= 0) S.vx += clamp(G.base + .4 - S.vx, -2.2 * DT, 4 * DT); if (S.vx < 8) S.vx += 5 * DT;
+    if (held && S.vy > 0 && !wind && S.dash <= 0) S.vx += clamp(G.base + (S.mixPace || 0) + .4 - S.vx, -2.2 * DT, 4 * DT); if (S.vx < 8) S.vx += 5 * DT;
     // A light tug towards the next bellbloom or moth, so a chain feels caught and never missed by a hair.
     if (S.vy > 1) { const o = nextPad(S, C); if (o) { const dy = Math.max(.1, padY(o, S.x) - S.y), ga = held ? 1 : 30, t = held ? dy / Math.max(S.vy, 2) : (-S.vy + Math.sqrt(S.vy * S.vy + 2 * ga * dy)) / ga; if (t > .03) S.vx += clamp(clamp((o.x - S.x) / t, 5, 15.5) - S.vx, -26 * DT, 26 * DT); } }
     // A played ride moves at one speed, so the road and its tune never drift apart. Height does the steering instead.

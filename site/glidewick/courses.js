@@ -230,7 +230,8 @@ const OPENING = {
   bough: { swift: [48, 95], sights: [['dragon', 225]] }
 };
 const revised = new WeakMap(), REV = 2;
-const revisionKey = (id, long) => OPENING[id] ? id + (long ? '-long' : '') + '-day' + REV : null;
+const revision = id => root.CampaignMix && root.CampaignMix.has(id) ? root.CampaignMix.REV : OPENING[id] ? REV : 0;
+const revisionKey = (id, long, rev = revision(id)) => rev ? id + (long ? '-long' : '') + '-day' + rev : null;
 function campaign(base) {
   const plan = OPENING[base.id]; if (!plan) return base;
   if (revised.has(base)) return revised.get(base);
@@ -282,5 +283,5 @@ function campaign(base) {
   C.says.sort((a, b) => a.x - b.x);
   index(C); return revised.set(base, C), C;
 }
-root.Courses = { source: i => sources[i], campaign, revisionKey, storm, index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
+root.Courses = { source: i => sources[i], campaign, revision, revisionKey, storm, index, play, played, PLAYED, BPM, wicks, secret, daily, twisted, TWIST, list, night, regions, add, Course };
 })(globalThis);
